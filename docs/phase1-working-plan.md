@@ -1,37 +1,37 @@
 # Phase 1 Working Plan
 
-## Project
-- **Student:** [Your Name]
-- **Student ID:** [Your ID]
-- **Date:** [Date]
+## Concept A
 
-## Research Question
-[FILL IN — your research question]
+### Game concept
+[FILL IN]
 
-## Media Product Idea
-- **Working title:** [Title]
-- **Intended audience:** [Age range / description]
-- **Platform:** [PC / Console / Mobile / etc.]
+### Target user
+[FILL IN]
 
-## Phase 1 Objectives
+### User need
+[FILL IN]
 
-| # | Objective | Status | Notes |
-|---|-----------|--------|-------|
-| 1 | Define research question and scope | ⬜ | |
-| 2 | Identify permitted data sources | ⬜ | |
-| 3 | Build source-access manifest | ⬜ | |
-| 4 | Create codebook | ⬜ | |
-| 5 | Collect permitted data | ⬜ | |
-| 6 | Validate and clean data | ⬜ | |
-| 7 | Submit decision memo and PRD | ⬜ | |
+### Core gameplay loop
+[FILL IN]
 
-## Timeline
-- **Week of:** [Date] — [Task]
-- **Week of:** [Date] — [Task]
+### Why this concept is different
+[FILL IN]
 
-## Risks & Mitigations
-- **Risk 1:** [Description] → **Mitigation:** [Plan]
-- **Risk 2:** [Description] → **Mitigation:** [Plan]
+---
 
-## Decisions Made
-Documented in: `docs/decision-log.md`
+## Concept B
+
+### Game concept
+[FILL IN]
+
+### Target user
+[FILL IN]
+
+### User need
+[FILL IN]
+
+### Core gameplay loop
+[FILL IN]
+
+### Why this concept is different
+[FILL IN]
