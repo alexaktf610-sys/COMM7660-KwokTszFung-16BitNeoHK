@@ -4,9 +4,9 @@
 - Student ID: 25496743
 
 ## Project
-- Media product idea: [Short description]
-- Intended audience: [Who it is for]
-- Research question: [Your question]
+- Media product idea: 16－Bit Neo HK
+- Intended audience: Players aged 12 and above
+- Research question: Among recent AAA and indie games, would pixel-art games set in a reimagined Cyberpunk Hong Kong associate with higher player-review participation?
 
 ## Phase 1 links
 - Working plan: [Add later]
