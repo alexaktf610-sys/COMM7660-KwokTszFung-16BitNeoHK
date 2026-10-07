@@ -1,4 +1,4 @@
-# COMM7660-25496743-KwokTszFung
+# COMM7660-KwokTszFung-16BitNeoHK
 ## Student
 - Name: Kwok Tsz Fung
 - Student ID: 25496743
