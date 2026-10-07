@@ -218,3 +218,21 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Credentials / tokens / secrets
+*.token
+*.key
+*credential*
+*.cookie
+.env
+.env.*
+secrets.*
+
+# OpenClaw workspace
+/openclaw/
+/claude/
+*.openclaw*
+
+# OS
+.DS_Store
+Thumbs.db
