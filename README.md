@@ -8,7 +8,7 @@
 - Intended audience: Players aged 12 and above
 - Research question: Among recent AAA and indie games, would pixel-art games set in a reimagined Cyberpunk Hong Kong associate with higher player-review participation?
 
-## Phase 1 links
+## Phase 1 Project structure
 - Working plan: [Add later]
 - Data and codebook: [Add later]
 - Analysis and results: [Add later]
