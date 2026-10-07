@@ -1,0 +1,8 @@
+# analysis/scripts/
+
+Analysis and data-processing scripts go here.
+
+Naming convention: `{purpose}_{date}.py` or `{purpose}_{date}.R`
+Example: `collect_steam_reviews_2026-10-01.py`
+
+All scripts must reference only permitted data sources documented in `docs/source-access-manifest.md`.

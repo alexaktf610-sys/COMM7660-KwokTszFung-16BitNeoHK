@@ -1,0 +1,7 @@
+# data/raw/
+
+Raw data collected from approved sources goes here.
+
+**Do not commit sensitive, restricted, or personally identifiable data to this folder.**
+
+Files in this folder are treated as immutable — do not modify raw files after collection. Cleaning and transformations belong in `data/clean/`.

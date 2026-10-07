@@ -1,0 +1,5 @@
+# analysis/outputs/
+
+Generated outputs from analysis scripts go here — tables, charts, model results, etc.
+
+Do not commit large binary files (e.g., trained model weights). Commit only summary tables, figures, and logs.

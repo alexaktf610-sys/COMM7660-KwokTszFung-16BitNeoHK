@@ -1,0 +1,5 @@
+# data/clean/
+
+Cleaned and validated data goes here.
+
+This folder contains data that has been processed according to the codebook (`data/codebook.md`). Only validated, permitted data belongs in this folder.
