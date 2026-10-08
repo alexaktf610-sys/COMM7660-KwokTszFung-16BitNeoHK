@@ -22,16 +22,16 @@ Most existing games that set in Hong Kong are not adapting Cyberpunk theme, and 
 ## Concept B
 
 ### Game concept
-[FILL IN]
+In a post-apocalypse themed future Hong Kong, a scavenger named Alex is savaging metal parts in exchange for ration and trade goods. One day, he found a old relic from 1980s, this relic seems to be related to him and his long lost bloodline memory. Ultimately unfolding all secret of his bloodline.
 
 ### Target user
-[FILL IN]
+All ages
 
 ### User need
-[FILL IN]
+Players who enjoy a semi-linear gameplay with low-pressure way to explore a post-apocalypse Hong Kong, through classic 16-bit puzzle-solving and parkour mechanics. So that players can explore a reimagined Hong Kong city-hunt world, and eventually replaying the game to discover more secrets and easter eggs.
 
 ### Core gameplay loop
-[FILL IN]
+Start from Alex walking around a ruin, turning lefts and rights until a dead-end. There is a rusty metal locket lying on the floor, Alex picked it up and opened it. A old photo is shown but the person figure is faded. There are names on the back of the photo, one name in particular is Alex's nickname. 
 
 ### Why this concept is different
-[FILL IN]
+Although there are some parts of existing game features a similar perspective of Concept B, there are no full game that set in a post-apocalypse themed future Hong Kong and using treasure hunt style gameplay at the same time. Games like Tomb Raider and Uncharted have gained a consistence good reputation because of its treasure hunt style gameplay, if importing this style into a post-apocalypse world and allowing players to discover secrets and easter eggs, it could have the potential to become successful.
