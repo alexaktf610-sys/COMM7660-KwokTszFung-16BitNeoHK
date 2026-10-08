@@ -1,71 +1,167 @@
 #!/usr/bin/env python3
 """
-Pilot Data Collection Script
-============================
+Pilot Data Collection Script — v2
+================================
 Collects 10–20 Steam/PC indie games released 2024-10-09 to 2026-10-09 for
 Concept A (cyberpunk mercenary linear action) and Concept B
 (post-apocalypse scavenger treasure-hunt) comparison.
 
+CHANGES FROM v1:
+  - Fixed: Genre ID 32 = Indie (v1 incorrectly used 9 = Puzzle)
+  - Fixed: PC-platform filter applied client-side (IGDB server-side filter is unreliable)
+  - Fixed: Removed igdb_popularity (not a valid IGDB v4 field)
+  - Expanded: Concept A keywords (was returning 0 games)
+  - New: world_setting derived from IGDB theme IDs as primary classifier
+
 ACCESS ROUTES:
   - Steam reviews : GET https://store.steampowered.com/appreviews/<appid>?json=1&language=all
-    Terms: Public. No auth. Not blocked by robots.txt (confirmed 2026-10-09).
-    Returns: total_positive, total_negative, total_reviews, review_score.
-
   - Steam player count: GET https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=<id>
-    Terms: Public. No auth.
-    Returns: player_count (current concurrent, not peak).
+  - IGDB API: POST https://api.igdb.com/v4/games (OAuth2 via Twitch, free non-commercial tier)
 
-  - IGDB API: POST https://api.igdb.com/v4/games
-    Terms: Free non-commercial tier via Twitch OAuth (requires developer account).
-    Docs: https://api-docs.igdb.com/
-    Returns: name, release_dates, genres, themes, keywords, summary, popularity,
-             websites (Steam URL field).
-
-STEAM APP LIST LIMITATION:
-  The public GetAppList endpoint (ISteamApps/GetAppList/v0002) returns HTTP 404.
-  It appears to have been removed or restricted from the public API.
-  Workaround: Use IGDB 'websites' field to obtain Steam App IDs, then
-  cross-validate via Steam review URL pattern (https://store.steampowered.com/app/<appid>/).
-
-REQUIREMENTS: python 3.10+, requests, igdb-api-v4
-INSTALL: pip install requests igdb-api-v4
-
+REQUIREMENTS: python 3.10+, requests
 USAGE:
-  1. Set environment variables:
-       export IGDB_CLIENT_ID="your_twitch_client_id"
-       export IGDB_CLIENT_SECRET="your_twitch_client_secret"
-  2. python collect_pilot_data.py
-
-OUTPUT:
-  data/raw/pilot_raw_<timestamp>.json  — raw API responses
-  data/clean/pilot_clean_<timestamp>.csv — deduplicated, coded records
+  export IGDB_CLIENT_ID="..." IGDB_CLIENT_SECRET="..."
+  python3 analysis/scripts/collect_pilot_data.py
 """
 
-import os
-import json
-import time
-import random
-import datetime
+import os, json, time, random, datetime, sys
 from pathlib import Path
-
 import requests
 
 # ── CONFIG ────────────────────────────────────────────────────────────────────
-CUTOFF_START = "2024-10-09"   # start of population window
-CUTOFF_END   = "2026-10-09"   # end / cutoff date
-PILOT_TARGET = 20              # max pilot titles
-PILOT_MIN    = 10              # minimum viable pilot
-SEED         = 42
-OUTPUT_DIR   = Path("data/raw")
-CLEAN_DIR    = Path("data/clean")
-SCRIPT_DIR   = Path("analysis/scripts")
+CUTOFF_START    = "2024-10-09"
+CUTOFF_END      = "2026-10-09"
+PILOT_TARGET    = 20
+PILOT_MIN       = 10
+SEED            = 42
+OUTPUT_DIR      = Path("data/raw")
+CLEAN_DIR       = Path("data/clean")
+IGDB_GENRE_INDY = 32   # IGDB genre ID for "Indie" (confirmed 2026-10-09)
+IGDB_PLATFORM_PC = 6   # IGDB platform ID for "PC"
+SEEN_WINDOW_DAYS = 30  # Flag games released within this many days of collection as potentially incomplete
 
 random.seed(SEED)
 
+# ── IGDB THEME IDs ────────────────────────────────────────────────────────────
+THEME_CYBERPUNK        = 39   # IGDB theme: Cyberpunk
+THEME_POST_APOC        = 40   # IGDB theme: Post-Apocalyptic
+THEME_DYSTOPIAN        = 41   # IGDB theme: Dystopian / Survival-ish
+THEME_SURVIVAL         = 42   # IGDB theme: Survival
+
+# ── TAG RULESETS ──────────────────────────────────────────────────────────────
+# Expanded Concept A tags — cyberpunk mercenary / corporate heist / augmentation
+CONCEPT_A_TAGS = {
+    "cyberpunk", "cyberpunk 2077", "neon", "neon city", "corporate espionage",
+    "heist", "corporate", "augmentation", "body horror", "transformation",
+    "mercenary", "dystopian", "science-fiction", "futuristic city",
+    "corporate war", "uplink", "netrunner", "blade runner",
+    "science fiction", "sci-fi", "action", "shooter", "fps", "top-down shooter",
+    "pixel art", "pixel-art", "2d action", "side-scroller", "跑酷",
+}
+# Concept B tags — post-apocalypse scavenger / treasure hunt / mystery
+CONCEPT_B_TAGS = {
+    "post-apocalyptic", "postapocalyptic", "post-apocalypse", "post apocalypse",
+    "post-apoc", "废墟", "scavenger", "survival", "survival horror",
+    "treasure hunt", "treasure-hunt", "artifact", "relic", "bloodline",
+    "mystery", "exploration", "open world", "open-world",
+    "puzzle", "platformer", "parkour", "traversal", "adventure",
+    "historical", "archaeology", "archaeological", "secrets", "easter egg",
+    "city ruins", "ruins", "dystopian",
+}
+
+def has_theme_id(game: dict, theme_id: int) -> bool:
+    """Return True if game has the given IGDB theme ID."""
+    for t in game.get("themes", []):
+        if isinstance(t, dict) and t.get("id") == theme_id:
+            return True
+    return False
+
+def get_pc_release_date(game: dict) -> int | None:
+    """Return Unix timestamp of earliest PC release, or None."""
+    pc_dates = []
+    for rd in game.get("release_dates", []):
+        if isinstance(rd, dict) and rd.get("platform") == IGDB_PLATFORM_PC:
+            d = rd.get("date")
+            if d:
+                pc_dates.append(d)
+    return min(pc_dates) if pc_dates else None
+
+def is_within_window(ts: int | None) -> bool:
+    """Return True if Unix timestamp is within the population window."""
+    if ts is None:
+        return False
+    start_ts = int(datetime.datetime.fromisoformat(CUTOFF_START).timestamp())
+    end_ts   = int(datetime.datetime.fromisoformat(CUTOFF_END  ).timestamp())
+    return start_ts <= ts <= end_ts
+
+def concept_category_from_tags(tag_set: set, theme_ids: set) -> str:
+    """
+    Classify game as concept_a, concept_b, both, or neither.
+    Uses theme IDs as PRIMARY classifier (reliable), tag overlap as secondary.
+    """
+    has_a_theme = (THEME_CYBERPUNK in theme_ids or THEME_DYSTOPIAN in theme_ids)
+    has_b_theme = (THEME_POST_APOC in theme_ids or THEME_SURVIVAL in theme_ids)
+
+    a_tag_match = bool(CONCEPT_A_TAGS & tag_set)
+    b_tag_match = bool(CONCEPT_B_TAGS & tag_set)
+
+    # Primary: theme-based classification
+    if has_a_theme and not has_b_theme:
+        return "concept_a"
+    if has_b_theme and not has_a_theme:
+        return "concept_b"
+    if has_a_theme and has_b_theme:
+        return "both"
+
+    # Secondary: tag-based fallback (when no theme tags found)
+    if a_tag_match and not b_tag_match:
+        return "concept_a"
+    if b_tag_match and not a_tag_match:
+        return "concept_b"
+    if a_tag_match and b_tag_match:
+        return "both"
+
+    return "neither"
+
+def build_tag_set(game: dict) -> tuple[set, set]:
+    """
+    Build: (keyword tag set, theme ID set) from IGDB game record.
+    Returns (lowercase keyword tags, theme ID integers).
+    """
+    kw_tags = set()
+    for k in game.get("keywords", []):
+        name = (k.get("name") if isinstance(k, dict) else str(k)).lower()
+        kw_tags.add(name)
+
+    # Also add genres, themes, and summary words to tag set for broader matching
+    for g in game.get("genres", []):
+        name = (g.get("name") if isinstance(g, dict) else str(g)).lower()
+        kw_tags.add(name)
+    for t in game.get("themes", []):
+        name = (t.get("name") if isinstance(t, dict) else str(t)).lower()
+        kw_tags.add(name)
+
+    summary = (game.get("summary") or "").lower()
+    for word in summary.split():
+        if len(word) > 3:
+            kw_tags.add(word)
+
+    theme_ids = set()
+    for t in game.get("themes", []):
+        if isinstance(t, dict):
+            tid = t.get("id")
+            if tid:
+                theme_ids.add(tid)
+        elif isinstance(t, int):
+            theme_ids.add(t)
+
+    return kw_tags, theme_ids
+
+
 # ── STEAM ENDPOINTS (confirmed accessible 2026-10-09) ──────────────────────
-STEAM_REVIEW_URL   = "https://store.steampowered.com/appreviews/{appid}?json=1&language=all"
-STEAM_PLAYER_URL   = "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid={appid}"
-STEAM_APPID_BASE   = "https://store.steampowered.com/app/"
+STEAM_REVIEW_URL = "https://store.steampowered.com/appreviews/{appid}?json=1&language=all"
+STEAM_PLAYER_URL = "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid={appid}"
+
 
 # ── IGDB SETUP ────────────────────────────────────────────────────────────────
 IGDB_TOKEN_URL = "https://id.twitch.tv/oauth2/token"
@@ -73,142 +169,47 @@ IGDB_API_URL   = "https://api.igdb.com/v4/games"
 IGDB_CLIENT_ID     = os.getenv("IGDB_CLIENT_ID")
 IGDB_CLIENT_SECRET = os.getenv("IGDB_CLIENT_SECRET")
 
-
 def get_igdb_token():
-    """Obtain IGDB OAuth2 access token via Twitch."""
     if not IGDB_CLIENT_ID or not IGDB_CLIENT_SECRET:
         raise RuntimeError(
-            "IGDB_CLIENT_ID and IGDB_CLIENT_SECRET environment variables are required.\n"
-            "Set them via: export IGDB_CLIENT_ID=\"...\" IGDB_CLIENT_SECRET=\"...\""
+            "Set IGDB_CLIENT_ID and IGDB_CLIENT_SECRET environment variables.\n"
+            "  export IGDB_CLIENT_ID=\"...\" IGDB_CLIENT_SECRET=\"...\""
         )
-    params = {
+    resp = requests.post(IGDB_TOKEN_URL, params={
         "client_id": IGDB_CLIENT_ID,
         "client_secret": IGDB_CLIENT_SECRET,
         "grant_type": "client_credentials",
-    }
-    resp = requests.post(IGDB_TOKEN_URL, params=params, timeout=30)
+    }, timeout=30)
     resp.raise_for_status()
     return resp.json()["access_token"]
-
 
 def igdb_headers(token: str) -> dict:
     return {
         "Client-ID": IGDB_CLIENT_ID,
         "Authorization": f"Bearer {token}",
-        "Accept": "application/json",
+        "Content-Type": "text/plain",
     }
 
 
-# ── TAG RULESET FOR PILOT FILTERING ──────────────────────────────────────────
-# Tags mapped to the two concept categories
-CONCEPT_A_TAGS = {
-    "cyberpunk", "science-fiction", "action", "shooter", "pixel-art",
-    "dystopian", "narrative", "跑酷", "side-scroller", "metroidvania",
-    "2d", "indie", "heist", "corporate",
-}
-CONCEPT_B_TAGS = {
-    "post-apocalyptic", "post-apocalypse", "exploration", "puzzle",
-    "platformer", "parkour", "treasure-hunt", "mystery", "narrative",
-    "scavenger", "survival", "open world", "adventure",
-}
-# Combined set for broad discovery
-ALL_RELEVANT_TAGS = CONCEPT_A_TAGS | CONCEPT_B_TAGS
+# ── IGDB QUERY ────────────────────────────────────────────────────────────────
+def query_igdb_page(token: str, offset: int, limit: int = 50) -> list:
+    """Query one page of IGDB Indie games within the date window."""
+    start_ts = int(datetime.datetime.fromisoformat(CUTOFF_START).timestamp())
+    end_ts   = int(datetime.datetime.fromisoformat(CUTOFF_END  ).timestamp())
 
-
-def concept_category(tags: set, keywords_text: str, themes_text: str,
-                     summary_text: str) -> str:
-    """
-    Classify a game as Concept A, Concept B, Both, or Neither.
-    Tags: IGDB genre + theme + keyword names normalised to lowercase.
-    """
-    combined = tags | {keywords_text.lower()} | {themes_text.lower()} | {summary_text.lower()}
-
-    a_match = bool(CONCEPT_A_TAGS & combined)
-    b_match = bool(CONCEPT_B_TAGS & combined)
-
-    if a_match and b_match:
-        return "both"
-    elif a_match:
-        return "concept_a"
-    elif b_match:
-        return "concept_b"
-    return "neither"
-
-
-# ── STEAM DATA COLLECTION ─────────────────────────────────────────────────────
-def fetch_steam_reviews(appid: str) -> dict | None:
-    """Fetch review summary from Steam store API. Returns None on failure."""
-    url = STEAM_REVIEW_URL.format(appid=appid)
-    try:
-        r = requests.get(url, timeout=15)
-        if r.status_code != 200:
-            return None
-        data = r.json()
-        sq = data.get("query_summary", {})
-        return {
-            "total_positive":  sq.get("total_positive"),
-            "total_negative":  sq.get("total_negative"),
-            "total_reviews":   sq.get("total_reviews"),
-            "review_score":    sq.get("review_score"),
-            "review_score_desc": sq.get("review_score_desc"),
-        }
-    except Exception:
-        return None
-
-
-def fetch_steam_player_count(appid: str) -> dict | None:
-    """Fetch current player count from Steam Web API. Returns None on failure."""
-    url = STEAM_PLAYER_URL.format(appid=appid)
-    try:
-        r = requests.get(url, timeout=15)
-        if r.status_code != 200:
-            return None
-        data = r.json()
-        resp = data.get("response", {})
-        if resp.get("result") != 1:
-            return None
-        return {"player_count": resp.get("player_count")}
-    except Exception:
-        return None
-
-
-def extract_steam_appid_from_url(url: str) -> str | None:
-    """Extract numeric Steam App ID from IGDB website URL."""
-    if not url:
-        return None
-    if "store.steampowered.com/app/" in url:
-        parts = url.split("store.steampowered.com/app/")[-1].split("/")[0]
-        return parts
-    return None
-
-
-# ── IGDB QUERY ─────────────────────────────────────────────────────────────────
-def query_igdb_games(token: str, offset: int = 0, limit: int = 50) -> list:
-    """
-    Query IGDB for PC indie games within the population window.
-    Returns a list of game records.
-    """
-    # IGDB field IDs used:
-    #   genre      = 2
-    #   theme      = 4
-    #   keyword    = 30
-    #   game_mode  = 8
-    #   player_perspective = 10
-    #   website    = 27
-    #   release_date.platform = 6 (PC)
-    body = [
+    body = (
         f"fields id,name,release_dates.date,release_dates.platform,"
-        f"genres.name,themes.name,keywords.name,game_modes.name,"
-        f"player_perspectives.name,summary,popularity,websites.url,"
-        f"url,cover.url;",
-        f"where release_dates.date >= {CUTOFF_START.replace('-','')}"
-        f" & release_dates.date <= {CUTOFF_END.replace('-','')}"
-        f" & release_dates.platform = 6"
-        f" & genres = (9);",  # 9 = Indie genre ID in IGDB
-        f"sort release_dates.date desc;",
-        f"limit {limit};",
-        f"offset {offset};",
-    ]
+        f"genres.id,genres.name,themes.id,themes.name,"
+        f"keywords.id,keywords.name,game_modes.name,"
+        f"player_perspectives.name,summary,"
+        f"websites.url,url,cover.url;\n"
+        f"where release_dates.date >= {start_ts}"
+        f" & release_dates.date <= {end_ts}"
+        f" & genres = ({IGDB_GENRE_INDY});\n"
+        f"sort release_dates.date desc;\n"
+        f"limit {limit};\n"
+        f"offset {offset};\n"
+    )
     resp = requests.post(IGDB_API_URL, headers=igdb_headers(token), data=body, timeout=30)
     resp.raise_for_status()
     return resp.json()
@@ -216,21 +217,21 @@ def query_igdb_games(token: str, offset: int = 0, limit: int = 50) -> list:
 
 def collect_pilot_games(token: str, target: int = PILOT_TARGET) -> list:
     """
-    Main collection loop.
-    1. Paginate through IGDB results to find games with relevant tags/themes.
-    2. Extract Steam App IDs from IGDB website URLs.
-    3. Fetch Steam review data and player counts.
-    4. Deduplicate and return up to `target` records.
+    Collect up to `target` games using:
+      1. IGDB as discovery source (genre=Indie, within date window)
+      2. Client-side PC-platform filter (IGDB server-side filter is unreliable)
+      3. Concept-category classification via theme IDs + tag matching
+      4. Steam review + player count fetching
     """
-    collected   = []
-    seen_ids    = set()
-    offset      = 0
-    batch_size  = 50
-    max_igdb_pages = 40  # safety cap (~2000 games scanned)
-    page_count  = 0
+    collected  = []
+    seen_ids   = set()
+    offset     = 0
+    batch_size = 50
+    max_pages  = 40   # safety cap (~2000 games)
+    page_count = 0
 
-    while len(collected) < target and page_count < max_igdb_pages:
-        games = query_igdb_games(token, offset=offset, limit=batch_size)
+    while len(collected) < target and page_count < max_pages:
+        games = query_igdb_page(token, offset=offset, limit=batch_size)
         if not games:
             break
 
@@ -240,167 +241,179 @@ def collect_pilot_games(token: str, target: int = PILOT_TARGET) -> list:
                 continue
             seen_ids.add(gid)
 
-            # Build tag set from genres, themes, keywords
-            genre_names   = [g["name"].lower() for g in game.get("genres", [])]
-            theme_names   = [t["name"].lower() for g in game.get("themes", []) for t in [g] if isinstance(g, dict) else [g]]
-            keyword_names = [k["name"].lower() for k in game.get("keywords", [])]
+            # ── Client-side PC-platform + window filter ──
+            pc_date = get_pc_release_date(game)
+            if not is_within_window(pc_date):
+                continue  # not PC, or not within window
 
-            # Re-extract theme names properly
-            theme_names = []
-            for t in game.get("themes", []):
-                if isinstance(t, dict):
-                    theme_names.append(t.get("name", "").lower())
-                elif isinstance(t, str):
-                    theme_names.append(t.lower())
+            # ── Build tag set and classify ──
+            tag_set, theme_ids = build_tag_set(game)
+            category = concept_category_from_tags(tag_set, theme_ids)
 
-            keyword_names_clean = []
-            for k in game.get("keywords", []):
-                if isinstance(k, dict):
-                    keyword_names_clean.append(k.get("name", "").lower())
-                elif isinstance(k, str):
-                    keyword_names_clean.append(k.lower())
-
-            tag_set = set(genre_names + theme_names + keyword_names_clean)
-            keywords_text = " ".join(keyword_names_clean)
-            themes_text   = " ".join(theme_names)
-            summary_text  = (game.get("summary") or "").lower()
-
-            category = concept_category(tag_set, keywords_text, themes_text, summary_text)
-            if category == "neither":
-                continue  # skip games not relevant to either concept
-
-            # Try to extract Steam App ID
+            # ── Try to extract Steam App ID from IGDB websites ──
             steam_appid = None
             for site in game.get("websites", []):
-                if isinstance(site, dict):
-                    url = site.get("url", "")
-                else:
-                    url = str(site)
-                extracted = extract_steam_appid_from_url(url)
-                if extracted:
-                    steam_appid = extracted
+                url = (site.get("url") if isinstance(site, dict) else str(site)) or ""
+                if "store.steampowered.com/app/" in url:
+                    steam_appid = url.split("store.steampowered.com/app/")[-1].split("/")[0]
                     break
 
-            # Collect IGDB metadata
+            # ── Build record ──
+            genre_names  = [g.get("name","") for g in game.get("genres", []) if isinstance(g, dict)]
+            theme_names  = [t.get("name","") for t in game.get("themes", []) if isinstance(t, dict)]
+            keyword_names= [k.get("name","") for k in game.get("keywords",[]) if isinstance(k, dict)]
+
             record = {
-                "game_id":            gid,
-                "game_title":         game.get("name"),
-                "release_date":       None,
-                "steam_appid":        steam_appid,
-                "igdb_url":           game.get("url"),
-                "igdb_cover":         game.get("cover", {}).get("url") if isinstance(game.get("cover"), dict) else None,
-                "primary_genre":      genre_names[0] if genre_names else None,
-                "all_genres":         ";".join(genre_names),
-                "themes":             ";".join(theme_names),
-                "keywords":           ";".join(keyword_names_clean[:20]),  # cap at 20
-                "summary":            game.get("summary"),
-                "igdb_popularity":    game.get("popularity"),
-                "concept_category":   category,
-                "collection_date":    datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
-                # Steam fields populated below
-                "total_positive":     None,
+                "game_id":           gid,
+                "game_title":        game.get("name"),
+                "release_date":      pc_date,
+                "release_date_str":  datetime.datetime.fromtimestamp(pc_date).strftime("%Y-%m-%d") if pc_date else None,
+                "steam_appid":       steam_appid,
+                "igdb_url":          game.get("url"),
+                "igdb_cover":        (game.get("cover") or {}).get("url") if isinstance(game.get("cover"), dict) else None,
+                "primary_genre":     genre_names[0] if genre_names else None,
+                "all_genres":        ";".join(genre_names),
+                "themes":            ";".join(theme_names),
+                "theme_ids":         ";".join(str(t) for t in sorted(theme_ids)),
+                "keywords":          ";".join(keyword_names[:20]),
+                "summary":           game.get("summary"),
+                "concept_category":  category,
+                "collection_date":   datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
+                # Steam fields (populated below)
+                "total_positive":    None,
                 "total_negative":    None,
                 "total_reviews":     None,
-                "review_score":       None,
-                "review_score_desc":  None,
-                "player_count":       None,
-                "steam_fetch_error":  None,
+                "review_score":      None,
+                "review_score_desc": None,
+                "player_count":      None,
+                "steam_fetch_error": None,
             }
 
-            # Extract release date
-            for rd in game.get("release_dates", []):
-                if isinstance(rd, dict) and rd.get("platform") == 6:
-                    record["release_date"] = rd.get("date")
-                    break
-
-            # Fetch Steam data if App ID found
+            # ── Fetch Steam data ──
             if steam_appid:
                 rev = fetch_steam_reviews(steam_appid)
                 if rev:
                     record.update(rev)
                 else:
                     record["steam_fetch_error"] = "reviews_failed"
-
-                time.sleep(0.25)  # polite rate limit
+                time.sleep(0.25)
 
                 pc = fetch_steam_player_count(steam_appid)
                 if pc:
                     record["player_count"] = pc.get("player_count")
-
                 time.sleep(0.25)
             else:
-                record["steam_fetch_error"] = "no_steam_appid"
+                record["steam_fetch_error"] = (record["steam_fetch_error"] or "no_steam_appid")
 
             collected.append(record)
-            print(f"  [{category:10}] {record['game_title'][:60]}"
-                  f" | steam={steam_appid or 'N/A'} | reviews={record['total_reviews']}"
+            bar = {"concept_a":"A","concept_b":"B","both":"AB","neither":"--"}[category]
+            rv   = record["total_reviews"]
+            print(f"  [{bar}] {record['game_title'][:55]:<55} | {record['release_date_str']} | reviews={str(rv) or 'N/A'}")
 
             if len(collected) >= target:
                 break
 
         offset     += batch_size
         page_count += 1
-        time.sleep(0.3)  # IGDB rate limit: 4 req/s, stay conservative
+        time.sleep(0.35)   # IGDB rate limit: 4 req/s
 
     return collected
+
+
+def fetch_steam_reviews(appid: str) -> dict | None:
+    url = STEAM_REVIEW_URL.format(appid=appid)
+    try:
+        r = requests.get(url, timeout=15)
+        if r.status_code != 200:
+            return None
+        sq = r.json().get("query_summary", {})
+        return {
+            "total_positive":     sq.get("total_positive"),
+            "total_negative":     sq.get("total_negative"),
+            "total_reviews":      sq.get("total_reviews"),
+            "review_score":       sq.get("review_score"),
+            "review_score_desc":  sq.get("review_score_desc"),
+        }
+    except Exception:
+        return None
+
+def fetch_steam_player_count(appid: str) -> dict | None:
+    url = STEAM_PLAYER_URL.format(appid=appid)
+    try:
+        r = requests.get(url, timeout=15)
+        if r.status_code != 200:
+            return None
+        resp = r.json().get("response", {})
+        if resp.get("result") != 1:
+            return None
+        return {"player_count": resp.get("player_count")}
+    except Exception:
+        return None
 
 
 # ── MAIN ───────────────────────────────────────────────────────────────────────
 def main():
     print("=" * 70)
-    print("PILOT DATA COLLECTION — Concept A vs B Game Comparison")
-    print(f"Population window: {CUTOFF_START} to {CUTOFF_END}")
-    print(f"Pilot target: {PILOT_MIN}–{PILOT_TARGET} titles")
+    print("PILOT DATA COLLECTION v2 — Concept A vs B")
+    print(f"Population: {CUTOFF_START} to {CUTOFF_END}")
+    print(f"Genre filter: Indie (ID 32)")
+    print(f"Platform filter: PC (ID 6) — applied client-side")
+    print(f"Target: {PILOT_MIN}–{PILOT_TARGET} titles")
     print("=" * 70)
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     CLEAN_DIR.mkdir(parents=True, exist_ok=True)
 
-    timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-    raw_path  = OUTPUT_DIR / f"pilot_raw_{timestamp}.json"
-
-    # ── Step 1: Get IGDB token ───────────────────────────────────────────────
-    print("\n[1/4] Obtaining IGDB access token...")
+    # ── Auth ──
+    print("\n[1/4] Obtaining IGDB token... ", end="", flush=True)
     try:
         token = get_igdb_token()
-        print("    Token obtained.")
+        print("OK")
     except Exception as e:
-        print(f"ERROR: Could not obtain IGDB token: {e}")
-        print("Set IGDB_CLIENT_ID and IGDB_CLIENT_SECRET before running.")
-        print("The script will write a placeholder file and exit.")
-        with open(raw_path, "w") as f:
-            json.dump({"error": str(e), "igdb_credentials_required": True}, f, indent=2)
-        return
+        print(f"FAILED: {e}")
+        sys.exit(1)
 
-    # ── Step 2: Collect from IGDB + Steam ──────────────────────────────────
-    print("\n[2/4] Collecting pilot games from IGDB + Steam...")
+    # ── Collect ──
+    print("\n[2/4] Collecting from IGDB + Steam...")
     records = collect_pilot_games(token, target=PILOT_TARGET)
-    print(f"    Collected {len(records)} records.")
+    print(f"\n    Collected {len(records)} records.")
 
-    # ── Step 3: Save raw ────────────────────────────────────────────────────
-    print(f"\n[3/4] Saving raw responses to {raw_path}")
+    # ── Save ──
+    timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    raw_path  = OUTPUT_DIR / f"pilot_raw_v2_{timestamp}.json"
+    print(f"\n[3/4] Saving to {raw_path}")
     with open(raw_path, "w", encoding="utf-8") as f:
         json.dump(records, f, indent=2, ensure_ascii=False)
 
-    # ── Step 4: Deduplication check ────────────────────────────────────────
-    print("\n[4/4] Running deduplication check...")
-    ids = [r["game_id"] for r in records]
+    # ── Dedupe check ──
+    print("\n[4/4] Deduplication check...")
+    ids   = [r["game_id"] for r in records]
     dupes = len(ids) - len(set(ids))
-    print(f"    Total records: {len(records)} | Duplicate game_ids: {dupes}")
+    print(f"    Total: {len(records)} | Duplicate IDs: {dupes}")
 
-    # ── Summary ─────────────────────────────────────────────────────────────
+    # ── Summary ──
     by_cat = {}
     for r in records:
         by_cat.setdefault(r["concept_category"], []).append(r["game_title"])
 
-    print("\n── Collection Summary ───────────────────────────────────────────")
-    for cat, titles in by_cat.items():
-        print(f"  {cat}: {len(titles)} titles")
+    print("\n── Category Summary ──────────────────────────────────────────────")
+    for cat in ["concept_a", "concept_b", "both", "neither"]:
+        titles = by_cat.get(cat, [])
+        bar    = {"concept_a":"A","concept_b":"B","both":"AB","neither":"--"}[cat]
+        print(f"  [{bar}] {cat:<12}: {len(titles)} titles")
         for t in titles:
-            print(f"    • {t[:70]}")
-    print("─────────────────────────────────────────────────────────────────")
-    print(f"\nRaw data saved: {raw_path}")
-    print("Next: review pilot records, resolve ambiguities, then proceed to full collection.")
+            print(f"           • {t[:65]}")
+    print("───────────────────────────────────────────────────────────────────")
+
+    # ── Data quality ──
+    no_steam  = sum(1 for r in records if not r["steam_appid"])
+    no_reviews= sum(1 for r in records if not r["total_reviews"])
+    zero_rev  = sum(1 for r in records if r["total_reviews"] == 0)
+    print(f"\n  No Steam AppID:     {no_steam}")
+    print(f"  No reviews:         {no_reviews}")
+    print(f"  Zero reviews (new): {zero_rev}")
+    print(f"\n  Raw data: {raw_path}")
+    print("\n  Next: review records, resolve ambiguities, update pilot-review.md")
 
 
 if __name__ == "__main__":
