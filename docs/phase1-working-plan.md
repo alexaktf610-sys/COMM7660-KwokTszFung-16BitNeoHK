@@ -9,13 +9,13 @@ In a cyberpunk themed future Hong Kong, a mercenary called Alex is fighting his 
 Players aged 12 and above
 
 ### User need
-[FILL IN]
+Players who enjoy a linear narrative and desire an unique perspective to explore a futuristic Hong Kong, through classic 16-bit action gameplay. So that players can experience a nostalgia agency and replay the game to discover more fun.
 
 ### Core gameplay loop
-[FILL IN]
+Start from Alex stole the hardware and escaped the building. Alex will need to run through streets and alleys while dodging bullets. In one turn, he runs into a group of ASA TECH guard, he needs to fight them. After knocking down all guards, Alex gets on a sailing boat and finally escpaed. Losing all health bar will need to failure of the mission. 
 
 ### Why this concept is different
-[FILL IN]
+Most existing games that set in Hong Kong are not adapting Cyberpunk theme, and not in 16-bit style of gameplay. Concept A combines a surreal and nostalgic atmosphere that could bring out the reimagined Hong Kong that western world always fantasise.
 
 ---
 
