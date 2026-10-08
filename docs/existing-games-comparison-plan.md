@@ -1,0 +1,313 @@
+# Existing Games Comparison Plan
+## Project: Comparing Audience Engagement for Concept A vs. Concept B Game Narratives
+
+**Source concepts:** `COMM7660-KwokTszFung-16BitNeoHK/docs/phase1-working-plan.md`  
+**Date:** 2026-10-09  
+**Cutoff date for population:** To be confirmed by researcher (see Section 11, Decision 1)  
+**Default working cutoff:** 2026-09-01 (population window: 2024-09-02 to 2026-09-01 — 24 months prior)
+
+---
+
+## 1. Research Question
+
+**RQ:** Among recent PC indie games, do games with a cyberpunk mercenary linear-action narrative (Concept A) and games with a post-apocalypse scavenger treasure-hunt narrative (Concept B) differ in audience engagement, and are any observed differences associated with specific genre tags or narrative/gameplay features?
+
+This question is **associational**. It does not establish that any feature *causes* higher or lower engagement.
+
+---
+
+## 2. Defined Population
+
+**Target population:** Commercially released PC indie games.
+
+**Inclusion criteria:**
+- Platform includes PC (IGDB platform ID 6, or Steam release confirmed)
+- Tagged as "Indie" in IGDB (genre ID 9), or identified via Steam indie-curated tags
+- Initial release date between **2024-09-02 and 2026-09-01** (24 months before the default cutoff date)
+- Game type: video game (not DLC, demo, or soundtrack-only entry)
+
+**Exclusion criteria:**
+- Non-English or primarily non-English language games (to maintain narrative coding consistency)
+- Mobile-only or console-only titles with no PC release
+- Early-access games that never reached full release within the window
+- Games with no IGDB genre classification and no Steam tag matching "Indie"
+
+**Rationale:** The 24-month window captures a recent, stable indie market snapshot. The cutoff is set before the data collection date to prevent look-ahead bias. The specific cutoff date is a researcher decision (see Section 11, Decision 1).
+
+---
+
+## 3. Sampling Frame and Proposed Sample
+
+### 3.1 Sampling Frame
+
+**Primary frame:** IGDB API — queried via the `games` endpoint with filters on `release_dates.date`, `release_dates.platform` (PC = 6), and `genres` (Indie = 9).  
+API documentation: https://api-docs.igdb.com/
+
+**Complementary frame (Steam engagement data only):** Steam Web API — `ISteamApps/GetAppList/v0002/` for app ID reconciliation, and `ISteamUserStats/GetNumberOfCurrentPlayers/v0002/` for peak concurrent players.  
+API documentation: https://partner.steamgames.com/doc/webapi
+
+**Estimated frame size:** Based on typical indie PC release density (~150–250 titles/month), the 24-month window is estimated at **3,000–6,000 titles** (no official IGDB-published count). The exact count will be established during frame enumeration.
+
+### 3.2 Proposed Sample
+
+- **Target:** 100–200 titles
+- **Selection method:** Systematic random sampling after sorting the IGDB result set by `release_dates.date` ascending. Every *k*th record is selected where *k* = frame_size ÷ desired_sample_size. A random start within the first *k* records is chosen via a seeded RNG (e.g., `random.seed(42)` in Python).
+- **Minimum viable sample for pilot:** 10 titles  
+- **Target for final analysis:** 100 titles minimum; 200 if frame size and resources allow
+
+---
+
+## 4. Primary and Complementary Sources
+
+### 4.1 Primary Source: IGDB API
+
+| Attribute | Detail |
+|---|---|
+| **Name** | IGDB (Internet Game Database) |
+| **URL** | https://www.igdb.com |
+| **API docs** | https://api-docs.igdb.com/ |
+| **Access method** | OAuth2 client-credentials flow via Twitch developer account (free tier) |
+| **Access terms** | Free for non-commercial use under the [Twitch Developer Service Agreement](https://www.twitch.tv/p/legal/developer-agreement/). Requires a Twitch account with 2FA enabled and a registered application in the Twitch Developer Portal. |
+| **Rate limits** | 4 requests per second |
+| **Fields used in this study** | `id`, `name`, `release_dates.date`, `release_dates.platform`, `genres.name`, `themes.name`, `game_modes.name`, `player_perspectives.name`, `keywords.name`, `summary`, `popularity`, `url` (Steam URL if available) |
+
+**Access conditions:** Non-commercial academic research only. Commercial use requires a paid IGDB license. All published outputs must attribute IGDB.
+
+### 4.2 Complementary Source: Steam Web API
+
+| Attribute | Detail |
+|---|---|
+| **Name** | Steamworks Web API |
+| **URL** | https://partner.steamgames.com/doc/webapi |
+| **Access method** | Public HTTP GET; no authentication required for read-only endpoints used here |
+| **Access terms** | Governed by the [Steam Web API Terms of Use](https://steamcommunity.com/dev/apiterms) and [Steam Online Subscription Agreement](https://store.steampowered.com/subscriber_agreement/). |
+| **Key endpoints used** | `ISteamApps/GetAppList/v0002/` (app name/ID list), `ISteamUserStats/GetNumberOfCurrentPlayers/v0002/` (peak concurrent players by app ID) |
+| **Fields used in this study** | Steam App ID (from `GetAppList`), current player count (`GetNumberOfCurrentPlayers`) |
+
+> **Note on SteamDB:** SteamDB (steamdb.info) explicitly states it has **no public API**. Automated access is prohibited. Researchers requiring Steam data must use the official Steam Web API. Do not attempt to scrape or programmatically access SteamDB.
+
+> **Note on Steam review counts:** Steam review counts are publicly visible on store pages but are **not available via any official Steam API**. Scraping Steam store pages violates `robots.txt` and the Steam Subscriber Agreement. Review counts are therefore **not used** in this study.
+
+---
+
+## 5. Pilot Sampling Rule
+
+**Pilot sample size:** 10–20 titles, drawn from the first month of the 24-month window (2024-09-02 to 2024-10-01 under the default cutoff).
+
+**Procedure:**
+1. Query IGDB for all PC indie games with `release_dates.date` between 2024-09-02 and 2024-10-01.
+2. If fewer than 10 titles are returned, expand the window month by month until ≥10 titles are obtained.
+3. If more than 20 titles are returned in the first month, randomly select 20 via simple random sample without replacement.
+4. Retrieve all IGDB fields listed in the codebook (Section 8) for each pilot title.
+5. Attempt to match each title to a Steam App ID via the `GetAppList` endpoint using fuzzy string matching on game title.
+6. If matched, retrieve `peak_concurrent_players` via `GetNumberOfCurrentPlayers`.
+7. Apply the narrative coding ruleset (Section 7.2) to each pilot title to test codeability.
+
+**Pilot exit criterion:** Data successfully retrieved from IGDB for ≥10 titles.
+
+**Purpose:** Validate field availability, test Steam ID matching success rate, identify missing-data patterns, and refine the narrative-coding ruleset before full collection.
+
+---
+
+## 6. Outcome Measure: Audience Engagement
+
+### 6.1 Primary Outcome: Peak Concurrent Players (Steam Web API)
+
+| Attribute | Detail |
+|---|---|
+| **Variable name** | `peak_concurrent_players` |
+| **Source** | Steam Web API — `ISteamUserStats/GetNumberOfCurrentPlayers/v0002/` |
+| **Definition** | The highest observed number of players simultaneously connected to the game on Steam at any single recorded moment. |
+| **What it measures** | Scale of active concurrent engagement — a proxy for audience size and sustained interest within the Steam player base. |
+| **What it does NOT measure** | Total sales, total unique players, review quality, long-tail engagement beyond the peak window, revenue, player satisfaction, or engagement on non-Steam platforms. |
+| **Metric type** | Continuous numeric (integer count) |
+| **Known biases** | Inflated for free-to-play games, games bundled with Steam hardware, or games experiencing a recent viral moment. Not comparable across different business models without normalisation by price/F2P status. |
+
+### 6.2 Secondary Outcome: IGDB Popularity Score
+
+| Attribute | Detail |
+|---|---|
+| **Variable name** | `igdb_popularity` |
+| **Source** | IGDB API — `popularity` field on the `games` endpoint |
+| **Definition** | IGDB's proprietary relative popularity score (integer ≥ 0; higher = more popular within IGDB's indexed database). The exact calculation algorithm is not publicly documented. |
+| **What it measures** | Relative attention within IGDB's indexed games, based on page-view signals internal to IGDB. |
+| **What it does NOT measure** | Sales, revenue, actual player count, or long-term engagement. The exact formula is opaque and may change over time. |
+| **Metric type** | Continuous numeric (integer) |
+| **Known biases** | Community-annotated coverage means less-popular niche games may be underestimated. IGDB popularity is not comparable across different game types or platforms. |
+
+> **Steam review counts are excluded.** They are not accessible via any official API and scraping Steam store pages is prohibited by `robots.txt` and the Steam Subscriber Agreement.
+
+---
+
+## 7. Predictors Relevant to Both Concepts
+
+### 7.1 Genre Variable
+
+| Variable | Definition | Values |
+|---|---|---|
+| `primary_genre` | The first-listed genre classification from IGDB | Action, Adventure, Role-Playing (RPG), Simulation, Strategy, Puzzle, etc. |
+| `all_genres` | Full comma-separated list of all IGDB genre names for the game | Comma-separated string |
+
+IGDB allows multiple genre tags. The first-listed genre is used as `primary_genre` to avoid multi-label fragmentation in categorical analysis. Games with no genre in IGDB are coded `"unknown"`.
+
+**Concept alignment:**
+- **Concept A** (cyberpunk mercenary linear-action): Expected genres — *Action*, *Action RPG*, *Adventure*, *Shooter*, or *Hack and Slash*.
+- **Concept B** (post-apocalypse scavenger treasure-hunt): Expected genres — *Adventure*, *RPG*, *Action*, *Puzzle*, or *Open World*.
+
+### 7.2 Narrative/Gameplay Feature: Protagonist Motivation
+
+| Variable | Definition | Values |
+|---|---|---|
+| `protagonist_motivation` | Dominant motivation of the player-character, derived from IGDB text fields via keyword ruleset | `"wealth_fame"` (Concept A type), `"identity_mystery"` (Concept B type), `"other"`, `"undetermined"` |
+
+**Coding ruleset (to be validated in pilot):**
+
+*"wealth_fame" (Concept A) — coded when at least 2 of the following conditions are met:*
+- IGDB `themes.name` contains *Cyberpunk* or *Dystopian*
+- IGDB `keywords.name` contains *mercenary*, *corporate espionage*, *heist*, *corporate*, *theft*, or *upgrade/transformation*
+- IGDB `summary` contains terms suggesting wealth, fame, corporate rivalry, or involuntary physical transformation
+
+*"identity_mystery" (Concept B) — coded when at least 2 of the following conditions are met:*
+- IGDB `themes.name` contains *Post-Apocalyptic* or *Survival*
+- IGDB `keywords.name` contains *scavenger*, *relic*, *bloodline*, *memory*, *treasure hunt*, *mystery*, or *history*
+- IGDB `summary` contains terms suggesting ancestry, identity discovery, or relic collection
+
+*"other"* — meets neither ruleset  
+*"undetermined"* — insufficient text fields to apply ruleset
+
+Inter-rater reliability should be established during the pilot phase if multiple raters are involved.
+
+### 7.3 Narrative/Gameplay Feature: Game Structure
+
+| Variable | Definition | Values |
+|---|---|---|
+| `game_structure` | Degree of narrative linearity, derived from IGDB `game_modes` and `summary` | `"linear"` (Concept A type), `"semi_linear"` (Concept B type), `"unknown"` |
+
+**Coding rule:**
+- If IGDB `game_modes` includes *Single-player* and `summary` or `keywords` reference a heist, chase, escort, or time-limited objective → `"linear"`
+- If IGDB `game_modes` includes *Single-player* and `summary` or `keywords` reference exploration, discovery, optional objectives, or backtracking → `"semi_linear"`
+- If insufficient data → `"unknown"`
+
+### 7.4 Narrative/Gameplay Feature: World Setting
+
+| Variable | Definition | Values |
+|---|---|---|
+| `world_setting` | Dominant thematic setting of the game world | `"cyberpunk_urban"` (Concept A type), `"post_apocalypse"` (Concept B type), `"dystopian"`, `"other"` |
+
+**Coding rule:**
+- IGDB theme ID 39 (*Cyberpunk*) present → `"cyberpunk_urban"`
+- IGDB theme ID 40 (*Post-Apocalyptic*) present → `"post_apocalypse"`
+- Both present or ambiguous → `"dystopian"`
+- Neither present → `"other"`
+
+### 7.5 Narrative/Gameplay Feature: Player Perspective
+
+| Variable | Definition | Values |
+|---|---|---|
+| `player_perspective` | Dominant player camera perspective | First-person, Third-person, Isometric, Bird-view, Side-view, Text-based, Unknown |
+
+Sourced directly from IGDB `player_perspectives.name`. Coded `"Unknown"` if field is empty.
+
+---
+
+## 8. Draft Codebook Table
+
+| Variable | Definition | Value Type | Source | Missing-Data Rule |
+|---|---|---|---|---|
+| `game_id` | Unique IGDB identifier | Integer | IGDB `games` endpoint, field `id` | Required — exclude record if null |
+| `game_title` | Full official title of the game | String | IGDB `games` endpoint, field `name` | Exclude if `name` is null/empty |
+| `release_date` | First global release date (YYYY-MM-DD) | Date | IGDB `release_dates` subfield, field `date` | Exclude if `release_dates.date` is null for PC platform |
+| `steam_app_id` | Steam application ID if available | Integer or null | Matched via Steam `GetAppList/v0002/` using `game_title` | Code as `null` if no match found |
+| `platform_pc` | PC platform confirmed in IGDB | Boolean | IGDB `release_dates.platform` = 6 | Required — if false, game excluded from frame |
+| `primary_genre` | First-listed IGDB genre name | Categorical string | IGDB `genres.name`[0] | Code as `"unknown"` if `genres` list is empty |
+| `all_genres` | Full comma-separated list of IGDB genre names | String | IGDB `genres.name` | Code as `""` if no genres |
+| `themes` | All IGDB theme names | String (comma-separated) | IGDB `themes.name` | Code as `""` if no themes |
+| `game_modes` | Single-player / Multiplayer / Co-op | Categorical string | IGDB `game_modes.name` | Code as `"unknown"` |
+| `player_perspective` | Dominant player perspective | Categorical string | IGDB `player_perspectives.name` | Code as `"unknown"` |
+| `keywords` | IGDB keyword tags (top relevant entries) | String (comma-separated) | IGDB `keywords.name` | Code as `""` |
+| `summary` | IGDB summary / description text | String (text) | IGDB `games` endpoint, field `summary` | Code as `""` if null |
+| `protagonist_motivation` | Derived narrative type per ruleset | Categorical: `"wealth_fame"` / `"identity_mystery"` / `"other"` / `"undetermined"` | Coded post-collection from `keywords`, `themes`, `summary` | Code as `"undetermined"` if ruleset returns no match |
+| `game_structure` | Derived linearity type | Categorical: `"linear"` / `"semi_linear"` / `"unknown"` | Coded from `game_modes`, `summary`, `keywords` | Code as `"unknown"` if insufficient data |
+| `world_setting` | Derived thematic setting | Categorical: `"cyberpunk_urban"` / `"post_apocalypse"` / `"dystopian"` / `"other"` | Coded from IGDB theme IDs | Code as `"other"` if no relevant themes present |
+| `igdb_popularity` | IGDB proprietary popularity score | Integer ≥ 0 | IGDB `games` endpoint, field `popularity` | Code as `null` if field absent |
+| `peak_concurrent_players` | Steam peak concurrent player count | Integer ≥ 0 | Steam `ISteamUserStats/GetNumberOfCurrentPlayers/v0002/` | Code as `null` if Steam ID not matched or API returns error |
+| `data_collection_date` | Date this record was retrieved | Date | Recorded at time of API query | Required for all records |
+
+---
+
+## 9. Risks, Unmeasured Factors, and Access Limitations
+
+### 9.1 Data Quality Risks
+
+| Risk | Description | Mitigation |
+|---|---|---|
+| Community annotation inconsistency | IGDB genre, theme, and keyword tags are user-contributed; may be missing, inconsistent, or inaccurate for niche indie titles | Pilot phase identifies missing-data patterns; games with insufficient tags excluded from narrative-coding analysis |
+| Missing engagement data | Games unavailable on Steam (e.g., itch.io-exclusive, Epic Games Store) have no `peak_concurrent_players` value | Record as `null`; report coverage gap in analysis limitations |
+| IGDB coverage gaps | Some indie games — especially non-English or region-specific titles — may not be indexed in IGDB | Document frame incompleteness as a limitation; do not claim sample is representative of all indie games |
+| Zero-player records | `peak_concurrent_players = 0` may indicate genuinely no players or a recent release with no recorded peak yet | Cross-check `release_date`; treat zero values as `null` for releases within 30 days of data collection |
+
+### 9.2 Unmeasured Factors
+
+The following factors influence audience engagement but are **not captured** by this study's sources and methods:
+
+| Factor | Why Unmeasured | Potential Impact |
+|---|---|---|
+| Marketing budget | No public comprehensive database | Games with large marketing spend likely confounded with higher engagement |
+| Publisher prestige / backing | Not in IGDB or Steam API | Named publishers may provide audience-building advantages |
+| Streamer / YouTuber coverage | No comprehensive public database | A single viral streamer can dramatically inflate engagement for any game |
+| Review quality (sentiment) | Steam review text/counts not accessible via API | Cannot distinguish highly praised from poorly received games |
+| Game pricing / F2P status | Not currently included as a variable | Free-to-play games mechanically inflate player-count metrics; price can signal quality |
+| Platform exclusivity and visibility | Steam algorithm visibility not in API data | Games featured by Steam curators have structural engagement advantages |
+| Post-release update pipeline | Static API data cannot capture content updates | Games receiving major updates post-launch may show engagement spikes unrelated to core concept |
+| Developer reputation and prior works | Not in IGDB fields used | Established indie developers may carry built-in audience trust |
+
+### 9.3 Access Limitations
+
+| Limitation | Detail |
+|---|---|
+| **Steam review counts not accessible** | Steam review counts are publicly visible on store pages but unavailable via any official Steam API. Scraping Steam store pages is prohibited by `robots.txt` and the Steam Subscriber Agreement. This study does not collect review counts. |
+| **SteamDB is not a data source** | SteamDB explicitly states it has no public API. Automated access is prohibited by SteamDB's terms. All Steam data must come from the official Steam Web API. |
+| **IGDB free tier — non-commercial only** | The free tier is used under the Twitch Developer Service Agreement. If research use becomes commercial, a paid IGDB license is required. |
+| **Steam Web API unauthenticated** | Basic read-only endpoints used here require no auth but may be rate-limited under heavy request volume. A request rate of ≤10 requests/second is recommended. |
+| **Twitch account required for IGDB** | Access requires a free Twitch developer account with 2FA enabled and a registered application in the Twitch Developer Portal. |
+
+---
+
+## 10. Associational Statement
+
+**This study measures associations, not causal effects.**
+
+The analysis will describe patterns of co-occurrence between narrative/gameplay features (e.g., cyberpunk urban setting, linear heist structure, wealth-fame protagonist motivation) and audience engagement metrics (e.g., peak concurrent players, IGDB popularity score).
+
+Any observed differences between Concept A-type games and Concept B-type games may be **confounded** by unmeasured variables including but not limited to: marketing spend, publisher backing, release timing, streamer coverage, game pricing, and platform visibility algorithms.
+
+**A positive association between a given feature and higher engagement does not imply that adding that feature to a game will causally increase its engagement.** Causal claims require experimental manipulation, natural experiments with identified instruments, or rigorous quasi-experimental designs — none of which are feasible with this observational cross-sectional sampling frame.
+
+Any published output resulting from this study must include this associational caveat explicitly.
+
+---
+
+## 11. Decisions Requiring Researcher Approval
+
+The following decisions must be confirmed before data collection begins:
+
+1. **Cutoff date:** The working default is **2026-09-01** (population window 2024-09-02 to 2026-09-01). Do you confirm this cutoff, or would you prefer a different date? (Note: changing the cutoff changes the entire population and sampling frame.)
+
+2. **Sample size target:** Target range is **100–200 titles**. Do you confirm this, or would you prefer a smaller pilot-only study (10–20 titles) or a larger target?
+
+3. **Outcome measure priority:** Primary = `peak_concurrent_players` (Steam); Secondary = `igdb_popularity` (IGDB). Is this acceptable, or do you prefer to use only one measure?
+
+4. **Keyword lists for narrative coding:** The rulesets in Section 7.2 use specific keyword lists to classify `protagonist_motivation`. Do you want to review and approve the keyword lists before data collection, or trust the pilot-validated ruleset?
+
+5. **`summary` field collection:** Storing game summary text from IGDB is necessary for narrative coding. Confirm this is acceptable.
+
+6. **Population scope:** Non-English games and non-Steam PC games are excluded. Confirm this scope is appropriate for your research purpose.
+
+7. **Software stack:** Python with `requests` library and the `igdb-api-v4` Python wrapper is recommended for IGDB access. Confirm or specify an alternative.
+
+8. **Git commit:** The updated `phase1-working-plan.md` is ready to commit. Should I also commit the new `existing-games-comparison-plan.md` at the same time?
+
+---
+
+*Document version: 1.1 — 2026-10-09*  
+*Source: `COMM7660-KwokTszFung-16BitNeoHK/docs/phase1-working-plan.md` (confirmed populated as of 2026-10-09)*
