@@ -1,37 +1,97 @@
 # Phase 1 Working Plan
 
+**Status: FROZEN 2026-10-10.** The analysis plan is locked from this date. Any post-freeze change is recorded as exploratory in `docs/decision-log.md`.
+
+**Decision-maker:** Kwok Tsz Fung (student PM). I approve every dataset, model change, and output before it is final.
+
+> **Note:** The full working-plan text is maintained in the Word document and will be pasted in before submission. Sections marked `[FILL IN from WORD]` are placeholders.
+
+---
+
+## Research question
+
+[FILL IN from WORD]
+
+---
+
+## Conceptual rationale and literature
+
+[FILL IN from WORD]
+
+---
+
+## Investigation design (summary)
+
+Full specification: `docs/existing-games-comparison-plan.md`.
+
+| Element | Value |
+|---|---|
+| Population | PC games on Steam |
+| Sampling frame | IGDB API (discovery) → Steam public endpoints (outcomes) |
+| Period | released 2024-10-09 → 2026-10-09 (24 months) |
+| Unit of analysis | one game |
+| Outcome | `review_participation` (Steam total review count) |
+| Predictors | concept category, `world_setting`, `game_structure`, `main_gameplay`, `primary_genre`, release age |
+| Sample | pilot n = 20 (complete); analysis target n = 100 |
+| Provisional model | `log(1 + review_participation) = β₀ + β₁·concept + β₂·release_age + ε` |
+| Source permissions | IGDB (free non-commercial, Twitch OAuth) + public Steam JSON endpoints — see `docs/source-access-manifest.md` |
+
+---
+
 ## Concept A
 
 ### Game concept
-In a cyberpunk themed future Hong Kong, a mercenary called Alex is fighting his way to become a wealthy and famous individual. In one night, he stole a top secret hardware from a top-tier corporation called "ASA TECH", attracting multiple parties to chase him down. Alex's objective is to deliver this software to "BioUnited", "ASA TECH"'s main rivalry. During the escape, something went wrong and Alex has to use this hardware to "upgrade" himself, but ultimately become a monster.
+
+[FILL IN from WORD]
 
 ### Target user
-Players aged 12 and above
+
+[FILL IN from WORD]
 
 ### User need
-Players who enjoy a linear narrative and desire an unique perspective to explore a futuristic Hong Kong, through classic 16-bit action gameplay. So that players can experience a nostalgia agency and replay the game to discover more fun.
+
+[FILL IN from WORD]
 
 ### Core gameplay loop
-Start from Alex stole the hardware and escaped the building. Alex will need to run through streets and alleys while dodging bullets. In one turn, he runs into a group of ASA TECH guard, he needs to fight them. After knocking down all guards, Alex gets on a sailing boat and finally escpaed. Losing all health bar will need to failure of the mission.
+
+[FILL IN from WORD]
 
 ### Why this concept is different
-Most existing games that set in Hong Kong are not adapting Cyberpunk theme, and not in 16-bit style of gameplay. Concept A combines a surreal and nostalgic atmosphere that could bring out the reimagined Hong Kong that western world always fantasise.
+
+[FILL IN from WORD]
 
 ---
 
 ## Concept B
 
 ### Game concept
-In a post-apocalypse themed future Hong Kong, a scavenger named Alex is savaging metal parts in exchange for ration and trade goods. One day, he found a old relic from 1980s, this relic seems to be related to him and his long lost bloodline memory. Ultimately unfolding all secret of his bloodline.
+
+[FILL IN from WORD]
 
 ### Target user
-All ages
+
+[FILL IN from WORD]
 
 ### User need
-Players who enjoy a semi-linear gameplay with low-pressure way to explore a post-apocalypse Hong Kong, through classic 16-bit puzzle-solving and parkour mechanics. So that players can explore a reimagined Hong Kong city-hunt world, and eventually replaying the game to discover more secrets and easter eggs.
+
+[FILL IN from WORD]
 
 ### Core gameplay loop
-Start from Alex walking around a ruin, turning lefts and rights until a dead-end. There is a rusty metal locket lying on the floor, Alex picked it up and opened it. A old photo is shown but the person figure is faded. There are names on the back of the photo, one name in particular is Alex's nickname.
+
+[FILL IN from WORD]
 
 ### Why this concept is different
-Although there are some parts of existing game features a similar perspective of Concept B, there are no full game that set in a post-apocalypse themed future Hong Kong and using treasure hunt style gameplay at the same time. Games like Tomb Raider and Uncharted have gained a consistence good reputation because of its treasure hunt style gameplay, if importing this style into a post-apocalypse world and allowing players to discover secrets and easter eggs, it could have the potential to become successful.
+
+[FILL IN from WORD]
+
+---
+
+## Prototype boundary and success criteria
+
+[FILL IN from WORD]
+
+---
+
+## References
+
+[FILL IN from WORD] — draft citations held in `docs/reference.md`.
