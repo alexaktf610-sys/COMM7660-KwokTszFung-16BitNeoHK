@@ -94,4 +94,10 @@ Full specification: `docs/existing-games-comparison-plan.md`.
 
 ## References
 
-[FILL IN from WORD] — draft citations held in `docs/reference.md`.
+Ma, J. (2025). Unveiling success drivers in gaming: A machine learning study across Steam, Twitch, and Metacritic. *International Journal of Computer Games Technology, 2025*, 5776632. https://doi.org/10.1155/ijcg/5776632
+
+Pérez-Latorre, Ó. (2019). Post-apocalyptic games, heroism and the Great Recession. *Game Studies, 19*(3). https://gamestudies.org/1903/articles/perezlatorre
+
+Viegas, A. F. (2025). From player to posthuman: Subjectivity and meaning-making in Cyberpunk 2077. *Games and Culture*. https://doi.org/10.1177/15554120251408707
+
+*(Also collected in `docs/reference.md`.)*
