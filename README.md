@@ -22,5 +22,5 @@
 - `logs/` — agent-use and personal-review notes
 
 - 7/10/2026-Invitation sent to fffchaobu; pending acceptance
-8/10/2026-Update working plan
-9/10/2026-Continue
+- 8/10/2026-Project structure + AGENTS.md; working plan drafted (Concept A & B)
+- 9/10/2026-Pilot v2 (20 titles), codebook, source manifest; 6 PM decisions frozen; clean dataset; supplementary sample (16 titles, 1990-2026)
