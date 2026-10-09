@@ -1,7 +1,7 @@
-# Data Codebook — Pilot: Concept A vs. Concept B Game Comparison
-**Version:** 1.0 — 2026-10-09
-**Population:** PC indie games on Steam, released 2024-10-09 to 2026-10-09
-**Sample:** 10–20 titles (pilot)
+# Data Codebook — Concept A vs. Concept B Game Comparison
+**Version:** 1.1 — 2026-10-09
+**Population:** PC indie games on Steam, released 2024-10-09 to 2026-10-09 (frozen by PM, decision-log Entry 001)
+**Sample:** 100 titles for final analysis (frozen by PM, decision-log Entry 002); 10–20 pilot records previously collected (see `docs/pilot-review.md`)
 
 ---
 
@@ -104,6 +104,8 @@ If both sets match → `"both"`. If neither → `"neither"` (excluded from pilot
 - IGDB theme ID 40 (Post-Apocalyptic) → `"post_apocalypse"`
 - Both present → `"dystopian"`
 - Neither → `"other"`
+
+> **Sensitivity-check only — NOT the primary classifier (decision-log Entry 005).** The brief's conceptual model targets cyberpunk/post-apo *world setting*; on the current pilot data this rule returns `"other"` for 19/20 games (only one game has theme 39), so the rule cannot discriminate Concept A from Concept B in this sample. The primary comparison uses `concept_category` (tag-rule below) and `world_setting` is retained as a sensitivity check at the n=100 stage. If the full sample still yields >50% `"other"`, drop the rule and report only the tag-based comparison.
 
 ### `game_structure`
 - `game_modes` includes *Single-player* + `keywords`/`summary` contains heist/chase/escape terms → `"linear"`

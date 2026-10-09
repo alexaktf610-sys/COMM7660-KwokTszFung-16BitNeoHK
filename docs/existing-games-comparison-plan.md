@@ -3,8 +3,8 @@
 
 **Source concepts:** `COMM7660-KwokTszFung-16BitNeoHK/docs/phase1-working-plan.md`  
 **Date:** 2026-10-09  
-**Cutoff date for population:** To be confirmed by researcher (see Section 11, Decision 1)  
-**Default working cutoff:** 2026-09-01 (population window: 2024-09-02 to 2026-09-01 — 24 months prior)
+**Cutoff date for population:** **2026-10-09** (24-month window: 2024-10-09 to 2026-10-09) — frozen by PM, see `docs/decision-log.md` Entry 001  
+**Default working cutoff:** *No longer applicable — frozen 2026-10-09 above.*
 
 ---
 
@@ -22,8 +22,8 @@ This question is **associational**. It does not establish that any feature *caus
 
 **Inclusion criteria:**
 - Platform includes PC (IGDB platform ID 6, or Steam release confirmed)
-- Tagged as "Indie" in IGDB (genre ID 9), or identified via Steam indie-curated tags
-- Initial release date between **2024-09-02 and 2026-09-01** (24 months before the default cutoff date)
+- Tagged as "Indie" in IGDB (genre ID 32), **OR** primarily indie-spirited as identified by Steam indie-curated tags — *Indie is a soft criterion, not a hard filter* (see `decision-log.md` Entry 006)
+- Initial release date between **2024-10-09 and 2026-10-09** (24 months before the frozen cutoff 2026-10-09)
 - Game type: video game (not DLC, demo, or soundtrack-only entry)
 
 **Exclusion criteria:**
@@ -50,10 +50,10 @@ API documentation: https://partner.steamgames.com/doc/webapi
 
 ### 3.2 Proposed Sample
 
-- **Target:** 100–200 titles
-- **Selection method:** Systematic random sampling after sorting the IGDB result set by `release_dates.date` ascending. Every *k*th record is selected where *k* = frame_size ÷ desired_sample_size. A random start within the first *k* records is chosen via a seeded RNG (e.g., `random.seed(42)` in Python).
-- **Minimum viable sample for pilot:** 10 titles  
-- **Target for final analysis:** 100 titles minimum; 200 if frame size and resources allow
+- **Target (frozen):** **100 titles** for the final analysis (see `decision-log.md` Entry 002)
+- **Selection method:** Systematic random sampling after sorting the IGDB result set by `release_dates.date` ascending. Every *k*th record is selected where *k* = frame_size ÷ 100. A random start within the first *k* records is chosen via a seeded RNG (`random.seed(42)` in Python).
+- **Pilot sample:** 10–20 titles (already completed — see `docs/pilot-review.md`)
+- **Final analysis sample:** 100 titles minimum (frozen by PM); 100 is the lower bound of the brief's 100-200 range and is justified on time-budget grounds (10 days to Phase 1 deadline). The full model has 5 parameters (see §11) so n=100 supports a 20:1 observation-to-parameter ratio, above the 10:1 minimum rule of thumb.
 
 ---
 
@@ -92,18 +92,17 @@ API documentation: https://partner.steamgames.com/doc/webapi
 
 ## 5. Pilot Sampling Rule
 
-**Pilot sample size:** 10–20 titles, drawn from the first month of the 24-month window (2024-09-02 to 2024-10-01 under the default cutoff).
+**Pilot sample size (completed):** 20 titles, drawn under the frozen 24-month window (2024-10-09 to 2026-10-09). The pilot as actually run returned 20 records; see `docs/pilot-review.md` and `data/raw/pilot_raw_v2_20261009_011815.json`.
 
-**Procedure:**
-1. Query IGDB for all PC indie games with `release_dates.date` between 2024-09-02 and 2024-10-01.
-2. If fewer than 10 titles are returned, expand the window month by month until ≥10 titles are obtained.
-3. If more than 20 titles are returned in the first month, randomly select 20 via simple random sample without replacement.
-4. Retrieve all IGDB fields listed in the codebook (Section 8) for each pilot title.
-5. Attempt to match each title to a Steam App ID by parsing the IGDB `websites.url` field for any `store.steampowered.com/app/<id>/` URL.
-6. If matched, retrieve `total_reviews` (→ `review_participation`) via `GET https://store.steampowered.com/appreviews/<appid>?json=1`, and `player_count` via `ISteamUserStats/GetNumberOfCurrentPlayers/v1`.
-7. Apply the narrative coding ruleset (Section 7.2) to each pilot title to test codeability.
+**Procedure (as executed for the pilot):**
+1. Query IGDB for PC games with `release_dates.date` between 2024-10-09 and 2026-10-09.
+2. Expand/tag-filter as needed until ≥10 titles are obtained (pilot returned 20).
+3. Retrieve all IGDB fields listed in the codebook (Section 8) for each pilot title.
+4. Attempt to match each title to a Steam App ID by parsing the IGDB `websites.url` field for any `store.steampowered.com/app/<id>/` URL.
+5. If matched, retrieve `total_reviews` (→ `review_participation`) via `GET https://store.steampowered.com/appreviews/<appid>?json=1`, and `player_count` via `ISteamUserStats/GetNumberOfCurrentPlayers/v1`.
+6. Apply the narrative coding ruleset (Section 7.2) to each pilot title to test codeability.
 
-**Pilot exit criterion:** Data successfully retrieved from IGDB for ≥10 titles.
+**Pilot exit criterion (met):** Data successfully retrieved from IGDB for ≥10 titles (20 retrieved, 100% Steam ID match).
 
 **Purpose:** Validate field availability, test Steam ID matching success rate, identify missing-data patterns, and refine the narrative-coding ruleset before full collection.
 
@@ -293,25 +292,18 @@ Any published output resulting from this study must include this associational c
 
 ## 11. Decisions Requiring Researcher Approval
 
-The following decisions must be confirmed before data collection begins:
+> All six pending decisions have been frozen by the PM (student). See `docs/decision-log.md` for the full decision records. This section now records the frozen values, not open questions.
 
-1. **Cutoff date:** The working default is **2026-09-01** (population window 2024-09-02 to 2026-09-01). Do you confirm this cutoff, or would you prefer a different date? (Note: changing the cutoff changes the entire population and sampling frame.)
-
-2. **Sample size target:** Target range is **100–200 titles**. Do you confirm this, or would you prefer a smaller pilot-only study (10–20 titles) or a larger target?
-
-3. **Outcome measure priority:** Primary = `review_participation` (Steam `total_reviews` via the `appreviews` JSON endpoint); Secondary = `player_count` (Steam `ISteamUserStats/GetNumberOfCurrentPlayers/v1`). Is this acceptable, or do you prefer to use only one measure? (Supersedes the earlier draft in this document that named `peak_concurrent_players` and `igdb_popularity`, neither of which is actually collected; `peak_concurrent_players` requires the legacy `GetAppList` route which returns 404, and `igdb_popularity` was removed from the codebook as a non-valid IGDB v4 field during pilot v2.)
-
-4. **Keyword lists for narrative coding:** The rulesets in Section 7.2 use specific keyword lists to classify `protagonist_motivation`. Do you want to review and approve the keyword lists before data collection, or trust the pilot-validated ruleset?
-
-5. **`summary` field collection:** Storing game summary text from IGDB is necessary for narrative coding. Confirm this is acceptable.
-
-6. **Population scope:** Non-English games and non-Steam PC games are excluded. Confirm this scope is appropriate for your research purpose.
-
-7. **Software stack:** Python with `requests` library and the `igdb-api-v4` Python wrapper is recommended for IGDB access. Confirm or specify an alternative.
-
-8. **Git commit:** The updated `phase1-working-plan.md` is ready to commit. Should I also commit the new `existing-games-comparison-plan.md` at the same time?
+1. **Cutoff date (frozen 2026-10-09):** The 24-month population window is **2024-10-09 to 2026-10-09**. The cutoff matches the IGDB-derived `release_dates.date` of the most recent pilot record and aligns with the codebook and collection script (which already use this window). The previously-listed default of 2026-09-01 is superseded.
+2. **Sample size (frozen 100):** Final analysis sample is **100 titles**. This is the lower bound of the brief's 100-200 range and is justified on time-budget grounds. The pilot (n=20) and the final analysis (n=100) serve different purposes per the brief: the pilot is a feasibility check, the final sample is the inferential base.
+3. **Outcome measure priority (frozen):** Primary = `review_participation` (Steam `total_reviews` via the `appreviews` JSON endpoint); Secondary = `player_count` (Steam `ISteamUserStats/GetNumberOfCurrentPlayers/v1`). Supersedes the earlier draft in this document that named `peak_concurrent_players` and `igdb_popularity`, neither of which is actually collected; `peak_concurrent_players` requires the legacy `GetAppList` route which returns 404, and `igdb_popularity` was removed from the codebook as a non-valid IGDB v4 field during pilot v2.
+4. **Keyword lists for narrative coding:** Use the pilot-validated ruleset already in the codebook (sections §3, §7.2, §7.3). No re-validation needed; the pilot confirmed both rule sets fire.
+5. **`summary` field collection:** Accepted. IGDB `summary` text is stored in raw records and used by the ruleset.
+6. **Population scope (frozen, soft Indie criterion):** Non-English games and non-Steam PC games remain excluded. **Indie is a soft criterion** — a game is eligible if it is either tagged Indie in IGDB (genre ID 32) or primarily indie-spirited as identified by Steam indie-curated tags. This avoids dropping genuinely indie-spirited titles that lack the IGDB Indie tag.
+7. **Software stack:** Python with `requests` library for IGDB and Steam HTTP calls. The pilot script (`analysis/scripts/collect_pilot_data.py`) is the template for the full collection run.
+8. **Git commit:** Working tree currently holds an in-progress batch (six PM decisions + AGENTS.md path fix + decision-log + agent-execution-log population). All changes in one commit, reviewed by PM before push.
 
 ---
 
-*Document version: 1.2 — 2026-10-09 (outcome-contradiction reconciliation: outcome measure, source-endpoint references, and downstream variable table updated to match the codebook and pilot v2 raw data)*  
+*Document version: 1.3 — 2026-10-09 (six PM decisions frozen; see decision-log.md Entries 001-006)*  
 *Source: `COMM7660-KwokTszFung-16BitNeoHK/docs/phase1-working-plan.md` (confirmed populated as of 2026-10-09)*

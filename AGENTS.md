@@ -3,7 +3,7 @@
 ## Project
 - **Student PM:** Kwok Tsz Fung (HKBU COMM)
 - **Repository:** COMM7660-KwokTszFung-16BitNeoHK
-- **Workspace root:** `/Users/alexkwok/.openclaw/workspace/COMM7660-KwokTszFung-16BitNeoHK`
+- **Workspace root:** `/Users/alexkwok/projects/COMM7660-KwokTszFung-16BitNeoHK`
 
 ---
 
@@ -52,7 +52,7 @@ Never commit passwords, tokens, API keys, cookies, personal data, or unlicensed 
 ### 4. Stay Within This Folder
 All file operations must occur inside:
 ```
-/Users/alexkwok/.openclaw/workspace/COMM7660-KwokTszFung-16BitNeoHK/
+/Users/alexkwok/projects/COMM7660-KwokTszFung-16BitNeoHK/
 ```
 Never touch files outside this directory without explicit user approval.
 

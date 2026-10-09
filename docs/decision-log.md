@@ -6,19 +6,64 @@ Track all significant project decisions — what was decided, why, and who appro
 ---
 
 ## Entry 001
-- **Date:** [Date]
-- **Decision:** [What was decided]
-- **Rationale:** [Why this approach was chosen]
-- **Alternatives considered:** [Other options and why they were rejected]
+- **Date:** 2026-10-09
+- **Decision:** Freeze the population cutoff date at **2026-10-09** (24-month window: 2024-10-09 to 2026-10-09).
+- **Rationale:** The brief (p.3) defines "recent" as release within 24 months before a *declared* data cutoff. 2026-10-09 is the collection date of the most recent pilot record and matches the window already used by the codebook and the collection script (`CUTOFF_START = "2024-10-09"`, `CUTOFF_END = "2026-10-09"`), so no data or code needs to change.
+- **Alternatives considered:** The comparison plan's earlier default of 2026-09-01 (window 2024-09-02 to 2026-09-01). Rejected because it would require editing the codebook and the collection script, would exclude records released 2026-09-02 to 2026-10-08 that the script actually collected, and offers no analytical benefit.
 - **Approved by:** PM (student)
 
 ---
 
 ## Entry 002
-- **Date:** [Date]
-- **Decision:** [What was decided]
-- **Rationale:** [Why this approach was chosen]
-- **Alternatives considered:** [Other options and why they were rejected]
+- **Date:** 2026-10-09
+- **Decision:** Final analysis sample size is **100 titles**. The pilot (n=20) is a feasibility check, not the analysis sample.
+- **Rationale:** The brief (p.9) says "Plan for 100–200 distinct titles, but justify the actual sample using coverage, group sizes, precision, and model complexity." 100 is the lower bound of that range. With ~5 model parameters, n=100 gives a ~20:1 observation-to-parameter ratio (above the 10:1 rule of thumb) and enough Concept A/B group membership to support a two-group comparison. Chosen over 200 on time-budget grounds (10 days to the Phase 1 deadline).
+- **Alternatives considered:** (a) 200 titles — better precision, but likely not achievable in the remaining time and not required. (b) 30–50 titles with a reduced model — defensible but weaker; the brief's model caution would need a longer justification. (c) pilot-only (20) — rejected; the brief explicitly separates the pilot from the analysis sample, and n=20 with n≈1 per group cannot support inference.
+- **Approved by:** PM (student)
+
+---
+
+## Entry 003
+- **Date:** 2026-10-09
+- **Decision:** Primary outcome = `review_participation` (Steam `total_reviews` via the public `appreviews` JSON endpoint). Secondary outcome = `player_count` (Steam `ISteamUserStats/GetNumberOfCurrentPlayers/v1`).
+- **Rationale:** The brief (p.8) names Steam's user-review endpoint as a documented game-data route. The pilot confirmed 17/20 titles returned review data and 100% matched a Steam App ID. Review participation is a stable, retrievable proxy for audience reach; `player_count` is a single-snapshot supplementary signal only.
+- **Alternatives considered:** The earlier draft outcomes `peak_concurrent_players` (requires the legacy `GetAppList` route which returns HTTP 404) and `igdb_popularity` (removed during pilot v2 as a non-valid IGDB v4 field). Both rejected — neither is actually collectable.
+- **Approved by:** PM (student)
+
+---
+
+## Entry 004
+- **Date:** 2026-10-09
+- **Decision:** Treat `total_reviews = 0` as `null` (missing) for analysis, not as a genuine zero.
+- **Rationale:** A zero review count conflates three cases: a genuinely un-reviewed game, a recent release with no reviews yet, and a console/port title added to Steam with no activity. Treating it as a true zero would bias the outcome distribution downward. Games released within 30 days of the collection date are also flagged as potentially incomplete.
+- **Alternatives considered:** (a) Treat 0 as a genuine zero — rejected (conflates the three cases above). (b) Exclude zero-review games entirely from the record set — rejected; their metadata is still useful and the missing-data rule documents why the outcome is null.
+- **Approved by:** PM (student)
+
+---
+
+## Entry 005
+- **Date:** 2026-10-09
+- **Decision:** Use `concept_category` (tag-rule) as the **primary** Concept A/B classifier; retain `world_setting` (IGDB theme IDs 39/40) as a **sensitivity check** only.
+- **Rationale:** On the pilot data the `world_setting` theme rule returns `"other"` for 19/20 games (only one game carries theme ID 39; none carry theme ID 40), so it cannot form two comparable groups. The tag-rule classifies 3 concept_a, 4 concept_b, 11 both, 2 neither — a workable, if small, split that will scale with the n=100 collection. The brief's conceptual model targets *world setting*, so `world_setting` is kept for the sensitivity analysis rather than discarded.
+- **Alternatives considered:** (a) Use `world_setting` as primary — rejected; produces a 1-vs-0 comparison on pilot data. (b) Two-pass coding of the `summary` text — considered but deferred; the tag-rule plus the planned 20% double-coding pass already gives an agreement statistic.
+- **Approved by:** PM (student)
+
+---
+
+## Entry 006
+- **Date:** 2026-10-09
+- **Decision:** Treat "Indie" as a **soft criterion**, not a hard filter. A title is eligible if it is tagged Indie in IGDB (genre ID 32) **or** is primarily indie-spirited as identified by Steam indie-curated tags.
+- **Rationale:** IGDB genre tags are community-contributed and incomplete. A hard genre-32 filter would silently drop genuinely indie-spirited titles that lack the tag, and the brief warns against sampling only a narrow, well-tagged slice. A soft criterion keeps the frame closer to "indie-spirited PC games" while still documenting the restriction.
+- **Alternatives considered:** A hard IGDB genre-32 filter — rejected as above. No Indie filter at all — rejected; the frame would be dominated by AAA titles and no longer test the concept's market.
+- **Approved by:** PM (student)
+
+---
+
+## Entry 007
+- **Date:** 2026-10-09
+- **Decision:** Happy Wheels (released 2010, shows a 2026-09-21 Steam date in IGDB) is **included in the sample with a `legacy_port` flag** rather than excluded.
+- **Rationale:** The game's Steam App ID matches and its Steam release date falls inside the 24-month window, so excluding it would discard a valid in-window record. The 2010 original release is a known IGDB date-attribution artefact (the population filter returns games where *any* release date falls in the window, not only first releases — a limitation already documented in `pilot-review.md`). Flagging it preserves the record while making the anomaly auditable.
+- **Alternatives considered:** (a) Exclude outright — rejected; loses a valid in-window observation and hides the limitation rather than documenting it. (b) Keep silently — rejected; the anomaly must be visible to a reviewer. (c) Add a general "verify any title within 90 days of a window boundary" rule — adopted as a companion practice, applied during full collection.
 - **Approved by:** PM (student)
 
 ---
