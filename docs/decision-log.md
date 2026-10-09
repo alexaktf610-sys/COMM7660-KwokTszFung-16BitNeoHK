@@ -68,4 +68,14 @@ Track all significant project decisions — what was decided, why, and who appro
 
 ---
 
+## Entry 008
+- **Date:** 2026-10-09
+- **Decision:** Create a **separate supplementary sample** of 16 titles spanning **1990–2026** across **indie, AA, and AAA** production tiers, with a new `production_tier` variable. The **main analysis sample remains on the frozen 2024-10-09 → 2026-10-09 window** (Entry 001) and the **pilot stays at 20 records** (within the brief's 10–20 cap). The supplementary sample is kept out of the main A-vs-B inferential comparison.
+- **Rationale:** The pilot under-represented Concept A (n=2 after the tag-rule recompute). A broader historical/tier spread gives contextual evidence on how cyberpunk/post-apocalyptic game concepts perform across eras and production scales, without contaminating the main comparison. The brief's "recent = 24 months" rule and its warning about AAA marketing confounding (see `docs/contextual-reference-games.md`) still govern the main analysis; the supplementary sample is explicitly contextual, not inferential.
+- **Alternatives considered:** (a) Replace the frozen window with 1990–2026 — rejected; a 36-year period would need heavy justification and breaks the "recent" rule. (b) Widen the single window to 2020–2026 — rejected; still mixes tiers into the main comparison. (c) Skip the supplementary sample — rejected; the user wants broader context.
+- **Variable added:** `production_tier` ∈ {`indie`, `aa`, `aaa`} — classified by a documented publisher-based heuristic, flagged for PM review.
+- **Approved by:** PM (student)
+
+---
+
 *Add new entries above. Do not delete old entries.*

@@ -305,5 +305,23 @@ Any published output resulting from this study must include this associational c
 
 ---
 
-*Document version: 1.3 — 2026-10-09 (six PM decisions frozen; see decision-log.md Entries 001-006)*  
+## 12. Supplementary Sample (Contextual Only) — Decision 008
+
+A **separate** supplementary sample of **16 titles** spanning **1990–2026** across **indie / AA / AAA** tiers is collected for *contextual* evidence only. It is **excluded from the main A-vs-B inferential comparison** in §1–§11.
+
+| Attribute | Detail |
+|---|---|
+| Purpose | Contextual/descriptive evidence on how cyberpunk and post-apocalyptic concepts perform across eras and production scales |
+| Window | 1990-01-01 → 2026-10-09 (wide, historical) |
+| Tiers | `production_tier` ∈ {indie, aa, aaa}, ~6/5/5 split |
+| Discovery | IGDB theme IDs 39/40 (the Concept A/B world settings); genre fallback |
+| Script | `analysis/scripts/collect_supplementary.py` |
+| Output | `data/raw/supplementary_raw_<timestamp>.json` (kept separate from the main pilot) |
+| Status | 🔴 **Blocked — waiting on IGDB credentials** (`IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET`) |
+
+**Why it cannot enter the main analysis:** the brief warns that production scale (marketing budget, publisher backing) confounds engagement; `docs/contextual-reference-games.md` already classes AAA/franchise titles as statistical outliers. Reporting the supplementary sample separately preserves that distinction and keeps the main sample's "recent = 24 months" rule intact (Decision 001).
+
+---
+
+*Document version: 1.4 — 2026-10-09 (Decision 008: supplementary sample added as a separate artefact)*  
 *Source: `COMM7660-KwokTszFung-16BitNeoHK/docs/phase1-working-plan.md` (confirmed populated as of 2026-10-09)*

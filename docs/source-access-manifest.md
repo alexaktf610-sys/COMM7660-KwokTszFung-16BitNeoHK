@@ -57,17 +57,31 @@
 
 ---
 
-## Source 4 — IGDB Websites Field (Steam App ID Extraction)
+## Source 4 — IGDB Games Field: Steam App ID Extraction (websites + external_games)
 
 | Attribute | Detail |
 |---|---|
-| **Source name** | IGDB `websites` subtable |
-| **Access method** | Included in IGDB API response for the `games` endpoint via field `websites.url` |
+| **Source name** | IGDB `websites` and `external_games` subtables |
+| **Access method** | Included in IGDB API response for the `games` endpoint |
 | **Access terms** | Same as IGDB API (Source 3) |
 | **Steam URL pattern** | `https://store.steampowered.com/app/<appid>/` |
-| **Fields used in this study** | `websites.url` — used to extract Steam App ID for cross-referencing with Steam API |
-| **Limitation** | Not all IGDB entries have a Steam URL. Some games list only their website or social media links. |
-| **Missing-data risk** | Games without a Steam URL in IGDB have `steam_appid = null` and cannot be linked to Steam outcome data. |
+| **fields used** | `websites.url`; `external_games.url` and `external_games.external_game_source` (source id 1 = Steam) |
+| **Limitation** | IGDB may store a DLC/edition app id rather than the base game (observed: Metro: Last Light → appid 222801 "Ranger Mode" DLC). Every candidate app id is therefore validated against the Steam appdetails endpoint (Source 5) and only `type == "game"` is accepted. |
+| **Missing-data risk** | Games without any Steam link in either field have `steam_appid = null` and no Steam outcome data (e.g. GOG-only titles). |
+
+---
+
+## Source 5 — Steam Appdetails (App-Type Validation)
+
+| Attribute | Detail |
+|---|---|
+| **Source name** | Steam Store — App Details Endpoint |
+| **URL pattern** | `https://store.steampowered.com/api/appdetails?appids=<appid>&filters=basic` |
+| **Access method** | HTTP GET, public, no authentication |
+| **Access terms** | Same public JSON endpoint family as the app-review endpoint (Source 1); not the store HTML page. |
+| **Fields used** | `data.type` — accepts only `"game"`; rejects `dlc`, `demo`, `advertising`, `mod`, `video`, etc. |
+| **Limitations** | Adds one request per candidate app id; results are cached within a run. |
+| **Access confirmed** | ✅ Yes — tested 2026-10-09 (returned type for appid 222801 = "advertising", confirming DLC rejection works) |
 
 ---
 
@@ -88,7 +102,8 @@
 | Data needed | Source | Access route | Auth required | Confirmed |
 |---|---|---|---|---|
 | Game list, metadata (genres, themes, keywords, summary) | IGDB API | POST `https://api.igdb.com/v4/games` | Twitch OAuth (free tier) | ⚠️ Credentials required |
-| Steam App ID | IGDB `websites.url` | Included in IGDB response | Twitch OAuth | ⚠️ Credentials required |
+| Steam App ID (base game) | IGDB `external_games` (source 1 = Steam) or `websites.url` | Included in IGDB response | Twitch OAuth | ⚠️ Credentials required |
+| App type check (reject DLC/demo/advertising) | Steam Store API | GET `https://store.steampowered.com/api/appdetails?appids=<appid>&filters=basic` | None | ✅ Confirmed |
 | Review counts (`review_participation`) | Steam Store API | GET `https://store.steampowered.com/appreviews/<appid>?json=1` | None | ✅ Confirmed |
 | Review score | Steam Store API | Same endpoint | None | ✅ Confirmed |
 | Current player count | Steam Web API | GET `ISteamUserStats/GetNumberOfCurrentPlayers/v1/` | None | ✅ Confirmed |

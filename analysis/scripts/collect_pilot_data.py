@@ -42,11 +42,12 @@ SEEN_WINDOW_DAYS = 30  # Flag games released within this many days of collection
 
 random.seed(SEED)
 
-# ── IGDB THEME IDs ────────────────────────────────────────────────────────────
-THEME_CYBERPUNK        = 39   # IGDB theme: Cyberpunk
-THEME_POST_APOC        = 40   # IGDB theme: Post-Apocalyptic
-THEME_DYSTOPIAN        = 41   # IGDB theme: Dystopian / Survival-ish
-THEME_SURVIVAL         = 42   # IGDB theme: Survival
+# ── IGDB KEYWORD IDs (verified via the /keywords endpoint 2026-10-09) ─────────
+# NOTE: cyberpunk / post-apocalyptic are KEYWORDS, not themes. IGDB has no such
+# theme; theme IDs 39/40 are Warfare/Party. The earlier theme-based mapping was
+# wrong and is removed.
+KW_CYBERPUNK   = 103  # keyword: cyberpunk
+KW_POST_APOC   = 69   # keyword: post-apocalyptic
 
 # ── TAG RULESETS ──────────────────────────────────────────────────────────────
 # Expanded Concept A tags — cyberpunk mercenary / corporate heist / augmentation
@@ -94,33 +95,19 @@ def is_within_window(ts: int | None) -> bool:
     end_ts   = int(datetime.datetime.fromisoformat(CUTOFF_END  ).timestamp())
     return start_ts <= ts <= end_ts
 
-def concept_category_from_tags(tag_set: set, theme_ids: set) -> str:
+def concept_category_from_tags(tag_set: set, theme_ids: set | None = None) -> str:
     """
     Classify game as concept_a, concept_b, both, or neither.
-    Uses theme IDs as PRIMARY classifier (reliable), tag overlap as secondary.
+    PURE TAG RULE (Decision 005) — the tag set already contains genre, theme,
+    and keyword NAMES, so cyberpunk/post-apocalyptic keywords are matched directly.
+    `theme_ids` is accepted for signature compatibility but no longer used.
     """
-    has_a_theme = (THEME_CYBERPUNK in theme_ids or THEME_DYSTOPIAN in theme_ids)
-    has_b_theme = (THEME_POST_APOC in theme_ids or THEME_SURVIVAL in theme_ids)
-
     a_tag_match = bool(CONCEPT_A_TAGS & tag_set)
     b_tag_match = bool(CONCEPT_B_TAGS & tag_set)
 
-    # Primary: theme-based classification
-    if has_a_theme and not has_b_theme:
-        return "concept_a"
-    if has_b_theme and not has_a_theme:
-        return "concept_b"
-    if has_a_theme and has_b_theme:
-        return "both"
-
-    # Secondary: tag-based fallback (when no theme tags found)
-    if a_tag_match and not b_tag_match:
-        return "concept_a"
-    if b_tag_match and not a_tag_match:
-        return "concept_b"
-    if a_tag_match and b_tag_match:
-        return "both"
-
+    if a_tag_match and b_tag_match: return "both"
+    if a_tag_match:                 return "concept_a"
+    if b_tag_match:                 return "concept_b"
     return "neither"
 
 def build_tag_set(game: dict) -> tuple[set, set]:
@@ -262,6 +249,8 @@ def collect_pilot_games(token: str, target: int = PILOT_TARGET) -> list:
             genre_names  = [g.get("name","") for g in game.get("genres", []) if isinstance(g, dict)]
             theme_names  = [t.get("name","") for t in game.get("themes", []) if isinstance(t, dict)]
             keyword_names= [k.get("name","") for k in game.get("keywords",[]) if isinstance(k, dict)]
+            game_mode_names    = [m.get("name","") for m in game.get("game_modes", []) if isinstance(m, dict)]
+            perspective_names  = [p.get("name","") for p in game.get("player_perspectives", []) if isinstance(p, dict)]
 
             record = {
                 "game_id":           gid,
@@ -276,6 +265,8 @@ def collect_pilot_games(token: str, target: int = PILOT_TARGET) -> list:
                 "themes":            ";".join(theme_names),
                 "theme_ids":         ";".join(str(t) for t in sorted(theme_ids)),
                 "keywords":          ";".join(keyword_names[:20]),
+                "game_modes":        ";".join(game_mode_names),
+                "player_perspective": ";".join(perspective_names),
                 "summary":           game.get("summary"),
                 "concept_category":  category,
                 "collection_date":   datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%SZ"),

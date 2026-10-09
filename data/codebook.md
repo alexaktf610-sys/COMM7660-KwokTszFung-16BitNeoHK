@@ -12,6 +12,7 @@
 | `game_id` | Unique IGDB identifier for the game | Integer | IGDB `games` endpoint, field `id` | **Required.** Record excluded if `id` is null. |
 | `game_title` | Full official English title of the game | String | IGDB `name` | Required. Record excluded if null/empty. |
 | `release_date` | First global release date on PC (YYYY-MM-DD) | Date (ISO 8601) | IGDB `release_dates.date` filtered to `platform = 6` (PC) | Required. If no PC release date exists in IGDB, record excluded. |
+| `release_date_epoch` | Original Unix epoch seconds of `release_date`, retained for provenance | Integer | Carried over from raw collection (pre-conversion) | Always populated when `release_date` is present. |
 | `steam_appid` | Steam application ID (numeric string) | String or null | Derived from IGDB `websites.url` where URL contains `store.steampowered.com/app/` | Code as `null` if no Steam URL found in IGDB `websites`. |
 | `igdb_url` | Direct IGDB page URL for the game | String or null | IGDB `url` field | Code as `null` if absent. |
 | `igdb_cover` | IGDB cover image URL | String or null | IGDB `cover.url` | Code as `null` if absent or cover not available. |
@@ -26,8 +27,11 @@
 | `all_genres` | Full semicolon-separated list of all IGDB genre names | String | IGDB `genres.name` | Code as `""` if no genres. |
 | `themes` | Semicolon-separated list of all IGDB theme names | String | IGDB `themes.name` | Code as `""` if no themes. |
 | `keywords` | Semicolon-separated list of top IGDB keyword names (max 20) | String | IGDB `keywords.name` | Code as `""` if no keywords. |
+| `game_modes` | Semicolon-separated list of IGDB game modes (e.g. Single player, Multiplayer, Co-operative) | String | IGDB `game_modes.name` | Code as `""` if none. Required by the `game_structure` rule. |
+| `player_perspective` | Semicolon-separated list of IGDB player perspectives (e.g. First person, Third person, Side view) | String | IGDB `player_perspectives.name` | Code as `""` if none. |
 | `summary` | Full IGDB game summary / description text | String (text) | IGDB `summary` | Code as `""` if null. |
 | `concept_category` | Concept relevance classification derived from tag ruleset | Categorical: `"concept_a"` / `"concept_b"` / `"both"` / `"neither"` | Coded post-collection from `all_genres`, `themes`, `keywords`, `summary` via keyword-matching ruleset | `"neither"` assigned when no relevant tags detected. |
+| `production_tier` | Production scale of the title (supplementary sample only — Decision 008) | Categorical: `"indie"` / `"aa"` / `"aaa"` | Classified from IGDB `involved_companies` publisher/developer via documented heuristic in `collect_supplementary.py` | Code as `"unknown"` if publisher data absent; flagged for PM review. |
 
 ---
 
@@ -50,9 +54,23 @@
 
 | Variable | Definition | Value Type | Source | Missing-Data Rule |
 |---|---|---|---|---|
-| `world_setting` | Thematic world setting derived from IGDB theme IDs | Categorical: `"cyberpunk_urban"` / `"post_apocalypse"` / `"dystopian"` / `"other"` | Coded from IGDB theme IDs: Cyberpunk = ID 39; Post-Apocalyptic = ID 40 | Code as `"other"` if neither theme is present. |
-| `game_structure` | Degree of narrative linearity derived from `game_modes`, `summary`, `keywords` | Categorical: `"linear"` / `"semi_linear"` / `"open_world"` / `"unclear"` | Coded post-collection from `game_modes` and text fields | Code as `"unclear"` if insufficient data. |
+| `world_setting` | Thematic world setting derived from IGDB **keywords** | Categorical: `"cyberpunk_urban"` / `"post_apocalypse"` / `"dystopian"` / `"other"` | Coded from IGDB keyword names: `cyberpunk` (id 103) / `post-apocalyptic` (id 69) — see note | Code as `"other"` if neither keyword is present. |
+| `game_structure` | Degree of narrative linearity derived from `game_modes`, `summary`, `keywords` | Categorical: `"linear"` / `"semi_linear"` / `"mixed"` / `"unclear"` | Coded post-collection from text fields (see note) | Code as `"unclear"` if insufficient data. |
 | `main_gameplay` | Dominant gameplay descriptor derived from genre + keyword overlap | Categorical: `"action_combat"` / `"shooter"` / `"exploration"` / `"puzzle"` / `"platformer"` / `"narrative"` / `"mixed"` | Coded from `primary_genre` and top keywords | Code as `"mixed"` if multiple strong signals present. |
+
+---
+
+## Quality and Provenance Flags
+
+Added during the clean-data build (`analysis/scripts/validate_and_clean.py`). See `analysis/outputs/validation_report_2026-10-09.md`.
+
+| Variable | Definition | Value Type | Source | Missing-Data Rule |
+|---|---|---|---|---|
+| `legacy_port` | True when the PC release date is materially later than the title's original release (a re-release/port artefact) | Boolean | Derived: `release_date` vs `first_release_date` (IGDB) | Always populated (`False` when not flagged). |
+| `first_release_date` | Original first release date (any platform), `YYYY-MM-DD` | Date (ISO 8601) | IGDB `first_release_date` | Code as `null` if absent. |
+| `release_within_30d_of_collection` | True when `release_date` is within 30 days of `collection_date`; review count may be incomplete (source-manifest rule) | Boolean | Derived from `release_date` and `collection_date` | Always populated. |
+| `review_participation` | Total Steam reviews, with `total_reviews = 0` recoded to null (Decision 004) | Integer ≥ 1 or null | Derived from Steam `total_reviews` | Null when `total_reviews = 0` or unavailable. |
+| `steam_appid_candidates` | All Steam app IDs found in IGDB (`external_games` source 1 + `websites.url`) before validation | List of strings | IGDB `external_games`/`websites` | Empty list if none. Supplementary sample only. |
 
 ---
 
@@ -100,17 +118,21 @@ Game must share ≥1 tag with a concept's set to be classified as that concept.
 If both sets match → `"both"`. If neither → `"neither"` (excluded from pilot).
 
 ### `world_setting`
-- IGDB theme ID 39 (Cyberpunk) → `"cyberpunk_urban"`
-- IGDB theme ID 40 (Post-Apocalyptic) → `"post_apocalypse"`
-- Both present → `"dystopian"`
-- Neither → `"other"`
+> **Corrected 2026-10-09 — uses KEYWORDS, not theme IDs.** IGDB has **no** Cyberpunk or Post-Apocalyptic *theme*; themes 39 and 40 are actually **Warfare** and **Party**. Cyberpunk and post-apocalyptic are IGDB **keywords** (`cyberpunk` = id 103; `post-apocalyptic` = id 69). The earlier draft rule that keyed on theme IDs 39/40 was factually wrong and has been replaced. Verified against the IGDB `/themes` and `/keywords` endpoints.
+- `cyberpunk`/`cyberpunk rpg`/`cybernetics`/`cyberspace` keyword present → `"cyberpunk_urban"`
+- `post-apocalyptic`/`postapocalyptic`/`apocalyptic`/`apocalypse` keyword present → `"post_apocalypse"`
+- both present → `"dystopian"`
+- neither → `"other"`
 
-> **Sensitivity-check only — NOT the primary classifier (decision-log Entry 005).** The brief's conceptual model targets cyberpunk/post-apo *world setting*; on the current pilot data this rule returns `"other"` for 19/20 games (only one game has theme 39), so the rule cannot discriminate Concept A from Concept B in this sample. The primary comparison uses `concept_category` (tag-rule below) and `world_setting` is retained as a sensitivity check at the n=100 stage. If the full sample still yields >50% `"other"`, drop the rule and report only the tag-based comparison.
+> **Sensitivity-check only — NOT the primary classifier (decision-log Entry 005).** The brief's conceptual model targets cyberpunk/post-apo *world setting*; on the current pilot data this rule returns `"other"` for 19/20 games (only one game carries the `cyberpunk` keyword), so the rule cannot discriminate Concept A from Concept B in this sample. The primary comparison uses `concept_category` (tag-rule below) and `world_setting` is retained as a sensitivity check at the n=100 stage. If the full sample still yields >50% `"other"`, drop the rule and report only the tag-based comparison.
 
 ### `game_structure`
-- `game_modes` includes *Single-player* + `keywords`/`summary` contains heist/chase/escape terms → `"linear"`
-- `game_modes` includes *Single-player* + `keywords`/`summary` contains explore/discover/optional terms → `"semi_linear"`
-- Otherwise → `"unclear"`
+> **`game_modes` is now collected** (added to the collection script 2026-10-09). The full rule applies when a record has `game_modes`; the pilot raw (collected before this change) lacks the field, so those records fall back to a text-only reduced rule. Re-running the collection backfills it. See `analysis/outputs/validation_report_2026-10-09.md` §5.
+- requires the **Single player** mode precondition; if modes are present and exclude single-player → `"unclear"`
+- text contains heist/chase/escape/pursuit cues only → `"linear"`
+- text contains explore/discover/optional/backtrack cues only → `"semi_linear"`
+- both cue families present → `"mixed"`
+- otherwise → `"unclear"`
 
 ---
 
