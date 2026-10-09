@@ -8,11 +8,16 @@
 - Intended audience: Players aged 12 and above
 - Research question: Among recent AAA and indie games, would pixel-art games set in a reimagined Cyberpunk Hong Kong associate with higher player-review participation?
 
+## Submission
+- Phase 1 (media analytics and product justification): due Mon 19 Oct 2026
+- Phase 2 (working prototype): due Thu 19 Nov 2026
+- Instructor collaborator: fffchaobu — invited 7/10/2026, awaiting acceptance
+
 ## Phase 1 Project structure
-- Working plan: [Add later]
-- Data and codebook: [Add later]
-- Analysis and results: [Add later]
-- Decision memo and PRD: [Add later]
+- Working plan: [`docs/phase1-working-plan.md`](docs/phase1-working-plan.md) — Concept A & B, research question, audience, sampling
+- Data and codebook: [`data/codebook.md`](data/codebook.md) · [`docs/source-access-manifest.md`](docs/source-access-manifest.md) · raw + clean data in [`data/`](data/)
+- Analysis and results: [`analysis/`](analysis/) — pilot clean dataset + validation report complete; statistical model in progress
+- Decision memo and PRD: *to add after the model*
 
 ## Project structure
 - `docs/` — plan, sources, memo, PRD
