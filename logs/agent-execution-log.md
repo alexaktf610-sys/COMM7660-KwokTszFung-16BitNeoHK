@@ -60,4 +60,37 @@ Track every session where an AI agent was used — what was requested, what was 
 
 ---
 
+## Session 006
+- **Date:** 2026-10-09
+- **Agent:** Hermes Agent (deepseek-flash)
+- **Task requested:** Run the `validate-media-data` pass — build the clean analysis dataset from the read-only pilot raw, applying the frozen PM decisions (004 zero→null, 005 tag-rule primary, 007 legacy_port).
+- **Output produced:** `analysis/scripts/validate_and_clean.py` (new); `data/clean/pilot_clean_20261009_224414.json` + `.csv` (20 records); `analysis/outputs/validation_report_2026-10-09.md`; codebook updated with `release_date_epoch`, `legacy_port`, `release_within_30d_of_collection`, and the reduced-rule note for `game_structure`.
+- **Student reviewed:** ✅ Yes
+- **Student approved:** ✅ Yes
+- **Notes:** 0 validation errors. `concept_category` recomputed with the pure tag rule (Bullet Force moved `concept_a`→`both`; final split a=2, b=4, both=12, neither=2). `review_participation` null for the 3 zero-review titles. `world_setting` remains unable to separate the groups (19/20 "other") — retained as sensitivity only. Raw file untouched. PM reviewed and approved before commit (2026-10-09).
+
+---
+
+## Session 007
+- **Date:** 2026-10-09
+- **Agent:** Hermes Agent (deepseek-flash)
+- **Task requested:** (1) Add `game_modes` to the collection as previously suggested; (2) collect 16 more titles (1990–2026, indie/AA/AAA) for the pilot.
+- **Output produced:** `collect_pilot_data.py` now stores `game_modes` + `player_perspective`; `validate_and_clean.py` applies the full `game_structure` rule when modes are present; `data/codebook.md` defines both fields + `production_tier`; `docs/decision-log.md` Entry 008 records the supplementary-sample design; `docs/existing-games-comparison-plan.md` §12 added; **new** `analysis/scripts/collect_supplementary.py` (16-title supplementary collector with tier heuristic, unit-tested).
+- **Student reviewed:** ✅ Yes
+- **Student approved:** ✅ Yes
+- **Notes:** Task 2 complete. Task 1 **BLOCKED** — no `IGDB_CLIENT_ID` / `IGDB_CLIENT_SECRET` in the environment; the supplementary collector cannot run until they are set. Scope clarified by PM: main analysis stays on the frozen 2024–2026 window and the pilot stays at 20; the 16 titles form a separate supplementary sample (Decision 008). A unit test caught and fixed a tier-classifier bug (substring match made "Team17" resolve to AAA). PM reviewed and approved before commit (2026-10-09).
+
+---
+
+## Session 008
+- **Date:** 2026-10-09
+- **Agent:** Hermes Agent (deepseek-flash)
+- **Task requested:** Collect the 16-title supplementary sample (1990–2026, indie/AA/AAA) and fix the data-quality problems found in the first run.
+- **Output produced:** `analysis/scripts/collect_supplementary.py` (major revision: IGDB **keyword** discovery instead of wrong theme IDs; `external_games` source-1 Steam extraction; Steam appdetails **DLC/edition validation**; `first_release_date` + `legacy_port` flagging; expanded tier publisher lists). First supplementary sample written to `data/raw/supplementary_raw_20261009_230104.json`. `docs/source-access-manifest.md` gained Sources 4–5 (external_games + appdetails). `data/codebook.md` gained `first_release_date`, `production_tier`, `steam_appid_candidates`; `legacy_port` redefined.
+- **Student reviewed:** ✅ Yes
+- **Student approved:** ✅ Yes
+- **Notes:** CRITICAL discovery this session — the codebook's `world_setting` rule keyed on IGDB **theme** IDs 39/40, but IGDB's 39/40 are **Warfare/Party**; `cyberpunk`(103) / `post-apocalyptic`(69) are **keywords**. Fixed across codebook + all scripts. Verified: all 11 resolved Steam app IDs are base games (not DLC). Remaining limitations accepted by PM and left documented: 5/16 have no Steam link (3 GOG-only, 2 IGDB gap including Dead Island) and `concept_category` collapses to "both" for 14/16. PM reviewed and approved before commit (2026-10-09).
+
+---
+
 *Add new sessions above. This log is the evidence of personal review required by the course.*
