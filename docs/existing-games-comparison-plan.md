@@ -43,7 +43,7 @@ This question is **associational**. It does not establish that any feature *caus
 **Primary frame:** IGDB API — queried via the `games` endpoint with filters on `release_dates.date`, `release_dates.platform` (PC = 6), and `genres` (Indie = 9).  
 API documentation: https://api-docs.igdb.com/
 
-**Complementary frame (Steam engagement data only):** Steam Web API — `ISteamApps/GetAppList/v0002/` for app ID reconciliation, and `ISteamUserStats/GetNumberOfCurrentPlayers/v0002/` for peak concurrent players.  
+**Complementary frame (Steam engagement data only):** Steam Web API and Steam Store endpoints. The Steam App ID for each IGDB-matched title is extracted from the IGDB `websites.url` field (Source-Access Manifest, Source 4), since `ISteamApps/GetAppList/v0002/` returns HTTP 404 and cannot be used for app enumeration. Review counts (`total_reviews`, `total_positive`, `total_negative`, `review_score`, `review_score_desc`) are retrieved from the public `store.steampowered.com/appreviews/<appid>?json=1` endpoint. Current concurrent players are retrieved from `ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=<id>`.  
 API documentation: https://partner.steamgames.com/doc/webapi
 
 **Estimated frame size:** Based on typical indie PC release density (~150–250 titles/month), the 24-month window is estimated at **3,000–6,000 titles** (no official IGDB-published count). The exact count will be established during frame enumeration.
@@ -81,8 +81,8 @@ API documentation: https://partner.steamgames.com/doc/webapi
 | **URL** | https://partner.steamgames.com/doc/webapi |
 | **Access method** | Public HTTP GET; no authentication required for read-only endpoints used here |
 | **Access terms** | Governed by the [Steam Web API Terms of Use](https://steamcommunity.com/dev/apiterms) and [Steam Online Subscription Agreement](https://store.steampowered.com/subscriber_agreement/). |
-| **Key endpoints used** | `ISteamApps/GetAppList/v0002/` (app name/ID list), `ISteamUserStats/GetNumberOfCurrentPlayers/v0002/` (peak concurrent players by app ID) |
-| **Fields used in this study** | Steam App ID (from `GetAppList`), current player count (`GetNumberOfCurrentPlayers`) |
+| **Key endpoints used** | `ISteamUserStats/GetNumberOfCurrentPlayers/v1/` (current concurrent players by app ID); `store.steampowered.com/appreviews/<appid>?json=1` (review counts) |
+| **Fields used in this study** | Steam App ID (extracted from IGDB `websites.url`), current player count (`GetNumberOfCurrentPlayers`), review counts (`total_reviews`, `total_positive`, `total_negative`, `review_score`, `review_score_desc`) |
 
 > **Note on SteamDB:** SteamDB (steamdb.info) explicitly states it has **no public API**. Automated access is prohibited. Researchers requiring Steam data must use the official Steam Web API. Do not attempt to scrape or programmatically access SteamDB.
 
@@ -99,8 +99,8 @@ API documentation: https://partner.steamgames.com/doc/webapi
 2. If fewer than 10 titles are returned, expand the window month by month until ≥10 titles are obtained.
 3. If more than 20 titles are returned in the first month, randomly select 20 via simple random sample without replacement.
 4. Retrieve all IGDB fields listed in the codebook (Section 8) for each pilot title.
-5. Attempt to match each title to a Steam App ID via the `GetAppList` endpoint using fuzzy string matching on game title.
-6. If matched, retrieve `peak_concurrent_players` via `GetNumberOfCurrentPlayers`.
+5. Attempt to match each title to a Steam App ID by parsing the IGDB `websites.url` field for any `store.steampowered.com/app/<id>/` URL.
+6. If matched, retrieve `total_reviews` (→ `review_participation`) via `GET https://store.steampowered.com/appreviews/<appid>?json=1`, and `player_count` via `ISteamUserStats/GetNumberOfCurrentPlayers/v1`.
 7. Apply the narrative coding ruleset (Section 7.2) to each pilot title to test codeability.
 
 **Pilot exit criterion:** Data successfully retrieved from IGDB for ≥10 titles.
@@ -111,31 +111,32 @@ API documentation: https://partner.steamgames.com/doc/webapi
 
 ## 6. Outcome Measure: Audience Engagement
 
-### 6.1 Primary Outcome: Peak Concurrent Players (Steam Web API)
+### 6.1 Primary Outcome: Review Participation (Steam Review Endpoint)
 
 | Attribute | Detail |
 |---|---|
-| **Variable name** | `peak_concurrent_players` |
-| **Source** | Steam Web API — `ISteamUserStats/GetNumberOfCurrentPlayers/v0002/` |
-| **Definition** | The highest observed number of players simultaneously connected to the game on Steam at any single recorded moment. |
-| **What it measures** | Scale of active concurrent engagement — a proxy for audience size and sustained interest within the Steam player base. |
-| **What it does NOT measure** | Total sales, total unique players, review quality, long-tail engagement beyond the peak window, revenue, player satisfaction, or engagement on non-Steam platforms. |
-| **Metric type** | Continuous numeric (integer count) |
-| **Known biases** | Inflated for free-to-play games, games bundled with Steam hardware, or games experiencing a recent viral moment. Not comparable across different business models without normalisation by price/F2P status. |
+| **Variable name** | `review_participation` (alias of Steam `total_reviews`) |
+| **Source** | Steam Store — App Review Endpoint, `GET https://store.steampowered.com/appreviews/<appid>?json=1&language=all` |
+| **Definition** | Total count of all Steam reviews (positive + negative) for a given title, returned by `query_summary.total_reviews`. Used as a proxy for audience reach and engagement intensity on the Steam platform. |
+| **What it measures** | Volume of player feedback on Steam — a proxy for audience reach and engagement intensity within the Steam player base. |
+| **What it does NOT measure** | Total sales, total unique players, revenue, review quality or sentiment ratio, long-tail engagement, cross-platform popularity. |
+| **Metric type** | Continuous numeric (integer count), right-skewed; analysed as `log(1 + review_participation)` in the statistical model. |
+| **Known biases** | Inflated for longer-lived and AAA-scale titles; depressed for very recent releases; biased toward English-speaking Steam users; does not capture players who do not leave reviews. |
+| **Access status** | ✅ Confirmed. The app-review JSON endpoint is publicly accessible and is the documented route named in the assignment brief (Valve, n.d.). |
 
-### 6.2 Secondary Outcome: IGDB Popularity Score
+### 6.2 Secondary Outcome: Current Concurrent Players (Steam Web API)
 
 | Attribute | Detail |
 |---|---|
-| **Variable name** | `igdb_popularity` |
-| **Source** | IGDB API — `popularity` field on the `games` endpoint |
-| **Definition** | IGDB's proprietary relative popularity score (integer ≥ 0; higher = more popular within IGDB's indexed database). The exact calculation algorithm is not publicly documented. |
-| **What it measures** | Relative attention within IGDB's indexed games, based on page-view signals internal to IGDB. |
-| **What it does NOT measure** | Sales, revenue, actual player count, or long-term engagement. The exact formula is opaque and may change over time. |
-| **Metric type** | Continuous numeric (integer) |
-| **Known biases** | Community-annotated coverage means less-popular niche games may be underestimated. IGDB popularity is not comparable across different game types or platforms. |
+| **Variable name** | `player_count` |
+| **Source** | Steam Web API — `ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=<id>` |
+| **Definition** | Number of players simultaneously connected to the game on Steam at the moment of API call. |
+| **What it measures** | Point-in-time concurrent activity — a supplementary signal of live engagement, not a stable measure. |
+| **What it does NOT measure** | Peak historical players, total unique players, sales, revenue, long-term engagement. |
+| **Metric type** | Continuous numeric (integer count), single-snapshot. |
+| **Known biases** | Fluctuates constantly; not a stable engagement metric without repeated time-point sampling. Inflated for F2P titles and games bundled with Steam hardware. |
 
-> **Steam review counts are excluded.** They are not accessible via any official API and scraping Steam store pages is prohibited by `robots.txt` and the Steam Subscriber Agreement.
+> **Steam review counts are not collected via web scraping.** The Steam store HTML is off-limits under `robots.txt` and the Steam Subscriber Agreement. However, Steam's own app-review JSON endpoint (`store.steampowered.com/appreviews/<appid>?json=1`) is publicly accessible without authentication and is the documented route for retrieving review counts. This study uses that endpoint, not store-page scraping. The Steam `GetAppList/v0002` endpoint was previously planned for app enumeration but is confirmed to return HTTP 404; the app ID is instead extracted from each game's IGDB `websites.url` (see Source-Access Manifest, Source 4).
 
 ---
 
@@ -216,8 +217,8 @@ Sourced directly from IGDB `player_perspectives.name`. Coded `"Unknown"` if fiel
 |---|---|---|---|---|
 | `game_id` | Unique IGDB identifier | Integer | IGDB `games` endpoint, field `id` | Required — exclude record if null |
 | `game_title` | Full official title of the game | String | IGDB `games` endpoint, field `name` | Exclude if `name` is null/empty |
-| `release_date` | First global release date (YYYY-MM-DD) | Date | IGDB `release_dates` subfield, field `date` | Exclude if `release_dates.date` is null for PC platform |
-| `steam_app_id` | Steam application ID if available | Integer or null | Matched via Steam `GetAppList/v0002/` using `game_title` | Code as `null` if no match found |
+| `release_date` | First global release date (YYYY-MM-DD) | Date | IGDB `release_dates` subfield, `date` | Exclude if `release_dates.date` is null for PC platform |
+| `steam_appid` | Steam application ID if available | String or null | Extracted from IGDB `websites.url` where URL contains `store.steampowered.com/app/` | Code as `null` if no match found |
 | `platform_pc` | PC platform confirmed in IGDB | Boolean | IGDB `release_dates.platform` = 6 | Required — if false, game excluded from frame |
 | `primary_genre` | First-listed IGDB genre name | Categorical string | IGDB `genres.name`[0] | Code as `"unknown"` if `genres` list is empty |
 | `all_genres` | Full comma-separated list of IGDB genre names | String | IGDB `genres.name` | Code as `""` if no genres |
@@ -229,8 +230,11 @@ Sourced directly from IGDB `player_perspectives.name`. Coded `"Unknown"` if fiel
 | `protagonist_motivation` | Derived narrative type per ruleset | Categorical: `"wealth_fame"` / `"identity_mystery"` / `"other"` / `"undetermined"` | Coded post-collection from `keywords`, `themes`, `summary` | Code as `"undetermined"` if ruleset returns no match |
 | `game_structure` | Derived linearity type | Categorical: `"linear"` / `"semi_linear"` / `"unknown"` | Coded from `game_modes`, `summary`, `keywords` | Code as `"unknown"` if insufficient data |
 | `world_setting` | Derived thematic setting | Categorical: `"cyberpunk_urban"` / `"post_apocalypse"` / `"dystopian"` / `"other"` | Coded from IGDB theme IDs | Code as `"other"` if no relevant themes present |
-| `igdb_popularity` | IGDB proprietary popularity score | Integer ≥ 0 | IGDB `games` endpoint, field `popularity` | Code as `null` if field absent |
-| `peak_concurrent_players` | Steam peak concurrent player count | Integer ≥ 0 | Steam `ISteamUserStats/GetNumberOfCurrentPlayers/v0002/` | Code as `null` if Steam ID not matched or API returns error |
+| `review_participation` | Total Steam reviews for the title; primary outcome | Integer ≥ 0 or null | Steam `GET /appreviews/<appid>?json=1&language=all` → `query_summary.total_reviews` | Code as `null` for games released within 30 days of collection date |
+| `total_positive` | Total positive Steam reviews | Integer ≥ 0 or null | Steam `query_summary.total_positive` | Code as `null` if unavailable |
+| `total_negative` | Total negative Steam reviews | Integer ≥ 0 or null | Steam `query_summary.total_negative` | Code as `null` if unavailable |
+| `review_score` | Steam internal review score (1–10) | Integer 1–10 or null | Steam `query_summary.review_score` | Code as `null` if unavailable |
+| `review_score_desc` | Steam textual review score description | String or null | Steam `query_summary.review_score_desc` | Code as `null` if unavailable |
 | `data_collection_date` | Date this record was retrieved | Date | Recorded at time of API query | Required for all records |
 
 ---
@@ -242,9 +246,9 @@ Sourced directly from IGDB `player_perspectives.name`. Coded `"Unknown"` if fiel
 | Risk | Description | Mitigation |
 |---|---|---|
 | Community annotation inconsistency | IGDB genre, theme, and keyword tags are user-contributed; may be missing, inconsistent, or inaccurate for niche indie titles | Pilot phase identifies missing-data patterns; games with insufficient tags excluded from narrative-coding analysis |
-| Missing engagement data | Games unavailable on Steam (e.g., itch.io-exclusive, Epic Games Store) have no `peak_concurrent_players` value | Record as `null`; report coverage gap in analysis limitations |
+| Missing engagement data | Games unavailable on Steam (e.g., itch.io-exclusive, Epic Games Store) have no `review_participation` value | Record as `null`; report coverage gap in analysis limitations |
 | IGDB coverage gaps | Some indie games — especially non-English or region-specific titles — may not be indexed in IGDB | Document frame incompleteness as a limitation; do not claim sample is representative of all indie games |
-| Zero-player records | `peak_concurrent_players = 0` may indicate genuinely no players or a recent release with no recorded peak yet | Cross-check `release_date`; treat zero values as `null` for releases within 30 days of data collection |
+| Zero-review records | `review_participation = 0` may indicate a genuinely un-reviewed game, a recent release with no reviews yet, or a console/port title that has not generated Steam activity | Cross-check `release_date` and `player_count`; treat zero values as `null` for releases within 30 days of data collection |
 
 ### 9.2 Unmeasured Factors
 
@@ -255,7 +259,7 @@ The following factors influence audience engagement but are **not captured** by 
 | Marketing budget | No public comprehensive database | Games with large marketing spend likely confounded with higher engagement |
 | Publisher prestige / backing | Not in IGDB or Steam API | Named publishers may provide audience-building advantages |
 | Streamer / YouTuber coverage | No comprehensive public database | A single viral streamer can dramatically inflate engagement for any game |
-| Review quality (sentiment) | Steam review text/counts not accessible via API | Cannot distinguish highly praised from poorly received games |
+| Review quality (sentiment) | Steam review text not available; only review counts and Steam's internal 1–10 score | Cannot distinguish highly praised from poorly received games based on text; the 1–10 score is a coarse summary |
 | Game pricing / F2P status | Not currently included as a variable | Free-to-play games mechanically inflate player-count metrics; price can signal quality |
 | Platform exclusivity and visibility | Steam algorithm visibility not in API data | Games featured by Steam curators have structural engagement advantages |
 | Post-release update pipeline | Static API data cannot capture content updates | Games receiving major updates post-launch may show engagement spikes unrelated to core concept |
@@ -265,7 +269,7 @@ The following factors influence audience engagement but are **not captured** by 
 
 | Limitation | Detail |
 |---|---|
-| **Steam review counts not accessible** | Steam review counts are publicly visible on store pages but unavailable via any official Steam API. Scraping Steam store pages is prohibited by `robots.txt` and the Steam Subscriber Agreement. This study does not collect review counts. |
+| **Steam review counts** | Review counts are retrieved from Steam's public app-review JSON endpoint (`store.steampowered.com/appreviews/<appid>?json=1`) — not from store-page scraping. The HTML store page is off-limits under `robots.txt` and the Steam Subscriber Agreement, but the JSON endpoint is publicly accessible and is the documented route named in the assignment brief (Valve, n.d.). |
 | **SteamDB is not a data source** | SteamDB explicitly states it has no public API. Automated access is prohibited by SteamDB's terms. All Steam data must come from the official Steam Web API. |
 | **IGDB free tier — non-commercial only** | The free tier is used under the Twitch Developer Service Agreement. If research use becomes commercial, a paid IGDB license is required. |
 | **Steam Web API unauthenticated** | Basic read-only endpoints used here require no auth but may be rate-limited under heavy request volume. A request rate of ≤10 requests/second is recommended. |
@@ -277,7 +281,7 @@ The following factors influence audience engagement but are **not captured** by 
 
 **This study measures associations, not causal effects.**
 
-The analysis will describe patterns of co-occurrence between narrative/gameplay features (e.g., cyberpunk urban setting, linear heist structure, wealth-fame protagonist motivation) and audience engagement metrics (e.g., peak concurrent players, IGDB popularity score).
+The analysis will describe patterns of co-occurrence between narrative/gameplay features (e.g., cyberpunk urban setting, linear heist structure, wealth-fame protagonist motivation) and audience engagement metrics (primary: `review_participation`; secondary: `player_count`).
 
 Any observed differences between Concept A-type games and Concept B-type games may be **confounded** by unmeasured variables including but not limited to: marketing spend, publisher backing, release timing, streamer coverage, game pricing, and platform visibility algorithms.
 
@@ -295,7 +299,7 @@ The following decisions must be confirmed before data collection begins:
 
 2. **Sample size target:** Target range is **100–200 titles**. Do you confirm this, or would you prefer a smaller pilot-only study (10–20 titles) or a larger target?
 
-3. **Outcome measure priority:** Primary = `peak_concurrent_players` (Steam); Secondary = `igdb_popularity` (IGDB). Is this acceptable, or do you prefer to use only one measure?
+3. **Outcome measure priority:** Primary = `review_participation` (Steam `total_reviews` via the `appreviews` JSON endpoint); Secondary = `player_count` (Steam `ISteamUserStats/GetNumberOfCurrentPlayers/v1`). Is this acceptable, or do you prefer to use only one measure? (Supersedes the earlier draft in this document that named `peak_concurrent_players` and `igdb_popularity`, neither of which is actually collected; `peak_concurrent_players` requires the legacy `GetAppList` route which returns 404, and `igdb_popularity` was removed from the codebook as a non-valid IGDB v4 field during pilot v2.)
 
 4. **Keyword lists for narrative coding:** The rulesets in Section 7.2 use specific keyword lists to classify `protagonist_motivation`. Do you want to review and approve the keyword lists before data collection, or trust the pilot-validated ruleset?
 
@@ -309,5 +313,5 @@ The following decisions must be confirmed before data collection begins:
 
 ---
 
-*Document version: 1.1 — 2026-10-09*  
+*Document version: 1.2 — 2026-10-09 (outcome-contradiction reconciliation: outcome measure, source-endpoint references, and downstream variable table updated to match the codebook and pilot v2 raw data)*  
 *Source: `COMM7660-KwokTszFung-16BitNeoHK/docs/phase1-working-plan.md` (confirmed populated as of 2026-10-09)*

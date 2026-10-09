@@ -76,8 +76,8 @@
 | Source | Reason excluded |
 |---|---|
 | **SteamDB (steamdb.info)** | Explicitly states it has no public API. Automated access prohibited by SteamDB's terms. Do not use. |
-| **Steam store page HTML scraping** | Prohibited by `robots.txt` on `store.steampowered.com`. Violates Steam Subscriber Agreement. |
-| **Steam review page scraping** | Same restriction as above. Review counts are not accessible via scraping. |
+| **Steam store page HTML scraping** | Prohibited by `robots.txt` on `store.steampowered.com`. Violates Steam Subscriber Agreement. Review counts are obtained via Steam's own JSON app-review endpoint, not via store-page scraping. |
+| **Steam review page scraping** | Same restriction as above. The Steam app-review JSON endpoint (`store.steampowered.com/appreviews/<appid>?json=1`) is the documented alternative and is the route actually used in this study. |
 | **IGDB paid tier** | Free non-commercial tier is used. A paid tier would be required for commercial use. |
 | **Third-party review aggregators** | Not an official source. Access terms and data rights not verified. Not used. |
 
