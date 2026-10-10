@@ -42,12 +42,12 @@ This question is **associational**. It does not establish that any feature *caus
 
 ### 3.1 Sampling Frame
 
-**Primary frame:** IGDB API — queried via the `games` endpoint with filters on `first_release_date` (original release) and `keywords` (`cyberpunk` = 103, `post-apocalyptic` = 69). The PC-platform check is applied client-side because IGDB's server-side platform filter is unreliable.  
+**Primary frame:** IGDB API — queried via the `games` endpoint with filters on `release_dates.date` and `keywords` (`cyberpunk` = 103, `post-apocalyptic` = 69). The PC-platform check and the inclusion-date rule are applied client-side because IGDB's server-side platform filter is unreliable.  
 API documentation: https://api-docs.igdb.com/
 
-**Frame size (enumerated 2026-10-10):** with the filter on **original release** (`first_release_date`) inside the window, the frame holds **273 concept-tagged games** — 108 cyberpunk, 169 post-apocalyptic. A balanced 50/50 draw for the 100-title target is feasible.
+**Frame size (enumerated 2026-10-10):** with membership defined by the date the game **first became available on PC** (`decision-log.md` Entry 010), the frame holds **239 concept-tagged PC games** — 88 cyberpunk, 146 post-apocalyptic, 5 carrying both keywords (held out of the two-group contrast). A balanced 50/50 draw is feasible.
 
-> **Re-release contamination check:** filtering on *any* `release_dates.date` in the window returned 337 games, but **19% (61 of 315 PC titles) had their original release outside the window** — e.g. Cyberpunk 2077 (2020), S.T.A.L.K.E.R. (2007), The Division (2016) re-appearing via later platform releases. The collection therefore filters on `first_release_date`, and every record carries both dates so the check is auditable.
+> **Inclusion-date check (2026-10-10):** IGDB stores two PC dates for many games — an early-access start and a 1.0 release. `first_release_date` tracks the 1.0 date, and filtering on it admitted games whose Steam exposure began years earlier (Glitchpunk EA 2021 → 1.0 2024; Cyber Knights EA 2023 → 1.0 2025). Because reviews accrue from the day the store page opens, inclusion uses the **minimum PC date**. A first draw of 100 was discarded when this was found — **11 of 100 titles** had pre-window PC exposure.
 
 **Complementary frame (Steam engagement data only):** Steam Web API and Steam Store endpoints. The Steam App ID for each IGDB-matched title is extracted from the IGDB `websites.url` field (Source-Access Manifest, Source 4), since `ISteamApps/GetAppList/v0002/` returns HTTP 404 and cannot be used for app enumeration. Review counts (`total_reviews`, `total_positive`, `total_negative`, `review_score`, `review_score_desc`) are retrieved from the public `store.steampowered.com/appreviews/<appid>?json=1` endpoint. Current concurrent players are retrieved from `ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=<id>`.  
 API documentation: https://partner.steamgames.com/doc/webapi

@@ -69,7 +69,9 @@ Added during the clean-data build (`analysis/scripts/validate_and_clean.py`). Se
 | `legacy_port` | True when the PC release date is materially later than the title's original release (a re-release/port artefact) | Boolean | Derived: `release_date` vs `first_release_date` (IGDB) | Always populated (`False` when not flagged). |
 | `first_release_date` | Original first release date (any platform), `YYYY-MM-DD` | Date (ISO 8601) | IGDB `first_release_date` | Code as `null` if absent. |
 | `release_within_30d_of_collection` | True when `release_date` is within 30 days of `collection_date`; review count may be incomplete (source-manifest rule) | Boolean | Derived from `release_date` and `collection_date` | Always populated. |
-| `review_participation` | Total Steam reviews, with `total_reviews = 0` recoded to null (Decision 004) | Integer ≥ 1 or null | Derived from Steam `total_reviews` | Null when `total_reviews = 0` or unavailable. |
+| `review_participation` | Primary outcome — total Steam reviews, kept as a **count**; `0` is a valid observed value (Decision 011, amending Decision 004) | Integer ≥ 0 | Derived from Steam `total_reviews` | Null **only** when Steam data is genuinely unavailable (no app id, or a failed request) — never for a measured zero. |
+| `steam_app_type` | Steam store item type for the resolved app id | String or null | Steam `store.steampowered.com/api/appdetails` → `data.type` | Must equal `"game"`; rows of any other type (`dlc`, `demo`, `music`, `bundle`) are rejected at collection. |
+| `appid_source` | Where the Steam app id came from | `"igdb"` / `"store_search"` / `"unresolved"` | IGDB `external_games` (source 1) + `websites.url`, else the Steam store search endpoint | `"store_search"` marks a fallback resolution for rows IGDB did not link. |
 | `steam_appid_candidates` | All Steam app IDs found in IGDB (`external_games` source 1 + `websites.url`) before validation | List of strings | IGDB `external_games`/`websites` | Empty list if none. Supplementary sample only. |
 
 ---

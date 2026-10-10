@@ -24,9 +24,12 @@ USAGE:
   python3 analysis/scripts/collect_pilot_data.py
 """
 
-import os, json, time, random, datetime, sys
+import os, json, time, random, datetime, sys, re
+from collections import Counter
 from pathlib import Path
 import requests
+
+UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
 
 # ── CONFIG ────────────────────────────────────────────────────────────────────
 CUTOFF_START    = "2024-10-09"
@@ -215,10 +218,10 @@ def query_igdb_page(token: str, offset: int, limit: int = 50) -> list:
         f"keywords.id,keywords.name,game_modes.name,"
         f"player_perspectives.name,summary,"
         f"websites.url,external_games.url,external_games.external_game_source,url,cover.url;\n"
-        f"where first_release_date >= {start_ts}"
-        f" & first_release_date <= {end_ts}"
+        f"where release_dates.date >= {start_ts}"
+        f" & release_dates.date <= {end_ts}"
         f" & keywords = ({KW_CYBERPUNK},{KW_POST_APOC});\n"
-        f"sort first_release_date desc;\n"
+        f"sort release_dates.date desc;\n"
         f"limit {limit};\n"
         f"offset {offset};\n"
     )
@@ -255,14 +258,17 @@ def collect_pilot_games(token: str, target: int = PILOT_TARGET) -> list:
 
             # ── Client-side filters ──
             # (a) PC release must exist (IGDB server-side platform filter unreliable)
+            # (b) The date the game FIRST became available on PC must fall in the
+            #     window. IGDB stores TWO PC dates per game — the early-access start
+            #     and the 1.0 release — so this takes the minimum, the point from
+            #     which Steam reviews begin to accumulate. `first_release_date` (the
+            #     1.0 date) is kept on the record as an audit field but is NOT the
+            #     inclusion rule: filtering on it admitted titles whose PC exposure
+            #     began years earlier (measured 2026-10-10 — 11 of 100 drawn).
             pc_date = get_pc_release_date(game)
-            if pc_date is None:
+            if not is_within_window(pc_date):
                 continue
-            # (b) ORIGINAL release must fall in the window — guards against the
-            # re-release artefact (19% contamination measured 2026-10-10)
             frd = game.get("first_release_date")
-            if not is_within_window(frd):
-                continue
 
             # ── Classify by the concept keyword (Decision 009) ──
             tag_set, theme_ids = build_tag_set(game)
@@ -399,15 +405,14 @@ def enumerate_concept_frame(token: str) -> list[dict]:
                 continue
             seen.add(gid)
             pc_date = get_pc_release_date(game)
-            if pc_date is None:
+            if not is_within_window(pc_date):
                 continue
-            if not is_within_window(game.get("first_release_date")):
-                continue
-            cat = concept_category_from_keywords(game)
-            if cat == "neither":
-                continue
+            # Audit-only: the 1.0 release date, and whether the game ran in early
+            # access before entering the window (min PC date < 1.0 date).
+            frd = game.get("first_release_date")
+            game["_early_access"] = bool(frd and pc_date and pc_date < frd)
             game["_pc_date"]  = pc_date
-            game["_category"] = cat
+            game["_category"] = concept_category_from_keywords(game)
             frame.append(game)
         offset += batch
         if len(page) < batch:
@@ -472,6 +477,7 @@ def record_from_game(game: dict) -> dict:
         "player_perspective": ";".join(perspective_names),
         "summary":            game.get("summary"),
         "concept_category":   game["_category"],
+        "early_access":       bool(game.get("_early_access")),
         "collection_date":    datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
         "total_positive": None, "total_negative": None, "total_reviews": None,
         "review_score": None, "review_score_desc": None, "player_count": None,
@@ -479,54 +485,146 @@ def record_from_game(game: dict) -> dict:
     }
 
 
-def enrich_steam(records: list[dict]) -> None:
-    """Fetch Steam reviews + player count for each record (0.25s pacing)."""
-    for i, rec in enumerate(records, 1):
-        aid = rec.get("steam_appid")
-        if not aid:
-            rec["steam_fetch_error"] = "no_steam_appid"
-        else:
-            rev = fetch_steam_reviews(aid)
-            if rev:
-                rec.update(rev)
-            else:
-                rec["steam_fetch_error"] = "reviews_failed"
-            time.sleep(0.25)
-            pc = fetch_steam_player_count(aid)
-            if pc:
-                rec["player_count"] = pc.get("player_count")
-            elif not rec["steam_fetch_error"]:
-                rec["steam_fetch_error"] = "player_count_failed"
-            time.sleep(0.25)
-        print(f"  [{i:3d}/{len(records)}] {rec['concept_category']:9s} "
-              f"{rec['game_title'][:48]:49s} reviews={rec['total_reviews']}")
+# ── STEAM VERIFICATION HELPERS ────────────────────────────────────────────────
+def steam_app_type(appid):
+    """(type, name) from the Steam store, or (None, None) if unresolvable."""
+    for attempt in range(3):
+        try:
+            r = requests.get("https://store.steampowered.com/api/appdetails",
+                             params={"appids": appid, "cc": "us", "l": "en"},
+                             timeout=25, headers={"User-Agent": UA})
+            data = (r.json().get(str(appid)) or {}).get("data")
+            if data:
+                return data.get("type"), data.get("name")
+        except Exception:
+            pass
+        time.sleep(1.5 * (attempt + 1))
+    return None, None
+
+
+def search_steam_appid(title):
+    """Best-effort Steam app id for a title, via the store search endpoint."""
+    try:
+        r = requests.get("https://store.steampowered.com/api/storesearch/",
+                         params={"term": title, "cc": "us", "l": "en"},
+                         timeout=20, headers={"User-Agent": UA})
+        for it in (r.json().get("items") or []):
+            if it.get("type") == "app" and it.get("id"):
+                return str(it["id"])
+    except Exception:
+        pass
+    return None
+
+
+def norm_title(t):
+    """Normalise a title for duplicate detection (strips edition suffixes)."""
+    t = re.sub(r"[^a-z0-9 ]", "", (t or "").lower())
+    t = re.sub(r"\b(collectors?|ultimate|deluxe|definitive|premium|gold|enhanced|"
+               r"complete|remastered|edition|the)\b", "", t)
+    return re.sub(r"\s+", " ", t).strip()
 
 
 def run_main_collection(per_group: int = 50, seed: int = 42) -> Path:
+    """
+    Collect-until-n. Draw from the concept frame (seeded, balanced) until
+    `per_group` Concept A and `per_group` Concept B rows have been KEPT, where a
+    kept row must:
+      - resolve to a real Steam BASE GAME (store type == "game"), so DLC,
+        demos, soundtracks and bundles never enter the sample;
+      - be a distinct title (no duplicate by app id or normalised title);
+      - return a review count from Steam (0 is a valid count — Decision 011).
+    Rejected candidates and their reasons are written alongside the sample.
+    """
     try:
         token = get_igdb_token()
     except Exception as e:
         sys.exit(f"Cannot authenticate to IGDB: {e}")
+
     print(f"[1/4] Enumerating concept frame ({CUTOFF_START} .. {CUTOFF_END}) ...")
     frame = enumerate_concept_frame(token)
-    from collections import Counter
-    print(f"      frame: {len(frame)} concept-tagged PC games  {dict(Counter(g['_category'] for g in frame))}")
+    print(f"      frame: {len(frame)} concept-tagged PC games "
+          f"{dict(Counter(g['_category'] for g in frame))}")
 
-    print(f"[2/4] Drawing balanced {per_group}/{per_group} (seed={seed}) ...")
-    drawn, stats = draw_stratified(frame, per_group=per_group, seed=seed)
-    print(f"      {stats}")
+    rng = random.Random(seed)
+    queues = {}
+    for c in ("concept_a", "concept_b"):
+        q = [g for g in frame if g["_category"] == c]
+        rng.shuffle(q)
+        queues[c] = q
+    print(f"[2/4] Drawing until {per_group} kept per group (seed={seed}) ...")
 
-    print("[3/4] Fetching Steam outcomes ...")
-    records = [record_from_game(g) for g in drawn]
-    enrich_steam(records)
+    kept, rejected = [], []
+    seen_appids, seen_titles = set(), set()
+    idx = {"concept_a": 0, "concept_b": 0}
+    kept_n = {"concept_a": 0, "concept_b": 0}
+
+    while True:
+        cand = [c for c in ("concept_a", "concept_b")
+                if kept_n[c] < per_group and idx[c] < len(queues[c])]
+        if not cand:
+            break
+        cat = min(cand, key=lambda c: kept_n[c])
+        game = queues[cat][idx[cat]]
+        idx[cat] += 1
+        title = game.get("name")
+        rec = record_from_game(game)
+
+        aid = rec.get("steam_appid")
+        if aid:
+            rec["appid_source"] = "igdb"
+        else:
+            aid = search_steam_appid(title)
+            rec["steam_appid"] = aid
+            rec["appid_source"] = "store_search" if aid else "unresolved"
+        if not aid:
+            rejected.append({"game_id": rec["game_id"], "title": title, "reason": "no_steam_appid"})
+            continue
+
+        atype, _aname = steam_app_type(aid)
+        rec["steam_app_type"] = atype
+        if atype != "game":
+            rejected.append({"game_id": rec["game_id"], "title": title,
+                             "reason": f"steam_type={atype}"})
+            continue
+
+        nt = norm_title(title)
+        if aid in seen_appids or nt in seen_titles:
+            rejected.append({"game_id": rec["game_id"], "title": title, "reason": "duplicate"})
+            continue
+
+        rev = fetch_steam_reviews(aid)
+        time.sleep(0.25)
+        if not rev or rev.get("total_reviews") is None:
+            rejected.append({"game_id": rec["game_id"], "title": title, "reason": "no_review_data"})
+            continue
+        rec.update(rev)
+
+        pcdata = fetch_steam_player_count(aid)
+        time.sleep(0.25)
+        rec["player_count"] = pcdata.get("player_count") if pcdata else None
+        rec["steam_fetch_error"] = None if pcdata else "player_count_failed"
+
+        seen_appids.add(aid); seen_titles.add(nt)
+        kept.append(rec)
+        kept_n[cat] += 1
+        print(f"  [{len(kept):3d}] {cat:9s} {title[:42]:43s} appid={aid} "
+              f"reviews={rec['total_reviews']}")
+
+    print(f"[3/4] kept {len(kept)} {dict(kept_n)}; "
+          f"rejected {len(rejected)} {dict(Counter(r['reason'] for r in rejected))}")
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     out = OUTPUT_DIR / f"main_sample_{ts}.json"
-    out.write_text(json.dumps(records, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[4/4] Wrote {out}")
-    print(f"      categories: {dict(Counter(r['concept_category'] for r in records))}")
-    print(f"      with Steam data: {sum(1 for r in records if r['total_reviews'] is not None)}/{len(records)}")
+    out.write_text(json.dumps(kept, indent=2, ensure_ascii=False), encoding="utf-8")
+    rej = OUTPUT_DIR / f"main_sample_{ts}_rejected.json"
+    rej.write_text(json.dumps(rejected, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    print(f"[4/4] Wrote {out.name} and {rej.name}")
+    print(f"      categories      : {dict(Counter(r['concept_category'] for r in kept))}")
+    print(f"      with reviews    : {sum(1 for r in kept if r['total_reviews'] is not None)}/{len(kept)}")
+    print(f"      review==0 rows  : {sum(1 for r in kept if r['total_reviews'] == 0)}")
+    print(f"      appid sources   : {dict(Counter(r.get('appid_source') for r in kept))}")
     return out
 
 

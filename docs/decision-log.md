@@ -88,4 +88,25 @@ Track all significant project decisions — what was decided, why, and who appro
 
 ---
 
+## Entry 010
+- **Date:** 2026-10-10
+- **Decision:** Membership in the window is defined by the date the game **first became available on PC** — the minimum of its Steam/PC `release_dates` entries — not by `first_release_date`.
+- **Context:** IGDB stores **two PC dates** for many games: the early-access start and the 1.0 release. `first_release_date` tracks the 1.0 date, so filtering on it admitted titles whose Steam review accumulation had begun years before the window (Glitchpunk — EA 2021-08, 1.0 2024-10; Cyber Knights — EA 2023-10, 1.0 2025-06; Remnants of the Rift — EA 2023-05, 1.0 2025-05). A first draw of 100 titles was discarded: **11 of 100 had PC exposure predating the window**, which would have made `review_participation` non-comparable across the sample.
+- **Corrected frame:** **239 concept-tagged PC games** first available on PC inside the window — 88 cyberpunk, 146 post-apocalyptic, 5 carrying both.
+- **Retained field:** `first_release_date` and a derived `early_access` flag stay on every record as audit fields (5 of the final 100 shipped in early access), but neither gates inclusion.
+- **Rationale:** the outcome is Steam review participation, which accrues from the day the store page goes live — i.e. from the PC date. Anchoring the window to that date gives every title a comparable 0–24-month exposure window.
+- **Approved by:** PM (student)
+
+---
+
+## Entry 011
+- **Date:** 2026-10-10
+- **Decision:** Amend Decision 004 — a Steam review count of **0 is a valid measurement**, not a missing value. `review_participation` is retained as a **count** (0 allowed) and the model controls for exposure instead of deleting zeros.
+- **Evidence:** of the 20 zero-review rows in the 2026-10-10 draw, **18 had ≥90 days of PC exposure** (median 347 days) — they are genuine "no engagement" outcomes, not short-exposure artefacts. Only 3 sample rows had <30 days exposure and none of those were zero-review. Zeros are also balanced across concepts (11 A / 9 B; 24% vs 22%), so nullifying them removed real observations and pulled the Concept A mean upward — biasing the very contrast under study.
+- **Consequence:** every row enters the analysis with `review_participation >= 0`; `log(1 + review_participation)` is the primary specification with a negative-binomial robustness check, and days-since-PC-release enters as a control.
+- **Related:** the same sitting adopted **collect-until-n** sampling — draw until 100 rows pass validation (Steam `type == "game"`, non-duplicate, review data present), so the published sample is exactly 100 and no post-hoc trimming is needed.
+- **Approved by:** PM (student)
+
+---
+
 *Add new entries above. Do not delete old entries.*

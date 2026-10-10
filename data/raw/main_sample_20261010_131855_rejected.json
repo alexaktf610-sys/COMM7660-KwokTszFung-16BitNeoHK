@@ -1,0 +1,72 @@
+[
+  {
+    "game_id": 381898,
+    "title": "Bacharu M.I.A.R.E. no Kuronikuru",
+    "reason": "no_steam_appid"
+  },
+  {
+    "game_id": 354859,
+    "title": "ArmourX",
+    "reason": "no_steam_appid"
+  },
+  {
+    "game_id": 383894,
+    "title": "Rogue Signal Protocol",
+    "reason": "no_steam_appid"
+  },
+  {
+    "game_id": 345338,
+    "title": "Tom Clancy's The Division 2: Battle for Brooklyn",
+    "reason": "steam_type=dlc"
+  },
+  {
+    "game_id": 330913,
+    "title": "Of the Devil: Episode 1",
+    "reason": "steam_type=dlc"
+  },
+  {
+    "game_id": 387181,
+    "title": "Headsrest",
+    "reason": "no_steam_appid"
+  },
+  {
+    "game_id": 316776,
+    "title": "Ionization",
+    "reason": "no_steam_appid"
+  },
+  {
+    "game_id": 383193,
+    "title": "Passerines in End Times",
+    "reason": "no_steam_appid"
+  },
+  {
+    "game_id": 342710,
+    "title": "Burrilka",
+    "reason": "no_steam_appid"
+  },
+  {
+    "game_id": 332391,
+    "title": "Velhodium Isle",
+    "reason": "steam_type=None"
+  },
+  {
+    "game_id": 370190,
+    "title": "The Forest Keeper",
+    "reason": "steam_type=None"
+  },
+  {
+    "game_id": 361105,
+    "title": "Stage 333",
+    "reason": "no_steam_appid"
+  },
+  {
+    "game_id": 284360,
+    "title": "S.T.A.L.K.E.R. 2: Heart of Chornobyl - Collector's Edition",
+    "reason": "no_steam_appid"
+  },
+  {
+    "game_id": 145137,
+    "title": "Binary Smoke",
+    "reason": "no_steam_appid"
+  }
+]

@@ -104,4 +104,15 @@ Track every session where an AI agent was used — what was requested, what was 
 
 ---
 
+## Session 010
+- **Date:** 2026-10-10
+- **Agent:** Hermes Agent (deepseek-flash)
+- **Task requested:** Implement the balanced 50/50 main-sample collection (Decisions 009/010/011) — 100 titles, every row a validated base game with a measurable outcome.
+- **Output produced:** `analysis/scripts/collect_pilot_data.py` extended with `enumerate_concept_frame`, `draw_stratified`, `record_from_game`, and a **collect-until-n** `run_main_collection` (`--main` mode) that validates each candidate against the Steam store (`type == "game"`), rejects duplicates by app id and normalised title, resolves missing app ids via store search, and keeps 0-review rows. New `analysis/scripts/check_steam_app_types.py` (standalone app-type audit). Final sample `data/raw/main_sample_20261010_131855.json` — **100 rows, 50 Concept A / 50 Concept B**, plus a rejection log. `data/raw/superseded/` holds the discarded first draw.
+- **Student reviewed:** ⬜ Not yet
+- **Student approved:** ⬜ Pending
+- **Notes:** Three defects found and fixed by verification rather than assumption. (1) Filtering on IGDB `first_release_date` admitted 11/100 titles whose **Steam exposure began years before the window** — IGDB keeps two PC dates per game (early-access start and 1.0); inclusion now uses the minimum PC date (**Decision 010**). (2) Two rows resolved to **DLC**, not games — the collector now rejects any non-`game` store type. (3) The zero-review rule (Decision 004) was deleting 20 real observations, 18 of them from games with **≥90 days exposure**, and leaning Concept A — recoded so 0 is a valid count (**Decision 011**). Automated checks on the final sample: PC release in window **PASS**, 50/50 balance **PASS**, all base games **PASS**, unique app ids **PASS** (100/100), unique titles **PASS**, outcome coverage **100/100**. Descriptive gap: median reviews 6.5 (A) vs 28.5 (B).
+
+---
+
 *Add new sessions above. This log is the evidence of personal review required by the course.*
