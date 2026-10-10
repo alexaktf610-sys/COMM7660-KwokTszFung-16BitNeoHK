@@ -29,3 +29,4 @@
 - 7/10/2026-Invitation sent to fffchaobu; pending acceptance
 - 8/10/2026-Project structure + AGENTS.md; working plan drafted (Concept A & B)
 - 9/10/2026-Pilot v2 (20 titles), codebook, source manifest; 6 PM decisions frozen; clean dataset; supplementary sample (16 titles, 1990-2026)
+- 10/10/2026-Added research question, conceptual rationale and literature; working plan frozen; 3 verified academic sources in docs/reference.md; Word round-trip completed
