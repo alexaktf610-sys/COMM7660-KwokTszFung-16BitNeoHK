@@ -78,4 +78,14 @@ Track all significant project decisions — what was decided, why, and who appro
 
 ---
 
+## Entry 009
+- **Date:** 2026-10-10
+- **Decision:** Change the main collection's discovery from `genres = Indie (32)` to `keywords = (cyberpunk 103, post-apocalyptic 69)`, and make the **concept keyword the primary classifier**. The population becomes "PC games tagged cyberpunk or post-apocalyptic, released 2024-10-09 → 2026-10-09", across all production tiers.
+- **Rationale:** The pilot's genre-based discovery produced a sample with almost no concept signal — only **1 of 20** records carried any cyberpunk/post-apocalyptic keyword or theme, and 12 of 20 collapsed to `both`. Enumeration on 2026-10-10 shows the frozen window contains **350 concept-tagged games** (138 cyberpunk, 221 post-apocalyptic), ample for the 100-title target. Selecting on the concept keyword makes the selection criterion identical to the classifier, so the two groups are genuine and the classification is deterministic rather than a post-hoc tag lottery.
+- **Alternatives considered:** (a) keep genre-based discovery and only tighten the tag rulesets — rejected; the pilot sample genuinely lacks concept titles, so no tag rule can separate groups that are not present. (b) concept keywords AND Indie genre — rejected; narrows the frame to 235 and re-imposes a genre filter the research question does not require.
+- **Amends:** Entry 006 (Indie soft criterion). Indie is no longer a population filter; `production_tier` is recorded as a control variable instead.
+- **Approved by:** PM (student)
+
+---
+
 *Add new entries above. Do not delete old entries.*

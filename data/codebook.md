@@ -30,7 +30,7 @@
 | `game_modes` | Semicolon-separated list of IGDB game modes (e.g. Single player, Multiplayer, Co-operative) | String | IGDB `game_modes.name` | Code as `""` if none. Required by the `game_structure` rule. |
 | `player_perspective` | Semicolon-separated list of IGDB player perspectives (e.g. First person, Third person, Side view) | String | IGDB `player_perspectives.name` | Code as `""` if none. |
 | `summary` | Full IGDB game summary / description text | String (text) | IGDB `summary` | Code as `""` if null. |
-| `concept_category` | Concept relevance classification derived from tag ruleset | Categorical: `"concept_a"` / `"concept_b"` / `"both"` / `"neither"` | Coded post-collection from `all_genres`, `themes`, `keywords`, `summary` via keyword-matching ruleset | `"neither"` assigned when no relevant tags detected. |
+| `concept_category` | Concept classification from the game's own IGDB concept keyword (Decision 009) | Categorical: `"concept_a"` / `"concept_b"` / `"both"` / `"neither"` | IGDB keyword `cyberpunk` (103) → `concept_a`; `post-apocalyptic` (69) → `concept_b`; both → `both`; neither → `neither` | `"neither"` records are excluded from the frame (selection requires a concept keyword). |
 | `production_tier` | Production scale of the title (supplementary sample only — Decision 008) | Categorical: `"indie"` / `"aa"` / `"aaa"` | Classified from IGDB `involved_companies` publisher/developer via documented heuristic in `collect_supplementary.py` | Code as `"unknown"` if publisher data absent; flagged for PM review. |
 
 ---

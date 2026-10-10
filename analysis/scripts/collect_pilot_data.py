@@ -46,8 +46,11 @@ random.seed(SEED)
 # NOTE: cyberpunk / post-apocalyptic are KEYWORDS, not themes. IGDB has no such
 # theme; theme IDs 39/40 are Warfare/Party. The earlier theme-based mapping was
 # wrong and is removed.
-KW_CYBERPUNK   = 103  # keyword: cyberpunk
-KW_POST_APOC   = 69   # keyword: post-apocalyptic
+KW_CYBERPUNK   = 103  # keyword: cyberpunk  -> Concept A
+KW_POST_APOC   = 69   # keyword: post-apocalyptic -> Concept B
+# name families for the keyword classifier (guards against API surprises)
+CONCEPT_A_KEYWORDS = {"cyberpunk", "cyberpunk rpg", "cybernetics", "cyberspace"}
+CONCEPT_B_KEYWORDS = {"post-apocalyptic", "postapocalyptic", "apocalyptic", "apocalypse"}
 
 # ── TAG RULESETS ──────────────────────────────────────────────────────────────
 # Expanded Concept A tags — cyberpunk mercenary / corporate heist / augmentation
@@ -97,10 +100,8 @@ def is_within_window(ts: int | None) -> bool:
 
 def concept_category_from_tags(tag_set: set, theme_ids: set | None = None) -> str:
     """
-    Classify game as concept_a, concept_b, both, or neither.
-    PURE TAG RULE (Decision 005) — the tag set already contains genre, theme,
-    and keyword NAMES, so cyberpunk/post-apocalyptic keywords are matched directly.
-    `theme_ids` is accepted for signature compatibility but no longer used.
+    SECONDARY classifier (tag rule) — kept as a documented cross-check.
+    The PRIMARY classifier is the concept keyword (see below).
     """
     a_tag_match = bool(CONCEPT_A_TAGS & tag_set)
     b_tag_match = bool(CONCEPT_B_TAGS & tag_set)
@@ -108,6 +109,30 @@ def concept_category_from_tags(tag_set: set, theme_ids: set | None = None) -> st
     if a_tag_match and b_tag_match: return "both"
     if a_tag_match:                 return "concept_a"
     if b_tag_match:                 return "concept_b"
+    return "neither"
+
+
+def concept_category_from_keywords(game: dict) -> str:
+    """
+    PRIMARY classifier (Decision 009): the game's own IGDB concept keyword.
+      cyberpunk (103) only       -> concept_a
+      post-apocalyptic (69) only -> concept_b
+      both                       -> both
+      neither                    -> neither
+
+    Discovery selects on these keywords, so the selection criterion IS the
+    classifier — classification is deterministic, not a post-hoc tag lottery.
+    """
+    kw = set()
+    for k in game.get("keywords", []):
+        n = (k.get("name") if isinstance(k, dict) else str(k)) or ""
+        if n:
+            kw.add(n.lower())
+    a = bool(kw & CONCEPT_A_KEYWORDS)
+    b = bool(kw & CONCEPT_B_KEYWORDS)
+    if a and b: return "both"
+    if a:       return "concept_a"
+    if b:       return "concept_b"
     return "neither"
 
 def build_tag_set(game: dict) -> tuple[set, set]:
@@ -185,15 +210,15 @@ def query_igdb_page(token: str, offset: int, limit: int = 50) -> list:
     end_ts   = int(datetime.datetime.fromisoformat(CUTOFF_END  ).timestamp())
 
     body = (
-        f"fields id,name,release_dates.date,release_dates.platform,"
+        f"fields id,name,first_release_date,release_dates.date,release_dates.platform,"
         f"genres.id,genres.name,themes.id,themes.name,"
         f"keywords.id,keywords.name,game_modes.name,"
         f"player_perspectives.name,summary,"
-        f"websites.url,url,cover.url;\n"
-        f"where release_dates.date >= {start_ts}"
-        f" & release_dates.date <= {end_ts}"
-        f" & genres = ({IGDB_GENRE_INDY});\n"
-        f"sort release_dates.date desc;\n"
+        f"websites.url,external_games.url,external_games.external_game_source,url,cover.url;\n"
+        f"where first_release_date >= {start_ts}"
+        f" & first_release_date <= {end_ts}"
+        f" & keywords = ({KW_CYBERPUNK},{KW_POST_APOC});\n"
+        f"sort first_release_date desc;\n"
         f"limit {limit};\n"
         f"offset {offset};\n"
     )
@@ -205,9 +230,9 @@ def query_igdb_page(token: str, offset: int, limit: int = 50) -> list:
 def collect_pilot_games(token: str, target: int = PILOT_TARGET) -> list:
     """
     Collect up to `target` games using:
-      1. IGDB as discovery source (genre=Indie, within date window)
+      1. IGDB as discovery source (concept keyword = cyberpunk 103 / post-apocalyptic 69, within date window)
       2. Client-side PC-platform filter (IGDB server-side filter is unreliable)
-      3. Concept-category classification via theme IDs + tag matching
+      3. Concept category from the concept keyword (primary) — Decision 009
       4. Steam review + player count fetching
     """
     collected  = []
@@ -228,21 +253,34 @@ def collect_pilot_games(token: str, target: int = PILOT_TARGET) -> list:
                 continue
             seen_ids.add(gid)
 
-            # ── Client-side PC-platform + window filter ──
+            # ── Client-side filters ──
+            # (a) PC release must exist (IGDB server-side platform filter unreliable)
             pc_date = get_pc_release_date(game)
-            if not is_within_window(pc_date):
-                continue  # not PC, or not within window
+            if pc_date is None:
+                continue
+            # (b) ORIGINAL release must fall in the window — guards against the
+            # re-release artefact (19% contamination measured 2026-10-10)
+            frd = game.get("first_release_date")
+            if not is_within_window(frd):
+                continue
 
-            # ── Build tag set and classify ──
+            # ── Classify by the concept keyword (Decision 009) ──
             tag_set, theme_ids = build_tag_set(game)
-            category = concept_category_from_tags(tag_set, theme_ids)
+            category = concept_category_from_keywords(game)
+            if category == "neither":
+                continue   # outside the concept-defined frame
 
-            # ── Try to extract Steam App ID from IGDB websites ──
+            # ── Try to extract Steam App ID (websites OR external_games source 1) ──
             steam_appid = None
-            for site in game.get("websites", []):
-                url = (site.get("url") if isinstance(site, dict) else str(site)) or ""
+            cands = []
+            for site in game.get("websites", []) or []:
+                cands.append((site.get("url") if isinstance(site, dict) else str(site)) or "")
+            for eg in game.get("external_games", []) or []:
+                if isinstance(eg, dict) and eg.get("external_game_source") == 1:
+                    cands.append(eg.get("url") or "")
+            for url in cands:
                 if "store.steampowered.com/app/" in url:
-                    steam_appid = url.split("store.steampowered.com/app/")[-1].split("/")[0]
+                    steam_appid = url.split("store.steampowered.com/app/")[-1].split("/")[0].split("?")[0]
                     break
 
             # ── Build record ──
@@ -257,6 +295,7 @@ def collect_pilot_games(token: str, target: int = PILOT_TARGET) -> list:
                 "game_title":        game.get("name"),
                 "release_date":      pc_date,
                 "release_date_str":  datetime.datetime.fromtimestamp(pc_date).strftime("%Y-%m-%d") if pc_date else None,
+                "first_release_date": datetime.datetime.fromtimestamp(frd).strftime("%Y-%m-%d") if frd else None,
                 "steam_appid":       steam_appid,
                 "igdb_url":          game.get("url"),
                 "igdb_cover":        (game.get("cover") or {}).get("url") if isinstance(game.get("cover"), dict) else None,
@@ -342,8 +381,165 @@ def fetch_steam_player_count(appid: str) -> dict | None:
         return None
 
 
+# ── STRATIFIED MAIN-SAMPLE COLLECTION (Decision 009) ──────────────────────────
+def enumerate_concept_frame(token: str) -> list[dict]:
+    """
+    Enumerate EVERY concept-tagged PC game whose ORIGINAL release falls in the
+    window. Pure IGDB enumeration — no Steam calls, so it is cheap to re-run.
+    Attaches `_pc_date` and `_category` to each game dict.
+    """
+    frame, seen, offset, batch = [], set(), 0, 500
+    while True:
+        page = query_igdb_page(token, offset=offset, limit=batch)
+        if not page:
+            break
+        for game in page:
+            gid = game.get("id")
+            if gid in seen:
+                continue
+            seen.add(gid)
+            pc_date = get_pc_release_date(game)
+            if pc_date is None:
+                continue
+            if not is_within_window(game.get("first_release_date")):
+                continue
+            cat = concept_category_from_keywords(game)
+            if cat == "neither":
+                continue
+            game["_pc_date"]  = pc_date
+            game["_category"] = cat
+            frame.append(game)
+        offset += batch
+        if len(page) < batch:
+            break
+        time.sleep(0.35)
+    return frame
+
+
+def draw_stratified(frame: list[dict], per_group: int = 50, seed: int = 42):
+    """Seeded balanced draw: `per_group` Concept A + `per_group` Concept B."""
+    rng = random.Random(seed)
+    a = [g for g in frame if g["_category"] == "concept_a"]
+    b = [g for g in frame if g["_category"] == "concept_b"]
+    both = [g for g in frame if g["_category"] == "both"]
+    rng.shuffle(a); rng.shuffle(b)
+    stats = {"available_a": len(a), "available_b": len(b), "both_held_out": len(both)}
+    if len(a) < per_group or len(b) < per_group:
+        print(f"  ⚠ frame short: A={len(a)} B={len(b)} (need {per_group} each) — drawing all available")
+    return a[:per_group] + b[:per_group], stats
+
+
+def record_from_game(game: dict) -> dict:
+    """Build one output record. Steam fields are filled by the caller."""
+    pc_date = game["_pc_date"]
+    genre_names     = [g.get("name","") for g in game.get("genres", []) if isinstance(g, dict)]
+    theme_names     = [t.get("name","") for t in game.get("themes", []) if isinstance(t, dict)]
+    keyword_names   = [k.get("name","") for k in game.get("keywords",[]) if isinstance(k, dict)]
+    game_mode_names = [m.get("name","") for m in game.get("game_modes", []) if isinstance(m, dict)]
+    perspective_names = [p.get("name","") for p in game.get("player_perspectives", []) if isinstance(p, dict)]
+
+    # Steam app id: websites.url OR external_games (source 1 == Steam)
+    steam_appid = None
+    cands = []
+    for site in game.get("websites", []) or []:
+        cands.append((site.get("url") if isinstance(site, dict) else str(site)) or "")
+    for eg in game.get("external_games", []) or []:
+        if isinstance(eg, dict) and eg.get("external_game_source") == 1:
+            cands.append(eg.get("url") or "")
+    for url in cands:
+        if "store.steampowered.com/app/" in url:
+            steam_appid = url.split("store.steampowered.com/app/")[-1].split("/")[0].split("?")[0]
+            break
+
+    frd = game.get("first_release_date")
+    theme_ids = {int(t["id"]) for t in game.get("themes", []) if isinstance(t, dict) and t.get("id")}
+
+    return {
+        "game_id":            game.get("id"),
+        "game_title":         game.get("name"),
+        "release_date":       pc_date,
+        "release_date_str":   datetime.datetime.fromtimestamp(pc_date).strftime("%Y-%m-%d"),
+        "first_release_date": datetime.datetime.fromtimestamp(frd).strftime("%Y-%m-%d") if frd else None,
+        "steam_appid":        steam_appid,
+        "igdb_url":           game.get("url"),
+        "igdb_cover":         (game.get("cover") or {}).get("url") if isinstance(game.get("cover"), dict) else None,
+        "primary_genre":      genre_names[0] if genre_names else None,
+        "all_genres":         ";".join(genre_names),
+        "themes":             ";".join(theme_names),
+        "theme_ids":          ";".join(str(t) for t in sorted(theme_ids)),
+        "keywords":           ";".join(keyword_names[:20]),
+        "game_modes":         ";".join(game_mode_names),
+        "player_perspective": ";".join(perspective_names),
+        "summary":            game.get("summary"),
+        "concept_category":   game["_category"],
+        "collection_date":    datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "total_positive": None, "total_negative": None, "total_reviews": None,
+        "review_score": None, "review_score_desc": None, "player_count": None,
+        "steam_fetch_error": None,
+    }
+
+
+def enrich_steam(records: list[dict]) -> None:
+    """Fetch Steam reviews + player count for each record (0.25s pacing)."""
+    for i, rec in enumerate(records, 1):
+        aid = rec.get("steam_appid")
+        if not aid:
+            rec["steam_fetch_error"] = "no_steam_appid"
+        else:
+            rev = fetch_steam_reviews(aid)
+            if rev:
+                rec.update(rev)
+            else:
+                rec["steam_fetch_error"] = "reviews_failed"
+            time.sleep(0.25)
+            pc = fetch_steam_player_count(aid)
+            if pc:
+                rec["player_count"] = pc.get("player_count")
+            elif not rec["steam_fetch_error"]:
+                rec["steam_fetch_error"] = "player_count_failed"
+            time.sleep(0.25)
+        print(f"  [{i:3d}/{len(records)}] {rec['concept_category']:9s} "
+              f"{rec['game_title'][:48]:49s} reviews={rec['total_reviews']}")
+
+
+def run_main_collection(per_group: int = 50, seed: int = 42) -> Path:
+    try:
+        token = get_igdb_token()
+    except Exception as e:
+        sys.exit(f"Cannot authenticate to IGDB: {e}")
+    print(f"[1/4] Enumerating concept frame ({CUTOFF_START} .. {CUTOFF_END}) ...")
+    frame = enumerate_concept_frame(token)
+    from collections import Counter
+    print(f"      frame: {len(frame)} concept-tagged PC games  {dict(Counter(g['_category'] for g in frame))}")
+
+    print(f"[2/4] Drawing balanced {per_group}/{per_group} (seed={seed}) ...")
+    drawn, stats = draw_stratified(frame, per_group=per_group, seed=seed)
+    print(f"      {stats}")
+
+    print("[3/4] Fetching Steam outcomes ...")
+    records = [record_from_game(g) for g in drawn]
+    enrich_steam(records)
+
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    out = OUTPUT_DIR / f"main_sample_{ts}.json"
+    out.write_text(json.dumps(records, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"[4/4] Wrote {out}")
+    print(f"      categories: {dict(Counter(r['concept_category'] for r in records))}")
+    print(f"      with Steam data: {sum(1 for r in records if r['total_reviews'] is not None)}/{len(records)}")
+    return out
+
+
 # ── MAIN ───────────────────────────────────────────────────────────────────────
 def main():
+    # Main-sample mode (Decision 009):
+    #   python analysis/scripts/collect_pilot_data.py --main [per_group]
+    if "--main" in sys.argv:
+        i = sys.argv.index("--main")
+        per = int(sys.argv[i + 1]) if len(sys.argv) > i + 1 and sys.argv[i + 1].isdigit() else 50
+        run_main_collection(per_group=per)
+        return
+
     print("=" * 70)
     print("PILOT DATA COLLECTION v2 — Concept A vs B")
     print(f"Population: {CUTOFF_START} to {CUTOFF_END}")

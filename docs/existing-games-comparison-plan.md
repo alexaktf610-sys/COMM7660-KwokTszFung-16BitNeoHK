@@ -18,21 +18,23 @@ This question is **associational**. It does not establish that any feature *caus
 
 ## 2. Defined Population
 
-**Target population:** Commercially released PC indie games.
+**Target population:** Commercially released PC games whose IGDB tags identify them as **cyberpunk** or **post-apocalyptic** — the two world settings behind Concept A and Concept B.
 
 **Inclusion criteria:**
 - Platform includes PC (IGDB platform ID 6, or Steam release confirmed)
-- Tagged as "Indie" in IGDB (genre ID 32), **OR** primarily indie-spirited as identified by Steam indie-curated tags — *Indie is a soft criterion, not a hard filter* (see `decision-log.md` Entry 006)
+- Carries the IGDB keyword `cyberpunk` (id 103) and/or `post-apocalyptic` (id 69) — the concept signal (see `decision-log.md` Entry 009)
 - Initial release date between **2024-10-09 and 2026-10-09** (24 months before the frozen cutoff 2026-10-09)
 - Game type: video game (not DLC, demo, or soundtrack-only entry)
 
 **Exclusion criteria:**
 - Non-English or primarily non-English language games (to maintain narrative coding consistency)
 - Mobile-only or console-only titles with no PC release
-- Early-access games that never reached full release within the window
-- Games with no IGDB genre classification and no Steam tag matching "Indie"
+- Games carrying neither concept keyword
+- Games carrying **both** keywords, recorded as `both` and held out of the two-group contrast
 
-**Rationale:** The 24-month window captures a recent, stable indie market snapshot. The cutoff is set before the data collection date to prevent look-ahead bias. The specific cutoff date is a researcher decision (see Section 11, Decision 1).
+**Rationale:** The research question compares two specific concept hooks, so the population is defined by those hooks rather than by genre. Selecting on the concept keyword makes classification deterministic — the selection criterion *is* the classifier — and yields genuine, non-trivial Concept A and Concept B groups. The earlier "Indie genre" filter produced a sample that carried almost no concept signal (1 of 20 pilot records), which is why it was replaced.
+
+**Scope of inference:** conclusions apply to concept-tagged PC games in the window, not to the whole PC market. The analysis must state this restriction explicitly rather than generalising.
 
 ---
 
@@ -40,8 +42,12 @@ This question is **associational**. It does not establish that any feature *caus
 
 ### 3.1 Sampling Frame
 
-**Primary frame:** IGDB API — queried via the `games` endpoint with filters on `release_dates.date`, `release_dates.platform` (PC = 6), and `genres` (Indie = 9).  
+**Primary frame:** IGDB API — queried via the `games` endpoint with filters on `first_release_date` (original release) and `keywords` (`cyberpunk` = 103, `post-apocalyptic` = 69). The PC-platform check is applied client-side because IGDB's server-side platform filter is unreliable.  
 API documentation: https://api-docs.igdb.com/
+
+**Frame size (enumerated 2026-10-10):** with the filter on **original release** (`first_release_date`) inside the window, the frame holds **273 concept-tagged games** — 108 cyberpunk, 169 post-apocalyptic. A balanced 50/50 draw for the 100-title target is feasible.
+
+> **Re-release contamination check:** filtering on *any* `release_dates.date` in the window returned 337 games, but **19% (61 of 315 PC titles) had their original release outside the window** — e.g. Cyberpunk 2077 (2020), S.T.A.L.K.E.R. (2007), The Division (2016) re-appearing via later platform releases. The collection therefore filters on `first_release_date`, and every record carries both dates so the check is auditable.
 
 **Complementary frame (Steam engagement data only):** Steam Web API and Steam Store endpoints. The Steam App ID for each IGDB-matched title is extracted from the IGDB `websites.url` field (Source-Access Manifest, Source 4), since `ISteamApps/GetAppList/v0002/` returns HTTP 404 and cannot be used for app enumeration. Review counts (`total_reviews`, `total_positive`, `total_negative`, `review_score`, `review_score_desc`) are retrieved from the public `store.steampowered.com/appreviews/<appid>?json=1` endpoint. Current concurrent players are retrieved from `ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=<id>`.  
 API documentation: https://partner.steamgames.com/doc/webapi
@@ -51,7 +57,7 @@ API documentation: https://partner.steamgames.com/doc/webapi
 ### 3.2 Proposed Sample
 
 - **Target (frozen):** **100 titles** for the final analysis (see `decision-log.md` Entry 002)
-- **Selection method:** Systematic random sampling after sorting the IGDB result set by `release_dates.date` ascending. Every *k*th record is selected where *k* = frame_size ÷ 100. A random start within the first *k* records is chosen via a seeded RNG (`random.seed(42)` in Python).
+- **Selection method (frozen 2026-10-10 — Decision 009):** **balanced stratified random draw** — 50 Concept A + 50 Concept B, drawn without replacement from the concept-keyword frame using a seeded RNG (`random.seed(42)`). Games carrying *both* keywords (~10) are held out of the two-group contrast. The balanced allocation is chosen over a proportional one to maximise statistical power for the A-vs-B contrast; the frame's own 108/169 composition is reported separately as a descriptive fact.
 - **Pilot sample:** 10–20 titles (already completed — see `docs/pilot-review.md`)
 - **Final analysis sample:** 100 titles minimum (frozen by PM); 100 is the lower bound of the brief's 100-200 range and is justified on time-budget grounds (10 days to Phase 1 deadline). The full model has 5 parameters (see §11) so n=100 supports a 20:1 observation-to-parameter ratio, above the 10:1 minimum rule of thumb.
 
