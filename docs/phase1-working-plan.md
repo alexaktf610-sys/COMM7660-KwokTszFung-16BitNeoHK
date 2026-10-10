@@ -18,9 +18,9 @@ This is an association question, as a student PM, I'm examining whether these na
 
 Player review volume can be a center engagement signal. On Steam, review counts rank a title's commercial performance, followers and concurrent-player counts (Ma, 2025). If the review participation tracks how engaged a player is, then comparing the participation across the 2 concept archetypes, would be a fair way to analyze which direction attracts a larger, more vocal audience.
 
-The 2 concepts mostly differ from world and narrative setting, and the literature suggested is where players would invest in. Cyberpunk worlds are described as engaging players through identity work, in Cyberpunk 2077 players continuously negotiate their own sense of self through the protagonist (Viegas, 2025), in which it supports Concept A's premise that a cyberpunk Hong Kong identity strand can generate engagement. Post-apocalyptic worlds, by contrast, are shown to resonate because ruined world settings act as safe spaces for processing present-day anxieties, framed through heroism and hope (Pérez-Latorre, 2019), supporting Concept B's scavenger treasure-hunt framing.
+Both concepts mostly differ from world and narrative setting, and the literature suggested is where players would invest in. Cyberpunk worlds are described as engaging players through identity work, in Cyberpunk 2077 players continuously negotiate their own sense of self through the protagonist (Viegas, 2025), in which it supports Concept A's premise that a cyberpunk Hong Kong identity strand can generate engagement. Post-apocalyptic worlds, by contrast, are shown to resonate because ruined world settings act as safe spaces for processing present-day anxieties, framed through heroism and hope (Pérez-Latorre, 2019), supporting Concept B's scavenger treasure-hunt framing.
 
-Together these give a mechanism-level reason to expect the two concepts to attract different audiences, while also warning that both are crowded, competitive genres.
+Together these give a mechanism-level reason to expect both concepts to attract different audiences, while also warning that both are crowded, competitive genres.
 
 ---
 
