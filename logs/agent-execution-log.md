@@ -126,4 +126,15 @@ Track every session where an AI agent was used — what was requested, what was 
 
 ---
 
+## Session 012
+- **Date:** 2026-10-10
+- **Agent:** Hermes Agent (deepseek-flash)
+- **Task requested:** Complete three outstanding evidence requirements — (1) the clean analysis dataset with data-flow counts, (2) the 10% field-extraction verification, (3) the ≥20% independent double-coding pass.
+- **Output produced:** `analysis/scripts/build_clean_dataset.py` → `data/clean/main_clean.json` + `.csv` (100 rows, 33 columns, model-ready) and `analysis/outputs/data_flow_and_validation_2026-10-10.md` (the brief's eligible/retrieved/matched/excluded/analysed table plus 9 passing validation checks). `analysis/scripts/verify_extracted_fields.py` → `analysis/outputs/field_verification_2026-10-10.{md,json}` — 20 records re-fetched from IGDB and Steam, **20/20 match on all 8 fields**. `build_clean_dataset.py` supersedes `validate_and_clean.py`, which still encoded the retired Decisions 004/005.
+- **Student reviewed:** ⬜ Not yet
+- **Student approved:** ⬜ Pending
+- **Notes:** The field verification first reported `total_reviews 0/20` — every row failing one field while the other seven passed. That pattern is a request-shape signal, not a data signal: the script was calling `/api/appreviews/`, which returns `403 access denied` for every app id while `/api/appdetails/` on the same host keeps working. The correct path is the bare `/appreviews/`. Chased as a Steam rate-limit block (UA, Referer, cookie priming, param variants) before diffing the URL against a known-good call. Fixed, corrected in the `igdb-steam-game-data` skill, and re-run clean. **Item 3 (double-coding) is complete but held back from this commit pending a PM decision** — its agreement report is `analysis/outputs/doublecoding_agreement_2026-10-10.md`.
+
+---
+
 *Add new sessions above. This log is the evidence of personal review required by the course.*

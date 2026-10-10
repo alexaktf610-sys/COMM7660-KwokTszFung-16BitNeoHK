@@ -1,0 +1,1306 @@
+{
+  "sample_n": 20,
+  "seed": 42,
+  "aggregate": {
+    "first_release_date": {
+      "checked": 20,
+      "passed": 20
+    },
+    "genres": {
+      "checked": 20,
+      "passed": 20
+    },
+    "igdb_record_exists": {
+      "checked": 20,
+      "passed": 20
+    },
+    "keywords": {
+      "checked": 20,
+      "passed": 20
+    },
+    "release_date": {
+      "checked": 20,
+      "passed": 20
+    },
+    "steam_app_type": {
+      "checked": 20,
+      "passed": 20
+    },
+    "steam_appid_from_igdb": {
+      "checked": 20,
+      "passed": 20
+    },
+    "total_reviews": {
+      "checked": 20,
+      "passed": 20
+    }
+  },
+  "rows": [
+    {
+      "game_id": 145289,
+      "title": "Togainu no Chi: True Blood",
+      "fields": {
+        "igdb_record_exists": {
+          "stored": true,
+          "live": true,
+          "match": true
+        },
+        "release_date": {
+          "stored": "2025-07-23",
+          "live": "2025-07-23",
+          "match": true
+        },
+        "first_release_date": {
+          "stored": "2008-05-29",
+          "live": "2008-05-29",
+          "match": true
+        },
+        "genres": {
+          "stored": [
+            "Visual Novel"
+          ],
+          "live": [
+            "Visual Novel"
+          ],
+          "match": true
+        },
+        "keywords": {
+          "stored": [
+            "2d",
+            "bl",
+            "boy x boy romance only",
+            "boys love",
+            "censored version",
+            "drugs",
+            "dystopian",
+            "fan translation - korean",
+            "japan",
+            "lgbtq",
+            "post-apocalyptic",
+            "tokyo",
+            "yaoi"
+          ],
+          "live_count": 13,
+          "stored_subset_of_live": true,
+          "match": true
+        },
+        "steam_appid_from_igdb": {
+          "stored": "3639520",
+          "live": [
+            "3639520"
+          ],
+          "match": true
+        },
+        "steam_app_type": {
+          "stored": "game",
+          "live": "game",
+          "match": true
+        },
+        "total_reviews": {
+          "stored": 62,
+          "live": 62,
+          "match": true,
+          "drift": 0
+        }
+      }
+    },
+    {
+      "game_id": 252853,
+      "title": "Citizen Sleeper 2: Starward Vector",
+      "fields": {
+        "igdb_record_exists": {
+          "stored": true,
+          "live": true,
+          "match": true
+        },
+        "release_date": {
+          "stored": "2025-01-31",
+          "live": "2025-01-31",
+          "match": true
+        },
+        "first_release_date": {
+          "stored": "2025-01-31",
+          "live": "2025-01-31",
+          "match": true
+        },
+        "genres": {
+          "stored": [
+            "Adventure",
+            "Indie",
+            "Role-playing (RPG)"
+          ],
+          "live": [
+            "Adventure",
+            "Indie",
+            "Role-playing (RPG)"
+          ],
+          "match": true
+        },
+        "keywords": {
+          "stored": [
+            "androids",
+            "cyberpunk",
+            "futuristic",
+            "sequel",
+            "space",
+            "story rich"
+          ],
+          "live_count": 6,
+          "stored_subset_of_live": true,
+          "match": true
+        },
+        "steam_appid_from_igdb": {
+          "stored": "2442460",
+          "live": [
+            "2442460"
+          ],
+          "match": true
+        },
+        "steam_app_type": {
+          "stored": "game",
+          "live": "game",
+          "match": true
+        },
+        "total_reviews": {
+          "stored": 2377,
+          "live": 2377,
+          "match": true,
+          "drift": 0
+        }
+      }
+    },
+    {
+      "game_id": 375120,
+      "title": "Post Apocalypse Microbe Lab",
+      "fields": {
+        "igdb_record_exists": {
+          "stored": true,
+          "live": true,
+          "match": true
+        },
+        "release_date": {
+          "stored": "2026-04-08",
+          "live": "2026-04-08",
+          "match": true
+        },
+        "first_release_date": {
+          "stored": "2026-04-08",
+          "live": "2026-04-08",
+          "match": true
+        },
+        "genres": {
+          "stored": [
+            "Indie"
+          ],
+          "live": [
+            "Indie"
+          ],
+          "match": true
+        },
+        "keywords": {
+          "stored": [
+            "idler",
+            "post-apocalyptic"
+          ],
+          "live_count": 2,
+          "stored_subset_of_live": true,
+          "match": true
+        },
+        "steam_appid_from_igdb": {
+          "stored": "3780030",
+          "live": [
+            "3780030"
+          ],
+          "match": true
+        },
+        "steam_app_type": {
+          "stored": "game",
+          "live": "game",
+          "match": true
+        },
+        "total_reviews": {
+          "stored": 60,
+          "live": 60,
+          "match": true,
+          "drift": 0
+        }
+      }
+    },
+    {
+      "game_id": 393036,
+      "title": "Sprawl Zero",
+      "fields": {
+        "igdb_record_exists": {
+          "stored": true,
+          "live": true,
+          "match": true
+        },
+        "release_date": {
+          "stored": "2026-09-08",
+          "live": "2026-09-08",
+          "match": true
+        },
+        "first_release_date": {
+          "stored": "2026-09-08",
+          "live": "2026-09-08",
+          "match": true
+        },
+        "genres": {
+          "stored": [
+            "Shooter"
+          ],
+          "live": [
+            "Shooter"
+          ],
+          "match": true
+        },
+        "keywords": {
+          "stored": [
+            "cyberpunk"
+          ],
+          "live_count": 1,
+          "stored_subset_of_live": true,
+          "match": true
+        },
+        "steam_appid_from_igdb": {
+          "stored": "3748520",
+          "live": [
+            "3748520"
+          ],
+          "match": true
+        },
+        "steam_app_type": {
+          "stored": "game",
+          "live": "game",
+          "match": true
+        },
+        "total_reviews": {
+          "stored": 1101,
+          "live": 1101,
+          "match": true,
+          "drift": 0
+        }
+      }
+    },
+    {
+      "game_id": 381635,
+      "title": "Rushcremental",
+      "fields": {
+        "igdb_record_exists": {
+          "stored": true,
+          "live": true,
+          "match": true
+        },
+        "release_date": {
+          "stored": "2026-09-15",
+          "live": "2026-09-15",
+          "match": true
+        },
+        "first_release_date": {
+          "stored": "2026-09-15",
+          "live": "2026-09-15",
+          "match": true
+        },
+        "genres": {
+          "stored": [
+            "Indie",
+            "Simulator"
+          ],
+          "live": [
+            "Indie",
+            "Simulator"
+          ],
+          "match": true
+        },
+        "keywords": {
+          "stored": [
+            "chill",
+            "incremental",
+            "incremental game",
+            "post-apocalyptic",
+            "relaxing"
+          ],
+          "live_count": 5,
+          "stored_subset_of_live": true,
+          "match": true
+        },
+        "steam_appid_from_igdb": {
+          "stored": "2695500",
+          "live": [
+            "2695500"
+          ],
+          "match": true
+        },
+        "steam_app_type": {
+          "stored": "game",
+          "live": "game",
+          "match": true
+        },
+        "total_reviews": {
+          "stored": 64,
+          "live": 64,
+          "match": true,
+          "drift": 0
+        }
+      }
+    },
+    {
+      "game_id": 388088,
+      "title": "Machinefall",
+      "fields": {
+        "igdb_record_exists": {
+          "stored": true,
+          "live": true,
+          "match": true
+        },
+        "release_date": {
+          "stored": "2026-07-10",
+          "live": "2026-07-10",
+          "match": true
+        },
+        "first_release_date": {
+          "stored": "2026-07-10",
+          "live": "2026-07-10",
+          "match": true
+        },
+        "genres": {
+          "stored": [
+            "Indie",
+            "Real Time Strategy (RTS)",
+            "Strategy"
+          ],
+          "live": [
+            "Indie",
+            "Real Time Strategy (RTS)",
+            "Strategy"
+          ],
+          "match": true
+        },
+        "keywords": {
+          "stored": [
+            "post-apocalyptic",
+            "steam achievements",
+            "steam next fest june 2026"
+          ],
+          "live_count": 3,
+          "stored_subset_of_live": true,
+          "match": true
+        },
+        "steam_appid_from_igdb": {
+          "stored": "3213120",
+          "live": [
+            "3213120"
+          ],
+          "match": true
+        },
+        "steam_app_type": {
+          "stored": "game",
+          "live": "game",
+          "match": true
+        },
+        "total_reviews": {
+          "stored": 125,
+          "live": 125,
+          "match": true,
+          "drift": 0
+        }
+      }
+    },
+    {
+      "game_id": 330258,
+      "title": "One Last Job",
+      "fields": {
+        "igdb_record_exists": {
+          "stored": true,
+          "live": true,
+          "match": true
+        },
+        "release_date": {
+          "stored": "2025-04-15",
+          "live": "2025-04-15",
+          "match": true
+        },
+        "first_release_date": {
+          "stored": "2025-04-15",
+          "live": "2025-04-15",
+          "match": true
+        },
+        "genres": {
+          "stored": [
+            "Indie",
+            "Role-playing (RPG)",
+            "Simulator"
+          ],
+          "live": [
+            "Indie",
+            "Role-playing (RPG)",
+            "Simulator"
+          ],
+          "match": true
+        },
+        "keywords": {
+          "stored": [
+            "cyberpunk",
+            "management"
+          ],
+          "live_count": 2,
+          "stored_subset_of_live": true,
+          "match": true
+        },
+        "steam_appid_from_igdb": {
+          "stored": "2798700",
+          "live": [
+            "2798700"
+          ],
+          "match": true
+        },
+        "steam_app_type": {
+          "stored": "game",
+          "live": "game",
+          "match": true
+        },
+        "total_reviews": {
+          "stored": 3,
+          "live": 3,
+          "match": true,
+          "drift": 0
+        }
+      }
+    },
+    {
+      "game_id": 321899,
+      "title": "Viscera",
+      "fields": {
+        "igdb_record_exists": {
+          "stored": true,
+          "live": true,
+          "match": true
+        },
+        "release_date": {
+          "stored": "2024-11-12",
+          "live": "2024-11-12",
+          "match": true
+        },
+        "first_release_date": {
+          "stored": "2024-11-12",
+          "live": "2024-11-12",
+          "match": true
+        },
+        "genres": {
+          "stored": [
+            "Arcade",
+            "Indie",
+            "Shooter"
+          ],
+          "live": [
+            "Arcade",
+            "Indie",
+            "Shooter"
+          ],
+          "match": true
+        },
+        "keywords": {
+          "stored": [
+            "2d",
+            "bullet hell",
+            "gore",
+            "mutants",
+            "post-apocalyptic",
+            "survival mode",
+            "twin stick"
+          ],
+          "live_count": 7,
+          "stored_subset_of_live": true,
+          "match": true
+        },
+        "steam_appid_from_igdb": {
+          "stored": "2775570",
+          "live": [
+            "2775570"
+          ],
+          "match": true
+        },
+        "steam_app_type": {
+          "stored": "game",
+          "live": "game",
+          "match": true
+        },
+        "total_reviews": {
+          "stored": 5,
+          "live": 5,
+          "match": true,
+          "drift": 0
+        }
+      }
+    },
+    {
+      "game_id": 367403,
+      "title": "Cry of Monster",
+      "fields": {
+        "igdb_record_exists": {
+          "stored": true,
+          "live": true,
+          "match": true
+        },
+        "release_date": {
+          "stored": "2025-09-28",
+          "live": "2025-09-28",
+          "match": true
+        },
+        "first_release_date": {
+          "stored": "2025-09-28",
+          "live": "2025-09-28",
+          "match": true
+        },
+        "genres": {
+          "stored": [
+            "Adventure",
+            "Indie"
+          ],
+          "live": [
+            "Adventure",
+            "Indie"
+          ],
+          "match": true
+        },
+        "keywords": {
+          "stored": [
+            "female protagonist",
+            "free-to-play",
+            "pixel art",
+            "pixel graphics",
+            "post-apocalyptic",
+            "steam achievements",
+            "survival horror"
+          ],
+          "live_count": 7,
+          "stored_subset_of_live": true,
+          "match": true
+        },
+        "steam_appid_from_igdb": {
+          "stored": "3766920",
+          "live": [
+            "3766920"
+          ],
+          "match": true
+        },
+        "steam_app_type": {
+          "stored": "game",
+          "live": "game",
+          "match": true
+        },
+        "total_reviews": {
+          "stored": 0,
+          "live": 0,
+          "match": true,
+          "drift": 0
+        }
+      }
+    },
+    {
+      "game_id": 296324,
+      "title": "Taco Terror",
+      "fields": {
+        "igdb_record_exists": {
+          "stored": true,
+          "live": true,
+          "match": true
+        },
+        "release_date": {
+          "stored": "2025-02-11",
+          "live": "2025-02-11",
+          "match": true
+        },
+        "first_release_date": {
+          "stored": "2025-02-11",
+          "live": "2025-02-11",
+          "match": true
+        },
+        "genres": {
+          "stored": [
+            "Adventure",
+            "Shooter"
+          ],
+          "live": [
+            "Adventure",
+            "Shooter"
+          ],
+          "match": true
+        },
+        "keywords": {
+          "stored": [
+            "boomer shooter",
+            "cyberpunk"
+          ],
+          "live_count": 2,
+          "stored_subset_of_live": true,
+          "match": true
+        },
+        "steam_appid_from_igdb": {
+          "stored": "2846730",
+          "live": [
+            "2846730"
+          ],
+          "match": true
+        },
+        "steam_app_type": {
+          "stored": "game",
+          "live": "game",
+          "match": true
+        },
+        "total_reviews": {
+          "stored": 1,
+          "live": 1,
+          "match": true,
+          "drift": 0
+        }
+      }
+    },
+    {
+      "game_id": 400575,
+      "title": "Grain Rot",
+      "fields": {
+        "igdb_record_exists": {
+          "stored": true,
+          "live": true,
+          "match": true
+        },
+        "release_date": {
+          "stored": "2026-08-07",
+          "live": "2026-08-07",
+          "match": true
+        },
+        "first_release_date": {
+          "stored": "2026-08-07",
+          "live": "2026-08-07",
+          "match": true
+        },
+        "genres": {
+          "stored": [
+            "Indie",
+            "Simulator"
+          ],
+          "live": [
+            "Indie",
+            "Simulator"
+          ],
+          "match": true
+        },
+        "keywords": {
+          "stored": [
+            "3d",
+            "ai-generated voices",
+            "building",
+            "decorating",
+            "die and retry",
+            "exploration",
+            "loot",
+            "looter",
+            "monsters",
+            "multiplayer",
+            "online co-op",
+            "online multiplayer",
+            "physics",
+            "post-apocalyptic",
+            "proximity voice chat",
+            "robots",
+            "roguelike horror",
+            "roguelite",
+            "survival horror",
+            "upgrades"
+          ],
+          "live_count": 20,
+          "stored_subset_of_live": true,
+          "match": true
+        },
+        "steam_appid_from_igdb": {
+          "stored": "4450620",
+          "live": [
+            "4450620"
+          ],
+          "match": true
+        },
+        "steam_app_type": {
+          "stored": "game",
+          "live": "game",
+          "match": true
+        },
+        "total_reviews": {
+          "stored": 2032,
+          "live": 2032,
+          "match": true,
+          "drift": 0
+        }
+      }
+    },
+    {
+      "game_id": 314252,
+      "title": "Dying Light: The Beast",
+      "fields": {
+        "igdb_record_exists": {
+          "stored": true,
+          "live": true,
+          "match": true
+        },
+        "release_date": {
+          "stored": "2025-09-18",
+          "live": "2025-09-18",
+          "match": true
+        },
+        "first_release_date": {
+          "stored": "2025-09-18",
+          "live": "2025-09-18",
+          "match": true
+        },
+        "genres": {
+          "stored": [
+            "Adventure",
+            "Role-playing (RPG)"
+          ],
+          "live": [
+            "Adventure",
+            "Role-playing (RPG)"
+          ],
+          "match": true
+        },
+        "keywords": {
+          "stored": [
+            "action-adventure",
+            "action-rpg",
+            "controller support",
+            "post-apocalyptic",
+            "steam achievements",
+            "steam cloud",
+            "steam deck",
+            "steam families",
+            "steam remote play",
+            "xbox controller support for pc",
+            "zombies"
+          ],
+          "live_count": 11,
+          "stored_subset_of_live": true,
+          "match": true
+        },
+        "steam_appid_from_igdb": {
+          "stored": "3008130",
+          "live": [
+            "3008130"
+          ],
+          "match": true
+        },
+        "steam_app_type": {
+          "stored": "game",
+          "live": "game",
+          "match": true
+        },
+        "total_reviews": {
+          "stored": 60715,
+          "live": 60716,
+          "match": true,
+          "drift": 1
+        }
+      }
+    },
+    {
+      "game_id": 327750,
+      "title": "The Travelers",
+      "fields": {
+        "igdb_record_exists": {
+          "stored": true,
+          "live": true,
+          "match": true
+        },
+        "release_date": {
+          "stored": "2025-12-20",
+          "live": "2025-12-20",
+          "match": true
+        },
+        "first_release_date": {
+          "stored": "2025-12-20",
+          "live": "2025-12-20",
+          "match": true
+        },
+        "genres": {
+          "stored": [
+            "Adventure",
+            "Indie"
+          ],
+          "live": [
+            "Adventure",
+            "Indie"
+          ],
+          "match": true
+        },
+        "keywords": {
+          "stored": [
+            "ascii",
+            "post-apocalyptic",
+            "steam achievements",
+            "steam cloud",
+            "steam families",
+            "wasteland"
+          ],
+          "live_count": 6,
+          "stored_subset_of_live": true,
+          "match": true
+        },
+        "steam_appid_from_igdb": {
+          "stored": "3316690",
+          "live": [
+            "3316690"
+          ],
+          "match": true
+        },
+        "steam_app_type": {
+          "stored": "game",
+          "live": "game",
+          "match": true
+        },
+        "total_reviews": {
+          "stored": 16,
+          "live": 16,
+          "match": true,
+          "drift": 0
+        }
+      }
+    },
+    {
+      "game_id": 333433,
+      "title": "Agent Dunoz",
+      "fields": {
+        "igdb_record_exists": {
+          "stored": true,
+          "live": true,
+          "match": true
+        },
+        "release_date": {
+          "stored": "2025-03-04",
+          "live": "2025-03-04",
+          "match": true
+        },
+        "first_release_date": {
+          "stored": "2025-03-04",
+          "live": "2025-03-04",
+          "match": true
+        },
+        "genres": {
+          "stored": [
+            "Indie",
+            "Role-playing (RPG)"
+          ],
+          "live": [
+            "Indie",
+            "Role-playing (RPG)"
+          ],
+          "match": true
+        },
+        "keywords": {
+          "stored": [
+            "cyberpunk"
+          ],
+          "live_count": 1,
+          "stored_subset_of_live": true,
+          "match": true
+        },
+        "steam_appid_from_igdb": {
+          "stored": "3492360",
+          "live": [
+            "3492360"
+          ],
+          "match": true
+        },
+        "steam_app_type": {
+          "stored": "game",
+          "live": "game",
+          "match": true
+        },
+        "total_reviews": {
+          "stored": 20,
+          "live": 20,
+          "match": true,
+          "drift": 0
+        }
+      }
+    },
+    {
+      "game_id": 318478,
+      "title": "Quality Dreams, Reasonably Priced",
+      "fields": {
+        "igdb_record_exists": {
+          "stored": true,
+          "live": true,
+          "match": true
+        },
+        "release_date": {
+          "stored": "2025-09-07",
+          "live": "2025-09-07",
+          "match": true
+        },
+        "first_release_date": {
+          "stored": "2025-09-07",
+          "live": "2025-09-07",
+          "match": true
+        },
+        "genres": {
+          "stored": [
+            "Indie",
+            "Role-playing (RPG)",
+            "Simulator",
+            "Visual Novel"
+          ],
+          "live": [
+            "Indie",
+            "Role-playing (RPG)",
+            "Simulator",
+            "Visual Novel"
+          ],
+          "match": true
+        },
+        "keywords": {
+          "stored": [
+            "choice matters",
+            "cyberpunk",
+            "dialogue choice",
+            "interactive fiction",
+            "life simulation",
+            "meaningful choices",
+            "replay value",
+            "story rich"
+          ],
+          "live_count": 8,
+          "stored_subset_of_live": true,
+          "match": true
+        },
+        "steam_appid_from_igdb": {
+          "stored": "3164710",
+          "live": [
+            "3164710"
+          ],
+          "match": true
+        },
+        "steam_app_type": {
+          "stored": "game",
+          "live": "game",
+          "match": true
+        },
+        "total_reviews": {
+          "stored": 32,
+          "live": 32,
+          "match": true,
+          "drift": 0
+        }
+      }
+    },
+    {
+      "game_id": 409224,
+      "title": "Echoes",
+      "fields": {
+        "igdb_record_exists": {
+          "stored": true,
+          "live": true,
+          "match": true
+        },
+        "release_date": {
+          "stored": "2026-07-31",
+          "live": "2026-07-31",
+          "match": true
+        },
+        "first_release_date": {
+          "stored": "2026-07-31",
+          "live": "2026-07-31",
+          "match": true
+        },
+        "genres": {
+          "stored": [
+            "Adventure",
+            "Visual Novel"
+          ],
+          "live": [
+            "Adventure",
+            "Visual Novel"
+          ],
+          "match": true
+        },
+        "keywords": {
+          "stored": [
+            "free-to-play",
+            "hand-drawn",
+            "multiple endings",
+            "pixel graphics",
+            "post-apocalyptic",
+            "robots",
+            "story rich"
+          ],
+          "live_count": 7,
+          "stored_subset_of_live": true,
+          "match": true
+        },
+        "steam_appid_from_igdb": {
+          "stored": "4875860",
+          "live": [
+            "4875860"
+          ],
+          "match": true
+        },
+        "steam_app_type": {
+          "stored": "game",
+          "live": "game",
+          "match": true
+        },
+        "total_reviews": {
+          "stored": 0,
+          "live": 0,
+          "match": true,
+          "drift": 0
+        }
+      }
+    },
+    {
+      "game_id": 235038,
+      "title": "Echoes of the Living",
+      "fields": {
+        "igdb_record_exists": {
+          "stored": true,
+          "live": true,
+          "match": true
+        },
+        "release_date": {
+          "stored": "2025-10-31",
+          "live": "2025-10-31",
+          "match": true
+        },
+        "first_release_date": {
+          "stored": "2025-10-31",
+          "live": "2025-10-31",
+          "match": true
+        },
+        "genres": {
+          "stored": [
+            "Adventure",
+            "Indie"
+          ],
+          "live": [
+            "Adventure",
+            "Indie"
+          ],
+          "match": true
+        },
+        "keywords": {
+          "stored": [
+            "post-apocalyptic",
+            "zombies"
+          ],
+          "live_count": 2,
+          "stored_subset_of_live": true,
+          "match": true
+        },
+        "steam_appid_from_igdb": {
+          "stored": "2173460",
+          "live": [
+            "2173460"
+          ],
+          "match": true
+        },
+        "steam_app_type": {
+          "stored": "game",
+          "live": "game",
+          "match": true
+        },
+        "total_reviews": {
+          "stored": 1009,
+          "live": 1009,
+          "match": true,
+          "drift": 0
+        }
+      }
+    },
+    {
+      "game_id": 298778,
+      "title": "Tortuga City",
+      "fields": {
+        "igdb_record_exists": {
+          "stored": true,
+          "live": true,
+          "match": true
+        },
+        "release_date": {
+          "stored": "2025-02-21",
+          "live": "2025-02-21",
+          "match": true
+        },
+        "first_release_date": {
+          "stored": "2025-02-21",
+          "live": "2025-02-21",
+          "match": true
+        },
+        "genres": {
+          "stored": [
+            "Indie",
+            "Strategy"
+          ],
+          "live": [
+            "Indie",
+            "Strategy"
+          ],
+          "match": true
+        },
+        "keywords": {
+          "stored": [
+            "city builder",
+            "cyberpunk",
+            "turtle"
+          ],
+          "live_count": 3,
+          "stored_subset_of_live": true,
+          "match": true
+        },
+        "steam_appid_from_igdb": {
+          "stored": "2935650",
+          "live": [
+            "2935650"
+          ],
+          "match": true
+        },
+        "steam_app_type": {
+          "stored": "game",
+          "live": "game",
+          "match": true
+        },
+        "total_reviews": {
+          "stored": 12,
+          "live": 12,
+          "match": true,
+          "drift": 0
+        }
+      }
+    },
+    {
+      "game_id": 366668,
+      "title": "Secret File",
+      "fields": {
+        "igdb_record_exists": {
+          "stored": true,
+          "live": true,
+          "match": true
+        },
+        "release_date": {
+          "stored": "2025-11-26",
+          "live": "2025-11-26",
+          "match": true
+        },
+        "first_release_date": {
+          "stored": "2025-11-26",
+          "live": "2025-11-26",
+          "match": true
+        },
+        "genres": {
+          "stored": [
+            "Indie",
+            "Real Time Strategy (RTS)",
+            "Strategy"
+          ],
+          "live": [
+            "Indie",
+            "Real Time Strategy (RTS)",
+            "Strategy"
+          ],
+          "match": true
+        },
+        "keywords": {
+          "stored": [
+            "post-apocalyptic",
+            "postapocalyptic",
+            "tower defense",
+            "zombies"
+          ],
+          "live_count": 4,
+          "stored_subset_of_live": true,
+          "match": true
+        },
+        "steam_appid_from_igdb": {
+          "stored": "3979880",
+          "live": [
+            "3979880"
+          ],
+          "match": true
+        },
+        "steam_app_type": {
+          "stored": "game",
+          "live": "game",
+          "match": true
+        },
+        "total_reviews": {
+          "stored": 1,
+          "live": 1,
+          "match": true,
+          "drift": 0
+        }
+      }
+    },
+    {
+      "game_id": 280302,
+      "title": "Galvanized",
+      "fields": {
+        "igdb_record_exists": {
+          "stored": true,
+          "live": true,
+          "match": true
+        },
+        "release_date": {
+          "stored": "2025-06-17",
+          "live": "2025-06-17",
+          "match": true
+        },
+        "first_release_date": {
+          "stored": "2025-06-17",
+          "live": "2025-06-17",
+          "match": true
+        },
+        "genres": {
+          "stored": [
+            "Adventure",
+            "Indie",
+            "Shooter"
+          ],
+          "live": [
+            "Adventure",
+            "Indie",
+            "Shooter"
+          ],
+          "match": true
+        },
+        "keywords": {
+          "stored": [
+            "1990s",
+            "boomer shooter",
+            "fast paced",
+            "post-apocalyptic",
+            "steam cloud",
+            "steam families"
+          ],
+          "live_count": 6,
+          "stored_subset_of_live": true,
+          "match": true
+        },
+        "steam_appid_from_igdb": {
+          "stored": "2558620",
+          "live": [
+            "2558620"
+          ],
+          "match": true
+        },
+        "steam_app_type": {
+          "stored": "game",
+          "live": "game",
+          "match": true
+        },
+        "total_reviews": {
+          "stored": 10,
+          "live": 10,
+          "match": true,
+          "drift": 0
+        }
+      }
+    }
+  ]
+}
