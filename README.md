@@ -35,3 +35,4 @@
 - 9/10/2026-Pilot v2 (20 titles), codebook, source manifest; 6 PM decisions frozen; clean dataset; supplementary sample (16 titles, 1990-2026)
 - 10/10/2026-Added research question, conceptual rationale and literature; working plan frozen; 3 verified academic sources in docs/reference.md; Word round-trip completed
 - 10/10/2026-Main sample collected (n=100, balanced 50/50, Decisions 009-011); concept-keyword discovery; analysis model, verification matrix and Agentic Workflow and Validation Statement drafted
+- 10/10/2026-Clean dataset + flow counts; field-extraction verification (20/20 on 8 fields); independent double-coding (κ=0.40/0.37, zero A-vs-B confusion) — construct narrowed to setting (Decision 012)

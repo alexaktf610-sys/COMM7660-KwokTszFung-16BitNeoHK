@@ -37,7 +37,8 @@
 | C1 | `cyberpunk` = IGDB **keyword 103**; `post-apocalyptic` = keyword 69 | `data/codebook.md`, all scripts | Re-queried `/v4/themes` and `/v4/keywords` directly | FAIL → corrected. The codebook had mapped **theme IDs 39/40**, which are Warfare/Party |
 | C2 | Classification is deterministic, not a tag lottery | `concept_category` per row | Derived from the same keyword used for selection, so selection *is* classification | PASS |
 | C3 | Games tagged with both concepts are held out of the contrast | Frame enumeration | 5 `both` rows counted and excluded from the 50/50 draw | PASS |
-| C4 | Classification is reliable (inter-coder agreement) | — | Double-coding of ≥20% of titles | **PENDING** — not yet executed. Until it runs, C2 guarantees determinism but not *validity* |
+| C4 | Classification is reliable (inter-coder agreement) | `analysis/outputs/doublecoding_agreement_2026-10-10.md` | Two independent blinded coding passes on 20 titles (seed 4242), run in isolated contexts with the outcome and the answer key withheld | **REVISE** — κ = 0.403 (pass 1) / 0.366 (pass 2), both *fair*. Agreement is low, but **zero A-vs-B confusion in either pass**: every disagreement is the classifier including a title whose *setting* matches while its *gameplay* does not. The construct the classifier measures is therefore **setting**, not the conjunctive concept. Reported before reconciliation; a PM decision on relabelling vs tightening is open |
+| C5 | The stored `keywords` field is not truncated in a way that biases coding | `data/clean/main_clean.json` | For all 8 disagreeing titles, the full IGDB keyword list was re-fetched and the concept keyword's position checked | PASS — the concept keyword sits at position 1–2 and was present in every packet. The low agreement is **not** an artefact of the collector's 20-name cap |
 
 ## D · Pilot artifacts (superseded but retained)
 

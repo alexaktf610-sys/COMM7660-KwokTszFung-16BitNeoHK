@@ -86,6 +86,7 @@ These are the substantive ones. Each was found by verification, not by assumptio
 | 6 | **Decision 004** set `total_reviews = 0` to null | Tested the assumption against the data | Of 20 zero-review rows, **18 had ≥90 days exposure** and zeros were balanced across concepts (11 A / 9 B). The rule was deleting real observations and biasing the Concept A mean — recoded as Decision 011 |
 | 7 | Steam `appdetails` returned an empty body for every app id | Compared a known-good single call against the batch | The endpoint needs `cc` and `l`; without them it returns nothing, which silently invalidated the whole validation pass |
 | 8 | Publisher-tier matching resolved Team17 to AAA | Unit test with 18 cases | Substring matching — `"ea"` inside `"team17"`. Replaced with word-boundary matching |
+| 9 | The construct labelled `concept_category` was treated as the full game concept | Independent double-coding pass (κ = 0.403 / 0.366, **zero A-vs-B confusion**) | The classifier keys on the IGDB **setting** keyword alone, so it admits titles set in the world whose gameplay differs. The construct was **narrowed to setting** and the estimand restated — Decision 012. No gameplay claim may be drawn from the variable |
 
 **Discrepancy log.** The items above are the project's discrepancy record. A concise pass/fail table per claim is maintained in `docs/verification-matrix.md`.
 
@@ -100,12 +101,14 @@ Stated plainly, in the order they are most likely to affect the conclusion.
 3. **`review_participation` is a proxy.** Steam review count is a proxy for *review activity*, not sales, revenue, unique players or all-platform popularity. The Week 1 deck's warning applies directly: *"Automation can optimize the wrong objective faster."* Review counts are available for all 100 sampled titles, so the proxy is not missing data here — it is simply a narrower construct than demand.
 4. **Exposure time varies within the window** (10 to 719 days). Because reviews accrue gradually, days-since-PC-release enters the model as a control. It cannot fully equalise maturity.
 5. **Heavy right skew and outliers.** Review counts run from 0 to 107,546, with 21 zeros. The mean is not a robust summary and a single title (107k reviews) moves it. `log(1 + reviews)` is the primary specification with a negative-binomial robustness check.
-6. **Cross-sectional and observational.** The design supports an **association** claim only. It cannot establish that a setting *causes* engagement. The two concepts also differ in gameplay mechanics, not just setting, so any difference is not attributable to setting alone.
-7. **Confounds are controlled, not removed.** Production tier, genre and early-access status are recorded and can be adjusted for, but the two concepts are not otherwise matched.
-8. **Single coder to date.** Double-coding of ≥20% of titles is planned and not yet executed; inter-coder agreement must be reported before the classification is treated as reliable.
-9. **Alpha has not yet been pre-registered.** The false-alarm rate and the smallest effect worth acting on will be fixed before the model is inspected, and reported in the analysis-model document.
-10. **IGDB data itself may be incomplete or wrong.** Release dates, publisher records and keyword tags are community-maintained. Where two IGDB fields disagreed (the dual PC dates), the study resolved it by rule and documented the rule rather than trusting either value.
-11. **No confidential or personal data was used.** All inputs are public game metadata and public Steam aggregates. No credentials were committed; the IGDB client secret is held outside the repository and was recommended for rotation after collection.
+6. **The grouping variable measures setting, not concept (Decision 012).** `setting_category` keys on the IGDB concept keyword, so it captures "games set in a cyberpunk / post-apocalyptic world". The independent double-coding pass found **zero A-vs-B confusion** — the two groups are genuinely distinct — but roughly 40% of the sample satisfies the setting without satisfying the gameplay half of the concept definition. Any finding is therefore about **setting**, and no claim about mechanics follows from it.
+7. **Cross-sectional and observational.** The design supports an **association** claim only. It cannot establish that a setting *causes* engagement.
+8. **Confounds are controlled, not removed.** Production tier, genre and early-access status are recorded and can be adjusted for, but the two groups are not otherwise matched.
+9. **Single coder for the main pass.** The double-coding reliability check covers 20 of 100 titles (the brief's minimum). Agreement was *fair*, and the disagreements were diagnostic rather than random — but the remaining 80 titles are single-coded.
+10. **Alpha has not yet been pre-registered.** The false-alarm rate and the smallest effect worth acting on will be fixed before the model is inspected, and reported in the analysis-model document (`docs/analysis-model.md` §4).
+11. **Power is limited by the frame.** At n = 50/50 the study can reliably detect only differences of about ×4.6 in review activity, while the decision threshold is ×3. No draw available within the frame reaches that threshold.
+12. **IGDB data itself may be incomplete or wrong.** Release dates, publisher records and keyword tags are community-maintained. Where two IGDB fields disagreed (the dual PC dates), the study resolved it by rule and documented the rule rather than trusting either value.
+13. **No confidential or personal data was used.** All inputs are public game metadata and public Steam aggregates. No credentials were committed; the IGDB client secret is held outside the repository and was recommended for rotation after collection.
 
 ---
 

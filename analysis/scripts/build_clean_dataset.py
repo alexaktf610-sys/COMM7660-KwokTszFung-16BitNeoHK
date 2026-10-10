@@ -104,7 +104,11 @@ def transform(rec: dict) -> dict:
     out["game_modes"] = split_list(rec.get("game_modes"))
     out["player_perspective"] = split_list(rec.get("player_perspective"))
 
-    # Model-ready indicator for the primary contrast
+    # Model-ready indicator for the primary contrast.
+    # Decision 012: this variable measures the title's SETTING affiliation, not the
+    # full concept (setting + play structure), so it is aliased to an
+    # analysis-facing name that says what it is.
+    out["setting_category"] = rec.get("concept_category")
     out["concept_a_indicator"] = 1 if rec.get("concept_category") == "concept_a" else 0
 
     # Decision 010 audit fields
@@ -229,11 +233,12 @@ def write_report(clean, issues, rejected, raw_name, rejected_name, out_paths, da
     A("| 2 | `days_since_pc_release` | `collection_date − release_date` in days — the exposure clock | Entry 010 |")
     A("| 3 | `review_participation` | `= total_reviews`, **zeros kept** | Entry 011 |")
     A("| 4 | `log1p_review_participation` | `log(1 + review_participation)` — primary model outcome | Entry 011 |")
-    A("| 5 | `concept_a_indicator` | 1 for Concept A, 0 for Concept B | Entry 009 |")
-    A("| 6 | `concept_category` | kept from the collection keyword classifier (not recomputed) | Entry 009 |")
-    A("| 7 | list fields | semicolon-string → `list[str]` | codebook types |")
-    A("| 8 | `raw_title_normalised` | edition suffixes stripped, for duplicate detection | Entry 009 |")
-    A("| 9 | provenance | `steam_review_url`, `access_condition`, `data_limitation_note` | codebook |")
+    A("| 5 | `setting_category` | analysis-facing alias — the variable measures **setting**, not the full concept | Entry 012 |")
+    A("| 6 | `concept_a_indicator` | 1 for cyberpunk-set, 0 for post-apocalyptic-set | Entry 009 / 012 |")
+    A("| 7 | `concept_category` | kept from the collection keyword classifier (not recomputed) | Entry 009 |")
+    A("| 8 | list fields | semicolon-string → `list[str]` | codebook types |")
+    A("| 9 | `raw_title_normalised` | edition suffixes stripped, for duplicate detection | Entry 009 |")
+    A("| 10 | provenance | `steam_review_url`, `access_condition`, `data_limitation_note` | codebook |")
     A("")
     A("## 3. Validation checks")
     A("")
@@ -284,6 +289,11 @@ def write_report(clean, issues, rejected, raw_name, rejected_name, out_paths, da
     A("- `platforms_confirmed`, `platform_pc`, `playstation_release`, `xbox_release`, "
       "`nintendo_release`, `age_rating` and `price` are manual-entry codebook fields and are null here.")
     A("- `review_participation` is a proxy for review activity — not sales, revenue or player counts.")
+    A("- **The contrast is a SETTING contrast, not a concept contrast (Decision 012).** An independent "
+      "double-coding pass returned κ = 0.37–0.40 with **zero A-versus-B confusion**, so the groups are "
+      "genuinely distinct — but the classifier admits titles whose gameplay differs from the concept's "
+      "definition (a geopolitics simulator tagged `cyberpunk`, a 3v3 football game, a cozy diorama builder). "
+      "No claim about gameplay mechanics may be made from this variable.")
     A("- The frame is an IGDB keyword frame, so weakly-tagged titles are invisible to the study.")
     A("- Cross-sectional: supports association, not causation.")
     A("")
@@ -325,7 +335,7 @@ def main():
 
     csv_fields = ["game_id", "game_title", "release_date", "first_release_date",
                   "steam_appid", "steam_app_type", "appid_source",
-                  "concept_category", "concept_a_indicator", "early_access",
+                  "concept_category", "setting_category", "concept_a_indicator", "early_access",
                   "primary_genre", "all_genres", "themes", "keywords", "game_modes",
                   "player_perspective", "summary",
                   "total_positive", "total_negative", "total_reviews",

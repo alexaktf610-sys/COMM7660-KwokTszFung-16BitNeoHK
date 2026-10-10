@@ -1,0 +1,22 @@
+[
+  {"game_id": 73470, "label": "neither", "reason": "Geopolitical presidential simulation; neither a cyberpunk mercenary linear action nor a post-apocalyptic scavenger treasure-hunt."},
+  {"game_id": 117000, "label": "neither", "reason": "Cyberpunk sports match with ability heroes; no mercenary protagonist or linear action mission structure."},
+  {"game_id": 277143, "label": "concept_b", "reason": "Post-apocalyptic survival-adventure with exploration, matching the scavenger treasure-hunt concept."},
+  {"game_id": 296324, "label": "concept_a", "reason": "Cyberpunk urban boomer shooter against corporate forces, matching cyberpunk mercenary linear action."},
+  {"game_id": 298778, "label": "neither", "reason": "Cyberpunk city-builder survival as a wanted turtle; not mercenary linear action nor scavenger treasure-hunt."},
+  {"game_id": 318348, "label": "concept_b", "reason": "Post-apocalyptic wasteland co-op gathering scrap for a company, matching the scavenger concept."},
+  {"game_id": 333382, "label": "concept_b", "reason": "Post-apocalyptic inventory puzzle-solving, matching the post-apocalyptic puzzle facet."},
+  {"game_id": 337436, "label": "neither", "reason": "Post-apocalyptic-tagged zombie combat with no scavenging, exploration, or puzzle facets."},
+  {"game_id": 341887, "label": "neither", "reason": "Cyberpunk narrative adventure with a personal survival story, lacking a mercenary and linear action."},
+  {"game_id": 342489, "label": "concept_b", "reason": "Nuclear-zone survival, scavenging ruins for resources and exploring, matching the scavenger concept."},
+  {"game_id": 343232, "label": "concept_b", "reason": "Post-apocalyptic survival exploration through desolate cities toward a destination."},
+  {"game_id": 358373, "label": "neither", "reason": "Rhythm shooter against annihilation; no scavenging, survival, or exploration facets."},
+  {"game_id": 375120, "label": "concept_b", "reason": "Post-apocalyptic idle game collecting microbe samples, matching the scavenging facet."},
+  {"game_id": 378922, "label": "concept_a", "reason": "Cyberpunk roguelite ship combat conquering city districts, matching mercenary linear action."},
+  {"game_id": 381635, "label": "concept_b", "reason": "Searching a wasteland for scrap to build a racecar, matching the scavenger treasure-hunt."},
+  {"game_id": 392177, "label": "concept_b", "reason": "Post-apocalyptic visual-novel mystery, matching the post-apocalyptic mystery facet."},
+  {"game_id": 393464, "label": "concept_a", "reason": "Self-described fast-paced cyberpunk action game built on risk, greed, and survival."},
+  {"game_id": 403923, "label": "concept_b", "reason": "Post-apocalyptic viral-outbreak puzzle mystery, matching the puzzle-solving facet."},
+  {"game_id": 404118, "label": "neither", "reason": "Cozy cyberpunk diorama-building sandbox with no goals; carries neither concept."},
+  {"game_id": 408252, "label": "neither", "reason": "Post-nuclear apocalypse horror with no scavenging, exploration, or puzzle facets."}
+]

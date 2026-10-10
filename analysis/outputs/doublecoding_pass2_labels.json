@@ -1,0 +1,102 @@
+[
+  {
+    "game_id": 73470,
+    "label": "neither",
+    "reason": "A geopolitics simulation whose description gives no cyberpunk or post-apocalyptic world."
+  },
+  {
+    "game_id": 117000,
+    "label": "neither",
+    "reason": "Cyberpunk appears only as a backdrop for a 3v3 football sport, with no mercenary protagonist or linear mission structure."
+  },
+  {
+    "game_id": 277143,
+    "label": "neither",
+    "reason": "A survival shooter adventure whose description says nothing about a cyberpunk or post-apocalyptic world."
+  },
+  {
+    "game_id": 296324,
+    "label": "concept_a",
+    "reason": "A cyberpunk-future shooter fighting corporate forces through the city matches the cyberpunk action concept."
+  },
+  {
+    "game_id": 298778,
+    "label": "neither",
+    "reason": "A survival rebellion game with no cyberpunk or post-apocalyptic setting described."
+  },
+  {
+    "game_id": 318348,
+    "label": "concept_b",
+    "reason": "Gathering scrap for an allocation association and surviving matches the scavenger survival concept."
+  },
+  {
+    "game_id": 333382,
+    "label": "neither",
+    "reason": "An inventory-organisation puzzle with no described setting or concept elements."
+  },
+  {
+    "game_id": 337436,
+    "label": "neither",
+    "reason": "An undead-horde shooter with no cyberpunk world, post-apocalyptic world, or scavenging described."
+  },
+  {
+    "game_id": 341887,
+    "label": "concept_a",
+    "reason": "An explicit dystopian cyberpunk adventure world centres the call on the cyberpunk concept."
+  },
+  {
+    "game_id": 342489,
+    "label": "concept_b",
+    "reason": "Searching radioactive ruins for resources in a nuclear disaster zone matches the post-apocalyptic scavenger concept."
+  },
+  {
+    "game_id": 343232,
+    "label": "concept_b",
+    "reason": "Post-apocalyptic survival through desolate cities matches the post-apocalyptic concept."
+  },
+  {
+    "game_id": 358373,
+    "label": "neither",
+    "reason": "A rhythm shooter about a world merely on the brink of annihilation, with no cyberpunk or post-collapse setting."
+  },
+  {
+    "game_id": 375120,
+    "label": "concept_b",
+    "reason": "Set in a post-apocalyptic world collecting samples, matching the post-apocalyptic concept."
+  },
+  {
+    "game_id": 378922,
+    "label": "concept_a",
+    "reason": "A cyberpunk city action game conquering districts matches the cyberpunk action concept."
+  },
+  {
+    "game_id": 381635,
+    "label": "concept_b",
+    "reason": "Searching the wasteland for scrap resources matches the post-apocalyptic scavenger concept."
+  },
+  {
+    "game_id": 392177,
+    "label": "concept_b",
+    "reason": "Surviving a monstrous post-apocalypse mystery matches the post-apocalyptic concept."
+  },
+  {
+    "game_id": 393464,
+    "label": "concept_a",
+    "reason": "An explicitly fast-paced cyberpunk action game matches the cyberpunk action concept."
+  },
+  {
+    "game_id": 403923,
+    "label": "neither",
+    "reason": "A time-manipulation escape-room puzzle with no cyberpunk or post-apocalyptic world."
+  },
+  {
+    "game_id": 404118,
+    "label": "neither",
+    "reason": "Cyberpunk appears only as a no-goals diorama builder, not mercenary linear action."
+  },
+  {
+    "game_id": 408252,
+    "label": "concept_b",
+    "reason": "Explicitly set in a post-nuclear apocalypse, matching the post-apocalyptic concept."
+  }
+]

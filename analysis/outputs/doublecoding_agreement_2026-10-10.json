@@ -1,0 +1,26 @@
+{
+  "pass1_rule_replication": {
+    "observed_agreement": 0.6,
+    "expected_agreement": 0.33,
+    "kappa": 0.403,
+    "interpretation": "fair",
+    "integrity_problems": [],
+    "second_coder_distribution": {
+      "neither": 8,
+      "concept_b": 9,
+      "concept_a": 3
+    }
+  },
+  "pass2_description_only": {
+    "observed_agreement": 0.55,
+    "expected_agreement": 0.29,
+    "kappa": 0.3662,
+    "interpretation": "fair",
+    "integrity_problems": [],
+    "second_coder_distribution": {
+      "neither": 9,
+      "concept_a": 4,
+      "concept_b": 7
+    }
+  }
+}

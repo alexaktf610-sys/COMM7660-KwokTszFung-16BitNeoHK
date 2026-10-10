@@ -109,4 +109,14 @@ Track all significant project decisions — what was decided, why, and who appro
 
 ---
 
+## Entry 012
+- **Date:** 2026-10-10
+- **Decision:** The construct carried by `concept_category` is the title's **setting affiliation** — not the full concept. `concept_a` / `concept_b` are read as **cyberpunk-set** / **post-apocalyptic-set**, and the estimand is restated as a setting contrast. A `setting_category` alias is added to the clean dataset so the analysis-facing variable name matches what it actually measures.
+- **Evidence:** The independent double-coding pass (`analysis/outputs/doublecoding_agreement_2026-10-10.md`) returned κ = 0.403 (pass 1) and κ = 0.366 (pass 2) — *fair* — but with **zero A-versus-B confusion in either pass**. Every one of the 8–9 disagreements is the classifier admitting a title whose **setting** matches while its **gameplay** does not: *Shadow President* (a geopolitics simulator tagged `cyberpunk`), *Superball* (a 3v3 football game), *Midnight Moments* (a cozy diorama builder), *Deadly Rails* (a zombie horde shooter). The concept definitions in `docs/phase1-working-plan.md` are conjunctive — a setting **and** a play structure — while the classifier keys on the IGDB setting keyword alone (Entry 009). It therefore captures "games set in the world", not "games that are the concept".
+- **Alternatives rejected:** **(B)** tighten the classifier to require the setting keyword *and* a gameplay signal — correct, but the frame must be re-enumerated, re-drawn and re-validated, putting the 19 Oct deadline at risk. **(C)** hand-adjudicate the ~40 ambiguous titles — improves precision, but adds a judgement step that would itself require a reliability check, and cannot be completed and documented inside the remaining slack.
+- **Consequence:** the A-versus-B comparison stays valid — the groups are genuinely distinct and the classifier never mis-sorts between them — but it is narrower than originally worded. **No claim about gameplay mechanics may be made from this variable**, and every downstream document must use setting language.
+- **Approved by:** PM (student)
+
+---
+
 *Add new entries above. Do not delete old entries.*

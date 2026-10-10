@@ -2,6 +2,8 @@
 
 **Status: FROZEN 2026-10-10.** The analysis plan is locked from this date. Any post-freeze change is recorded as exploratory in `docs/decision-log.md`.
 
+> **Post-freeze clarification (Decision 012, 2026-10-10).** Concept A and Concept B as described below are **product concepts** — a setting *and* a play structure. The variable actually measured in the analysis, `setting_category`, captures the **setting** half only (the IGDB concept keyword), because that is what the sampling frame can be drawn on. The analytic contrast compares **cyberpunk-set** against **post-apocalyptic-set** titles; gameplay mechanics are not measured and no claim about them is made. See `docs/decision-log.md` Entry 012 and `docs/analysis-model.md` §3.
+
 **Decision-maker:** Kwok Tsz Fung (student PM). I approve every dataset, model change, and output before it is final.
 
 ---

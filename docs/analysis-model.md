@@ -16,7 +16,7 @@ The ten-line specification the Week 1 handout asks for, so an agent cannot guess
 | 2 | **Population / audience** | PC games released on Steam, aimed at players aged 12+ who play 16-bit style action and exploration games |
 | 3 | **Unit of analysis** | **One game title** (not one player, not one game session) |
 | 4 | **Primary outcome and definition** | `review_participation` = total Steam review count for the title, as at collection (2026-10-10). A zero is a valid value |
-| 5 | **Comparison / predictors** | Primary: `concept_category` (A vs B). Controls: `log(days since PC release)`, `early_access`, `production_tier` |
+| 5 | **Comparison / predictors** | Primary: `setting_category` (cyberpunk-set vs post-apocalyptic-set). Controls: `log(days since PC release)`, `early_access`, `production_tier` |
 | 6 | **Design and time ordering** | Observational, cross-sectional. Release date precedes review accumulation — no reverse causality |
 | 7 | **Data-quality rules** | Raw data read-only; rows must be base games (`steam_app_type == "game"`), unique app id and unique normalised title; PC release inside the window |
 | 8 | **Candidate method and assumptions** | Primary: OLS on `log(1 + review_participation)` with HC3 robust SEs. Robustness: negative binomial. Assumptions and their checks are §5 |
@@ -64,14 +64,16 @@ The mechanism the literature suggests, and what the data can and cannot see.
 
 ```
 log(1 + review_participation_i) = β0
-                               + β1 · concept_A_i          (primary coefficient)
+                               + β1 · cyberpunk_set_i      (primary coefficient)
                                + β2 · log(days_since_PC_release_i)
                                + β3 · early_access_i
                                + β4 · tier_AA_i + β5 · tier_AAA_i
                                + ε_i
 ```
 
-- `concept_A` = 1 for Concept A, 0 for Concept B. **β1 is the quantity of interest.** Because the outcome is `log(1 + y)`, `exp(β1)` approximates the multiplicative ratio in review counts between a typical B title and a typical A title, adjusted for the controls.
+- `cyberpunk_set` = 1 for a title tagged cyberpunk, 0 for one tagged post-apocalyptic. **β1 is the quantity of interest.** Because the outcome is `log(1 + y)`, `exp(β1)` approximates the multiplicative ratio in review counts between a typical post-apocalyptic-set title and a typical cyberpunk-set title, adjusted for the controls.
+
+> **What β1 estimates — read this before interpreting it (Decision 012).** An independent double-coding pass returned κ = 0.37–0.40 with **zero A-versus-B confusion**, but the disagreements show the classifier admitting titles whose *setting* matches while their *gameplay* does not (a geopolitics simulator tagged `cyberpunk`, a 3v3 football game, a cozy diorama builder). The variable therefore measures **setting affiliation**, not the conjunctive concept defined in the working plan. β1 is the **difference in review activity between games set in a cyberpunk world and games set in a post-apocalyptic world** — not a statement about mechanics. No gameplay claim may be drawn from this coefficient.
 - **Why `log(1 + y)`:** review counts run 0 → 107,546 with 21 zeros and heavy right skew. The log transform makes the mean a meaningful summary and bounds the influence of the single 107k-review title. `+1` keeps the zeros in the model (Decision 011) rather than deleting the bottom of the Concept A distribution.
 - **Why robust SEs:** the two groups have unequal variance (SD 2.19 vs 3.18 in log units). HC3 standard errors do not assume homoskedasticity.
 - **Why these controls:** release maturity is the one variable that mechanically drives review accumulation (span in sample: 10–719 days). Early access changes how long a store page has existed. Production tier is capacity to attract an audience — recorded per Decision 009 amending Entry 006.
@@ -118,7 +120,7 @@ No boilerplate. Each row names the artifact that will be produced.
 | **Unit & independence** | One row = one title; no title appears twice; titles are not nested in a shared release event | Unique app id + unique normalised title (100/100 verified); duplicate audit | ✅ done |
 | **Functional form** | The relationship between `log(days)` and `log1p(reviews)` is approximately linear | Added-variable plot / residual-vs-fitted plot for the continuous control | 🟡 with model |
 | **Error structure** | Residual variance does not depend on fitted values; the two groups' variances differ | Residual-vs-fitted plot; Breusch–Pagan test; group SD comparison (2.19 vs 3.18) → HC3 SEs | 🟡 with model |
-| **Measurement** | `review_participation` validly represents engagement; `concept_category` assigns correctly | Known proxy limitation stated (§7); classification determinism + double-coding agreement (≥20%) | 🟡 double-coding **outstanding** |
+| **Measurement** | `review_participation` validly represents engagement; the grouping variable assigns correctly | Proxy limitation stated (§7). Grouping validity tested: independent double-coding returned κ = 0.403 / 0.366 with **zero A-vs-B confusion**, and the construct was narrowed to **setting** accordingly (Decision 012) | ✅ tested — and it changed the construct |
 | **Missingness & selection** | No systematic reason a title lacks an outcome | 100/100 outcome coverage; **but** 10 candidates with no Steam link were rejected — selection is not random (see §6) | ⚠️ limitation, documented |
 | **Influential cases** | No single title drives the result | Cook's distance, leverage, DFBETA; refit excluding the top review-count outliers | 🟡 with model |
 
@@ -163,10 +165,9 @@ Two pre-specified checks plus one independent verification, per the rubric for *
 
 ## 9 · What this model cannot establish
 
-- That the setting *causes* engagement. The two concepts differ in setting **and** mechanics, so β1 is not attributable to setting alone.
-- Anything about sales, revenue or player numbers.
-- Anything outside PC Steam titles released 2024-10-09 → 2026-10-09.
-- That a non-significant β1 means the concepts are equivalent — at this n the study cannot detect differences below about ×4.6.
+- That the setting *causes* engagement. The comparison is observational and the two groups are not matched on anything but the recorded controls.
+- **Anything about gameplay mechanics (Decision 012).** The grouping variable keys on the setting keyword alone, so it admits titles set in the world whose gameplay differs. A "cyberpunk-set" coefficient is not evidence about mercenary or linear action, and a "post-apocalyptic-set" coefficient is not evidence about scavenging or treasure-hunting.
+- That a non-significant β1 means the settings are equivalent — at this n the study cannot detect differences below about ×4.6 (see the power warning in §4).
 
 ---
 

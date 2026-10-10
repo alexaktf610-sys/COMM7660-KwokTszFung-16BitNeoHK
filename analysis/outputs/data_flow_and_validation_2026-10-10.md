@@ -31,11 +31,12 @@ eligible 239  ->  retrieved 114  ->  matched 100  ->  excluded 14  ->  analysed 
 | 2 | `days_since_pc_release` | `collection_date − release_date` in days — the exposure clock | Entry 010 |
 | 3 | `review_participation` | `= total_reviews`, **zeros kept** | Entry 011 |
 | 4 | `log1p_review_participation` | `log(1 + review_participation)` — primary model outcome | Entry 011 |
-| 5 | `concept_a_indicator` | 1 for Concept A, 0 for Concept B | Entry 009 |
-| 6 | `concept_category` | kept from the collection keyword classifier (not recomputed) | Entry 009 |
-| 7 | list fields | semicolon-string → `list[str]` | codebook types |
-| 8 | `raw_title_normalised` | edition suffixes stripped, for duplicate detection | Entry 009 |
-| 9 | provenance | `steam_review_url`, `access_condition`, `data_limitation_note` | codebook |
+| 5 | `setting_category` | analysis-facing alias — the variable measures **setting**, not the full concept | Entry 012 |
+| 6 | `concept_a_indicator` | 1 for cyberpunk-set, 0 for post-apocalyptic-set | Entry 009 / 012 |
+| 7 | `concept_category` | kept from the collection keyword classifier (not recomputed) | Entry 009 |
+| 8 | list fields | semicolon-string → `list[str]` | codebook types |
+| 9 | `raw_title_normalised` | edition suffixes stripped, for duplicate detection | Entry 009 |
+| 10 | provenance | `steam_review_url`, `access_condition`, `data_limitation_note` | codebook |
 
 ## 3. Validation checks
 
@@ -68,6 +69,7 @@ eligible 239  ->  retrieved 114  ->  matched 100  ->  excluded 14  ->  analysed 
 
 - `platforms_confirmed`, `platform_pc`, `playstation_release`, `xbox_release`, `nintendo_release`, `age_rating` and `price` are manual-entry codebook fields and are null here.
 - `review_participation` is a proxy for review activity — not sales, revenue or player counts.
+- **The contrast is a SETTING contrast, not a concept contrast (Decision 012).** An independent double-coding pass returned κ = 0.37–0.40 with **zero A-versus-B confusion**, so the groups are genuinely distinct — but the classifier admits titles whose gameplay differs from the concept's definition (a geopolitics simulator tagged `cyberpunk`, a 3v3 football game, a cozy diorama builder). No claim about gameplay mechanics may be made from this variable.
 - The frame is an IGDB keyword frame, so weakly-tagged titles are invisible to the study.
 - Cross-sectional: supports association, not causation.
 

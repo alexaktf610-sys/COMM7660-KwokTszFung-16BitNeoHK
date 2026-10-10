@@ -1,0 +1,401 @@
+{
+  "instructions": "You are coding video games for a media-analytics study.\n\nFor EACH game below, assign exactly one label describing which concept it belongs to.\n\nCONCEPT A — cyberpunk mercenary linear action\n  A future/cyberpunk urban setting. Corporate power, hacking, augmentation or\n  body modification, a mercenary or hired-operative protagonist, a linear\n  mission or chase structure, action/shooter combat.\n\nCONCEPT B — post-apocalyptic scavenger treasure-hunt\n  A ruined or post-collapse world. Scavenging, survival, salvage and trade,\n  a relic or lost-bloodline mystery, semi-linear exploration, puzzle-solving\n  or parkour traversal.\n\nAllowed labels: \"concept_a\", \"concept_b\", \"both\", \"neither\"\n\nRULES\n- Use ONLY the text supplied for each game. Do not use anything you already\n  know about the title from outside this packet.\n- Score what the description SAYS, not what you assume the genre usually does.\n- \"both\" only if the description genuinely carries BOTH concepts.\n- \"neither\" if it carries neither.\n- Base the decision on the description as a whole (setting + protagonist role\n  + structure), not on one word.\n\nReturn ONLY a JSON array, one object per game, with no prose surrounding it:\n[{\"game_id\": <int>, \"label\": \"<concept_a|concept_b|both|neither>\", \"reason\": \"<one short sentence>\"}]\n",
+  "games": [
+    {
+      "game_id": 73470,
+      "game_title": "Shadow President",
+      "summary": "A simulation game made for the PC, based on geopolitics.",
+      "genres": [
+        "Role-playing (RPG)",
+        "Simulator",
+        "Strategy"
+      ],
+      "themes": [],
+      "keywords": "(withheld for this pass)",
+      "game_modes": [
+        "Single player"
+      ],
+      "player_perspective": []
+    },
+    {
+      "game_id": 117000,
+      "game_title": "Superball",
+      "summary": "Superball is a multiplayer 3v3 action game. An all-out blast of football in a cyberpunk setting. Choose a hero with unique abilities and conquer the sport of the future. Your accurate passes, superpowered strikes and artful defense will lead your team to victory!",
+      "genres": [
+        "Sport",
+        "Strategy",
+        "Indie"
+      ],
+      "themes": [
+        "Action",
+        "Science fiction"
+      ],
+      "keywords": "(withheld for this pass)",
+      "game_modes": [
+        "Single player",
+        "Multiplayer",
+        "Co-operative"
+      ],
+      "player_perspective": [
+        "Third person"
+      ]
+    },
+    {
+      "game_id": 277143,
+      "game_title": "The Last of Us Part II Remastered",
+      "summary": "Experience the winner of over 300 Game of the Year awards now with an array of technical enhancements that make The Last of Us Part Il Remastered the definitive way to play Ellie and Abby's critically acclaimed story.",
+      "genres": [
+        "Shooter",
+        "Adventure"
+      ],
+      "themes": [
+        "Action",
+        "Horror",
+        "Survival",
+        "Stealth"
+      ],
+      "keywords": "(withheld for this pass)",
+      "game_modes": [
+        "Single player"
+      ],
+      "player_perspective": [
+        "Third person"
+      ]
+    },
+    {
+      "game_id": 296324,
+      "game_title": "Taco Terror",
+      "summary": "TACO TERROR is a boomer shooter set in a cyberpunk future where capitalism rules everyone - except for you. Run, gun, choke, dive, jump(?), and slide your way through the forces of T.A.C.O. Take back New TACO City from these forces of fried evil before you become too... delicious.",
+      "genres": [
+        "Shooter",
+        "Adventure"
+      ],
+      "themes": [
+        "Action",
+        "Comedy"
+      ],
+      "keywords": "(withheld for this pass)",
+      "game_modes": [
+        "Single player"
+      ],
+      "player_perspective": [
+        "First person"
+      ]
+    },
+    {
+      "game_id": 298778,
+      "game_title": "Tortuga City",
+      "summary": "Survive Tortuga City as a wanted turtle. Defend yourself against the police, build a rebellion, endure dynamic weather, and find an escape route within 50 days before the police deploy their secret weapon.",
+      "genres": [
+        "Strategy",
+        "Indie"
+      ],
+      "themes": [],
+      "keywords": "(withheld for this pass)",
+      "game_modes": [
+        "Single player"
+      ],
+      "player_perspective": [
+        "Side view"
+      ]
+    },
+    {
+      "game_id": 318348,
+      "game_title": "Subterranauts",
+      "summary": "Subterranauts is a 2-6 player multiplayer horror game with proximity voice chat and terrifying creatures. Your job is to complete assignments by gathering scrap for the Association of Scrap Allocation. Work together with your team to complete assignments, earn company Bucks, and survive!",
+      "genres": [
+        "Adventure",
+        "Indie"
+      ],
+      "themes": [
+        "Action",
+        "Horror"
+      ],
+      "keywords": "(withheld for this pass)",
+      "game_modes": [
+        "Multiplayer",
+        "Co-operative"
+      ],
+      "player_perspective": [
+        "First person"
+      ]
+    },
+    {
+      "game_id": 333382,
+      "game_title": "Overencumbered In Another World",
+      "summary": "In this organisation puzzle game you must rotate, reload, combine and consume items to fit everything into your inventory.",
+      "genres": [
+        "Puzzle",
+        "Indie"
+      ],
+      "themes": [],
+      "keywords": "(withheld for this pass)",
+      "game_modes": [
+        "Single player"
+      ],
+      "player_perspective": []
+    },
+    {
+      "game_id": 337436,
+      "game_title": "Deadly Rails",
+      "summary": "Fight your way through the horde of undead and reach your goal. The only limits are your wits and determination.",
+      "genres": [
+        "Shooter",
+        "Adventure",
+        "Indie"
+      ],
+      "themes": [
+        "Action"
+      ],
+      "keywords": "(withheld for this pass)",
+      "game_modes": [
+        "Single player"
+      ],
+      "player_perspective": [
+        "First person"
+      ]
+    },
+    {
+      "game_id": 341887,
+      "game_title": "Aliya's Awakening: Dooge 2042",
+      "summary": "Aliya's Awakening: DOGE 2042 is a narrative-driven interactive cyberpunk adventure game with secrets, survival, and justice. Experience a deep, and personal story of Aliya, and with her point of view, explore the dystopian cyberpunk world through fun and immersive gameplay.",
+      "genres": [
+        "Adventure",
+        "Indie"
+      ],
+      "themes": [],
+      "keywords": "(withheld for this pass)",
+      "game_modes": [
+        "Single player"
+      ],
+      "player_perspective": []
+    },
+    {
+      "game_id": 342489,
+      "game_title": "Misery",
+      "summary": "Misery is a 1–5 player co-op survival game set in a nuclear disaster zone. Here, every day is a struggle: search radioactive ruins for resources, build your bunker, craft weapons, and explore a weird, procedurally-generated world with your friends. Beware of anomalies, monsters, and armed bandits.",
+      "genres": [
+        "Shooter",
+        "Simulator",
+        "Adventure",
+        "Indie"
+      ],
+      "themes": [
+        "Action",
+        "Survival"
+      ],
+      "keywords": "(withheld for this pass)",
+      "game_modes": [
+        "Single player",
+        "Multiplayer",
+        "Co-operative"
+      ],
+      "player_perspective": [
+        "First person"
+      ]
+    },
+    {
+      "game_id": 343232,
+      "game_title": "Urgent Message",
+      "summary": "\"Urgent Message\" is a post-apocalyptic survival game that combines text-based exploration with turn-based combat. In this world full of dangers, you will drive a car, navigate through desolate cities, and race against time to reach your destination, seeking a glimmer of hope for survival.",
+      "genres": [
+        "Strategy",
+        "Turn-based strategy (TBS)",
+        "Adventure",
+        "Indie"
+      ],
+      "themes": [],
+      "keywords": "(withheld for this pass)",
+      "game_modes": [
+        "Single player",
+        "Multiplayer",
+        "Co-operative"
+      ],
+      "player_perspective": [
+        "Side view",
+        "Text"
+      ]
+    },
+    {
+      "game_id": 358373,
+      "game_title": "Rhythm of Annihilation",
+      "summary": "Rhythm of Annihilation is a rhythm-based third-person shooter. Sync to the beat and battle through a world on the brink of annihilation!",
+      "genres": [
+        "Shooter",
+        "Role-playing (RPG)",
+        "Adventure",
+        "Indie"
+      ],
+      "themes": [
+        "Action",
+        "Science fiction"
+      ],
+      "keywords": "(withheld for this pass)",
+      "game_modes": [
+        "Single player"
+      ],
+      "player_perspective": [
+        "Third person"
+      ]
+    },
+    {
+      "game_id": 375120,
+      "game_title": "Post Apocalypse Microbe Lab",
+      "summary": "Leave the game on and watch Lyse work in a post-apocalyptic world on the corner of your desktop. Her job is to collect microbe samples; your job is to lend a hand when you can.",
+      "genres": [
+        "Indie"
+      ],
+      "themes": [],
+      "keywords": "(withheld for this pass)",
+      "game_modes": [
+        "Single player"
+      ],
+      "player_perspective": [
+        "Side view"
+      ]
+    },
+    {
+      "game_id": 378922,
+      "game_title": "Nion Forge",
+      "summary": "Nion Forge is a blend of roguelite gameplay and modular shipbuilding, set in a stylish cyberpunk world. By carefully selecting the right modules, you'll have a chance to conquer all 9 districts of the city, defeat their district bosses, and attain your freedom.",
+      "genres": [
+        "Indie",
+        "Arcade"
+      ],
+      "themes": [
+        "Action",
+        "Science fiction",
+        "Sandbox"
+      ],
+      "keywords": "(withheld for this pass)",
+      "game_modes": [
+        "Single player"
+      ],
+      "player_perspective": [
+        "Third person",
+        "Bird view / Isometric"
+      ]
+    },
+    {
+      "game_id": 381635,
+      "game_title": "Rushcremental",
+      "summary": "Rushcremental is an active incremental journey about searching the wasteland for scrap resources and building a racecar to rule over all the territories.",
+      "genres": [
+        "Simulator",
+        "Indie"
+      ],
+      "themes": [],
+      "keywords": "(withheld for this pass)",
+      "game_modes": [
+        "Single player"
+      ],
+      "player_perspective": [
+        "Bird view / Isometric",
+        "Side view"
+      ]
+    },
+    {
+      "game_id": 392177,
+      "game_title": "Runt",
+      "summary": "Runt is a rural gothic visual novel mystery where you follow the story of Runt, the youngest of five brothers, surviving a monstrous post-apocalypse.",
+      "genres": [
+        "Role-playing (RPG)",
+        "Adventure",
+        "Indie",
+        "Visual Novel"
+      ],
+      "themes": [
+        "Mystery"
+      ],
+      "keywords": "(withheld for this pass)",
+      "game_modes": [
+        "Single player"
+      ],
+      "player_perspective": [
+        "Text"
+      ]
+    },
+    {
+      "game_id": 393464,
+      "game_title": "DataFall",
+      "summary": "DataFall is a fast-paced cyberpunk action game built around risk, optimization and player decision-making.\n\nWhile it appears to reward min-max strategies, the game dynamically reacts to over-optimization, forcing players to adapt instead of relying on static builds.\n\nFeaturing neon-styled visuals, escalating difficulty systems and reactive mechanics, DataFall challenges players to balance greed, efficiency and survival.",
+      "genres": [
+        "Simulator",
+        "Strategy",
+        "Adventure",
+        "Indie"
+      ],
+      "themes": [
+        "Science fiction"
+      ],
+      "keywords": "(withheld for this pass)",
+      "game_modes": [
+        "Single player"
+      ],
+      "player_perspective": [
+        "Bird view / Isometric",
+        "Text"
+      ]
+    },
+    {
+      "game_id": 403923,
+      "game_title": "No.13813",
+      "summary": "A time manipulation escape room game.\nPiece together the truth behind a viral outbreak\nthrough causality puzzles spanning across different timelines.",
+      "genres": [
+        "Point-and-click",
+        "Puzzle",
+        "Adventure",
+        "Indie",
+        "Visual Novel"
+      ],
+      "themes": [
+        "Science fiction",
+        "Thriller",
+        "Non-fiction",
+        "Mystery"
+      ],
+      "keywords": "(withheld for this pass)",
+      "game_modes": [
+        "Single player"
+      ],
+      "player_perspective": [
+        "Bird view / Isometric"
+      ]
+    },
+    {
+      "game_id": 404118,
+      "game_title": "Midnight Moments",
+      "summary": "A small, cyberpunk diorama-building game where you create cozy rain-soaked backstreets, glowing apartment blocks, or quiet neighbourhood corners. Decorate your designs with props and place citizens, crafting stories that bring your city to life. At your own pace. No goals. Just vibes.",
+      "genres": [],
+      "themes": [
+        "Science fiction",
+        "Sandbox"
+      ],
+      "keywords": "(withheld for this pass)",
+      "game_modes": [
+        "Single player"
+      ],
+      "player_perspective": [
+        "Bird view / Isometric"
+      ]
+    },
+    {
+      "game_id": 408252,
+      "game_title": "Earth New Fall",
+      "summary": "Earth New Fall is a post-nuclear apocalypse suspenseful horror game developed by ThundyVT.",
+      "genres": [
+        "Indie"
+      ],
+      "themes": [
+        "Horror"
+      ],
+      "keywords": "(withheld for this pass)",
+      "game_modes": [
+        "Single player"
+      ],
+      "player_perspective": [
+        "First person"
+      ]
+    }
+  ]
+}
