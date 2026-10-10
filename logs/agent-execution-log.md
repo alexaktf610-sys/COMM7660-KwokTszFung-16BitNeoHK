@@ -115,4 +115,15 @@ Track every session where an AI agent was used — what was requested, what was 
 
 ---
 
+## Session 011
+- **Date:** 2026-10-10
+- **Agent:** Hermes Agent (deepseek-flash)
+- **Task requested:** Check the five course handouts (syllabus, Week 1 guidance deck, Week 4 deck, Hongguo and HyperFrames handout PDFs) against the repository, and close the gaps found.
+- **Output produced:** three new documents — `docs/agentic-workflow-and-validation-statement.md` (the six-part statement required by the syllabus p4/p9 and Week 1 slide 97), `docs/verification-matrix.md` (claim → artifact → independent check → status), and `docs/analysis-model.md` (analytic brief, conceptual model, statistical specification, a priori inference plan, six-family assumption checks, selection-bias statement, effect-size reporting plan, sensitivity plan). README Phase 1 structure updated to link them.
+- **Student reviewed:** ⬜ Not yet
+- **Student approved:** ⬜ Pending
+- **Notes:** Gap analysis first: `grep` across the build returned **0 files** for "Agentic Workflow", "Validation Statement", "effect size", "selection bias", "discrepancy", "second implementation" and "residual/diagnostic"; "assumption" appeared twice with no structure. All five handouts were re-read; the HyperFrames handout is image-only (59 pages of images, no text layer) and was rendered and inspected — it is a visual re-cut of the Week 1 deck, so it added no unique requirements. **Substantive finding from the power analysis:** with the observed pooled SD of 2.733, n=50/50 has a minimum detectable effect of ×4.6 (α=.05, power .80), while the stated decision threshold is ×3 — so the study is underpowered for the effect that would justify acting, and the observed descriptive gap (×4.6) sits exactly on the detection boundary. Enlarging to 88/88 (the frame's limit) would lower the MDE to ×3.2. Raised to the PM as an open decision to be settled **before** the model is fitted, since changing n after inspecting results would not be legitimate.
+
+---
+
 *Add new sessions above. This log is the evidence of personal review required by the course.*

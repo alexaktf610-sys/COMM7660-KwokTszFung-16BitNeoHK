@@ -1,0 +1,116 @@
+# Agentic Workflow and Validation Statement
+
+**Project:** 16-Bit Neo HK — Concept A vs Concept B media analytics (COMM7660 Phase 1)
+**Student PM:** Kwok Tsz Fung (25496743)
+**Status of this document:** living — sections marked 🟡 are completed after the model run.
+**Required by:** course syllabus (p4, p9) and Week 1 deck slide 97.
+
+> *"All major assignments must include an Agentic Workflow and Validation Statement documenting how AI was used, what was checked, what was corrected, and what remains uncertain."*
+
+Structure follows the six-part template from the Week 1 handout. Every claim below is traceable to a file in this repository.
+
+---
+
+## 1 · Tools used
+
+| Role | Tool | Notes |
+|---|---|---|
+| Agent / execution environment | Hermes Agent (Nous Research) | Ran in a terminal-shaped workspace with file, shell and browser tools |
+| Model | `deepseek-flash` via provider DeepSeek | Earlier work in this project ran on MiniMax-M3 via OpenRouter; the switch is noted in the execution log rather than hidden |
+| Statistical engine | Python 3 standard library + `requests` | Collection and validation. Model fitting to use `statsmodels`/`scipy` |
+| Product surface | GitHub repository + Markdown deliverables | `alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK` |
+| Primary data source | IGDB API v4 (Twitch OAuth, free non-commercial tier) | Discovery frame |
+| Outcome data source | Steam public JSON endpoints | `appreviews` (reviews), `GetNumberOfCurrentPlayers` (players), `appdetails` (type validation) |
+| Repository skills | `collect-media-data`, `validate-media-data`, `analyze-and-report` | Versioned in `skills/` so the workflow is reproducible |
+
+**What the agent did:** wrote and revised collection/validation scripts, enumerated the frame, fetched Steam outcomes, ran cross-checks, drafted repository documentation.
+**What the student did:** chose the research question and both game concepts, approved all eleven logged decisions, selected the balanced 50/50 draw, and reviewed every artifact before commit.
+
+---
+
+## 2 · Instructions given
+
+The agent did not work from a vague prompt. It worked against written specifications held in the repository:
+
+| Specification | Version / date | What it fixes |
+|---|---|---|
+| `AGENTS.md` | — | Read-only raw data; no credentials in the repo; stay inside the project folder; stop and ask before final collection or model changes |
+| `docs/existing-games-comparison-plan.md` | v1.2 | Population, frame, variables, sampling method, outcome definition |
+| `docs/phase1-working-plan.md` | **FROZEN 2026-10-10** | Research question, literature, design table, prototype boundary, success criteria |
+| `docs/decision-log.md` | Entries 001–011 | Every frozen methodological choice, with the alternatives that were rejected |
+| `data/codebook.md` | v1.1 | Variable definitions, types, permitted values, derived-variable rules |
+
+**Human approval gates** (from the Week 1 operating protocol: question & data → method → verification → final claim). In this project they were enforced as: the plan was frozen before collection; the PM chose the sample design (balanced 50/50); and no commit or push occurred without an explicit instruction from the PM. Every session is recorded in `logs/agent-execution-log.md` with a *Student reviewed / Student approved* field.
+
+---
+
+## 3 · Outputs checked
+
+| Artifact | Check applied | Result |
+|---|---|---|
+| Pilot clean dataset | `validate_and_clean.py` — required fields, types, ranges, duplicates, anomalies | 20 records, **0 validation errors** → `analysis/outputs/validation_report_2026-10-09.md` |
+| Steam app-id validation (pilot) | Every resolved app id looked up on the Steam store | 18/18 resolved app ids are base games |
+| Main sample (n=100) | `check_steam_app_types.py` — store type per app id | 87 `game`, **2 `dlc`**, 2 unresolved → `analysis/outputs/steam_apptype_check_2026-10-10.json` |
+| Main sample inclusion | PC-minimum release date inside the window | **0 violations** |
+| Main sample integrity | Unique app ids (100/100), unique normalised titles, group balance 50/50 | **PASS** |
+| Outcome coverage | Non-null review count per row | **100/100** |
+| Frame enumeration | Counted three ways (any release date / `first_release_date` / PC-minimum) | Discrepancies explained — see §5 |
+
+Figures, model tables and diagnostics are the remaining items in this section (🟡 after the model run).
+
+---
+
+## 4 · Independent checks
+
+The Week 1 rule is *"Do not ask 'Are you sure?' — require independent evidence."* Checks applied:
+
+1. **Primitive recount** — frame sizes were recomputed with the IGDB `/games/count` endpoint *and* by paginating `/games` and counting client-side. Both agreed.
+2. **Second implementation** — `check_steam_app_types.py` is a separate script from the collector; it re-fetched every app id and re-derived the type independently. It is what caught the two DLC rows the collector had accepted.
+3. **Contradictory-evidence test** — the ID mapping was re-queried against `/v4/themes` and `/v4/keywords` rather than trusted. This is how the theme-vs-keyword error was found (§5, correction 1).
+4. **Re-run after repair** — after the inclusion rule was corrected, the collection was re-run from scratch and the six checks in §3 re-applied to the new file.
+5. **Rejected-candidate audit** — every rejected candidate and its reason is written to `data/raw/main_sample_20261010_131855_rejected.json`, so the published n can be reconciled against the drawn n rather than asserted.
+
+---
+
+## 5 · Corrections made after errors were found
+
+These are the substantive ones. Each was found by verification, not by assumption, and each is recorded in `docs/decision-log.md`.
+
+| # | What was wrong | How it was caught | Correction |
+|---|---|---|---|
+| 1 | The codebook mapped `world_setting` to IGDB **theme** IDs 39/40 as Cyberpunk/Post-Apocalyptic | Re-queried `/v4/themes` | 39/40 are **Warfare/Party**. The concepts are **keywords** 103/69. Fixed across codebook and all scripts |
+| 2 | Frame selected on **any** `release_dates` entry, admitting old games re-released in the window | Inspected the drawn titles | Cyberpunk 2077 (2020), S.T.A.L.K.E.R. (2007) and others appeared. Filter moved to `first_release_date` |
+| 3 | Filtering on `first_release_date` admitted **11 of 100** titles whose Steam exposure began years earlier (IGDB keeps two PC dates: early-access start and 1.0) | Compared the two dates per title | Inclusion redefined to the **earliest PC date** — Decision 010. A first draw of 100 was discarded and re-drawn |
+| 4 | Two sample rows resolved to **DLC**, not games (*Of the Devil: Episode 1*; *The Division 2 — Battle for Brooklyn*) | Independent app-type pass | Collector now rejects any Steam `type != "game"` |
+| 5 | One game entered the sample **twice** (IGDB lists store editions as separate entries: S.T.A.L.K.E.R. 2 Deluxe and Collector's) | Normalised-title check | Duplicate detection by app id and normalised title |
+| 6 | **Decision 004** set `total_reviews = 0` to null | Tested the assumption against the data | Of 20 zero-review rows, **18 had ≥90 days exposure** and zeros were balanced across concepts (11 A / 9 B). The rule was deleting real observations and biasing the Concept A mean — recoded as Decision 011 |
+| 7 | Steam `appdetails` returned an empty body for every app id | Compared a known-good single call against the batch | The endpoint needs `cc` and `l`; without them it returns nothing, which silently invalidated the whole validation pass |
+| 8 | Publisher-tier matching resolved Team17 to AAA | Unit test with 18 cases | Substring matching — `"ea"` inside `"team17"`. Replaced with word-boundary matching |
+
+**Discrepancy log.** The items above are the project's discrepancy record. A concise pass/fail table per claim is maintained in `docs/verification-matrix.md`.
+
+---
+
+## 6 · Remaining limits and uncertainties
+
+Stated plainly, in the order they are most likely to affect the conclusion.
+
+1. **Selection bias in the loss to validation.** 114 candidates were drawn to yield 100 usable rows. The 14 rejected were 10 with no Steam link, 2 that were DLC, and 2 unresolvable. The unlinked titles skew small and new — the same population that dominates Concept A. Coverage is therefore not random, and the Concept A group is conservative as a result.
+2. **The frame is an IGDB keyword frame, not a Steam population.** Inclusion depends on someone having tagged a game `cyberpunk` or `post-apocalyptic` in IGDB. Titles with weak tagging metadata are invisible to the study. This is a coverage limitation, not a random-sampling one.
+3. **`review_participation` is a proxy.** Steam review count is a proxy for *review activity*, not sales, revenue, unique players or all-platform popularity. The Week 1 deck's warning applies directly: *"Automation can optimize the wrong objective faster."* Review counts are available for all 100 sampled titles, so the proxy is not missing data here — it is simply a narrower construct than demand.
+4. **Exposure time varies within the window** (10 to 719 days). Because reviews accrue gradually, days-since-PC-release enters the model as a control. It cannot fully equalise maturity.
+5. **Heavy right skew and outliers.** Review counts run from 0 to 107,546, with 21 zeros. The mean is not a robust summary and a single title (107k reviews) moves it. `log(1 + reviews)` is the primary specification with a negative-binomial robustness check.
+6. **Cross-sectional and observational.** The design supports an **association** claim only. It cannot establish that a setting *causes* engagement. The two concepts also differ in gameplay mechanics, not just setting, so any difference is not attributable to setting alone.
+7. **Confounds are controlled, not removed.** Production tier, genre and early-access status are recorded and can be adjusted for, but the two concepts are not otherwise matched.
+8. **Single coder to date.** Double-coding of ≥20% of titles is planned and not yet executed; inter-coder agreement must be reported before the classification is treated as reliable.
+9. **Alpha has not yet been pre-registered.** The false-alarm rate and the smallest effect worth acting on will be fixed before the model is inspected, and reported in the analysis-model document.
+10. **IGDB data itself may be incomplete or wrong.** Release dates, publisher records and keyword tags are community-maintained. Where two IGDB fields disagreed (the dual PC dates), the study resolved it by rule and documented the rule rather than trusting either value.
+11. **No confidential or personal data was used.** All inputs are public game metadata and public Steam aggregates. No credentials were committed; the IGDB client secret is held outside the repository and was recommended for rotation after collection.
+
+---
+
+## Declaration
+
+The analysis pipeline in this repository was executed by an AI agent under the specifications in §2. I directed the work, reviewed every artifact listed in §3, and applied the corrections in §5. I understand the statistical logic, the assumptions and the limitations stated in §6, and I can explain them. The remaining items marked 🟡 are outstanding and will be completed and re-reviewed before submission.
+
+**Kwok Tsz Fung** — student PM, 2026-10-10
