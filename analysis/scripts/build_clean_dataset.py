@@ -36,6 +36,7 @@ from pathlib import Path
 
 # ── CONFIG ────────────────────────────────────────────────────────────────────
 RAW_GLOB = "data/raw/main_sample_*.json"
+TIER_PATH = Path("data/clean/production_tier.json")
 CLEAN_DIR = Path("data/clean")
 REPORT_DIR = Path("analysis/outputs")
 
@@ -322,6 +323,19 @@ def main():
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
 
     clean = [transform(r) for r in raw]
+
+    # Merge the production-tier control (fetched separately, since the main
+    # collector did not query involved_companies).
+    tiers = {}
+    if TIER_PATH.exists():
+        raw_tiers = json.loads(TIER_PATH.read_text(encoding="utf-8"))
+        tiers = {int(k): v for k, v in raw_tiers.items()}
+    else:
+        print(f"  warning: {TIER_PATH} missing — production_tier will be null")
+    for r in clean:
+        r["production_tier"] = tiers.get(r["game_id"], "unknown")
+        r["major_publisher"] = 1 if r["production_tier"] in ("aa", "aaa") else 0
+
     issues = validate(clean)
     errors = [i for i in issues if i[0] == "ERROR"]
     if errors:
@@ -336,6 +350,7 @@ def main():
     csv_fields = ["game_id", "game_title", "release_date", "first_release_date",
                   "steam_appid", "steam_app_type", "appid_source",
                   "concept_category", "setting_category", "concept_a_indicator", "early_access",
+                  "production_tier", "major_publisher",
                   "primary_genre", "all_genres", "themes", "keywords", "game_modes",
                   "player_perspective", "summary",
                   "total_positive", "total_negative", "total_reviews",

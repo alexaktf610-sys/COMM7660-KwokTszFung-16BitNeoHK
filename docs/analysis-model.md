@@ -157,9 +157,11 @@ APA 7 formatting is used for all statistics: `β = 1.52, 95% CI [0.61, 2.43], t(
 
 Two pre-specified checks plus one independent verification, per the rubric for *sensitivity checks (2) + independent verification*:
 
-1. **Zero rows.** Refit treating the 21 zero-review titles as null instead of 0. If the concept coefficient moves materially, the effect depends on the low-engagement tail and must be reported as such.
-2. **Outliers.** Refit excluding titles above the 95th percentile of review count (the 107k-review title and neighbours). Reports how much of the mean difference is a few hits.
-3. **Independent verification.** Refit the primary model in a second implementation — `statsmodels` OLS versus a hand-rolled normal-equations solve with HC3 — and compare coefficients to a stated tolerance (1e-6). Agreement is recorded in `docs/verification-matrix.md` §E.
+1. **Zero rows.** Refit treating the 21 zero-review titles as missing instead of 0. If the coefficient moves materially, the effect depends on the low-engagement tail and must be reported as such.
+2. **Outliers.** Refit excluding titles above the 95th percentile of review count. Reports how much of the **mean** difference is a few hits.
+3. **Rank test (added at execution).** Mann–Whitney U on the raw counts, with a bootstrap CI for the difference in medians. The outcome is heavily right-skewed, so the mean-based specifications disagree about the tail while the rank test asks whether the **typical** title differs. This is the check that separates a central-tendency finding from a big-hits finding — and the two specifications disagreeing is itself the result to report, not a problem to resolve.
+4. **Tier control (amended at execution).** `analysis-model.md` §3 lists `production_tier` as a primary control, but its variation in this sample is minimal — 70 indie, 2 AA, 2 AAA, 26 unknown (no publisher record). It is therefore carried as a `major_publisher` binary **sensitivity check** rather than a primary control; with 4 of 100 titles flagged it cannot absorb or create the effect either way.
+5. **Independent verification.** Refit the primary model in a second implementation — `statsmodels` OLS versus a hand-rolled normal-equations solve with HC3 — and compare to a 1e-6 tolerance. Agreement is recorded in `docs/verification-matrix.md` §E.
 
 ---
 

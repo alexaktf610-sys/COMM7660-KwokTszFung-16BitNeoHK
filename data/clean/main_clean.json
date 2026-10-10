@@ -53,7 +53,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 322477,
@@ -132,7 +134,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 327451,
@@ -191,7 +195,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 375120,
@@ -246,7 +252,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 318478,
@@ -314,7 +322,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 169175,
@@ -390,7 +400,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "aa",
+    "major_publisher": 1
   },
   {
     "game_id": 277005,
@@ -461,7 +473,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 348180,
@@ -519,7 +533,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 311493,
@@ -581,7 +597,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 367304,
@@ -642,7 +660,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 347106,
@@ -713,7 +733,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 314252,
@@ -784,7 +806,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 396668,
@@ -842,7 +866,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 367403,
@@ -906,7 +932,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 252853,
@@ -969,7 +997,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 403923,
@@ -1037,7 +1067,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 393464,
@@ -1100,7 +1132,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 321899,
@@ -1165,7 +1199,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 341887,
@@ -1219,7 +1255,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 392177,
@@ -1281,7 +1319,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 73470,
@@ -1343,7 +1383,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 247734,
@@ -1412,7 +1454,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 399951,
@@ -1489,7 +1533,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011); shipped in early access before entering the window"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011); shipped in early access before entering the window",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 277143,
@@ -1551,7 +1597,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "aaa",
+    "major_publisher": 1
   },
   {
     "game_id": 376547,
@@ -1611,7 +1659,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 379651,
@@ -1683,7 +1733,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 396660,
@@ -1774,7 +1826,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 409224,
@@ -1833,7 +1887,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 330258,
@@ -1892,7 +1948,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 235038,
@@ -1951,7 +2009,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 362274,
@@ -2018,7 +2078,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 388088,
@@ -2076,7 +2138,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 346499,
@@ -2139,7 +2203,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 239913,
@@ -2202,7 +2268,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 397998,
@@ -2266,7 +2334,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 381635,
@@ -2326,7 +2396,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "<30 days of Steam exposure (25d); review count may be immature"
+    "data_limitation_note": "<30 days of Steam exposure (25d); review count may be immature",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 290634,
@@ -2385,7 +2457,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 220402,
@@ -2460,7 +2534,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 409314,
@@ -2518,7 +2594,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 357077,
@@ -2584,7 +2662,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 203301,
@@ -2644,7 +2724,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "<30 days of Steam exposure (11d); review count may be immature"
+    "data_limitation_note": "<30 days of Steam exposure (11d); review count may be immature",
+    "production_tier": "aa",
+    "major_publisher": 1
   },
   {
     "game_id": 337436,
@@ -2704,7 +2786,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 339916,
@@ -2771,7 +2855,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 363173,
@@ -2832,7 +2918,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 406561,
@@ -2892,7 +2980,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 165386,
@@ -2958,7 +3048,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 337447,
@@ -3020,7 +3112,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 347636,
@@ -3077,7 +3171,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "shipped in early access before entering the window"
+    "data_limitation_note": "shipped in early access before entering the window",
+    "production_tier": "aaa",
+    "major_publisher": 1
   },
   {
     "game_id": 378922,
@@ -3142,7 +3238,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "<30 days of Steam exposure (10d); review count may be immature"
+    "data_limitation_note": "<30 days of Steam exposure (10d); review count may be immature",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 358373,
@@ -3205,7 +3303,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 320643,
@@ -3269,7 +3369,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 380211,
@@ -3328,7 +3430,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 376207,
@@ -3386,7 +3490,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 333382,
@@ -3441,7 +3547,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 333433,
@@ -3494,7 +3602,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 191152,
@@ -3550,7 +3660,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 412985,
@@ -3613,7 +3725,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 342219,
@@ -3671,7 +3785,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 344962,
@@ -3735,7 +3851,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 365481,
@@ -3797,7 +3915,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 404118,
@@ -3871,7 +3991,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 250163,
@@ -3939,7 +4061,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "shipped in early access before entering the window"
+    "data_limitation_note": "shipped in early access before entering the window",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 234801,
@@ -4007,7 +4131,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 343232,
@@ -4068,7 +4194,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 298778,
@@ -4125,7 +4253,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 408252,
@@ -4182,7 +4312,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 267475,
@@ -4244,7 +4376,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 175690,
@@ -4307,7 +4441,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 397396,
@@ -4368,7 +4504,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 400575,
@@ -4450,7 +4588,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 358447,
@@ -4514,7 +4654,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 280302,
@@ -4577,7 +4719,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 192636,
@@ -4636,7 +4780,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 318348,
@@ -4698,7 +4844,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "shipped in early access before entering the window"
+    "data_limitation_note": "shipped in early access before entering the window",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 329238,
@@ -4762,7 +4910,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 327750,
@@ -4827,7 +4977,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 397714,
@@ -4886,7 +5038,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 366668,
@@ -4947,7 +5101,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 117000,
@@ -5010,7 +5166,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 356760,
@@ -5080,7 +5238,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 253596,
@@ -5142,7 +5302,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "shipped in early access before entering the window"
+    "data_limitation_note": "shipped in early access before entering the window",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 145289,
@@ -5212,7 +5374,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 333187,
@@ -5274,7 +5438,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 385852,
@@ -5337,7 +5503,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 350387,
@@ -5401,7 +5569,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 328273,
@@ -5479,7 +5649,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "shipped in early access before entering the window"
+    "data_limitation_note": "shipped in early access before entering the window",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 296324,
@@ -5538,7 +5710,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 149642,
@@ -5618,7 +5792,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 385688,
@@ -5676,7 +5852,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011)",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 402992,
@@ -5733,7 +5911,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 301066,
@@ -5795,7 +5975,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 333239,
@@ -5861,7 +6043,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "unknown",
+    "major_publisher": 0
   },
   {
     "game_id": 172897,
@@ -5925,7 +6109,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 143715,
@@ -5987,7 +6173,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 393036,
@@ -6044,7 +6232,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 210624,
@@ -6110,7 +6300,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 387607,
@@ -6176,7 +6368,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 342489,
@@ -6252,7 +6446,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 406705,
@@ -6318,7 +6514,9 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011); <30 days of Steam exposure (10d); review count may be immature"
+    "data_limitation_note": "zero Steam reviews; kept as a valid count (Decision 011); <30 days of Steam exposure (10d); review count may be immature",
+    "production_tier": "indie",
+    "major_publisher": 0
   },
   {
     "game_id": 386239,
@@ -6381,6 +6579,8 @@
     "nintendo_release": null,
     "age_rating": null,
     "price": null,
-    "data_limitation_note": "none"
+    "data_limitation_note": "none",
+    "production_tier": "indie",
+    "major_publisher": 0
   }
 ]

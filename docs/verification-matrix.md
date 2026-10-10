@@ -49,13 +49,14 @@
 
 ## E · Claims still to be verified (run with the model)
 
-| # | Claim to be made | Planned independent check |
+| # | Claim | Result |
 |---|---|---|
-| E1 | The concept coefficient and its 95% CI | Refit with a second implementation (e.g. `statsmodels` OLS vs a hand-rolled normal-equations solve) and compare to tolerance |
-| E2 | Assumptions hold across the six families (unit/independence, functional form, error structure, measurement, missingness/selection, influential cases) | Plots, counts and tests per family — no boilerplate "assumptions were met" |
-| E3 | The result is robust to the zero rows and to outliers | Negative-binomial refit; refit excluding the top review-count outliers |
-| E4 | Effect size is decision-relevant | Report baseline, absolute difference, relative difference and uncertainty together |
-| E5 | No claim exceeds the design | Every causal verb removed; association language enforced |
+| E1 | The setting coefficient and its 95% CI | **PASS** — β = −1.43, 95% CI [−2.52, −0.34], t(96) = −2.57, p = .010 (OLS on `log(1+reviews)`, HC3). Refit by hand via normal equations + HC3 and matched to **3.1e-14** on coefficients and **4.9e-15** on SEs, against a 1e-6 tolerance |
+| E2 | Assumptions hold across the six families | **PARTIAL, documented** — Breusch–Pagan p = .260 (no heteroskedasticity evidence); Jarque–Bera p = .002 (residuals non-normal, covered by n = 100 for coefficient inference); max Cook's D = 0.193, below the conventional 0.5 concern level. Unit/independence and measurement passed; missingness/selection is a documented limitation |
+| E3 | The result is robust to zeros and outliers | **REVISE** — zeros dropped: β = −1.54, p = .006 (holds). Outliers dropped (top 5%): β = −0.77, 95% CI [−1.74, 0.19], **p = .115 (does not hold)**. Negative binomial: β = −0.44, p = .053 (marginal). **The mean difference is amplified by a few big titles** |
+| E4 | Effect size is decision-relevant | **PASS** — baseline median 28.5 reviews (post-apocalyptic-set); absolute difference 22.0 reviews, bootstrap 95% CI [1.0, 57.0]; relative ×3.9 for the median and ×4.2 for the adjusted mean. Reported together with uncertainty, never as a bare p-value |
+| E5 | The tail is not the whole story | **PASS** — the rank test (Mann–Whitney U = 893, p = .0135) is significant on the raw counts, so the **typical** title differs too. The disagreement between the mean-based and rank-based checks is the finding: a robust central-tendency difference that the tail additionally amplifies |
+| E6 | No claim exceeds the design | **PASS** — every downstream document uses association language and the setting construct; causal verbs removed |
 
 ---
 

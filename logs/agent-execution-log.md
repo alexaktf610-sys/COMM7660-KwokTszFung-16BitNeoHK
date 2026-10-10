@@ -137,4 +137,15 @@ Track every session where an AI agent was used — what was requested, what was 
 
 ---
 
+## Session 013
+- **Date:** 2026-10-10
+- **Agent:** Hermes Agent (deepseek-flash)
+- **Task requested:** Execute the model (execution-plan slot 6) — estimates with 95% CIs, 3+ figures, diagnostics, the two sensitivity checks and the independent second-implementation verification.
+- **Output produced:** `analysis/scripts/run_model.py` → `analysis/outputs/model_results_2026-10-10.{md,json}`, four figures (`fig1_outcome_distribution`, `fig2_group_comparison`, `fig3_coefficient_plot`, `fig4_diagnostics`), `analysis/scripts/fetch_production_tier.py` → `data/clean/production_tier.json` + `production_tier_2026-10-10.md`, and a project `requirements.txt` pinning the analysis environment. Clean dataset regenerated with `production_tier` and `major_publisher` columns.
+- **Student reviewed:** ⬜ Not yet
+- **Student approved:** ⬜ Pending
+- **Notes:** **Primary result — β = −1.43, 95% CI [−2.52, −0.34], t(96) = −2.57, p = .010**: post-apocalyptic-set titles carry about **×4.2** the review activity of cyberpunk-set titles, adjusted for release maturity and early-access status (adjusted R² = .076). **The sensitivities disagree, and that is the headline, not a footnote.** Dropping the top 5% of titles moves the coefficient to β = −0.77, 95% CI [−1.74, 0.19], p = .115 — so the **mean** difference is substantially carried by a few big titles (Dying Light: The Beast, S.T.A.L.K.E.R. 2, Clair Obscur). The negative binomial is marginal (p = .053). But the **rank test holds**: Mann–Whitney U = 893, p = .0135, medians 6.5 vs 28.5 reviews, bootstrap 95% CI for the median difference [1.0, 57.0]. So the **typical** title does differ; the tail additionally amplifies the mean. Independent verification passed at 3.1e-14 (coefficients) and 4.9e-15 (HC3 SEs) against a 1e-6 tolerance. `production_tier` has almost no variation in this sample (70 indie / 2 AA / 2 AAA / 26 unknown), so it was demoted from a primary control to a `major_publisher` sensitivity check — documented as an amendment in `docs/analysis-model.md` §8. Two execution-time amendments and the outlier fragility are recorded, not hidden.
+
+---
+
 *Add new sessions above. This log is the evidence of personal review required by the course.*
