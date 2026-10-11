@@ -5,7 +5,9 @@ Track every session where an AI agent was used — what was requested, what was 
 
 ---
 
-## Session 003 — OpenClaw cross-check
+## OpenClaw session — independent cross-check of `data/raw/` (separate agent, 11 Oct)
+
+> Numbered separately from the Hermes sessions below: this was run by a **different agent** (OpenClaw) on a different day, so it does not belong in that sequence. The file it validated, `pilot_raw_20261009_011154.json`, was originally produced outside version control and is now committed to `data/raw/` so this check can be reproduced.
 - **Date:** 2026-10-11
 - **Agent:** OpenClaw (deepseek/deepseek-v4-pro)
 - **Task requested:** Double-check `data/raw/` to verify whether the collected pilot data are valid; record the result in a log entry marked "OpenClaw cross-check".
