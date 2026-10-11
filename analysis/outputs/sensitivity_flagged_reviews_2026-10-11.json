@@ -1,0 +1,38 @@
+{
+  "date": "2026-10-11",
+  "corrections": {
+    "2574970": 2166,
+    "4270390": 5166
+  },
+  "primary_as_published": {
+    "beta": -1.432056292707482,
+    "lo": -2.523561961323892,
+    "hi": -0.34055062409107206,
+    "p": 0.010126653590124364,
+    "r2": 0.07596563060090611,
+    "n": 100
+  },
+  "primary_with_corrections": {
+    "beta": -1.4233496130623773,
+    "lo": -2.5401651006196007,
+    "hi": -0.3065341255051539,
+    "p": 0.012492493893733629,
+    "r2": 0.06577262333083433,
+    "n": 100
+  },
+  "group_means": {
+    "concept_a": {
+      "mean_before": 182.94,
+      "mean_after": 286.26,
+      "median_before": 6.5,
+      "median_after": 7.5
+    },
+    "concept_b": {
+      "mean_before": 4873.84,
+      "mean_after": 4917.16,
+      "median_before": 28.5,
+      "median_after": 36.0
+    }
+  },
+  "verdict_changes": false
+}

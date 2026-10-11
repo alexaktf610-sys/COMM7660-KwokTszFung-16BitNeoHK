@@ -148,4 +148,16 @@ Track every session where an AI agent was used — what was requested, what was 
 
 ---
 
+## Session 014
+- **Date:** 2026-10-11
+- **Agent:** Hermes Agent (deepseek-flash)
+- **Task requested:** Commit and push the student's completed spot-check of the main sample (`records/spotcheck_session010.md`), and investigate what the check found.
+- **Output produced:** `records/spotcheck_session010.md` (the student's hand-verification of 6 rows against live Steam and IGDB, completed 11 Oct) plus `analysis/scripts/make_spotcheck_worksheet.py` (the worksheet generator). The check surfaced a genuine measurement error, so `analysis/scripts/sensitivity_flagged_reviews.py` → `analysis/outputs/sensitivity_flagged_reviews_2026-10-11.{md,json}` was written to test its effect. `data/codebook.md` corrected on two rows; `docs/agentic-workflow-and-validation-statement.md` gained correction 10 and limitation 3a.
+- **Student reviewed:** ✅ Yes — this session *is* the student's review; the finding originated there.
+- **Student approved:** ⬜ Pending
+- **Notes:** **The student's own spot-check found a real data error that the agent's verification passes had missed.** Crystalfall was stored with 0 reviews; the live store page shows **2,166**. Cause: Steam's `appreviews` `query_summary.total_reviews` counts only reviews **contributing to the review score**, and excludes reviews flagged as off-topic activity (`bIsReviewLanguageOutlier`). A sweep of all 21 zero-review rows found **two** affected titles — Crystalfall (0 vs 2,166) and D1AL-ogue (0 vs 5,166). The other 19 have no review block on their store pages at all, so they are genuinely unreviewed. Sensitivity check: correcting both rows moves β from −1.432 to −1.423 and p from .0101 to .0125 — **the conclusion does not change**, the two corrections pulling in opposite directions and nearly cancelling. This is the clearest evidence in the project that human spot-checking catches what automated validation does not: the agent's field-extraction verification matched 20/20 on the fields it re-fetched, because it re-fetched from *the same API that produced the error*. It could not have found this. Note also a bug fixed during the session: `steam_appid` is stored as a **string**, so the first version of the sensitivity script's int-keyed correction dict silently matched nothing and reported a null result — caught by an added assertion.
+
+---
+
 *Add new sessions above. This log is the evidence of personal review required by the course.*
+
