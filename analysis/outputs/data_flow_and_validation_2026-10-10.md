@@ -63,7 +63,10 @@ eligible 239  ->  retrieved 114  ->  matched 100  ->  excluded 14  ->  analysed 
 
 - Exposure (days since PC release): min **10**, median **332**, max **719**
 - Early-access titles: **6**
+- **Legacy ports (Decision 007): 5** — titles whose original release predates the window while their PC release falls inside it. Kept and flagged rather than excluded, so the re-release is auditable: Shadow President (1993-02-01); The Last of Us Part II Remastered (2024-01-19); Bad 2 Bad: Apocalypse (2023-02-22); Wasteland Punk (2021-06-25); Togainu no Chi: True Blood (2008-05-29)
 - Rows with <30 days exposure: **4**
+
+> **Revision note (2026-10-11):** the `legacy_port` line above was added when Decision 007's flag was extended from the pilot to the main sample. A regeneration also produced `data_flow_and_validation_2026-10-11.md`, byte-identical apart from that line; it was deleted in favour of this file, which every document references.
 
 ## 5. Known limitations carried into the clean dataset
 

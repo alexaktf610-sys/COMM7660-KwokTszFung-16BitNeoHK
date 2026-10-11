@@ -116,6 +116,17 @@ def transform(rec: dict) -> dict:
     out["early_access"] = bool(rec.get("early_access"))
     out["first_release_date"] = rec.get("first_release_date")
 
+    # Decision 007: flag titles whose ORIGINAL release predates the window while
+    # their PC release falls inside it — i.e. a port or re-release to Steam, not
+    # a genuinely new title. Decision 010 makes such rows *includable* (membership
+    # keys on the earliest PC date), so the flag is what keeps them auditable
+    # rather than silently treated as new releases.
+    _frd = parse_iso(rec.get("first_release_date"))
+    out["legacy_port"] = bool(_frd and _frd < WINDOW_START)
+    out["years_since_original_release"] = (
+        (COLLECTION_DATE - _frd).days // 365 if _frd else None
+    )
+
     # Provenance
     appid = rec.get("steam_appid")
     out["steam_review_url"] = (
@@ -137,6 +148,9 @@ def transform(rec: dict) -> dict:
         notes.append(f"<30 days of Steam exposure ({out['days_since_pc_release']}d); review count may be immature")
     if out["early_access"]:
         notes.append("shipped in early access before entering the window")
+    if out["legacy_port"]:
+        notes.append(f"original release {rec.get('first_release_date')} predates the window — "
+                     f"PC/Steam release is a port or re-release (Decision 007)")
     out["data_limitation_note"] = "; ".join(notes) if notes else "none"
 
     return out
@@ -283,6 +297,10 @@ def write_report(clean, issues, rejected, raw_name, rejected_name, out_paths, da
     ex = [r["days_since_pc_release"] for r in clean if r["days_since_pc_release"] is not None]
     A(f"- Exposure (days since PC release): min **{min(ex)}**, median **{int(st.median(ex))}**, max **{max(ex)}**")
     A(f"- Early-access titles: **{sum(1 for r in clean if r['early_access'])}**")
+    lp = [r for r in clean if r.get("legacy_port")]
+    A(f"- **Legacy ports (Decision 007): {len(lp)}** — titles whose original release predates the window "
+      f"while their PC release falls inside it. Kept and flagged rather than excluded, so the re-release "
+      f"is auditable: " + ("; ".join(f"{r['game_title']} ({r['first_release_date']})" for r in lp) if lp else "none"))
     A(f"- Rows with <30 days exposure: **{sum(1 for r in clean if (r['days_since_pc_release'] or 999) < 30)}**")
     A("")
     A("## 5. Known limitations carried into the clean dataset")
@@ -350,7 +368,7 @@ def main():
     csv_fields = ["game_id", "game_title", "release_date", "first_release_date",
                   "steam_appid", "steam_app_type", "appid_source",
                   "concept_category", "setting_category", "concept_a_indicator", "early_access",
-                  "production_tier", "major_publisher",
+                  "production_tier", "major_publisher", "legacy_port", "years_since_original_release",
                   "primary_genre", "all_genres", "themes", "keywords", "game_modes",
                   "player_perspective", "summary",
                   "total_positive", "total_negative", "total_reviews",

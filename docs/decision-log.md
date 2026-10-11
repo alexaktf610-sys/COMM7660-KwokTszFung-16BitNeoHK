@@ -119,4 +119,15 @@ Track all significant project decisions — what was decided, why, and who appro
 
 ---
 
+## Entry 013
+- **Date:** 2026-10-11
+- **Decision:** Extend **Decision 007**'s `legacy_port` flag from the pilot to the main sample, and add a companion `years_since_original_release` field. Five sample rows are flagged. No row is added, removed or relabelled.
+- **Evidence:** Cross-checking every sample row against `first_release_date` found **5 titles whose original release predates the window** while their PC release falls inside it: *Shadow President* (original 1993-02-01 → PC 2025-09-27, 33 years), *Togainu no Chi: True Blood* (2008-05-29 → 2025-07-23, 18y), *Wasteland Punk* (2021-06-25 → 2026-06-30, 5y), *Bad 2 Bad: Apocalypse* (2023-02-22 → 2024-10-29, 3y), *The Last of Us Part II Remastered* (2024-01-19 → 2025-04-03, 2y). Decision 007 established this flag on the pilot alone, so the main sample carried **none** — the flag did not exist anywhere it was actually needed.
+- **Rationale:** Decisions 007 and 010 must be consistent. Decision 010 makes these rows **includable** (membership keys on the earliest *PC* date), which is correct — their Steam review activity genuinely occurs inside the window. But that rule silently treats a 1993 title as a new release. The flag is what makes the difference visible without discarding valid observations.
+- **Consequence:** metadata only. The model is unchanged: **β = −1.43, 95% CI [−2.52, −0.34], p = .010, adjusted R² = .076** — identical to the pre-change run, with the independent re-implementation still matching to 3.11e-14. `legacy_port` is now available as an optional sensitivity check.
+- **Note:** the `legacy_port` definition in `data/codebook.md` was rewritten to match the implemented rule (`first_release_date < 2024-10-09`); the earlier wording ("materially later than the original release") was not operationalisable.
+- **Approved by:** PM (student)
+
+---
+
 *Add new entries above. Do not delete old entries.*
