@@ -38,7 +38,6 @@
 - 10/10/2026-Added research question, conceptual rationale and literature; working plan frozen; 3 verified academic sources in docs/reference.md; Word round-trip completed
 - 10/10/2026-Main sample collected (n=100, balanced 50/50, Decisions 009-011); concept-keyword discovery; analysis model, verification matrix and Agentic Workflow and Validation Statement drafted
 - 10/10/2026-Clean dataset + flow counts; field-extraction verification (20/20 on 8 fields); independent double-coding (κ=0.40/0.37, zero A-vs-B confusion) — construct narrowed to setting (Decision 012)
-- 11/10/2026-fffchaobu accepted invitation
 - 11/10/2026-Model executed — β = −1.43, 95% CI [−2.52, −0.34], p = .010; 4 figures, 6-family diagnostics, 5 sensitivity checks; independent re-implementation matched to 3.1e-14. The sensitivities disagree and that is the headline: dropping the top 5% moves p to .115, while the rank test holds at p = .0135
 - 11/10/2026-My own spot-check found a real measurement error — Crystalfall stored 0 reviews against 2,166 on its store page. Cause: Steam's score count excludes reviews flagged as off-topic. A sweep found 2 affected rows; correcting both leaves the conclusion intact (β −1.432 → −1.423). Documented in `analysis/outputs/sensitivity_flagged_reviews_2026-10-11.md`
 - 11/10/2026-All 15 agent sessions reviewed and signed off — the personal-review requirement is complete
