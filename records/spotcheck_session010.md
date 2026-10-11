@@ -146,7 +146,7 @@ Rows checked:        6 of 6
 Review counts match: 3 of 6
 Release dates match: 6 of 6
 Setting tags match:  6 of 6
-Mismatches found: 2 of 6 review counts unmatched as date moved forward, 1 of 6 review counts unmatched as Decision 011 implied negative reviews would not be counted
+Mismatches found: 2 of 6 review counts unmatched as date moved forward, 1 of 6 review counts unmatched as Decision 011 keep it as a valid 0 as rule applied
 
 Reviewed by: Kwok Tsz Fung         Date: 2026-10-11
 Verdict:  [ ] accept the sample as-is   ✅  accept with the noted corrections
