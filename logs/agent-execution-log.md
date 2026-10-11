@@ -12,8 +12,8 @@ Track every session where an AI agent was used — what was requested, what was 
 - **Agent:** OpenClaw (deepseek/deepseek-v4-pro)
 - **Task requested:** Double-check `data/raw/` to verify whether the collected pilot data are valid; record the result in a log entry marked "OpenClaw cross-check".
 - **Output produced:** Read-only validation of `pilot_raw_20261009_011154.json` and `pilot_raw_v2_20261009_011815.json`. No data files modified.
-- **Student reviewed:** ⬜ Not yet
-- **Student approved:** ⬜ Pending
+- **Student reviewed:** ✅ Yes
+- **Student approved:** ✅ Yes
 - **Notes:** Both files are valid JSON arrays (20 records each) and internally consistent. Findings recorded below.
 
 ### Cross-check findings
@@ -209,8 +209,8 @@ Track every session where an AI agent was used — what was requested, what was 
 - **Agent:** Hermes Agent (deepseek-flash)
 - **Task requested:** Explain Decisions 005, 007 and 008 to the student for their individual decision log; then extend Decision 007's `legacy_port` flag to the main sample.
 - **Output produced:** `analysis/scripts/build_clean_dataset.py` now derives `legacy_port` (`first_release_date < 2024-10-09`) and `years_since_original_release` as rules rather than a hardcoded list; clean dataset regenerated to 36 columns with **5 rows flagged**; `data/codebook.md` definitions rewritten to match the implemented rule; `analysis/outputs/data_flow_and_validation_2026-10-10.md` amended with the legacy-port line and a revision note; three duplicate dated outputs removed; `records/individual-decision-verification-log.md` created with a worked example.
-- **Student reviewed:** ⬜ Not yet
-- **Student approved:** ⬜ Pending
+- **Student reviewed:** ✅ Yes
+- **Student approved:** ✅ Yes
 - **Notes:** The gap was found while explaining Decision 007 — the flag had been created for a single pilot record (*Happy Wheels*) and never applied to the main sample, where **five** titles actually needed it. The sharpest case is *Shadow President*, a 1993 release with a 2025 Steam page. The change is **metadata-only**: the model result is bit-for-bit identical (β = −1.43, p = .010; max coefficient difference 3.11e-14 against the independent re-implementation), which is the expected outcome and worth stating explicitly so that a later reader does not mistake a re-run for a changed result. Also resolved this session: regenerating the clean dataset produced byte-identical *dated twins* (`*_2026-10-11.md`) alongside the originals, because both scripts stamp `dt.date.today()`. The twins were deleted in favour of the 2026-10-10 filenames that every document references. **Note the recurrence risk: any future re-run will recreate them.**
 
 ---
