@@ -130,4 +130,16 @@ Track all significant project decisions — what was decided, why, and who appro
 
 ---
 
+## Entry 014
+- **Date:** 2026-10-12
+- **Decision:** Build **Concept B — the post-apocalyptic scavenger**. Reject Concept A (cyberpunk mercenary). Reject the delay / smaller-test option.
+- **Evidence:** the setting contrast on the frozen sample (n = 100, balanced 50/50): median reviews 6.5 (cyberpunk-set) vs 28.5 (post-apocalyptic-set); β = −1.43, 95 % CI [−2.52, −0.34], p = .010; rank test U = 893, p = .0135, bootstrap CI for the median difference [1.0, 57.0]. Cited in `docs/decision-memo.md` with the full strength-of-evidence readout.
+- **The case for A, recorded rather than dismissed:** the interval is wide — as a ratio, ×0.24 with a 95 % CI of ×0.08 to ×0.71, so cyberpunk-set titles could be only ~29 % behind rather than 4× behind. **26 % of cyberpunk-set titles beat the median post-apocalyptic-set title**, and A clears review thresholds at about half B's rate, not at zero. The observed median ratio (×4.4) is also **below the ×4.6 minimum detectable effect at 80 % power**, so the mean-based test never had the power to see it; the outliers sensitivity crosses zero (p = .115).
+- **What the evidence cannot speak to:** the variable is a **setting** tag (Entry 012), so it carries no information about either concept's gameplay loop, art direction, Hong Kong setting execution, or target audience. Both concepts' *play* halves remain untested.
+- **Why B anyway:** the only quantitative estimate the project produced points to it; B's all-ages, low-pressure exploration loop fits the broader literature better than a 12+ linear action loop; and the cost of being wrong is asymmetric — if B underperforms, the setting choice was still the evidence-based one.
+- **Why not delay:** the brief's Phase 2 **is** the bounded prototype, so the small test is the plan rather than an alternative to it. The response to weak evidence is a pre-committed success threshold, which `docs/product-requirements.md` now sets (≥60 % relic conversion).
+- **Approved by:** PM (student)
+
+---
+
 *Add new entries above. Do not delete old entries.*

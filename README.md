@@ -21,7 +21,8 @@
 - Verification: [`docs/verification-matrix.md`](docs/verification-matrix.md) — every claim paired with its artifact, independent check and status
 - Agentic Workflow and Validation Statement: [`docs/agentic-workflow-and-validation-statement.md`](docs/agentic-workflow-and-validation-statement.md) — required for all major submissions
 - Decision log: [`docs/decision-log.md`](docs/decision-log.md) · Agent execution log: [`logs/agent-execution-log.md`](logs/agent-execution-log.md) · My own decision and verification record: [`records/individual-decision-verification-log.md`](records/individual-decision-verification-log.md)
-- Decision memo and PRD: *to add*
+- Decision memo: [`docs/decision-memo.md`](docs/decision-memo.md) — Concept B selected, Concept A and the delay option rejected, with the uncertainty list
+- PRD: [`docs/product-requirements.md`](docs/product-requirements.md) — intended user, journey, ≤3 must-haves, success threshold, guardrail, acceptance criteria, rollback, evidence-to-feature record
 
 ## Project structure
 - `docs/` — plan, sources, memo, PRD
@@ -44,5 +45,6 @@
 - 11/10/2026-Decision 013 — Decision 007's `legacy_port` flag extended from the pilot to the main sample (5 rows, incl. Shadow President, 1993); metadata only, model unchanged
 - 11/10/2026-OpenClaw independent cross-check of `data/raw/` v1 and v2 — every finding verified against the files; pilot v1 committed to the repo so the check is reproducible
 - 11/10/2026-Individual decision and verification log written — my record of the 12 decisions, separate from the agent's log (the brief's "AI-use and individual decision/verification logs")
+- 12/10/2026-Decision memo + PRD written (slot 7) — Concept B selected; Concept A and the delay/smaller-test option rejected with reasons; PRD carries the core journey, 3 must-haves, a ≥60% relic-conversion threshold, a guardrail, 7 pass/fail acceptance criteria, the rollback rule and the evidence-to-feature record
 
-Next (before Mon 19 Oct 2026): decision memo, PRD, Moodle report, and the `phase1-analytics` GitHub Release + tag.
+Next (before Mon 19 Oct 2026): Moodle report (1,000–1,200 words, APA 7), then freeze, tag `phase1-analytics` and create the Release.
