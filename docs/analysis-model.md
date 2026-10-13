@@ -161,7 +161,8 @@ Two pre-specified checks plus one independent verification, per the rubric for *
 2. **Outliers.** Refit excluding titles above the 95th percentile of review count. Reports how much of the **mean** difference is a few hits.
 3. **Rank test (added at execution).** Mann–Whitney U on the raw counts, with a bootstrap CI for the difference in medians. The outcome is heavily right-skewed, so the mean-based specifications disagree about the tail while the rank test asks whether the **typical** title differs. This is the check that separates a central-tendency finding from a big-hits finding — and the two specifications disagreeing is itself the result to report, not a problem to resolve.
 4. **Tier control (amended at execution).** `analysis-model.md` §3 lists `production_tier` as a primary control, but its variation in this sample is minimal — 70 indie, 2 AA, 2 AAA, 26 unknown (no publisher record). It is therefore carried as a `major_publisher` binary **sensitivity check** rather than a primary control; with 4 of 100 titles flagged it cannot absorb or create the effect either way.
-5. **Independent verification.** Refit the primary model in a second implementation — `statsmodels` OLS versus a hand-rolled normal-equations solve with HC3 — and compare to a 1e-6 tolerance. Agreement is recorded in `docs/verification-matrix.md` §E.
+5. **Welch's t on the transformed outcome (added at execution — Decision 015).** The two-group comparison designated by the course's own formula reference (Week 4, slide 71, "INDEPENDENT MEANS | Welch t"). It runs on `log(1 + reviews)` — the same outcome as the primary model — without the two controls, so it is the simple paired form of the primary specification. It was absent from the original set, which compared the two groups with Mann–Whitney U, a test the course materials never name; the project had substituted a test outside that vocabulary for the one inside it, and the substitution went unrecorded until Decision 015. Welch's t asks whether the **means** differ (p = .0066); Mann–Whitney asks whether the **distributions** differ (p = .0135). The two-group question is now bracketed from both sides. Citation: Welch (1947).
+6. **Independent verification.** Refit the primary model in a second implementation — `statsmodels` OLS versus a hand-rolled normal-equations solve with HC3 — and compare to a 1e-6 tolerance. Agreement is recorded in `docs/verification-matrix.md` §E.
 
 ---
 
@@ -180,3 +181,5 @@ Ma, J. (2025). Unveiling success drivers in gaming: A machine learning study acr
 Pérez-Latorre, Ó. (2019). Post-apocalyptic games, heroism and the Great Recession. *Game Studies, 19*(3). https://gamestudies.org/1903/articles/perezlatorre
 
 Viegas, A. F. (2025). From player to posthuman: Subjectivity and meaning-making in Cyberpunk 2077. *Games and Culture*. https://doi.org/10.1177/15554120251408707
+
+Welch, B. L. (1947). The generalization of "Student's" problem when several different population variances are involved. *Biometrika, 34*(1–2), 28–35. https://doi.org/10.1093/biomet/34.1-2.28

@@ -19,7 +19,13 @@ Sources used in the COMM7660 Phase 1 project. Formatted in APA 7.
 **Viegas, A. F. (2025).** From player to posthuman: Subjectivity and meaning-making in Cyberpunk 2077. *Games and Culture*. https://doi.org/10.1177/15554120251408707
 
 - **Finding:** the player–avatar relationship in *Cyberpunk 2077* is a mutually constructive negotiation of identity; players co-construct the protagonist's self through in-game choices.
-- **Used for:** supporting Concept A's cyberpunk setting rationale (identity-driven player investment).
+- **Used for:** supporting Concept A's cyberpunk setting rationale (identity-driven investment).
+
+**Welch, B. L. (1947).** The generalization of "Student's" problem when several different population variances are involved. *Biometrika, 34*(1–2), 28–35. https://doi.org/10.1093/biomet/34.1-2.28
+
+- **Finding:** the two-sample test that does not assume equal group variances, with the approximate degrees of freedom now named Welch–Satterthwaite.
+- **Used for:** the Welch's t specification in the sensitivity set — the two-group comparison designated by the course's own formula reference (Week 4, slide 71). Verified against Crossref (DOI resolves; journal, volume, issue, pages and year all match).
+- **Note:** this is a *method* citation, not a source for the concepts. It belongs in APA's reference list only if the method is named in the report body.
 
 ---
 
