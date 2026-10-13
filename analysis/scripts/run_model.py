@@ -179,7 +179,41 @@ def main():
         "n_boot": 5000,
     }
 
-    # ── independent verification: hand-rolled OLS + HC3
+    # ── sensitivity 4: Welch's t on the transformed outcome.
+    # This is the course's designated two-group comparison (Week 4 slide 71:
+    # "INDEPENDENT MEANS | Welch t"). It runs on log(1 + reviews) — the same
+    # outcome the primary OLS uses — so it is the paired simple form of the
+    # primary model, without the release-maturity and early-access controls.
+    # Reported alongside the rank test because the two ask different questions:
+    # Welch's t asks whether the MEANS differ, Mann-Whitney whether the
+    # distributions differ. If they disagree, the mean is the fragile one.
+    ay = df.loc[df["setting_category"] == "concept_a", "y"].to_numpy()
+    by = df.loc[df["setting_category"] == "concept_b", "y"].to_numpy()
+    tw = stats.ttest_ind(by, ay, equal_var=False)
+    n_a, n_b = len(ay), len(by)
+    v_a, v_b = ay.var(ddof=1), by.var(ddof=1)
+    se_d = np.sqrt(v_a / n_a + v_b / n_b)
+    dof_w = (v_a / n_a + v_b / n_b) ** 2 / (
+        (v_a / n_a) ** 2 / (n_a - 1) + (v_b / n_b) ** 2 / (n_b - 1)
+    )
+    tcrit = stats.t.ppf(0.975, dof_w)
+    diff_log = float(by.mean() - ay.mean())
+    results["sens_ttest"] = {
+        "n": int(len(df)),
+        "mean_a_log": float(ay.mean()),
+        "mean_b_log": float(by.mean()),
+        "mean_diff_log": diff_log,
+        "lo": float(diff_log - tcrit * se_d),
+        "hi": float(diff_log + tcrit * se_d),
+        "ratio": float(np.exp(diff_log)),
+        "welch_t": float(tw.statistic),
+        "welch_dof": float(dof_w),
+        "p": float(tw.pvalue),
+        "mean_a_raw": float(av.mean()),
+        "mean_b_raw": float(bv.mean()),
+    }
+
+
     X = sm.add_constant(df[["cyberpunk_set", "log_days", "early_access_i"]]).to_numpy()
     beta, se, dof = hand_rolled_hc3(df["y"].to_numpy(), X)
     sm_beta = m1.params.to_numpy()
@@ -374,7 +408,16 @@ def main():
            f"difference {results['sens_rank']['median_diff']:.1f}, bootstrap 95% CI "
            f"[{results['sens_rank']['median_diff_ci'][0]:.1f}, {results['sens_rank']['median_diff_ci'][1]:.1f}], "
            f"U = {results['sens_rank']['mannwhitney_U']:.0f}, p = {results['sens_rank']['mannwhitney_p']:.4f}. "
-           f"Median ratio ×{results['sens_rank']['median_ratio']:.1f}.", "",
+           f"Median ratio ×{results['sens_rank']['median_ratio']:.1f}.",
+           f"- **Welch's t on the transformed outcome** (the course's designated two-group test, "
+           f"run on log(1 + reviews) — the same outcome the OLS uses, without the controls): "
+           f"mean difference {results['sens_ttest']['mean_diff_log']:.3f} log units, "
+           f"95% CI [{results['sens_ttest']['lo']:.3f}, {results['sens_ttest']['hi']:.3f}], "
+           f"t({results['sens_ttest']['welch_dof']:.1f}) = {results['sens_ttest']['welch_t']:.3f}, "
+           f"p = {results['sens_ttest']['p']:.4f}. "
+           f"Ratio of means ×{results['sens_ttest']['ratio']:.2f}. "
+           f"Raw means: {results['sens_ttest']['mean_a_raw']:.0f} (cyberpunk-set) vs "
+           f"{results['sens_ttest']['mean_b_raw']:.0f} (post-apocalyptic-set).", "",
            "### Reading the sensitivities together", "",
            "| Specification | β (log units) | 95% CI | p | Crosses zero? |",
            "|---|---|---|---|---|",
@@ -382,6 +425,7 @@ def main():
            f"| + major publisher | {ns2['beta']:.2f} | [{ns2['lo']:.2f}, {ns2['hi']:.2f}] | {ns2['p']:.4f} | no |",
            f"| Zeros dropped | {results['sens_zeros']['beta']:.2f} | [{results['sens_zeros']['lo']:.2f}, {results['sens_zeros']['hi']:.2f}] | {results['sens_zeros']['p']:.4f} | no |",
            f"| Outliers dropped (top 5%) | {results['sens_outliers']['beta']:.2f} | [{results['sens_outliers']['lo']:.2f}, {results['sens_outliers']['hi']:.2f}] | {results['sens_outliers']['p']:.4f} | **YES** |",
+           f"| Welch's t (no controls, log scale; **sign is B−A**, so positive = post-apocalyptic-set higher) | {results['sens_ttest']['mean_diff_log']:.2f} | [{results['sens_ttest']['lo']:.2f}, {results['sens_ttest']['hi']:.2f}] | {results['sens_ttest']['p']:.4f} | {'**YES**' if results['sens_ttest']['lo'] < 0 < results['sens_ttest']['hi'] else 'no'} |",
            (f"| Negative binomial | {results['negbin']['beta']:.2f} | [{results['negbin']['lo']:.2f}, {results['negbin']['hi']:.2f}] | {results['negbin']['p']:.4f} | marginal |"
             if "error" not in results["negbin"] else "| Negative binomial | — | — | — | not fitted |"),
            "",

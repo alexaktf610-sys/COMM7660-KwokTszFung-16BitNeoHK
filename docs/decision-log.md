@@ -142,4 +142,15 @@ Track all significant project decisions — what was decided, why, and who appro
 
 ---
 
+## Entry 015
+- **Date:** 2026-10-13
+- **Decision:** Add a sixth specification to the frozen sensitivity set — **Welch's t-test on `log(1 + reviews)`** — the two-group comparison designated by the course itself (Week 4 slide 71, "INDEPENDENT MEANS | Welch t").
+- **Why it was missing:** the original sensitivity set compared the two groups with a rank test (Mann–Whitney U), a test the course materials do not use; neither weekly deck nor either PDF names it anywhere. The course's own formula reference covers one-proportion z, two-proportion pooled z, Welch t, chi-square and paired t. The project had substituted a test outside that vocabulary for the one inside it, and never recorded the substitution.
+- **Evidence:** Welch's t on the transformed outcome returns a mean difference of **1.522 log units, 95 % CI [0.436, 2.608], t(87.0) = 2.785, p = .0066** — the same direction as the primary and slightly stronger, because dropping the two non-significant controls recovers a little power. The two-group question is now bracketed from both sides: Welch's t asks whether the **means** differ (p = .0066), Mann–Whitney whether the **distributions** differ (p = .0135).
+- **Consequence:** an amendment to a frozen artifact, recorded rather than silent. The primary estimate (β = −1.43, p = .010), all diagnostics, the independent verification and the other four sensitivities are **byte-identical** to the 2026-10-10 run — confirmed by comparing the two result files key by key; only `sens_ttest` is new. The results file keeps its canonical 2026-10-10 name and carries a revision note.
+- **Also amended:** `docs/phase1-report.md` §3 now cites the Welch result alongside the rank test, and its §4 power statement was corrected — the ×4.6 minimum detectable effect applies to the **raw-count** mean, not to the log-scale comparison, which both tests detect.
+- **Approved by:** PM (student)
+
+---
+
 *Add new entries above. Do not delete old entries.*

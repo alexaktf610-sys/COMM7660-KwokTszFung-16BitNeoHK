@@ -1,11 +1,21 @@
 # Model Results — 16-Bit Neo HK (Phase 1, slot 6)
 
-**Date:** 2026-10-10  
+**Date:** 2026-10-10 (revised 2026-10-13 — Welch's t added; primary unchanged)  
 **Data:** `data/clean/main_clean.json` (n = 100)  
 **Construct:** setting affiliation — cyberpunk-SET vs post-apocalyptic-SET (Decision 012)  
 **Specification frozen in:** `docs/analysis-model.md` §3  
 
 ---
+
+> **Amendment (2026-10-13).** A sixth specification was added after the frozen run:
+> **Welch's t on `log(1 + reviews)`**, the course's designated two-group comparison
+> (Week 4, slide 71 — "INDEPENDENT MEANS | Welch t"). It was absent from the
+> original sensitivity set, which used a rank test for the two-group comparison
+> instead. The primary estimate, all diagnostics, the verification and the other
+> four sensitivities are **byte-identical to the 2026-10-10 run** — verified by
+> comparing the two result files key by key. The two-group tests now bracket the
+> mean question from both sides: Welch's t asks whether the *means* differ,
+> Mann–Whitney whether the *distributions* differ.
 
 ## 1. What was estimated
 
@@ -59,6 +69,7 @@ Figures: `fig1_outcome_distribution.png`, `fig2_group_comparison.png`, `fig3_coe
 - **Outliers dropped** (top 5%, reviews > 4337, n = 95): β = -0.774, 95% CI [-1.737, 0.189], p = 0.1152.
 - **Major-publisher control** (4 titles carry a AA/AAA publisher): β = -1.193, p = 0.0180. Tier has almost no variation here (4 of 100), so it cannot explain the gap either way.
 - **Rank test on the raw counts** (Mann–Whitney U, robust to the heavy tail): median reviews 6.5 (cyberpunk-set) vs 28.5 (post-apocalyptic-set); difference 22.0, bootstrap 95% CI [1.0, 57.0], U = 893, p = 0.0135. Median ratio ×3.9.
+- **Welch's t on the transformed outcome** (the course's designated two-group test, run on log(1 + reviews) — the same outcome the OLS uses, without the controls): mean difference 1.522 log units, 95% CI [0.436, 2.608], t(87.0) = 2.785, p = 0.0066. Ratio of means ×4.58. Raw means: 183 (cyberpunk-set) vs 4874 (post-apocalyptic-set).
 
 ### Reading the sensitivities together
 
@@ -68,6 +79,7 @@ Figures: `fig1_outcome_distribution.png`, `fig2_group_comparison.png`, `fig3_coe
 | + major publisher | -1.19 | [-2.18, -0.20] | 0.0180 | no |
 | Zeros dropped | -1.54 | [-2.63, -0.45] | 0.0058 | no |
 | Outliers dropped (top 5%) | -0.77 | [-1.74, 0.19] | 0.1152 | **YES** |
+| Welch's t (no controls, log scale; **sign is B−A**, so positive = post-apocalyptic-set higher) | 1.52 | [0.44, 2.61] | 0.0066 | no |
 | Negative binomial | -0.44 | [-0.89, 0.01] | 0.0534 | marginal |
 
 ## 7. Independent verification (second implementation)
