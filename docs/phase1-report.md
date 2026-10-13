@@ -8,23 +8,24 @@
 
 ## 1. Research question and concepts
 
-This project asks what new media product to build, for whom, and on what evidence. The product is *16-Bit Neo HK*, a pixel-art game set in a reimagined Hong Kong. Two concepts were specified and compared:
+The product named ‘16-Bit Neo HK’, is a pixel-art game set in a reimagined Hong Kong. Two concepts were proposed and compared:
 
-**Concept A — cyberpunk mercenary.** In a cyberpunk future Hong Kong, a mercenary steals top-secret hardware from a corporation, is hunted across the city, and is ultimately altered by the technology he carries. Linear narrative action, aimed at players aged 12 and above.
+**Concept A: In a cyberpunk future Hong Kong, a mercenary stole top-secret hardware from a corporation, eventually being hunted across the city. Ultimately, he used the hardware to escape but it altered his physique and mentality. Concept A is a linear narrative action game, targeted at players aged 12 and above.
 
-**Concept B — post-apocalyptic scavenger.** In a post-apocalyptic Hong Kong, a scavenger trades salvaged metal for rations until he finds a relic from the 1980s connected to a bloodline he never knew. Semi-linear exploration, puzzle-solving and parkour, aimed at a broad age range.
+**Concept B: In a post-apocalyptic Hong Kong, a scavenger trades salvaged metal for rations until he found a relic in a ruin. The relic revealed something that he never knew, unfolding his bloodline secret. Concept B is a semi-linear exploration game, with puzzle-solving and parkour mechanism, targeted at a broad age range of players.
 
-The research question is whether a title's world setting is associated with how much player-review engagement it attracts among recent PC releases, and which concept the evidence therefore better supports.
+The research question discussed whether games built around two distinctive world-setting between Cyberpunk mercenary action (Concept A) and Post-apocalyptic scavenger treasure-hunt (Concept B) would associate with player-review engagement among recent PC releases. If so, which concept would have better evidence support.
 
 ## 2. Method
 
-The sampling frame was every PC game carrying the IGDB concept keyword for either setting — cyberpunk (103) or post-apocalyptic (69) — with a PC release date inside a frozen 24-month window (2024-10-09 → 2026-10-09). Membership keys on the *earliest* PC release date: IGDB stores two per title, an early-access start and a 1.0 release, and filtering on the first global date admitted titles whose Steam exposure had begun years earlier. Games whose original release predates the window but whose PC release falls inside it are retained and flagged `legacy_port` rather than excluded.
+The sampling frame contained all PC games released within 24-month window (from 2024-10-09 to 2026-10-09), all tagged in IGDB concept keyword for either Cyberpunk (ID 103) or Post-apocalytic (ID 69). These samples were classified according to their earliest PC release date, because IGDB records two dates per title: early-access start date and a 1.0 release date. Using the first global release date would identify the titles whose Steam made available years prior from the research window. These titles were retained and flagged `legacy_port` rather than excluded.
 
-From this frame, 100 titles were drawn at a balanced 50/50 split, each validated as a base game (not DLC), unique by application id and normalised title. The outcome is `review_participation`, the Steam review count, read from the public `appreviews` endpoint. A count of zero is treated as a valid observed value: 18 of 20 zero rows had at least 90 days of exposure and the zeros were spread across both groups, so deleting them would have removed real observations and pulled the cyberpunk-set mean upward.
+From this frame, 100 titles were sampled in a balanced 50 “Cyberpunk” set / 50 “Post-apocalytic” set, each validated as a base game instead of DLC, with their unique application ID and normalized title. The dependent variable `review_participation` measures the Steam review count from their public `appreviews` endpoint. A review count of 0 was treated as a valid observation. 18 of 20 titles had at least 90 days of exposure and the 0s appeared in both groups. Therefore, excluding them would result in removing real observation and pulled Cyberpunk set’s mean upward.
 
-The model is ordinary least squares on `log(1 + reviews)`, with the setting indicator, log days since PC release, and an early-access flag, using HC3 robust standard errors. The specification, diagnostics and sensitivity plan were frozen before estimation in `docs/analysis-model.md`.
+The model used ordinary least squares (OLS) on `log(1 + reviews)` as dependent variable, including setting indicator, log days since PC release, and an early-access flag. HC3 robust standard errors were used to address potential heteroscedasticity. The model specification, diagnostic checks and sensitivity plan were frozen before estimation in `docs/analysis-model.md`.
 
-## 3. Results
+
+## 3. Findings
 
 | | cyberpunk-set | post-apocalyptic-set |
 |---|---|---|
@@ -33,27 +34,27 @@ The model is ordinary least squares on `log(1 + reviews)`, with the setting indi
 | Mean reviews | 183 | 4,874 |
 | Zero-review titles | 12 | 9 |
 
-The setting coefficient is **β = −1.43 log units, 95 % CI [−2.52, −0.34], t(96) = −2.57, p = .010**, adjusted R² = .076. Expressed as a ratio, a post-apocalyptic setting is associated with about **×3.9** the median review activity of a cyberpunk one. A rank test, which makes no assumption about the shape of the distribution, agrees: Mann–Whitney U = 893, p = .0135, median difference 22.0 reviews, bootstrap 95 % CI [1.0, 57.0]. **Welch's t on the same transformed outcome**, without the two controls, also agrees and is slightly stronger: mean difference 1.522 log units, 95 % CI [0.436, 2.608], t(87.0) = 2.785, p = .0066. The means differ, and so do the distributions. *(Outputs: `analysis/outputs/model_results_2026-10-10.md`; figures 1–4 in `analysis/outputs/`.)*
+The setting factors including β = −1.43 log units, 95 % CI [−2.52, −0.34], t(96) = −2.57, p = .010, and adjusted R² = .076. The ratio indicated that ‘Post-apocalyptic’ games would attract x3.9 median review than ‘Cyberpunk’ games. HERMES suggested using The Mann-Whitney rank test to support the difference between two groups (U = 893, P = 0.135), with a median difference of 22.0 reviews and a bootstrap 95% CI [1.0, 57,0]. Applying Welch’s T-test resulted in same transformed outcome: the mean difference was 1.522 log units (95% CI [0.436, 2.608], t(87.0) = 2.785, p = .0066) (Welch, 1947). Both results showed means and distributions differ. (Outputs: `analysis/outputs/model_results_2026-10-10.md`; figures 1–4 in `analysis/outputs/`.)
 
-Diagnostics were acceptable: no evidence of heteroskedasticity (Breusch–Pagan p = .260); residuals non-normal (Jarque–Bera p = .002), which the sample size accommodates for coefficient inference; maximum Cook's D = 0.193, so no single title drives the fit. The model was independently re-implemented from the normal equations with HC3 standard errors, with no regression library involved; coefficients matched to 3.1 × 10⁻¹⁴ and standard errors to 4.9 × 10⁻¹⁵.
+The diagnostics were acceptable. The Breusch-Pagan test found no heteroscedasticity (p = 0.260) while residuals were non-normal (Jarque-Bera, p = 0.002). HC3 robust standard errors and sample size support coefficient inference. The maximum Cook’s distance was 0.193, which suggested no single title drives the fit. The model was independently reproduced using normal equations with HC3 standard errors, without relying on regression library. The coefficients matched to 3.1 × 10⁻¹⁴ and standard errors to 4.9 × 10⁻¹⁵.
 
-## 4. How much this evidence can carry
+## 4. Limitations, Robustness, and Interpretation
 
-Three checks, one of them mine, bound what the result supports.
+Three checks define the scope of the findings.
 
-**The variable measures setting, not concept.** The grouping keys on a setting keyword, while both concepts were defined conjunctively — a setting *and* a play structure. An independent double-coding pass, run in two blinded rounds with the outcome withheld, returned κ = 0.40 and κ = 0.37 — "fair" — but with **zero confusion between the two concepts**. Every disagreement was a title whose setting matched while its gameplay did not: a geopolitics simulator tagged cyberpunk, a three-a-side football game, a diorama builder, a horde shooter. The construct was consequently narrowed to **setting affiliation** and the estimand restated. No claim about gameplay mechanics follows from this variable.
+First, the measure captures setting instead of concept. Titles were grouped by setting keywords, while both concepts were initially defined by a setting and gameplay structure. A blinded double-coding pass found fair agreement, returned κ = 0.40 and κ = 0.37, with zero confusion between two concepts. Disagreements involved titles with matching setting but different gameplay, such as a geopolitics simulator tagged cyberpunk, a three-a-side football game, a diorama builder, a horde shooter, etc. The construct narrowed down to setting affiliation and estimand restated. Hence, no claim about gameplay mechanics followed from this variable.
 
-**The mean is carried by the tail.** Dropping the top 5 % of titles moves the coefficient to β = −0.77, CI [−1.74, 0.19], p = .115 — the interval crosses zero. Three titles carry much of the mean gap. The negative-binomial check is marginal (p = .053). What survives is the **rank** result: the typical post-apocalyptic-set title does attract more reviews, even though the average is fragile.
+Second, the mean finding is sensitive to a small number of highly reviewed titles. Removing the top 5% of titles dropped the coefficient to β = -0.77 (95% CI [−1.74, 0.19], p = .115), hence the interval included zero. Three titles comprised much of the mean gap, and the negative-binomial check was marginal (p = 0.53). However, the rank-based result remained, the typical ‘Post-apocalyptic’ set title attracts more reviews, despite the average is fragile.
+Third, the study was underpowered for the effect observed. With n = 50/50, the minimum detectable effect is about x4.6 at 80% power, in which this against a decision threshold of x3. The observed median ratio of x4.4 sits below this level. The rank test detected it, while the mean-based test did not have the power to. Therefore a ‘null’ result would have meant “not detectable” instead of “no difference”
 
-**The study was underpowered on the raw scale.** At n = 50/50 the minimum detectable effect is about ×4.6 on the raw counts at 80 % power, against a decision threshold of ×3 — so on the raw mean, a threshold-sized difference would have gone undetected, and a null would have meant "not detectable here" rather than "no difference". On the log scale, which tames the tail, both the controlled model (p = .010) and the uncontrolled Welch test (p = .0066) detect the difference.
-
-I also spot-checked six sampled rows against the live Steam and IGDB pages. It found a genuine error the automated verification had missed: one title stored as zero reviews displays 2,166, because Steam counts only reviews contributing to the score and excludes those it flags as off-topic activity. Two of the 21 zero rows were affected; correcting both moves β from −1.432 to −1.423 (p .0101 → .0125), so the conclusion holds. Re-fetching from the same endpoint could not have caught it.
+A manual check of 6 sampled titles against the live Steam and IGDB pages was conducted, there is a measurement error missed by the automated validation pass. One title recorded as having 0 reviews showed 2,166 reviews on live Steam. However, after investigation, Steam classified them as “off-topic” and excluded these reviews from review-score counts. Resulting in 2 of 21 zero rows were affected, correcting both moves β from −1.432 to −1.423 and p from 0.0101 to 0.0125, conclusion is unaffected. 
 
 ## 5. Conclusion and product decision
 
-Within PC titles first released between October 2024 and October 2026, a post-apocalyptic setting is associated with roughly four times the median review activity of a cyberpunk one, and this holds under a rank test that is robust to the heavy tail. The association is real but modest in explanatory power (adjusted R² = .076), fragile to the largest titles, and silent on gameplay, art direction and audience.
+Among PC titles first released between October 2025 and October 2026, “Post-apocalyptic” setting is associated with around x4 the median review activity of “Cyberpunk” setting. The rank-based test supported this difference despite the heavily biased distribution. However, the model had limited explanatory power (adjusted R² = .076), fragile to the largest titles, and did not establish any appeal of gameplay mechanics, art style or audiences.
 
-On this evidence the project proceeds with **Concept B**, the post-apocalyptic scavenger, and rejects Concept A. The decision is recorded honestly as one the evidence supports weakly rather than decisively: the interval allows the cyberpunk setting to be only ~29 % behind rather than 4× behind, and 26 % of cyberpunk-set titles outperform the median post-apocalyptic one. The project's differentiation claim — a 16-bit reimagined Hong Kong — is shared by both concepts and was not tested by this analysis at all. Phase 2 therefore builds a bounded prototype with a pre-committed success threshold of 60 % relic conversion, so that the assumption the data could not test is tested directly.
+Base on the evidence, Concept B would be the suitable choice for the project. Concept B showed promising evidence over Concept A. The interval allows the “Cyberpunk” setting to have only around 29% lower review activity, and 26% of “Cyberpunk” titles exceeded the median for “Post-apocalyptic” titles. Both concepts shared the proposed differentiator – a 16-bit reimagined Hong Kong – which the analysis did not test. Phase 2 will continue in developing a bounded prototype with a pre-committed success threshold of 60% relic conversion, in order to test this assumption directly.
+
 
 ## References
 
