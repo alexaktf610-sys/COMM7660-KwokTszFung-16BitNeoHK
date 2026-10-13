@@ -46,8 +46,7 @@
 - 11/10/2026-Decision 013 — Decision 007's `legacy_port` flag extended from the pilot to the main sample (5 rows, incl. Shadow President, 1993); metadata only, model unchanged
 - 11/10/2026-OpenClaw independent cross-check of `data/raw/` v1 and v2 — every finding verified against the files; pilot v1 committed to the repo so the check is reproducible
 - 11/10/2026-Individual decision and verification log written — my record of the 12 decisions, separate from the agent's log (the brief's "AI-use and individual decision/verification logs")
-- 12/10/2026-Slots 7–8 — decision memo (Concept B selected, Decision 014, with the case for Concept A recorded rather than dismissed), PRD (8-step core journey, 3 must-haves, ≥60% relic-conversion threshold, guardrail, 7 pass/fail acceptance criteria, rollback rule, evidence-to-feature record), and the 1,130-word Phase 1 report in APA 7
-
+- 12/10/2026-Slots 7–8 — decision memo (Concept B selected, Decision 014, with the case for Concept A recorded rather than dismissed), PRD (8-step core journey, 3 must-haves, ≥60% relic-conversion threshold, guardrail, 7 pass/fail acceptance criteria, rollback rule, evidence-to-feature record), and writing Phase 1 report.
 - 13/10/2026-Slot 8 follow-up — added **Welch's t** on the transformed outcome to the sensitivity set (Decision 015): the course's own designated two-group test, which the project had substituted a rank test for without recording it. It agrees with the primary and is slightly stronger (mean difference 1.522 log units, p = .0066). The primary estimate and all other checks are byte-identical; the report's §3 and §4 were amended accordingly
 
 Next (before Mon 19 Oct 2026): freeze the repository, tag `phase1-analytics` and create the GitHub Release with the report attached.
