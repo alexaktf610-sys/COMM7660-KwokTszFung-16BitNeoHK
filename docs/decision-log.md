@@ -35,6 +35,7 @@ Track all significant project decisions — what was decided, why, and who appro
 ## Entry 004
 - **Date:** 2026-10-09
 - **Decision:** Treat `total_reviews = 0` as `null` (missing) for analysis, not as a genuine zero.
+- **⚠️ Superseded by Entry 011 (2026-10-10).** A zero count proved to be a valid measurement rather than a missing value: of the 20 zero rows, 18 had at least 90 days of PC exposure.
 - **Rationale:** A zero review count conflates three cases: a genuinely un-reviewed game, a recent release with no reviews yet, and a console/port title added to Steam with no activity. Treating it as a true zero would bias the outcome distribution downward. Games released within 30 days of the collection date are also flagged as potentially incomplete.
 - **Alternatives considered:** (a) Treat 0 as a genuine zero — rejected (conflates the three cases above). (b) Exclude zero-review games entirely from the record set — rejected; their metadata is still useful and the missing-data rule documents why the outcome is null.
 - **Approved by:** PM (student)
@@ -44,6 +45,7 @@ Track all significant project decisions — what was decided, why, and who appro
 ## Entry 005
 - **Date:** 2026-10-09
 - **Decision:** Use `concept_category` (tag-rule) as the **primary** Concept A/B classifier; retain `world_setting` (IGDB theme IDs 39/40) as a **sensitivity check** only.
+- **⚠️ Superseded by Entry 009 (2026-10-10).** Both halves failed. The theme field was reading the wrong IGDB IDs — 39 and 40 are *Warfare* and *Party*, not cyberpunk and post-apocalyptic — and the tag rule collapsed 11–12 of the 20 pilot records into "both", leaving no usable A/B split. Discovery and classification both moved to the IGDB concept keyword. Retained because this is the decision that was wrong, and it records why.
 - **Rationale:** On the pilot data the `world_setting` theme rule returns `"other"` for 19/20 games (only one game carries theme ID 39; none carry theme ID 40), so it cannot form two comparable groups. The tag-rule classifies 3 concept_a, 4 concept_b, 11 both, 2 neither — a workable, if small, split that will scale with the n=100 collection. The brief's conceptual model targets *world setting*, so `world_setting` is kept for the sensitivity analysis rather than discarded.
 - **Alternatives considered:** (a) Use `world_setting` as primary — rejected; produces a 1-vs-0 comparison on pilot data. (b) Two-pass coding of the `summary` text — considered but deferred; the tag-rule plus the planned 20% double-coding pass already gives an agreement statistic.
 - **Approved by:** PM (student)
@@ -62,6 +64,7 @@ Track all significant project decisions — what was decided, why, and who appro
 ## Entry 007
 - **Date:** 2026-10-09
 - **Decision:** Happy Wheels (released 2010, shows a 2026-09-21 Steam date in IGDB) is **included in the sample with a `legacy_port` flag** rather than excluded.
+- **Extended by Entry 013 (2026-10-11).** The flag was created here for a single pilot record; it now applies to the main sample as well, where five titles needed it.
 - **Rationale:** The game's Steam App ID matches and its Steam release date falls inside the 24-month window, so excluding it would discard a valid in-window record. The 2010 original release is a known IGDB date-attribution artefact (the population filter returns games where *any* release date falls in the window, not only first releases — a limitation already documented in `pilot-review.md`). Flagging it preserves the record while making the anomaly auditable.
 - **Alternatives considered:** (a) Exclude outright — rejected; loses a valid in-window observation and hides the limitation rather than documenting it. (b) Keep silently — rejected; the anomaly must be visible to a reviewer. (c) Add a general "verify any title within 90 days of a window boundary" rule — adopted as a companion practice, applied during full collection.
 - **Approved by:** PM (student)
@@ -83,7 +86,7 @@ Track all significant project decisions — what was decided, why, and who appro
 - **Decision:** Change the main collection's discovery from `genres = Indie (32)` to `keywords = (cyberpunk 103, post-apocalyptic 69)`, and make the **concept keyword the primary classifier**. The population becomes "PC games tagged cyberpunk or post-apocalyptic, released 2024-10-09 → 2026-10-09", across all production tiers.
 - **Rationale:** The pilot's genre-based discovery produced a sample with almost no concept signal — only **1 of 20** records carried any cyberpunk/post-apocalyptic keyword or theme, and 12 of 20 collapsed to `both`. Enumeration on 2026-10-10 shows the frozen window contains **350 concept-tagged games** (138 cyberpunk, 221 post-apocalyptic), ample for the 100-title target. Selecting on the concept keyword makes the selection criterion identical to the classifier, so the two groups are genuine and the classification is deterministic rather than a post-hoc tag lottery.
 - **Alternatives considered:** (a) keep genre-based discovery and only tighten the tag rulesets — rejected; the pilot sample genuinely lacks concept titles, so no tag rule can separate groups that are not present. (b) concept keywords AND Indie genre — rejected; narrows the frame to 235 and re-imposes a genre filter the research question does not require.
-- **Amends:** Entry 006 (Indie soft criterion). Indie is no longer a population filter; `production_tier` is recorded as a control variable instead.
+- **Amends:** Entry 006 (Indie soft criterion); **supersedes Entry 005** (the tag-rule classifier and the `world_setting` theme field are both retired). Indie is no longer a population filter; `production_tier` is recorded as a control variable instead.
 - **Approved by:** PM (student)
 
 ---
