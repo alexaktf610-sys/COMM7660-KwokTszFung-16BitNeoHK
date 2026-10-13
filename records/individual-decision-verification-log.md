@@ -118,9 +118,36 @@
 
 ---
 
+## Decision 013 — `legacy_port` extended to the main sample
+*The decision:* Decision 007's `legacy_port` flag applied to the whole sample, not just the pilot; five titles flagged.
+
+- **My decision:**
+- **How I verified it:** *(5 titles: Shadow President 1993 · Togainu no Chi 2008 · Wasteland Punk 2021 · Bad 2 Bad 2023 · The Last of Us Part II Remastered 2024. The model result was unchanged — β = −1.43, p = .010, identical to 3.1e-14.)*
+- **What I'd say if asked:**
+
+---
+
+## Decision 014 — Concept B selected
+*The decision:* build the post-apocalyptic scavenger; reject Concept A and the delay option.
+
+- **My decision:**
+- **How I verified it:** *(β = −1.43, 95 % CI [−2.52, −0.34], p = .010; rank test p = .0135. But the interval's optimistic end is ×0.71, 26 % of cyberpunk-set titles beat B's median, and the observed median ratio ×4.4 sits below the ×4.6 minimum detectable effect.)*
+- **What I'd say if asked:** *(the honest version: the evidence points to the setting, weakly, and says nothing about either concept's gameplay.)*
+
+---
+
+## Decision 015 — Welch's t added to the sensitivity set
+*The decision:* add the two-group test the course itself designates, after finding the project had substituted Mann–Whitney for it without recording the substitution.
+
+- **My decision:**
+- **How I verified it:** *("INDEPENDENT MEANS | Welch t" is on Week 4 slide 71; neither deck nor either PDF names Mann–Whitney anywhere. Welch's t returns 1.522 log units, p = .0066 — same direction, slightly stronger; the primary is byte-identical.)*
+- **What I'd say if asked:**
+
+---
+
 ## Verification of the agent's work that I performed myself
 
-Beyond the twelve decisions, record here any check I ran that the agent did not or could not run.
+Beyond the fifteen decisions, record here any check I ran that the agent did not or could not run.
 
 ### Spot-check of the main sample (Session 010, 11 Oct 2026)
 - **What I did:** opened 6 sampled rows against the live Steam and IGDB pages (`records/spotcheck_session010.md`)
