@@ -47,7 +47,7 @@ Third, the study was underpowered for the effect observed. With n = 50/50, the m
 
 A manual check of 6 sampled titles against the live Steam and IGDB pages was conducted, there is a measurement error missed by the automated validation pass. One title recorded as having 0 reviews showed 2,166 reviews on live Steam. However, after investigation, Steam classified them as “off-topic” and excluded these reviews from review-score counts. Resulting in 2 of 21 zero rows were affected, correcting both moves β from −1.432 to −1.423 and p from 0.0101 to 0.0125, conclusion is unaffected. 
 
-## 5. Conclusion an Product decision
+## 5. Conclusion and Product decision
 
 Among PC titles first released between October 2025 and October 2026, “Post-apocalyptic” setting is associated with around x4 the median review activity of “Cyberpunk” setting. The rank-based test supported this difference despite the heavily biased distribution. However, the model had limited explanatory power (adjusted R² = .076), fragile to the largest titles, and did not establish any appeal of gameplay mechanics, art style or audiences.
 
