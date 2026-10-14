@@ -1,12 +1,10 @@
-# Does a Game's Setting Associate with Its Player-Review Engagement?
+**COMM7660 Phase 1 Assignment – Moodle Report**
 
-### A media-analytics case for the game concept *16-Bit Neo HK*
-
-**Kwok Tsz Fung · Student ID 25496743 · COMM7660 Phase 1 · 12 October 2026**
+**Kwok Tsz Fung 25496743**
 
 ---
 
-## 1. Research question and concepts
+## 1. Research question and Proposed concepts
 
 The product named ‘16-Bit Neo HK’, is a pixel-art game set in a reimagined Hong Kong. Two concepts were proposed and compared:
 
@@ -49,7 +47,7 @@ Third, the study was underpowered for the effect observed. With n = 50/50, the m
 
 A manual check of 6 sampled titles against the live Steam and IGDB pages was conducted, there is a measurement error missed by the automated validation pass. One title recorded as having 0 reviews showed 2,166 reviews on live Steam. However, after investigation, Steam classified them as “off-topic” and excluded these reviews from review-score counts. Resulting in 2 of 21 zero rows were affected, correcting both moves β from −1.432 to −1.423 and p from 0.0101 to 0.0125, conclusion is unaffected. 
 
-## 5. Conclusion and product decision
+## 5. Conclusion an Product decision
 
 Among PC titles first released between October 2025 and October 2026, “Post-apocalyptic” setting is associated with around x4 the median review activity of “Cyberpunk” setting. The rank-based test supported this difference despite the heavily biased distribution. However, the model had limited explanatory power (adjusted R² = .076), fragile to the largest titles, and did not establish any appeal of gameplay mechanics, art style or audiences.
 
