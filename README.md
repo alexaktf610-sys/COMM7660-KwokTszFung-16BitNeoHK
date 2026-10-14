@@ -6,7 +6,7 @@
 ## Project
 - Media product idea: 16－Bit Neo HK
 - Intended audience: Players aged 12 and above
-- Research question: Among recent AAA and indie games, would pixel-art games set in a reimagined Cyberpunk Hong Kong associate with higher player-review participation?
+- Research question: among PC titles released 2024-10-09 → 2026-10-09, does a game's setting — cyberpunk mercenary action (Concept A) versus post-apocalyptic scavenger treasure-hunt (Concept B) — associate with player-review engagement, and if so which concept does the evidence favour?
 
 ## Submission
 - Phase 1 (media analytics and product justification): due Mon 19 Oct 2026
@@ -45,8 +45,13 @@
 - 11/10/2026-All 15 agent sessions reviewed and signed off — the personal-review requirement is complete
 - 11/10/2026-Decision 013 — Decision 007's `legacy_port` flag extended from the pilot to the main sample (5 rows, incl. Shadow President, 1993); metadata only, model unchanged
 - 11/10/2026-OpenClaw independent cross-check of `data/raw/` v1 and v2 — every finding verified against the files; pilot v1 committed to the repo so the check is reproducible
-- 11/10/2026-Individual decision and verification log written — my record of the 12 decisions, separate from the agent's log (the brief's "AI-use and individual decision/verification logs")
+- 11/10/2026-Individual decision and verification log written — my record of the decisions, separate from the agent's log (the brief's "AI-use and individual decision/verification logs"); now covers all 15
 - 12/10/2026-Slots 7–8 — decision memo (Concept B selected, Decision 014, with the case for Concept A recorded rather than dismissed), PRD (8-step core journey, 3 must-haves, ≥60% relic-conversion threshold, guardrail, 7 pass/fail acceptance criteria, rollback rule, evidence-to-feature record), and writing Phase 1 report.
 - 13/10/2026-Slot 8 follow-up — added **Welch's t** on the transformed outcome to the sensitivity set (Decision 015): the course's own designated two-group test, which the project had substituted a rank test for without recording it. It agrees with the primary and is slightly stronger (mean difference 1.522 log units, p = .0066). The primary estimate and all other checks are byte-identical; the report's §3 and §4 were amended accordingly
+- 14/10/2026-Full repository audit before the freeze — no secret committed (every credential hit is a variable name or a `os.getenv` call), no commit has ever modified a raw file, the model re-runs byte-identically (only the `date` field differs), and all 27 numbers in the report's §3-§5 trace back to `analysis/outputs/model_results_2026-10-10.json`
+- 14/10/2026-Corrected where the `3.11e-14` figure was cited as evidence. It is `verification.max_abs_beta_diff` — the agreement between statsmodels and a hand-rolled normal-equations fit of the same model — and the script recomputes it on every run regardless of the flag, so it never evidenced Decision 013's change being inert. Entry 013, Session 015 and my own log now cite the dataset diff instead (46 → 48 columns, no value changed beyond the five flag notes, re-run returning β = −1.43, p = .010)
+- 14/10/2026-Six accuracy errors found by the audit and fixed in the report and this README. Two were substantive: §2 said '18 of 20 titles had at least 90 days of exposure' — a leftover from the 20-title pilot, in a paragraph that says 100 titles were sampled; recomputed from the clean dataset it is 84 of 100. §5 dated the sample to 'October 2025 and October 2026' when the frozen window starts 2024-10-09 and 7 of the 100 titles are 2024 releases. Four were mechanical: 'Post-apocalytic' misspelled twice, 'Base on' → 'Based on', and two stale counts in this README
+- 14/10/2026-Submission Word document regenerated from `docs/phase1-report.md` so one artefact no longer contradicts the other. Carries all six corrections, the markdown backticks stripped, and real heading styles (Title, Subtitle, 6× Heading 2). Formatting: 12-pt Times New Roman, black, 1-inch margins, double-spaced via the `Normal` style, 0.5-inch first-line indents, hanging-indent references
+- 14/10/2026-My decision and verification record completed — all 15 decisions now carry my own prose; nothing of the agent's remains in `records/`.
 
-Next (before Mon 19 Oct 2026): freeze the repository, tag `phase1-analytics` and create the GitHub Release with the report attached.
+Next (before Mon 19 Oct 2026): the repository is frozen at `768e7c0`; tag `phase1-analytics` and create the GitHub Release with the report attached, then submit on Moodle.
