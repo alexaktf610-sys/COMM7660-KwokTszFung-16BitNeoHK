@@ -123,11 +123,7 @@
 
 - **My decision:** I extended Decision 007's `legacy_port` flag from the the pilot to the whole sample. Created it for one pilot record but did not apply it to where it was needed.
 - **How I verified it:** I compared these sample rows' original release date to the window, discovered 5 titles whose original release date predated while their PC release falls inside. For example, Shadow President released at 1993 for MS-DOS originally, got ported onto Steam at 2025. I verfied the model was unchanged, identical to 3.1e-14.
-- **What I'd say if asked:**
-
-
-What I'd say if asked: the flag is metadata, not an exclusion — those titles still belong in the window by the PC-date rule, but a 1993 game shouldn't be read as a new release.
-
+- **What I'd say if asked:** The flag is true metadata, not an exclusion. These titles still stand within the window by the rule, only issue is that a 1993 game should not be read as a new release, even with a re-release to Steam at 2025.
 
 ---
 
