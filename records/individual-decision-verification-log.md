@@ -121,9 +121,13 @@
 ## Decision 013 — `legacy_port` extended to the main sample
 *The decision:* Decision 007's `legacy_port` flag applied to the whole sample, not just the pilot; five titles flagged.
 
-- **My decision:**
-- **How I verified it:** *(5 titles: Shadow President 1993 · Togainu no Chi 2008 · Wasteland Punk 2021 · Bad 2 Bad 2023 · The Last of Us Part II Remastered 2024. The model result was unchanged — β = −1.43, p = .010, identical to 3.1e-14.)*
+- **My decision:** I extended Decision 007's `legacy_port` flag from the the pilot to the whole sample. Created it for one pilot record but did not apply it to where it was needed.
+- **How I verified it:** I compared these sample rows' original release date to the window, discovered 5 titles whose original release date predated while their PC release falls inside. For example, Shadow President released at 1993 for MS-DOS originally, got ported onto Steam at 2025. I verfied the model was unchanged, identical to 3.1e-14.
 - **What I'd say if asked:**
+
+
+What I'd say if asked: the flag is metadata, not an exclusion — those titles still belong in the window by the PC-date rule, but a 1993 game shouldn't be read as a new release.
+
 
 ---
 
