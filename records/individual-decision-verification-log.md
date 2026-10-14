@@ -121,8 +121,8 @@
 ## Decision 013 — `legacy_port` extended to the main sample
 *The decision:* Decision 007's `legacy_port` flag applied to the whole sample, not just the pilot; five titles flagged.
 
-- **My decision:** I extended Decision 007's `legacy_port` flag from the the pilot to the whole sample. Created it for one pilot record but did not apply it to where it was needed.
-- **How I verified it:** I compared these sample rows' original release date to the window, discovered 5 titles whose original release date predated while their PC release falls inside. For example, Shadow President released at 1993 for MS-DOS originally, got ported onto Steam at 2025. I verfied the model was unchanged, identical to 3.1e-14.
+- **My decision:** I extended Decision 007's `legacy_port` flag from the pilot to the whole sample. Created it for one pilot record but did not apply it to where it was needed.
+- **How I verified it:** I compared these sample rows' original release date to the window, discovered 5 titles whose original release date predated while their PC release falls inside. For example, Shadow President released at 1993 for MS-DOS originally, got ported onto Steam at 2025. I verified the model was unchanged: the clean dataset diffed 46 → 48 columns with no value altered beyond the five flag notes, and the re-run returned β = −1.43, p = .010 — the same estimates. (The 3.1e-14 in the verification table is a different fact — the two model implementations agreeing — and would read the same whether or not the flag existed.)
 - **What I'd say if asked:** The flag is true metadata, not an exclusion. These titles still stand within the window by the rule, only issue is that a 1993 game should not be read as a new release, even with a re-release to Steam at 2025.
 
 ---
