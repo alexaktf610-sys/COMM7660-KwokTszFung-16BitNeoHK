@@ -130,18 +130,17 @@
 ## Decision 014 — Concept B selected
 *The decision:* build the post-apocalyptic scavenger; reject Concept A and the delay option.
 
-- **My decision:**
-- **How I verified it:** *(β = −1.43, 95 % CI [−2.52, −0.34], p = .010; rank test p = .0135. But the interval's optimistic end is ×0.71, 26 % of cyberpunk-set titles beat B's median, and the observed median ratio ×4.4 sits below the ×4.6 minimum detectable effect.)*
-- **What I'd say if asked:** *(the honest version: the evidence points to the setting, weakly, and says nothing about either concept's gameplay.)*
+- **My decision:** I chose Concept B and rejected Concept A. Measurement estimated that Concept B would product confident points to the Post-apocalyptic setting, while Concept A would be weaker in comparison.
+- **How I verified it:** I ran through the estimation before accepting it: β = −1.43 with a 95 % CI of [−2.52, −0.34], as a ratio reaches x0.71, A would be ~29% behind instead of 4x. I checked that 26% of Cyberpunk set titles beat B's median, meaning the median ratio x4.4 would sit below x4.5 minimum detectable effect. This finding results in Concept B came out stronger than Concept A.
+- **What I'd say if asked:** The evidence supported the setting half of the concept weakly, and tells me nothing about either gameplay loop. I chose Concept B because this is where the evidence leans and the cost of failure is lower.
 
 ---
 
 ## Decision 015 — Welch's t added to the sensitivity set
 *The decision:* add the two-group test the course itself designates, after finding the project had substituted Mann–Whitney for it without recording the substitution.
-
-- **My decision:**
-- **How I verified it:** *("INDEPENDENT MEANS | Welch t" is on Week 4 slide 71; neither deck nor either PDF names Mann–Whitney anywhere. Welch's t returns 1.522 log units, p = .0066 — same direction, slightly stronger; the primary is byte-identical.)*
-- **What I'd say if asked:**
+- **My decision:** I added Welch's T to the sensitivity set after finding the project used Mann-Whitney test. As the course required me to use Welch's T test, I implemented both tests to solidarize each other.
+- **How I verified it:** I asked HERMES to search through all course materials, turns out Mann-Whitney test is not mentioned at all, but Welch's T test is mentioned in Week 4's pdf, therefore I knew it is essential to my project. Welch's T on the log outcome returns p = 0.0066, slightly strong than Mann-Whitney test ran by HERMES.
+- **What I'd say if asked:** I have included the Mann-Whitney test ran by HERMES because the data are valid, and support my concepts. I added Welch's T test because the results return slightly stronger, thus I implemented both tests to solidarize each other.
 
 ---
 
