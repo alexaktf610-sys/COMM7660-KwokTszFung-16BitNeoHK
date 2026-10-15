@@ -15,12 +15,12 @@
 
 ## Submitted versions and review routes
 
-**Phase 1 — submitted ✅**
+**Phase 1**
 
-- **Release / tag:** [`phase1-analytics`](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/releases/tag/phase1-analytics) — GitHub Release with the Phase 1 Moodle report attached
-- **Full commit identifier:** `f36b8c79e79558d6d5f184ce17b6c44b8bdb1eec`
+- **Submitted version (tag):** `phase1-analytics` → commit `f36b8c79e79558d6d5f184ce17b6c44b8bdb1eec` — pushed and frozen
+- **Release:** [`phase1-analytics`](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/releases/tag/phase1-analytics) — created with the Phase 1 report PDF (113 KB) attached
 - **Phase 1 route:** [data and codebook](data/) → [conceptual and statistical model](docs/analysis-model.md) → [principal findings](analysis/outputs/model_results_2026-10-10.md) → [development decision](docs/decision-memo.md)
-- **Moodle report:** [`docs/phase1-report.md`](docs/phase1-report.md); the submitted Word/PDF copy is attached to the Release
+- **Moodle report:** [`docs/phase1-report.md`](docs/phase1-report.md); the exported Word/PDF copy is attached to the Release
 
 **Phase 2 — not yet submitted** (due Thu 19 Nov 2026)
 
@@ -67,3 +67,8 @@
 - 14/10/2026-Six accuracy errors found by the audit and fixed in the report and this README. Two were substantive: §2 said '18 of 20 titles had at least 90 days of exposure' — a leftover from the 20-title pilot, in a paragraph that says 100 titles were sampled; recomputed from the clean dataset it is 84 of 100. §5 dated the sample to 'October 2025 and October 2026' when the frozen window starts 2024-10-09 and 7 of the 100 titles are 2024 releases. Four were mechanical: 'Post-apocalytic' misspelled twice, 'Base on' → 'Based on', and two stale counts in this README
 - 14/10/2026- Finalising Phase 1 report, content checked and matched with `docs/phase1-report.md`. 
 - 14/10/2026-My decision and verification record completed — all 15 decisions now carry my own prose; nothing of the agent's remains in `records/`.
+- 15/10/2026-Audited the repository against `Assignment_One.pdf` to confirm every Phase 1 requirement is actually met, rather than assumed. Six gaps found; the analytical core was already complete, so all six were submission plumbing
+- 15/10/2026-Added the report's **access block** — the brief requires eight fields (project title, name and student identifier, phase, repository address, collaborator username with invitation date and status, submitted release/tag, full commit identifier). The report carried three and never named `fffchaobu`; all eight are now present, in the markdown, the Word document and the exported PDF. Also labelled the §3 table `Table 1` with an italic title, which APA 7 requires and the report lacked
+- 15/10/2026-Corrected the PRD's evidence-to-feature record, which still said the post-apocalyptic set shows **×3.9** the median review activity — a value the report and memo had already corrected to ×4.4 (28.5 ÷ 6.5 = 4.385). Three documents now agree
+- 15/10/2026-Closed the remaining compliance gaps. The three skills are mirrored at **`.agents/skills/`**, the location the brief documents for Codex, and kept in `skills/` so AGENTS.md references still resolve. All three `SKILL.md` files gained the required name and description metadata as YAML frontmatter (the other named elements — inputs, outputs, steps, checks, stopping conditions — were already present under other headings). The codebook gained **Model Roles** (every variable's part in the model, with the excluded fields named as limitations rather than claimed as controls) and **Multi-label fields and ambiguous cases** (IGDB fields are multi-label; a precedence table for the six fields that can be ambiguous; the 14 collection-time rejections and their reasons). This README gained the **submitted versions and review routes** section the brief requires
+- 15/10/2026-Exported the submission report to PDF and attached it to the `phase1-analytics` Release. Recorded the credential-handling fix that made the GitHub REST API reachable from this machine, so the Release could be verified rather than assumed
