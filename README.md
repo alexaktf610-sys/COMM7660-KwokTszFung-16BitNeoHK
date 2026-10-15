@@ -62,8 +62,10 @@
 - 11/10/2026-Individual decision and verification log written — my record of the decisions, separate from the agent's log (the brief's "AI-use and individual decision/verification logs"); now covers all 15
 - 12/10/2026-Slots 7–8 — decision memo (Concept B selected, Decision 014, with the case for Concept A recorded rather than dismissed) and PRD (journey, 3 must-haves, ≥60% relic-conversion threshold, guardrail, 7 acceptance criteria, rollback, evidence-to-feature record); Phase 1 report drafted
 - 13/10/2026-Added **Welch's t** to the sensitivity set (Decision 015) — the two-group test the course designates, which the project had substituted a rank test for without recording it. It agrees with the primary and is slightly stronger (p = .0066); every other estimate unchanged
+- 14/10/2026-First inspection of repo, checked through if all data and elements are included and intact.
 - 14/10/2026-Full repository audit before the freeze — no secret committed, no commit has ever modified a raw file, the model re-runs byte-identically, and every number in the report traces to `analysis/outputs/model_results_2026-10-10.json`. Six accuracy errors found and fixed, and the `3.11e-14` figure corrected where it was cited as evidence for Decision 013 rather than for agreement between implementations
 - 14/10/2026- Finalising Phase 1 report, content checked and matched with `docs/phase1-report.md`. 
 - 14/10/2026-My decision and verification record completed — all 15 decisions carry my own prose; nothing of the agent's remains in `records/`
+- 15/10/2026-Cross-checked with `Assignment_One.pdf`, checked through if all requirements were met.
 - 15/10/2026-Audited the repository against `Assignment_One.pdf` and closed the six compliance gaps it found — the report's required **access block** and APA `Table 1` label, the PRD's ×3.9 → ×4.4, skills mirrored to **`.agents/skills/`** with the required frontmatter, and the codebook's **Model Roles** and **Multi-label fields and ambiguous cases**
 - 15/10/2026-Submission report exported to PDF and attached to the `phase1-analytics` Release
