@@ -4,6 +4,18 @@
 
 ---
 
+**Access block**
+
+- **Project title:** 16-Bit Neo HK — Phase 1 media analytics and product justification
+- **Name and student identifier:** Kwok Tsz Fung · 25496743
+- **Phase:** Phase 1
+- **Repository address:** https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK
+- **Collaborator:** fffchaobu — invited 7 October 2026, accepted 11 October 2026
+- **Submitted release/tag:** `phase1-analytics` (GitHub Release with this report attached)
+- **Full commit identifier:** f36b8c79e79558d6d5f184ce17b6c44b8bdb1eec
+
+---
+
 ## 1. Research question and Proposed concepts
 
 The product named ‘16-Bit Neo HK’, is a pixel-art game set in a reimagined Hong Kong. Two concepts were proposed and compared:
@@ -24,6 +36,10 @@ The model used ordinary least squares (OLS) on `log(1 + reviews)` as dependent v
 
 
 ## 3. Findings
+
+**Table 1**
+
+*Descriptive review activity by setting category*
 
 | | cyberpunk-set | post-apocalyptic-set |
 |---|---|---|
