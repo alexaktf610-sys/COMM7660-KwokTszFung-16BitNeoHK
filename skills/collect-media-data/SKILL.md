@@ -1,3 +1,8 @@
+---
+name: collect-media-data
+description: Collect permitted media-product records from approved, documented sources only. Use before any collection run.
+---
+
 # SKILL.md — Collect Media Data
 
 ## Purpose

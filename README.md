@@ -13,6 +13,20 @@
 - Phase 2 (working prototype): due Thu 19 Nov 2026
 - Instructor collaborator: fffchaobu — invited 7/10/2026, accepted 11/10/2026
 
+## Submitted versions and review routes
+
+**Phase 1 — submitted ✅**
+
+- **Release / tag:** [`phase1-analytics`](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/releases/tag/phase1-analytics) — GitHub Release with the Phase 1 Moodle report attached
+- **Full commit identifier:** `f36b8c79e79558d6d5f184ce17b6c44b8bdb1eec`
+- **Phase 1 route:** [data and codebook](data/) → [conceptual and statistical model](docs/analysis-model.md) → [principal findings](analysis/outputs/model_results_2026-10-10.md) → [development decision](docs/decision-memo.md)
+- **Moodle report:** [`docs/phase1-report.md`](docs/phase1-report.md); the submitted Word/PDF copy is attached to the Release
+
+**Phase 2 — not yet submitted** (due Thu 19 Nov 2026)
+
+- **Release / tag:** not yet created
+- **Phase 2 route:** working prototype · changes from Phase 1 · tests and CI/CD workflow runs · user-pilot findings · final recommendation <br>_(each link is added as that artifact lands)_
+
 ## Phase 1 Project structure
 - Working plan: [`docs/phase1-working-plan.md`](docs/phase1-working-plan.md) — Concept A & B, research question, audience, sampling
 - Data and codebook: [`data/codebook.md`](data/codebook.md) · [`docs/source-access-manifest.md`](docs/source-access-manifest.md) · raw + clean data in [`data/`](data/)
@@ -30,7 +44,7 @@
 - `data/` — permitted raw and clean data
 - `analysis/` — Python/R scripts and outputs
 - `records/` — the student's own spot-checks and decision/verification log
-- `skills/` — your OpenClaw agent instructions/skills
+- `skills/` — agent instructions/skills (`collect-media-data`, `validate-media-data`, `analyze-and-report`), mirrored at `.agents/skills/`, the location the brief documents for Codex
 - `logs/` — agent-use and personal-review notes
 
 ## Progress log

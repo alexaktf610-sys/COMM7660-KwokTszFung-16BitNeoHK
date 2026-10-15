@@ -1,3 +1,8 @@
+---
+name: analyze-and-report
+description: Run the approved statistical model on cleaned data and report results with uncertainty. Use only after the PM approves the clean dataset.
+---
+
 # SKILL.md — Analyze and Report
 
 ## Purpose

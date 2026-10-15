@@ -28,7 +28,7 @@ COMM7660-KwokTszFung-16BitNeoHK/
 ├── analysis/
 │   ├── scripts/        ← Python/R scripts
 │   └── outputs/        ← tables, figures, results
-├── skills/
+├── skills/                              ← mirrored at .agents/skills/ (Codex location)
 │   ├── collect-media-data/SKILL.md
 │   ├── validate-media-data/SKILL.md
 │   └── analyze-and-report/SKILL.md

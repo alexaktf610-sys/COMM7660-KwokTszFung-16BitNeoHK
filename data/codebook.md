@@ -140,6 +140,58 @@ If both sets match → `"both"`. If neither → `"neither"` (excluded from pilot
 
 ---
 
+## Model Roles
+
+Every variable's part in the estimated model, so that no input is used without
+a stated role. The full specification is `docs/analysis-model.md` §3.
+
+| Role | Variable | Notes |
+|---|---|---|
+| **Outcome** | `review_participation` (= `total_reviews`), log-transformed as `log(1 + review_participation)` | A count of Steam reviews that contribute to the review score. Not sales, revenue, players or all-platform popularity. `0` is a valid observation (Decision 011). |
+| **Primary predictor** | `cyberpunk_set` — 1 when `setting_category == concept_a`, else 0 | **β₁ is the quantity of interest.** Read as cyberpunk-*set*, not as the full concept (Decision 012). |
+| **Control** | `log_days` = `log(days_since_pc_release)` | Release maturity is the one variable that mechanically drives review accumulation. |
+| **Control** | `early_access_i` = `early_access` as an indicator | Early-access titles accumulate reviews on a different curve. |
+| **Not in the primary model** | `production_tier`, `price`, `review_score`, `age_rating`, `player_count`, `major_publisher` | `production_tier` varies only on the supplementary sample (Decision 008) and is not identifiable here. `player_count` is a same-day snapshot, not a cumulative measure. The remainder are block-level or unmeasured factors — named as limitations rather than claimed as controls. |
+| **Sensitivity-only** | `world_setting`, `review_score_desc`, `legacy_port`, `years_since_original_release` | Diagnostics and sensitivity checks. None ever substitutes for the frozen primary specification. |
+
+---
+
+## Multi-label fields and ambiguous cases
+
+IGDB **genre, theme, keyword and game-mode fields are multi-label** — one title
+may carry several values in each. They are kept in full: a list in
+`data/clean/main_clean.json`, joined with `"; "` in the CSV export. Nothing is
+collapsed to a single value, so the complete label set stays auditable.
+
+**`primary_genre` is a display field, not a model input.** It takes IGDB's
+first-listed genre, and first-listing order is a provider convention rather
+than a property of the title. The full set lives in `all_genres` and the model
+roles table above records what is actually estimated.
+
+**Ambiguous cases** are records a rule cannot assign one value to. Each is
+resolved by stated precedence and flagged — never dropped silently:
+
+| Field | Ambiguity | Rule applied |
+|---|---|---|
+| `concept_category` | both concept keywords present | coded `"both"` — outside the balanced A/B contrast |
+| `concept_category` | neither concept keyword present | coded `"neither"` — outside the sampling frame |
+| `world_setting` | both keyword families present | `"dystopian"` |
+| `game_structure` | both cue families present in the summary | `"mixed"` |
+| `main_gameplay` | several strong genre or keyword signals | `"mixed"` |
+| `production_tier` | publisher data absent or conflicting | `"unknown"`, flagged for PM review |
+
+The 100-title main sample contains **no `"both"` and no `"neither"` rows** — the
+balanced draw is 50 `concept_a` / 50 `concept_b`. Titles that could not be
+assigned a side were removed before the draw, alongside the 14 rows rejected at
+collection (`no_steam_appid` n = 10, `steam_type=dlc` n = 2, `steam_type=None`
+n = 2), recorded in `data/raw/main_sample_20261010_131855_rejected.json`.
+
+Where a stored label disagreed with the independent second coder, the
+disagreement is reported **before** reconciliation rather than resolved
+silently — see `analysis/outputs/doublecoding_agreement_2026-10-10.md`.
+
+---
+
 ## Notes on Outcome Interpretation
 
 | Metric | What it measures | What it does NOT measure |

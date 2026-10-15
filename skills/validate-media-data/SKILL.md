@@ -1,3 +1,8 @@
+---
+name: validate-media-data
+description: Validate and clean collected records against the codebook before analysis. Use after every collection run.
+---
+
 # SKILL.md — Validate Media Data
 
 ## Purpose
