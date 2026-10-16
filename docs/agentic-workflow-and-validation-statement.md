@@ -21,7 +21,7 @@ Structure follows the six-part template from the Week 1 handout. Every claim bel
 | Product surface | GitHub repository + Markdown deliverables | `alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK` |
 | Primary data source | IGDB API v4 (Twitch OAuth, free non-commercial tier) | Discovery frame |
 | Outcome data source | Steam public JSON endpoints | `appreviews` (reviews), `GetNumberOfCurrentPlayers` (players), `appdetails` (type validation) |
-| Repository skills | `collect-media-data`, `validate-media-data`, `analyze-and-report` | Versioned in `skills/` so the workflow is reproducible |
+| Repository skills | `collect-media-data`, `validate-media-data`, `analyze-and-report` | Versioned **v1.0, dated** in `skills/` and mirrored at `.agents/skills/`, so the workflow is reproducible |
 
 **What the agent did:** wrote and revised collection/validation scripts, enumerated the frame, fetched Steam outcomes, ran cross-checks, drafted repository documentation.
 **What the student did:** chose the research question and both game concepts, approved all eleven logged decisions, selected the balanced 50/50 draw, and reviewed every artifact before commit.

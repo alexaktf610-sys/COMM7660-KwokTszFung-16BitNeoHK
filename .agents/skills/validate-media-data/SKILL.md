@@ -5,8 +5,18 @@ description: Validate and clean collected records against the codebook before an
 
 # SKILL.md — Validate Media Data
 
+**Version:** 1.0 — 2026-10-09
+
 ## Purpose
 Validate and clean collected data against the codebook, ensuring data quality before analysis.
+
+---
+
+## Inputs
+
+- `data/raw/*.json` — the collected records, read-only
+- `data/codebook.md` — variable definitions, coding values and missing-data rules
+- `docs/source-access-manifest.md` — permitted fields and access conditions
 
 ---
 
@@ -37,6 +47,26 @@ Validate and clean collected data against the codebook, ensuring data quality be
 - Document every transformation applied
 - The PM (student) must review and approve the clean dataset before analysis begins
 - If data cannot be cleaned, flag it and stop — do not force it through
+
+---
+
+## Checks
+
+- Required fields present and correctly typed; values inside documented ranges
+- Duplicates and missing values identified and documented
+- Independent double-coding of 20 titles; agreement reported before reconciliation — `analysis/outputs/doublecoding_agreement_2026-10-10.md`
+- Key extracted fields verified in a 10 % sample — `analysis/outputs/field_verification_2026-10-10.md`
+- Flow counts reconcile: eligible → retrieved → matched → excluded → analysed — `analysis/outputs/data_flow_and_validation_2026-10-10.md`
+
+---
+
+## Scripts
+
+- `analysis/scripts/validate_and_clean.py` — validation rules and quality flags
+- `analysis/scripts/build_clean_dataset.py` — clean-dataset build
+- `analysis/scripts/verify_extracted_fields.py` — 10 % field audit
+- `analysis/scripts/check_steam_app_types.py` — base-game vs DLC rejection
+- `analysis/scripts/compute_doublecoding_agreement.py` — agreement statistic
 
 ---
 

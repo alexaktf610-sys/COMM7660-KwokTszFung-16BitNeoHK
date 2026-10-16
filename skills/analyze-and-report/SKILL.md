@@ -5,8 +5,18 @@ description: Run the approved statistical model on cleaned data and report resul
 
 # SKILL.md — Analyze and Report
 
+**Version:** 1.0 — 2026-10-10
+
 ## Purpose
 Guide statistical analysis and report generation using cleaned, validated data.
+
+---
+
+## Inputs
+
+- `data/clean/main_clean.json` — the PM-approved clean dataset
+- `data/codebook.md` — variable definitions and model roles
+- `docs/analysis-model.md` — the frozen specification; do not change without a logged decision
 
 ---
 
@@ -46,6 +56,25 @@ Guide statistical analysis and report generation using cleaned, validated data.
 - Results (tables, figures, statistics) in `analysis/outputs/`
 - Findings documented in `docs/decision-log.md` if they affect project direction
 - `logs/agent-execution-log.md` updated
+
+---
+
+## Checks
+
+- The fitted method matches the frozen specification before execution
+- Assumption checks run: influential cases, unequal variance, sparse categories, dependence
+- Two sensitivity analyses completed, with the stability of the conclusion reported
+- One descriptive quantity and one model estimate independently reproduced — `analysis/outputs/model_results_2026-10-10.md` §7
+- Every result sentence links to a saved output, and every claim appears in `docs/verification-matrix.md`
+
+---
+
+## Scripts
+
+- `analysis/scripts/run_model.py` — primary model, diagnostics, sensitivity checks, figures
+- `analysis/scripts/sensitivity_flagged_reviews.py` — flagged-review correction
+- `analysis/scripts/make_spotcheck_worksheet.py` — spot-check materials
+- `analysis/scripts/make_doublecoding_packets.py` — double-coding packets
 
 ---
 
