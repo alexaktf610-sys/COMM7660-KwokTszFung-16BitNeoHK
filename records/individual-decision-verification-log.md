@@ -161,4 +161,8 @@ Beyond the fifteen decisions, record here any check I ran that the agent did not
 
 I made the decisions above and performed the checks described. I can explain each one, including the two that were later reversed.
 
-**Signed:** Kwok Tsz Fung  **Date:** 2026-10-11
+- All 15 agent sessions reviewed and signed off — the personal-review requirement is complete.
+- This record is my own, kept separate from the agent's log in `logs/agent-execution-log.md`.
+- My decision and verification record is complete — all 15 decisions carry my own prose; nothing of the agent's remains in `records/`.
+
+**Signed:** Kwok Tsz Fung  **Date:** 2026-10-17
