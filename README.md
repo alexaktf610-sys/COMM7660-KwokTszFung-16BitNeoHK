@@ -17,8 +17,8 @@
 
 **Phase 1**
 
-- **Submitted version (tag):** `phase1-analytics` → commit `f36b8c79e79558d6d5f184ce17b6c44b8bdb1eec` — pushed and frozen
-- **Release:** [`phase1-analytics`](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/releases/tag/phase1-analytics) — created with the Phase 1 report PDF (113 KB) attached
+- **Submitted version (tag):** `phase1-analytics` → commit `8dbc98dd6bd7ff097e1b8dc98234c18e89454166` — pushed and frozen
+- **Release:** [`phase1-analytics`](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/releases/tag/phase1-analytics) — created with the Phase 1 report PDF (114 KB) attached
 - **Phase 1 route:** [data and codebook](data/) → [conceptual and statistical model](docs/analysis-model.md) → [principal findings](analysis/outputs/model_results_2026-10-10.md) → [development decision](docs/decision-memo.md)
 - **Moodle report:** [`docs/phase1-report.md`](docs/phase1-report.md); the exported Word/PDF copy is attached to the Release
 
@@ -73,3 +73,5 @@
 - 15/10/2026-Closed the last skill gaps that check exposed. None of the three skills had **inputs**, none referenced any **script**, and `analyze-and-report` had no **checks**; each now carries all four elements plus a version line — 38 paths added, every one verified to resolve. `.agents/skills/` re-synced, and `docs/agentic-workflow-and-validation-statement.md` corrected: it claimed the skills were "versioned in `skills/`" when none carried a version
 - 16/10/2026-Cross-checked the repository against `COMM7660_Regression.pdf` and the Week 1 and Week 4 decks. All teaching material — none adds a repository deliverable. The Week 4 formula reference does confirm the two-group test in use: **Welch t for independent means**, which is what Decision 015 added
 - 17/10/2026-Cross-checked against the handout's *Required Results and Checks* and found one requirement unmet: **the standard error was never reported in the report, and no document explained one.** Added it to §3 — SE = 0.557 log units, the interval's ratio span ×0.08 to ×0.71, and what its width means for the decision. Prose 1,175 words, inside the 1,000–1,200 limit
+- 18/10/2026-Moved the **`phase1-analytics` tag** from `f36b8c7` to `8dbc98d`. The original tag predated three days of Phase 1 evidence, so the frozen snapshot carried no access block, no `Table 1` label, no standard error and a PRD still saying ×3.9. It now freezes the report as submitted
+- 18/10/2026-Corrected the report's **access block** to cite `8dbc98d` rather than the superseded `f36b8c7`, in the markdown and the Word document, and re-exported the PDF. Bound the draft Release to the tag via the API with `target_commitish` pinned to `8dbc98d`, so publishing cannot create a stray tag at `main`
