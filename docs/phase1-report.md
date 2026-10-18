@@ -12,7 +12,7 @@
 - **Repository address:** https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK
 - **Collaborator:** fffchaobu — invited 7 October 2026, accepted 11 October 2026
 - **Submitted release/tag:** `phase1-analytics` (GitHub Release with this report attached)
-- **Full commit identifier:** f36b8c79e79558d6d5f184ce17b6c44b8bdb1eec
+- **Full commit identifier:** 8dbc98dd6bd7ff097e1b8dc98234c18e89454166
 
 ---
 
