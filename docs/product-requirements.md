@@ -46,6 +46,12 @@ Anything else is optional and does not block acceptance.
 
 **Resource limits:** one developer (the student PM), no budget, no external artists — all pixel art produced in-house or from licensed packs. Delivery window 12 Oct → 19 Nov 2026. Build must run on the reviewer's machine without installation steps beyond unzipping.
 
+**Engine and platform (fixed 2026-10-30):** **Phaser 3** on **Vite**, authored in JavaScript, exported as a static browser build. Chosen over a desktop engine because the assignment weights automated tests and executed deployment heavily (20 of 30 Phase 2 points), and a browser build exposes its game state to Playwright directly — no bridge code — while Pages deployment is a single workflow rather than a packaging pipeline. A URL also satisfies "no installation steps" more cleanly than an archive.
+
+**Art source (fixed 2026-10-30):** Kenney **RPG Urban Pack** and **Roguelike/RPG Pack**, both 16 × 16 and CC0 1.0. Recorded with licence and source in `media/asset-inventory.md`.
+
+**Delivery route:** GitHub Actions runs the test suite and the build, then deploys `product/dist` to **GitHub Pages** on merge to `main`, with deployment gated on all checks passing. Smoke tested against the deployed URL, not the local build.
+
 ## 6. The important assumption to test
 
 > **That a low-pressure relic-discovery loop produces continued exploration — that a player who finds one relic chooses to look for the next.**
