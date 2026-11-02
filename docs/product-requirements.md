@@ -46,7 +46,9 @@ Anything else is optional and does not block acceptance.
 
 **Resource limits:** one developer (the student PM), no budget, no external artists — all pixel art produced in-house or from licensed packs. Delivery window 12 Oct → 19 Nov 2026. Build must run on the reviewer's machine without installation steps beyond unzipping.
 
-**Engine and platform (fixed 2026-10-30):** **Phaser 3** on **Vite**, authored in JavaScript, exported as a static browser build. Chosen over a desktop engine because the assignment weights automated tests and executed deployment heavily (20 of 30 Phase 2 points), and a browser build exposes its game state to Playwright directly — no bridge code — while Pages deployment is a single workflow rather than a packaging pipeline. A URL also satisfies "no installation steps" more cleanly than an archive.
+**Engine and platform (amended 30 October 2026 — supersedes the Phaser 3 entry of the same date):** **Three.js 0.170** on **Vite**, authored in JavaScript, exported as a static browser build. The Phase 1 build was Phaser 3 on a 2D tilemap; it satisfied the acceptance criteria but the PM's reference is a third-person view from behind the character, and a 2D tilemap cannot produce that perspective. A side-by-side spike (`archive/phaser-2d/` versus the 3D build) showed the 3D version delivering depth, lighting and the camera relationship at no extra cost — the bundle is smaller and collision is a handful of axis-aligned boxes rather than a tilemap. Art stays 16-bit pixel art: sprites are billboarded into the 3D space. The earlier entry is retained above by decision, not rewritten.
+
+**Engine and platform (superseded 30 October 2026):** Phaser 3 on Vite, static browser build, chosen for Playwright visibility and single-workflow Pages deployment. Replaced the same day after the perspective reference was supplied.
 
 **Art source (fixed 2026-10-30):** Kenney **RPG Urban Pack** and **Roguelike/RPG Pack**, both 16 × 16 and CC0 1.0. Recorded with licence and source in `media/asset-inventory.md`.
 

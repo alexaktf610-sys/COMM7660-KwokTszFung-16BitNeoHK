@@ -46,9 +46,40 @@ committing multi-megabyte packs; only the individual tiles actually used are cop
 
 *Filled in as tiles are added to the build. An asset not listed here is not in the product.*
 
-| Asset file in `product/assets/` | From | Used for |
+| Asset file in `product/public/assets/` | From | Used for |
 |---|---|---|
-| _(pending first build)_ | | |
+| `asphalt.png` | A1, tile `441` (mean 91, 97, 119) | The road surface, tiled across the alley floor |
+| `paving.png` | A1, tile `109` (mean 195, 184, 157) | Kerbside paving strips |
+| `player.png` | A1, crop of columns 23–26 × rows 3–5 (64 × 48) | Player sprite — 4 directions × 3 walk frames, billboarded |
+| `relic.png` | **Drawn in-house** at 16 × 16 | The locket: gold rectangle, chain loop, faded photo |
+
+Tile indices were chosen by measuring each tile's colour variance rather than by eye — the
+flattest tiles are the seamless grounds. Earlier guesses `36` and `110` turned out to be a wall
+and a shopfront, which is why the first 2D build looked striped.
+
+**The brick tile is not used.** `45` is a corrugated horizontal stripe that reads as sheet metal at
+any tiling scale; the building walls in the 3D build are plain concrete massing with lit windows
+instead. Recorded so it is not tried again.
+
+---
+
+## Drawn in-house · 30 October 2026
+
+Generated with PIL (`~/.hermes/cache/scratch/gen_hk_assets.py`, outside the repo) to match the PM's
+reference: a public-housing estate at sunset.
+
+| File | What it is | Why in-house |
+|---|---|---|
+| `sky.png` | 1024 × 512 sunset gradient — violet → coral → orange, with a sun disc and warm cloud bands | No CC0 sky matched the reference's palette |
+| `sign_estate.png` | Vertical 華輝樓, red on dark, weathered | Signage is the signature of the setting; it had to be specific |
+| `sign_warning.png` | Vertical 小心墜物 ("beware falling objects") | Same |
+| `sign_shop.png` | Vertical 茶餐廳 ("cha chaan teng") on a red ground | Same |
+| `vine.png` | 64 × 256 hanging vine strip with alpha | Pack had no overgrowth |
+| `laundry.png` | 256 × 48 washing line with five garments | Pack had no laundry |
+| `relic.png` | 16 × 16 locket: gold rectangle, chain loop, faded photo | Nothing in any pack is a rectangle locket |
+
+Glyphs are rendered with `STHeiti Medium` from macOS, so they are real characters rather than
+shapes standing in for text.
 
 ---
 

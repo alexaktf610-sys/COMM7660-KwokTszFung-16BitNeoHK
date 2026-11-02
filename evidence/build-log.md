@@ -1,0 +1,330 @@
+# Build Log — Phase 2
+
+One entry per build task. The rule from `skills/build-media-mvp`: a task closes when the PM has
+played it and its acceptance check passes — not when an agent reports success.
+
+---
+
+## Tasks 8–11 · 30 October 2026 · the slice
+
+**Stack:** Phaser 3.90.0 · Vite 6.4.5 · Node 26.11.0 · Playwright Chromium (cached)
+
+### Task 8 — Tilemap with collision
+
+40 × 22 tiles at 16 px, packed Kenney sheet (27 columns, no margin or spacing), rendered through
+a Phaser blank tile layer. Two layers: `ground` (street, pavement, brick) and `props` (lamps).
+
+Solid tiles: red brick `45` and brown brick `125`, set by index through `setCollision`.
+
+**Verified:** walking north from the street stops at `y = 116`, the kerb under the building
+facade. Walking into the west edge stops at the map boundary.
+
+### Task 9 — Character walk, four directions
+
+The player is a 64 × 48 crop of the urban sheet (columns 23–26, rows 3–5) — four directions in
+column order left, down, up, right, and three walk frames per direction in row order.
+
+Movement: arrow keys or WASD, 92 px/s, normalised on the diagonal. Idle snaps to the facing
+frame. **AC1 — cold start to a controllable character: 0.19 s, 0.31 s, 0.32 s over three runs**
+(threshold 10 s). No logo, no menu, no intro.
+
+**Verified:** all four directions change `facing` and move the sprite; zero console errors.
+
+### Task 10 — Vault
+
+A one-tile-high brick remnant crosses the street at row 13, columns 12–27. It blocks walking. On
+`SPACE`, if a vaultable tile is directly ahead and the landing tile beyond it is not solid, the
+body is disabled and the sprite tweens 32 px across in 260 ms, then the body resets at the
+landing point. Either end can also be walked around, so the vault is a shortcut, not a gate.
+
+**Verified:** approach blocked at `y = 228` with `adjacentToVault: true`; `SPACE` sets
+`vaulting: true` mid-tween; lands at `y = 200`, past the wall.
+
+### Task 11 — Relic discoverable
+
+The relic is the locket described in the design note — a rectangle-shaped pendant on a chain with
+a faded photograph inside it. Drawn in-house at 16 × 16 (no pack has this object).
+
+It sits in the open street at tile (33, 8), 30 tiles from the spawn point, with a pulsing scale
+tween and a warm additive halo at 22 % opacity so it is visible from the far end of the street. It
+is reachable by walking; no vault and no instructions are required to find it.
+
+**Verified:** player spawned at (56, 248), walked east and north, and stood adjacent at (536, 116)
+with the relic at (536, 136) — 20 px away, unobstructed.
+
+---
+
+## Tasks 8–11, rebuilt in 3D · 30 October 2026
+
+The PM chose the 3D route after seeing the spike. The Phaser build moved to `archive/phaser-2d/`
+— kept, not deleted, because it is the evidence for the comparison.
+
+**Stack:** Three.js 0.170.0 · Vite 6.4.5 · 1280 × 720 · billboarded 16 px sprites.
+
+| Task | How it is built now |
+|---|---|
+| 8 · collision | Axis-aligned box colliders resolved per axis (sliding works). Buildings, both ends, and the broken wall. |
+| 9 · walk | WASD/arrows on the XZ plane, 4.4 units/s. Facing picks a sprite column — 0 left, 1 down, 2 up, 3 right. He starts facing away. |
+| 10 · vault | The broken wall (waist-high, z = −14) blocks walking. SPACE within 1.15 units and facing it starts a 0.5 s arc over it, lifting 0.55 units and travelling 1.9 — collision is bypassed for the duration. |
+| 11 · relic | The locket at (1.9, −26), beyond the wall, with a pulsing point light. Findable from the start of the alley. |
+
+**Verified deterministically** through `window.__neo` — not by watching for it:
+
+```
+start        z =  2.00   nearBarrier false
+walk 600f    z = -13.33  nearBarrier true      <- stopped by the wall
+vault        true
+mid-flight   z = -14.18  vaulting true  t=0.333
+landed       z = -15.90  vaulting false         <- past the wall
+walk 500f    z = -26.xx  at the relic
+```
+
+### Two bugs worth recording
+
+**The camera spawned outside the corridor.** Twice. The trailing camera sits 8.8 units behind the
+player, so the south wall has to be at least that far back — at `Z_SOUTH + 1.2` and again at `+7`
+the camera was behind the wall and the screen rendered black, with a perfectly healthy scene graph.
+The corridor now extends to `Z_SOUTH + 11.5`.
+
+**A polled keypress is not a keypress.** Reading `keys['Space']` in the frame loop missed short
+presses entirely, because a backgrounded tab throttles `requestAnimationFrame` to a few frames per
+second. The vault now fires on the `keydown` event, and the simulation is split out of the render
+loop into `simulate(dt)` so `window.__neo.step()` and `hold()` can advance it deterministically.
+Every timing assertion in the Playwright suite will depend on that split.
+
+---
+
+## Character scale · 30 October 2026
+
+Sprite raised from 1.15 × 2.05 units — 1.6 × 2.05 — with the collision radius from 0.34 to 0.44
+and the contact shadow from 0.42 to 0.58. Resting y moved to 1.02, half the new height. He now
+sits at about a quarter of the frame height, which is where the reference has his equivalent.
+
+**What this exposes:** the source art is 16 × 16. At 2.05 units he renders about 160 px tall, so
+each art pixel is roughly 10 px on screen. He is crisp — I zoomed the frame 4× to check — but he
+is *coarse*, and no filter setting changes that. A bigger character needs a bigger source sheet.
+
+**A real bug found on the way.** The renderer was pinned to `setPixelRatio(1)` "for a chunky look",
+which on a Retina display means the browser upscales the canvas with smoothing — the whole frame
+was soft, not just the character. It now follows `devicePixelRatio`, capped at 2. The chunk should
+come from the artwork, not from a blurred canvas.
+
+I also chased the wrong cause first: I forced `NearestFilter` on the sprite texture and rebuilt, and
+nothing changed. Inspecting the texture showed the filter had been nearest all along — and a 4×
+crop of the frame showed hard-edged blocks, not gradients. **Zoom the pixels before blaming the
+filter.**
+
+---
+
+## Light and the cabinet · 30 October 2026
+
+**Light raised just enough to read as abandoned rather than unlit.** Hemisphere 0.62 → 0.92,
+ambient 0.3 → 0.46, sun 0.55 → 0.85, exposure 1.1 → 1.18, shaft opacity 0.085 → 0.11. The alley is
+still lit principally by the ceiling breaks — the increase is fill, not a second light source.
+
+**The wardrobe.** A two-door wardrobe that came down on its back and broke open, on the right at
+`(3.9, 0.28, −24)`, between the shopfront bays so it isn't hidden behind a head beam:
+
+- Carcass built upright from six panels, then laid back (`rotation.x = π/2`) and tipped 0.24 rad
+  toward the street so the opening faces up and out.
+- One side knocked askew, one door hanging from a single hinge.
+- The two internal shelves become vertical ribs once the cabinet is on its back.
+- A shelf that snapped loose lies **across the top of the carcass**, and the locket sits on it.
+- Scaled 1.3 and raised 0.12 so the tipped corner doesn't sink through the road.
+- A collider box so the player can't walk through it.
+
+**The locket** now sits at `(3.92, 1.09, −24.42)` — on the loose shelf, above the carcass rim
+(0.72), inside the ceiling break's shaft. Its point light was reduced from 7 to 4.5 and its range
+from 9 to 6: it should read as something catching the light, not as a lamp.
+
+**Player toned down.** With the fill raised he was the brightest object in the alley; the sprite
+material carries `0xbfb4a6` now so he sits in the scene.
+
+---
+
+## Ground floor · 30 October 2026
+
+The base of both blocks was a flat dark band with nothing on it — the largest uninterrupted
+surface at eye level. Now:
+
+| Element | Detail |
+|---|---|
+| Shopfronts | Six bays per wall at z = −3 … −30.5: a dark void, a shutter, jambs and a head beam, and a worn step |
+| Shutters | Corrugated roller shutter with rust bleeding up from the base and a clumsy pink spray tag; one in three left **half raised**, revealing the dark interior |
+| Drainpipes | Five per wall, 7.4 units apart, running the full height with brackets at 1.6 / 4.4 / 7.2 |
+| Moss | Six patches per wall at the base, ragged and densest where the wall meets the road |
+| Light | Eight 0.7-intensity lamp lights removed (invisible, but each one costs every opaque fragment). Four 3.2-intensity spills at the open shops instead |
+
+### Three bugs in this pass
+
+**Shopfronts rendered inside the wall.** The lower-storey band projects 0.6 units into the
+street, and everything was placed 0.02–0.32 from the facade — behind it. Moved out to 0.62–0.95.
+
+**The ceiling had been silently deleted.** Removing the awnings anchored from `// --- shop awnings`
+to the next comment, `// --- the broken wall across the street` — and the whole ceiling block sat
+between them. It vanished with nothing in the console to say so. Restored, and this is the second
+time a "remove this block" edit has eaten a neighbour; the removal now checks the block is what it
+thinks it is.
+
+**The ceiling was above the camera.** At 10.4 it sat outside a camera pitched slightly down, so the
+shafts appeared to fall from open sky. At 8.2 the breaks are in frame and the light has a visible
+source.
+
+---
+
+## Window bays · 30 October 2026
+
+The plain dark rectangles on both walls — the window openings — read as generic. Every opening in
+the block is now shut against whatever is outside: five variants, distributed by a hash of the bay
+position so the pattern is stable across reloads.
+
+| Variant | Look |
+|---|---|
+| `win_barred.png` | Three heavy vertical bars and two rails over a black opening |
+| `win_lit.png` | The same bars, with warm light behind and something blocking it low down |
+| `win_boarded.png` | Three planks nailed across at angles, with nail heads |
+| `win_sealed.png` | A bolted steel plate, rust bleeding from the fixings |
+| `win_junk.png` | A crate wedged in the opening with a chair back above it |
+
+Two passes were needed. At the original 1.05 × 1.5 on a 64 × 96 texture the bars were about 3 px
+on a 1080p screen and vanished into noise; the bays went to 1.5 × 2.0 with 7 px bars and 16 px
+boards. Then the unlit `MeshBasicMaterial` rendered the sealed plates as bright white panels, so
+the map colour dropped to `0x9c9c9c`.
+
+---
+
+## Door pass · 30 October 2026 — **reverted the same day**
+
+The PM's note about generic rectangles turned out to refer to the **window bays**, not the door
+(see below). The barred-and-boarded door and the furniture pile were built, then removed at the
+PM's request: the far end is a plain warm opening again.
+
+Kept from that pass:
+
+- The threshold collider (`Z_DOOR + 0.45`), unchanged from before.
+- The door-light intensity and position.
+
+Discarded: the steel leaf, jambs, lintel, seven bars, three rails, four planks, the table with a
+missing leg, three chairs, the cabinet and five crates.
+
+**Also cleaned up while reverting:** the shop awnings — flat quads at 45° read as blank panels
+rather than fabric, and there were nine of them — and the balcony slabs, which were 1.5 units deep
+and read as shelving. Slabs are now 0.85 deep.
+
+**Sprite facing, corrected.** At 1× a back view and a front view are indistinguishable — orange
+hair over a torso either way. I "fixed" a correct column map into a wrong one, then cropped the
+sheet at 10× and found the original was right: column 0 left profile, 1 front, 2 back, 3 right
+profile. Reverted, and the crop is the check to use from now on.
+
+---
+
+## Grit pass · 30 October 2026
+
+The PM's direction: gritty floor and wall, a dirty and dark environment, worn-out fabrics, and a
+broken ceiling as the only source of light. The estate palette stays; the light goes.
+
+| Requirement | How it is built |
+|---|---|
+| Gritty floor and wall | `stain.png` laid over the road at 92 % (spills, dark patches), `grime.png` veiled over each facade at 55 % (soot and weeping streaks) |
+| Dirty, dark environment | Palette desaturated — teal `0x74b3a4` → `0x5c8a80`, frame `0x5f5648`, concrete `0x8f8471`. Hemisphere fill 0.62, ambient 0.2, directional 0.55. Fog dark brown at 16–70 |
+| Worn-out fabrics | `laundry.png` regenerated: dulled colours, fold lines, stains, **torn holes punched through**, frayed hems |
+| Broken ceiling as the only light | Six-column ceiling of 0.35-thick panels at y = 10.4, with four gaps. Each gap gets rebar, an additive dust cone, a floor pool, and a spotlight. **Only two spotlights cast shadows** — four plus the sun's map stalled the renderer |
+
+**Performance note:** four shadow-casting spotlights plus a 2048 directional map hung the browser
+daemon outright. Shadows now come from two 512 spotlights and a 1024 sun; everything else is
+textured or unlit geometry. If AC7 fails on the reviewer's machine, this is the first dial.
+
+**Frame check:** the alley now reads as a roofed service passage lit through holes, not a street at
+dusk. The sunset sky is still visible through the ceiling gaps and at the far opening, which keeps
+the outside world present without lighting the scene.
+
+---
+
+## Art direction · 30 October 2026
+
+The PM supplied a reference: a dense public-housing estate at sunset — weathered teal concrete,
+vertical Chinese signage, laundry across the gap, vines down the walls, and warm light.
+
+| Element | How it is built |
+|---|---|
+| Sunset | Sky dome with a generated gradient (violet → coral → orange), warm fog at 24–92, ACES tone mapping at 1.15 |
+| Teal facades | `0x74b3a4` with a darker lower storey, floor slabs every 3.1 units and green-painted railings |
+| Signage | Three generated vertical signs — 華輝樓, 小心墜物, 茶餐廳 — red on dark, speckled with grime |
+| Laundry | Cloth strips on lines at 4.6–5.4 units, three crossings |
+| Overgrowth | Vine planes down both walls, weeds and rubble along the kerbs |
+| Street life | Shopfront glow with point lights, awnings, crates |
+| The way out | The doorway is a bright, overexposed opening — no fog — so the alley reads as leading somewhere |
+
+Sign textures are drawn in-house with PIL using `STHeiti Medium`, so the glyphs are real and not
+placeholders. The sky, vines and laundry are generated the same way. Script:
+`~/.hermes/cache/scratch/gen_hk_assets.py` (outside the repo — regenerate on demand).
+
+**Corrections made while building this:**
+
+- **Facade detail was being placed inside the wall.** I offset by `faceX + s * d`, which is *into*
+  the building. Signage, vines, windows, balconies and rust were all invisible — buried in solid
+  teal. It is `faceX - s * d`.
+- **A 15-unit-wide, 14-unit-tall alley is a canyon, not a passage.** Narrowed to 11 wide and 11
+  tall; the reference's tension comes from density, not height.
+- **Billboard sprites must opt out of tone mapping.** ACES at 1.15 blew the player out to a
+  salmon blob. `toneMapped: false` on the player and relic materials keeps the pixels crisp.
+- **Rust as a 72-unit band reads as red paint.** Railings went green; rust stayed as vertical
+  streaks.
+
+---
+
+## Camera and perspective · revised 30 October 2026
+
+The PM's reference is Ocarina of Time's behind-the-back third-person view: character's back low in
+frame, environment receding ahead, objective at the vanishing point.
+
+**That perspective is 3D, and this build is 2D pixel art.** What changed is its structural
+equivalent rather than its geometry:
+
+- The street is a **north-south corridor** (40 x 60 tiles) instead of a room, so "forward" is up
+  the screen and the walkable area extends beyond the frame.
+- The camera **trails the player** with `setFollowOffset(0, 88)`, putting the character at about
+  72 % of the frame height with the street receding ahead of them.
+- The player is usually seen **from behind** — the sheet's `up` frame — which is the frame the
+  reference shows.
+- A **lit doorway** closes the far end, and the relic glows before it.
+
+**Rejected:** building this in Three.js to match the reference literally. It would cost one to
+two days of the twenty available, replace the pixel-art direction the PRD fixes, and complicate
+the Playwright state hook — for a change that carries no marks. The brief scores the loop, the
+tests, the pipeline and the revision.
+
+**Two visual corrections made in the process:**
+
+- The Kenney brick tile is a corrugated horizontal stripe that never reads as a facade at 2x. The
+  two building blocks are now covered with dark massing rectangles and given lit windows on the
+  street-facing face only (col 11 and col 28 — deeper is inside the wall and invisible).
+- `setFollowOffset` takes the offset **away** from the target, so a negative value lifts the
+  character up the frame. The first attempt used `-80` and put him at 35 % height; `+88` puts him
+  at 72 %.
+
+---
+
+## Known gaps at this point
+
+- Pickup, memory overlay and the gate are tasks 12–14 — not built.
+- Soft-lock audit (task 15) and restart (task 16) not done.
+- Frame rate (AC7) not measured.
+- No automated test yet; the checks above were driven by hand through CDP key events. The
+  Playwright suite is task 18.
+- Art is one tileset used plainly. The buildings read as repeating brick courses rather than a
+  facade with windows, which is a visual, not functional, gap.
+
+---
+
+## Reproduce
+
+```bash
+cd product
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # static build in product/dist, relative paths for Pages
+```
+
+Test hook: `window.__neo.state()` returns position, facing, vaulting flag, relic position and the
+adjacent-to-vault flag. Used by the checks above and by the Playwright suite later.

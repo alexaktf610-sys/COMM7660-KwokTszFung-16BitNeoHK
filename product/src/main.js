@@ -1,0 +1,176 @@
+import * as THREE from 'three'
+import { buildWorld, BARRIER_Z, RELIC_POS } from './world.js'
+import { createPlayer } from './player.js'
+
+// ---------------------------------------------------------------------------
+// 16-Bit Neo HK - Phase 2 prototype.
+// A behind-the-back 3D alley with billboarded pixel art. AC1: the scene boots
+// straight into play - no logo, no menu, no intro.
+// ---------------------------------------------------------------------------
+
+const scene = new THREE.Scene()
+scene.fog = new THREE.Fog(0x3a3229, 16, 70) // dust and dark, not haze
+scene.background = new THREE.Color(0x2a241d)
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 300)
+
+const renderer = new THREE.WebGLRenderer({ antialias: false })
+// Cap at 2: a 1x backing store on a Retina display is upscaled by the browser
+// with smoothing, which blurs the pixel art. The chunk comes from the sprite,
+// not from a blurred canvas.
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+renderer.setSize(innerWidth, innerHeight)
+renderer.shadowMap.enabled = true
+renderer.shadowMap.type = THREE.PCFSoftShadowMap
+renderer.toneMapping = THREE.ACESFilmicToneMapping
+renderer.toneMappingExposure = 1.18
+document.body.appendChild(renderer.domElement)
+
+// --- textures ---------------------------------------------------------------
+const loader = new THREE.TextureLoader()
+
+function pixelTexture(file, rx = 1, ry = 1) {
+  const t = loader.load(`/assets/${file}`)
+  t.magFilter = THREE.NearestFilter
+  t.minFilter = THREE.NearestFilter
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.repeat.set(rx, ry)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+
+function plainTexture(file) {
+  const t = loader.load(`/assets/${file}`)
+  t.magFilter = THREE.NearestFilter
+  t.minFilter = THREE.LinearMipmapLinearFilter
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+
+// --- lighting: an hour before dusk ------------------------------------------
+scene.add(new THREE.HemisphereLight(0x9aacbd, 0x4a4136, 0.92))
+scene.add(new THREE.AmbientLight(0x6a625a, 0.46))
+
+const sun = new THREE.DirectionalLight(0xffd0a0, 0.85)
+sun.position.set(-20, 22, 8) // low, from the far end where the sky opens
+sun.castShadow = true
+sun.shadow.mapSize.set(1024, 1024)
+sun.shadow.camera.left = -26
+sun.shadow.camera.right = 26
+sun.shadow.camera.top = 26
+sun.shadow.camera.bottom = -46
+sun.shadow.bias = -0.0008
+scene.add(sun)
+
+// --- world and player -------------------------------------------------------
+const world = buildWorld(scene, loader, pixelTexture, plainTexture)
+const player = createPlayer(scene, pixelTexture)
+
+// --- hud --------------------------------------------------------------------
+const hud = document.createElement('div')
+hud.style.cssText = `
+  position:fixed; left:50%; bottom:8%; transform:translateX(-50%);
+  font:12px/1.4 ui-monospace, Menlo, monospace; letter-spacing:.08em;
+  color:#e8dfc8; background:rgba(0,0,0,.55); padding:5px 10px;
+  border:1px solid rgba(232,223,200,.25); pointer-events:none; opacity:0;
+  transition:opacity .15s;`
+hud.textContent = 'SPACE — vault'
+document.body.appendChild(hud)
+
+// --- input ------------------------------------------------------------------
+const keys = {}
+addEventListener('keydown', (e) => {
+  keys[e.code] = true
+  if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault()
+  // fire the vault on the event, not by polling in the frame loop: a short press
+  // can fall entirely between two frames and be missed
+  if (e.code === 'Space' && !e.repeat) player.tryVault()
+})
+addEventListener('keyup', (e) => { keys[e.code] = false })
+
+// --- camera -----------------------------------------------------------------
+const camPos = new THREE.Vector3(0, 3.7, 10.8)
+const camTarget = new THREE.Vector3(0, 1.15, -6)
+camera.position.copy(camPos)
+
+// --- loop -------------------------------------------------------------------
+const clock = new THREE.Clock()
+let t = 0
+
+// --- simulation -------------------------------------------------------------
+// Split out of the render loop so tests can advance the world deterministically:
+// a backgrounded tab throttles requestAnimationFrame to a crawl, which makes any
+// timing-based assertion meaningless.
+function simulate(dt) {
+  t += dt
+
+  player.update(dt, keys, world)
+
+  // camera trails behind and above, looking up the street past the character
+  camPos.set(player.x * 0.55, 3.7, player.z + 8.8)
+  camTarget.set(player.x * 0.8, 1.45, player.z - 9.5)
+  camera.position.lerp(camPos, 1 - Math.pow(0.0015, dt))
+  camera.lookAt(camTarget)
+
+  // relic and doorway pulse
+  world.relicLight.intensity = 6.5 + Math.sin(t * 2.4) * 2.2
+  world.doorLight.intensity = 30 + Math.sin(t * 1.3) * 4
+
+  hud.style.opacity = player.nearBarrier() ? '1' : '0'
+}
+
+function frame() {
+  simulate(Math.min(clock.getDelta(), 0.05))
+  renderer.render(scene, camera)
+  requestAnimationFrame(frame)
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight
+  camera.updateProjectionMatrix()
+  renderer.setSize(innerWidth, innerHeight)
+})
+
+// --- test hook --------------------------------------------------------------
+window.__neo = {
+  ready: true,
+  vault: () => player.tryVault(),
+  keys: () => ({ ...keys }),
+  /** advance the simulation deterministically, then draw one frame */
+  step: (dt = 1 / 60, frames = 1) => {
+    for (let i = 0; i < frames; i++) simulate(dt)
+    renderer.render(scene, camera)
+    return window.__neo.state()
+  },
+  /** hold a key for N simulated frames */
+  hold: (code, dt = 1 / 60, frames = 1) => {
+    keys[code] = true
+    for (let i = 0; i < frames; i++) simulate(dt)
+    keys[code] = false
+    renderer.render(scene, camera)
+    return window.__neo.state()
+  },
+  teleport: (x, z) => {
+    player.x = x
+    player.z = z
+    camera.position.set(x * 0.55, 3.7, z + 8.8) // snap, so a teleport is visible at once
+  },
+  state: () => ({
+    x: +player.x.toFixed(2),
+    z: +player.z.toFixed(2),
+    facing: player.facing,
+    vaulting: player.vaulting,
+    vaultT: player._vault ? +player._vault.t.toFixed(3) : null,
+    vaultTo: player._vault ? +player._vault.to.toFixed(2) : null,
+    nearBarrier: player.nearBarrier(),
+    barrierZ: BARRIER_Z,
+    relic: RELIC_POS,
+    camera: {
+      x: +camera.position.x.toFixed(2),
+      y: +camera.position.y.toFixed(2),
+      z: +camera.position.z.toFixed(2),
+    },
+  }),
+}
+
+frame()

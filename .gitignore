@@ -236,3 +236,12 @@ secrets.*
 # OS
 .DS_Store
 Thumbs.db
+
+# Node / Phase 2 product
+node_modules/
+package-lock.json.bak
+# Vite cache
+.vite/
+test-results/
+playwright-report/
+blob-report/
