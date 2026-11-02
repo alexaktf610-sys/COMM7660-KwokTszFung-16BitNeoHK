@@ -60,7 +60,7 @@ export function buildWorld(scene, loader, pixelTexture, plainTexture) {
   // --- ground --------------------------------------------------------------
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(30, 76),
-    new THREE.MeshStandardMaterial({ map: pixelTexture('paving.png', 30, 76), roughness: 1.0, color: 0x8f867a })
+    new THREE.MeshStandardMaterial({ map: pixelTexture('paving.png', 30, 76), roughness: 1.0, color: 0x6f685e })
   )
   ground.rotation.x = -Math.PI / 2
   ground.position.z = -16
@@ -177,7 +177,7 @@ export function buildWorld(scene, loader, pixelTexture, plainTexture) {
       new THREE.MeshBasicMaterial({
         map: pixelTexture('grime.png', 14, 2),
         transparent: true,
-        opacity: 0.55,
+        opacity: 0.28,
         depthWrite: false,
       })
     )
@@ -405,7 +405,7 @@ export function buildWorld(scene, loader, pixelTexture, plainTexture) {
       new THREE.MeshBasicMaterial({
         color: 0xffdca8,
         transparent: true,
-        opacity: 0.11,
+        opacity: 0.065,
         side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
@@ -417,8 +417,14 @@ export function buildWorld(scene, loader, pixelTexture, plainTexture) {
     world.shafts.push(shaft)
 
     const pool = new THREE.Mesh(
-      new THREE.CircleGeometry(2.5, 24),
-      new THREE.MeshBasicMaterial({ color: 0xffcf94, transparent: true, opacity: 0.16, fog: false })
+      new THREE.CircleGeometry(3.0, 24),
+      new THREE.MeshBasicMaterial({
+        map: plainTexture('pool.png'),
+        transparent: true,
+        opacity: 0.28,
+        depthWrite: false,
+        fog: false,
+      })
     )
     pool.rotation.x = -Math.PI / 2
     pool.position.set(0, 0.015, hz)
@@ -480,7 +486,7 @@ export function buildWorld(scene, loader, pixelTexture, plainTexture) {
   // the barred-and-boarded treatment belongs on the windows, not on this.
   const opening = new THREE.Mesh(
     new THREE.PlaneGeometry(3.0, 4.4),
-    new THREE.MeshBasicMaterial({ color: 0xffe6b0, fog: false })
+    new THREE.MeshBasicMaterial({ color: 0xd9bb92, fog: false })
   )
   opening.position.set(0, 2.2, Z_DOOR + 0.06)
   scene.add(opening)

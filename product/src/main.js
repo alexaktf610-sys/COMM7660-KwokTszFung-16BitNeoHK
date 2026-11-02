@@ -23,7 +23,7 @@ renderer.setSize(innerWidth, innerHeight)
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = THREE.PCFSoftShadowMap
 renderer.toneMapping = THREE.ACESFilmicToneMapping
-renderer.toneMappingExposure = 1.18
+renderer.toneMappingExposure = 1.05
 document.body.appendChild(renderer.domElement)
 
 // --- textures ---------------------------------------------------------------

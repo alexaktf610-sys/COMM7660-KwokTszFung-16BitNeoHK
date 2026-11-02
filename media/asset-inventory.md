@@ -50,8 +50,8 @@ committing multi-megabyte packs; only the individual tiles actually used are cop
 |---|---|---|
 | `asphalt.png` | A1, tile `441` (mean 91, 97, 119) | The road surface, tiled across the alley floor |
 | `paving.png` | A1, tile `109` (mean 195, 184, 157) | Kerbside paving strips |
-| `player.png` | A1, crop of columns 23–26 × rows 3–5 (64 × 48) | Player sprite — 4 directions × 3 walk frames, billboarded |
 | `relic.png` | **Drawn in-house** at 16 × 16 | The locket: gold rectangle, chain loop, faded photo |
+| `player.png` | **Drawn in-house** at 32 × 48, 4 directions × 3 frames | The scavenger: dark tied-back hair, dirty scarf, patched olive field jacket, stained shirt, black cargo trousers, gloves, canvas pack |
 
 Tile indices were chosen by measuring each tile's colour variance rather than by eye — the
 flattest tiles are the seamless grounds. Earlier guesses `36` and `110` turned out to be a wall

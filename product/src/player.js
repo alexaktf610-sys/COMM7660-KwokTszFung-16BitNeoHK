@@ -22,6 +22,7 @@ function blocked(colliders, x, z) {
 
 export function createPlayer(scene, pixelTexture) {
   const tex = pixelTexture('player.png')
+  tex.colorSpace = THREE.SRGBColorSpace
   // a 16px cell blown up to ~160px on screen: anything but nearest-neighbour
   // turns him into a smear. Set after creation and flagged, because a filter
   // changed on an already-uploaded texture is ignored.
@@ -33,9 +34,11 @@ export function createPlayer(scene, pixelTexture) {
   tex.offset.set(COL.up / 4, 2 / 3) // starts with his back to the camera
 
   const sprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: tex, transparent: true, alphaTest: 0.5, toneMapped: false, color: 0xbfb4a6 })
+    // toneMapped stays on: with it off the sprite skipped the output colour-space
+    // conversion and rendered ~2.5x too bright, washing the jacket and trousers.
+    new THREE.SpriteMaterial({ map: tex, transparent: true, alphaTest: 0.5, color: 0x9a9a9a })
   )
-  sprite.scale.set(1.6, 2.05, 1)
+  sprite.scale.set(1.6, 2.13, 1)  // 48x64 cell, aspect 0.75
   scene.add(sprite)
 
   // fake contact shadow
@@ -94,7 +97,7 @@ export function createPlayer(scene, pixelTexture) {
           this._vault = null
           this.vaulting = false
         }
-        sprite.position.set(this.x, 1.02 + lift, this.z)
+        sprite.position.set(this.x, 1.065 + lift, this.z)
         blob.position.set(this.x, 0.012, this.z)
         return
       }
@@ -129,7 +132,7 @@ export function createPlayer(scene, pixelTexture) {
       const moving = dx || dz
       const bob = moving ? Math.sin(this.bobT * 11) * 0.045 : 0
 
-      sprite.position.set(this.x, 1.02 + bob, this.z)
+      sprite.position.set(this.x, 1.065 + bob, this.z)
       blob.position.set(this.x, 0.012, this.z)
     },
   }

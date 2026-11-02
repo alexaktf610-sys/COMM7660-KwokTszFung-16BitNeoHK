@@ -94,6 +94,123 @@ Every timing assertion in the Playwright suite will depend on that split.
 
 ---
 
+## Trunk and leg ratios · 30 October 2026
+
+PM: **"shorter legs, longer trunk."**
+
+```
+waist_y   shoulder + 12.0  →  + 16.0     (trunk 12 → 16)
+hip       waist + 3.4      →  + 3.2
+knee      hip + 10.0       →  + 7.8
+ankle     knee + 10.0      →  + 7.8      (legs 20 → 16)
+arm end   shoulder + 10.2  →  + 13.6     (hands reach the hip)
+```
+
+Trunk 16, legs 16, head 12 — a stocky adult rather than a long-legged one. Five numbers, no redrawing;
+the same lever that fixed the torso.
+
+**Frame corrections alongside:** light-pool opacity 0.55 → 0.28 (they read as painted ovals at full
+size), exposure 1.18 → 1.05, and the opening dimmed from `0xffe6b0` to `0xd9bb92` so it reads as a
+lit doorway rather than a hole in the render.
+
+---
+
+## Torso proportions · 30 October 2026
+
+The PM: **"torso proportion looks so weird."** It was — the torso was **10.5 units tall and 18.8
+wide**, i.e. wider than it was tall, with a head a fifth of the figure. That's the silhouette of a
+toy, whatever the drawing style.
+
+Rebuilt on a human skeleton:
+
+| | before | after |
+|---|---|---|
+| head | 12.4 × 14.4 | 10.6 × 12.0 |
+| shoulder width | 18.8 | 14.4 |
+| waist width | 14.4 | 10.4 |
+| torso height | 10.5 | 12.0 |
+| leg length | 20 | 20 |
+| arm radius | 2.7 | 2.3 |
+
+Shoulders now read wider than the waist, the torso is taller than it is wide, and the legs run
+1.7× the torso. 32 numeric changes to the skeleton, no redrawing.
+
+**Colour was a separate problem.** With the propotions fixed she read as a pale ghost — jacket
+olive gone grey, trousers pale blue. I checked the PNG: `#2c3136`, correct. So the sprite was being
+brightened ~2.5× between texture and screen.
+
+I tried three fixes and only the last held:
+
+1. `toneMapped: false` — no change.
+2. A gamma-2.2 pre-linearise on the sheet — overshot badly, she became a silhouette.
+3. A plain material colour multiply — `0x9a9a9a`, which is empirical and acknowledged as such.
+
+**Not resolved:** the actual cause of the brightening. The texture is `SRGBColorSpace`, the
+renderer outputs sRGB, and sprites should round-trip. If the tint ever looks wrong under a
+different display, this is the thread to pull.
+
+---
+
+## Character reshaped · 30 October 2026
+
+The PM flagged that the 32 × 48 figure read as Lego or Roblox — squared-off limbs, a box head, a
+toy feel — and asked for a human silhouette instead.
+
+**Redrawn at 48 × 64, supersampled 4× and resampled once.** The blockiness was structural, not a
+style choice: the previous version drew rectangles on a 32 × 48 grid, so every limb was a box. This
+one draws ellipses, tapered quads and round-capped limbs at 192 × 256, then downsamples with LANCZOS
+to 48 × 64. The silhouette curves; the limbs taper; the head is a skull rather than a cube.
+
+Everything is procedural — a `limb()` helper builds a tapered quad between two round caps, and the
+torso is a trapezoid between shoulder, waist and hip widths, so the figure can be re-proportioned by
+changing numbers rather than redrawing pixels.
+
+**Three corrections along the way:**
+
+- **Arms were inside the torso silhouette** and simply weren't there. Moved from `shoulder_w - 0.5`
+  to `shoulder_w + 0.7`.
+- **The hair covered two thirds of the face**, so the head read as a dark ball. The hair ellipse
+  moved up and shrank; the face now shows brows, eyes with a socket shadow, a nose and a mouth.
+- **The one-pixel outline pass produced a dotted halo.** It ran on the resampled alpha edge, where
+  semi-transparent pixels sit outside the silhouette, so the dark pixels landed in the gaps. Removed
+  — the figure separates on value instead.
+
+**Also changed:** the ceiling light pools were hard-edged `CircleGeometry` discs that read as painted
+circles on the floor. They now use a generated soft radial (`pool.png`) at 0.55 opacity. The
+character's tint was dropped — it was washing an olive jacket to pale grey.
+
+---
+
+## Character · 30 October 2026
+
+The PM supplied a character reference: a female scavenger — dark hair tied back, a dirty grey
+scarf with rust fringes, a patched olive field jacket over a stained pale shirt, black cargo
+trousers, black gloves, a canvas pack.
+
+She is redrawn from scratch at **32 × 48**, four directions by three frames
+(`product/public/assets/player.png`, 128 × 144), replacing the 16 × 16 Kenney figure.
+
+Palette: hair `0x261e1b`, skin `0xcea687`, scarf `0x8e7d60`, fringe `0x965c2c`, jacket `0x605f46`,
+patch `0x84704e`, shirt `0xc4bcac`, trousers `0x34383c`, boots `0x1e1a16`, pack `0x524e3c`.
+
+Three passes were needed:
+
+1. **Head too large, hair read as a helmet** — the crown was five rows and the sides one pixel,
+   so the face vanished. Crown is now four rows with a highlight, and the face is eight pixels
+   wide with real eyes.
+2. **No silhouette separation** — scarf, jacket and shirt were within a few values of each other
+   and merged into one mass. Values were pulled apart and a **one-pixel dark outline** pass was
+   added around the whole figure.
+3. **Aspect** — the new cell is 32 × 48 (0.667); the sprite scale went to `1.42 × 2.13` so she
+   isn't stretched by the old 0.78 ratio.
+
+The 32 × 48 sheet also fixes the coarseness from the previous entry: each art pixel is now about
+5 screen px rather than 10.
+
+Generator: `~/.hermes/cache/scratch/gen_character.py`, outside the repo.
+
+---
+
 ## Character scale · 30 October 2026
 
 Sprite raised from 1.15 × 2.05 units — 1.6 × 2.05 — with the collision radius from 0.34 to 0.44
