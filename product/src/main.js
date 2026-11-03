@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import { buildWorld, BARRIER_Z, RELIC_POS } from './world.js'
 import { createPlayer } from './player.js'
+import { createOverlay } from './overlay.js'
+import { RELIC_MEMORY, MEMORY_PACING } from './data/relic-memory.js'
 
 // ---------------------------------------------------------------------------
 // 16-Bit Neo HK - Phase 2 prototype.
@@ -65,6 +67,13 @@ scene.add(sun)
 // --- world and player -------------------------------------------------------
 const world = buildWorld(scene, loader, pixelTexture, plainTexture)
 const player = createPlayer(scene, pixelTexture)
+const overlay = createOverlay(RELIC_MEMORY, MEMORY_PACING, 'assets/relic.png')
+
+let relicTaken = false
+const PICKUP_RANGE = 1.9
+const nearRelic = () =>
+  !relicTaken &&
+  Math.hypot(player.x - world.relic.position.x, player.z - world.relic.position.z) <= PICKUP_RANGE
 
 // --- hud --------------------------------------------------------------------
 const hud = document.createElement('div')
@@ -84,7 +93,18 @@ addEventListener('keydown', (e) => {
   if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault()
   // fire the vault on the event, not by polling in the frame loop: a short press
   // can fall entirely between two frames and be missed
-  if (e.code === 'Space' && !e.repeat) player.tryVault()
+  if (e.code === 'Space' && !e.repeat && !overlay.isOpen) player.tryVault()
+
+  if (e.code === 'KeyE' && !e.repeat) {
+    if (overlay.isOpen) {
+      overlay.close()
+    } else if (nearRelic()) {
+      relicTaken = true
+      world.relic.visible = false
+      world.relicLight.intensity = 0
+      overlay.open()
+    }
+  }
 })
 addEventListener('keyup', (e) => { keys[e.code] = false })
 
@@ -104,7 +124,8 @@ let t = 0
 function simulate(dt) {
   t += dt
 
-  player.update(dt, keys, world)
+  overlay.update(dt)
+  if (!overlay.isOpen) player.update(dt, keys, world)
 
   // camera trails behind and above, looking up the street past the character
   camPos.set(player.x * 0.55, 3.7, player.z + 8.8)
@@ -125,7 +146,17 @@ function simulate(dt) {
   world.relicLight.intensity = 6.5 + Math.sin(t * 2.4) * 2.2
   world.doorLight.intensity = 30 + Math.sin(t * 1.3) * 4
 
-  hud.style.opacity = player.nearBarrier() ? '1' : '0'
+  if (overlay.isOpen) {
+    hud.style.opacity = '0'
+  } else if (nearRelic()) {
+    hud.textContent = 'E — take the locket'
+    hud.style.opacity = '1'
+  } else if (player.nearBarrier()) {
+    hud.textContent = 'SPACE — vault'
+    hud.style.opacity = '1'
+  } else {
+    hud.style.opacity = '0'
+  }
 }
 
 function frame() {
@@ -144,6 +175,17 @@ addEventListener('resize', () => {
 window.__neo = {
   ready: true,
   vault: () => player.tryVault(),
+  debug: () => ({ keys: { ...keys }, open: overlay.isOpen, taken: relicTaken,
+                  x: player.x, z: player.z, vaulting: player.vaulting,
+                  hasVault: !!player._vault }),
+  take: () => {
+    if (!nearRelic()) return false
+    relicTaken = true
+    world.relic.visible = false
+    world.relicLight.intensity = 0
+    return overlay.open()
+  },
+  closeMemory: () => overlay.close(),
   keys: () => ({ ...keys }),
   /** advance the simulation deterministically, then draw one frame */
   step: (dt = 1 / 60, frames = 1) => {
@@ -173,6 +215,9 @@ window.__neo = {
     vaultT: player._vault ? +player._vault.t.toFixed(3) : null,
     vaultTo: player._vault ? +player._vault.to.toFixed(2) : null,
     nearBarrier: player.nearBarrier(),
+    nearRelic: nearRelic(),
+    relicTaken,
+    overlay: overlay.state(),
     barrierZ: BARRIER_Z,
     relic: RELIC_POS,
     camera: {

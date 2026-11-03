@@ -94,6 +94,49 @@ Every timing assertion in the Playwright suite will depend on that split.
 
 ---
 
+## Task 12 · the pickup and the memory overlay · 30 October 2026
+
+Approaching the locket within **1.9 units** swaps the HUD to *"E — take the locket"*. E hides the
+relic, extinguishes its light, and opens the overlay. Movement is suspended until E closes it.
+
+The overlay reads entirely from `product/src/data/relic-memory.js` — title, photo caption, eight
+lines, closing, signature. Nothing about the text lives in the engine, so the PM can rewrite it
+without touching code.
+
+**Reveal runs on the simulation clock, not `setTimeout`.** `overlay.update(dt)` is called from
+`simulate(dt)`, so `window.__neo.step()` can walk the whole sequence deterministically instead of
+waiting 24 real seconds:
+
+```
+eight lines x 2.8 s  ->  closing at 0.5 s after the last
+```
+
+**Verified end to end**, from a standing position a player can actually reach:
+
+```
+standing   x=2.75 z=-23.60   nearRelic true
+take       true
+revealed   {open: true, t: 24, revealed: 8, closing: true}
+frozen     moved 0.000 while open
+close      true
+after      moved 2.930 units — control returned
+```
+
+### Two things the test caught
+
+**A false alarm worth recording.** She would not move after closing — 0.000 units, twice. The cause
+was the *test*: `teleport` was placing her inside the cabinet's collider, where axis-separated
+resolution correctly refuses every direction. Retested from `x = 2.75`, outside the box, and she
+moves. **Real players cannot reach that state** — but if anything ever pushes a body inside a
+collider, there is no recovery, and that is worth knowing before the pilot.
+
+**The overlay overflowed a 577 px viewport** — the closing, signature and hint fell off the bottom.
+Compacted to ~450 px, and the lines block now carries `max-height: 44vh; overflow-y: auto` so it
+degrades instead of clipping. The hint is visible from the start rather than appearing at the end,
+so a player reading for the first time knows they can leave early.
+
+---
+
 ## Eight headings · 30 October 2026
 
 PM: **"make the character able to turn 360, for more freedom in exploration."**
