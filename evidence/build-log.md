@@ -94,6 +94,68 @@ Every timing assertion in the Playwright suite will depend on that split.
 
 ---
 
+## Eight headings · 30 October 2026
+
+PM: **"make the character able to turn 360, for more freedom in exploration."**
+
+Movement was already free — any angle, normalised. What snapped was the **sprite**, which had four
+drawings, so she jumped between them at 90° steps while sliding smoothly between.
+
+Now **eight headings**, clockwise from the front:
+
+```
+0 down   1 down-right   2 right   3 up-right
+4 up     5 up-left      6 left    7 down-left
+```
+
+The sheet is 384 × 192 (8 × 3 cells), and the heading comes straight off the movement vector:
+
+```js
+const angle = Math.atan2(dx, -dz)                        // 0 = up, pi/2 = right
+this.setHeading(Math.round((Math.PI - angle) / (Math.PI / 4)))
+```
+
+**The four diagonals are new drawings**, not mirrored copies: the body stays square to the camera
+and the **head turns** toward the heading, with the skin redrawn over the hair edge so the face
+reads on the leading side. Two new body plans — front-quarter and back-quarter — mirrored for the
+right-hand pair.
+
+**Verified** by driving real simultaneous key events and reading the heading back:
+
+| keys | heading | facing |
+|---|---|---|
+| S | 0 | down |
+| S+D | 1 | down |
+| D | 2 | right |
+| W+D | 3 | right |
+| W | 4 | up |
+| W+A | 5 | up |
+| A | 6 | left |
+| S+A | 7 | left |
+
+`facing` stays one of the four cardinals because the vault only cares about which way she's
+pointing at a wall; `heading` drives the sprite.
+
+---
+
+## The locket hovers · 30 October 2026
+
+PM: **"yes, hover and spin."**
+
+A `Sprite` always faces the camera, so it cannot turn. The relic is now a **double-sided
+`PlaneGeometry`** with a standard material — metallic, slightly emissive — that rotates 1.15 rad/s
+and bobs ±0.09 on a 1.9 rad/s sine. Edge-on it nearly vanishes, which is what a flat locket actually
+does. Its light follows it.
+
+The title in `relic-memory.js` had said "hovering and spinning" against an object that only pulsed;
+it is now true.
+
+**Two frame corrections:** the opening was unlit geometry being pushed to pure white by ACES, so it
+carries `toneMapped: false` and reads as a warm lit rectangle again. Shaft opacity 0.065 → 0.042 —
+they were reading as stage lights rather than daylight through a broken slab.
+
+---
+
 ## Trunk and leg ratios · 30 October 2026
 
 PM: **"shorter legs, longer trunk."**

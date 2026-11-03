@@ -405,7 +405,7 @@ export function buildWorld(scene, loader, pixelTexture, plainTexture) {
       new THREE.MeshBasicMaterial({
         color: 0xffdca8,
         transparent: true,
-        opacity: 0.065,
+        opacity: 0.042,
         side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
@@ -486,7 +486,7 @@ export function buildWorld(scene, loader, pixelTexture, plainTexture) {
   // the barred-and-boarded treatment belongs on the windows, not on this.
   const opening = new THREE.Mesh(
     new THREE.PlaneGeometry(3.0, 4.4),
-    new THREE.MeshBasicMaterial({ color: 0xd9bb92, fog: false })
+    new THREE.MeshBasicMaterial({ color: 0xc9a878, fog: false, toneMapped: false })
   )
   opening.position.set(0, 2.2, Z_DOOR + 0.06)
   scene.add(opening)
@@ -545,13 +545,26 @@ export function buildWorld(scene, loader, pixelTexture, plainTexture) {
   // --- the relic, sitting on that shelf ------------------------------------
   // The locket: rectangle pendant on a chain, faded photograph inside. Drawn
   // small here; the memory overlay shows it large enough to read the faces.
-  const relic = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: plainTexture('relic.png'), transparent: true, alphaTest: 0.3, fog: false, toneMapped: false })
+  // A sprite always faces the camera, so it cannot spin. A double-sided plane can,
+  // and edge-on it all but disappears - which is what a flat locket does.
+  const relic = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.5, 0.62),
+    new THREE.MeshStandardMaterial({
+      map: plainTexture('relic.png'),
+      transparent: true,
+      alphaTest: 0.3,
+      side: THREE.DoubleSide,
+      roughness: 0.35,
+      metalness: 0.55,
+      emissive: 0x2a1e08,
+      emissiveIntensity: 0.6,
+    })
   )
-  relic.scale.set(1.0, 1.0, 1)
   relic.position.set(RELIC_POS.x, 1.09, RELIC_POS.z)
+  relic.castShadow = true
   scene.add(relic)
   world.relic = relic
+  world.relicBaseY = 1.09
 
   const relicLight = new THREE.PointLight(0xffd98a, 4.5, 6, 2)
   relicLight.position.set(RELIC_POS.x, 1.2, RELIC_POS.z)

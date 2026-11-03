@@ -8,8 +8,11 @@ export const VAULT_TIME = 0.5
 const VAULT_REACH = 1.15
 const VAULT_TRAVEL = 1.9
 
-// verified by cropping the sheet at 10x: 0 left profile, 1 front, 2 back, 3 right profile
-const COL = { left: 0, down: 1, up: 2, right: 3 }
+// Eight headings, clockwise from the front: index = heading x 45 degrees.
+const HEADINGS = ['down', 'downright', 'right', 'upright', 'up', 'upleft', 'left', 'downleft']
+// The vault only cares about the four cardinals.
+const CARDINAL = { down: 'down', downright: 'down', right: 'right', upright: 'right',
+                   up: 'up', upleft: 'up', left: 'left', downleft: 'left' }
 
 function blocked(colliders, x, z) {
   for (const c of colliders) {
@@ -30,8 +33,8 @@ export function createPlayer(scene, pixelTexture) {
   tex.minFilter = THREE.NearestFilter
   tex.generateMipmaps = false
   tex.needsUpdate = true
-  tex.repeat.set(1 / 4, 1 / 3)
-  tex.offset.set(COL.up / 4, 2 / 3) // starts with his back to the camera
+  tex.repeat.set(1 / 8, 1 / 3)
+  tex.offset.set(4 / 8, 2 / 3) // heading 4 = back to the camera
 
   const sprite = new THREE.Sprite(
     // toneMapped stays on: with it off the sprite skipped the output colour-space
@@ -52,14 +55,17 @@ export function createPlayer(scene, pixelTexture) {
   const player = {
     x: 0,
     z: Z_SOUTH,
+    heading: 4,
     facing: 'up',
     vaulting: false,
     bobT: 0,
 
     _vault: null,
 
-    setFrame(name) {
-      tex.offset.x = COL[name] / 4
+    setHeading(i) {
+      this.heading = ((i % 8) + 8) % 8
+      tex.offset.x = this.heading / 8
+      this.facing = CARDINAL[HEADINGS[this.heading]]
     },
 
     /** true when the player is close enough to the broken wall to vault it */
@@ -80,7 +86,7 @@ export function createPlayer(scene, pixelTexture) {
       const to = BARRIER_Z + dir * VAULT_TRAVEL
       this._vault = { from, to, t: 0 }
       this.vaulting = true
-      this.setFrame(south ? 'up' : 'down')
+      this.setHeading(south ? 4 : 0)
       return true
     },
 
@@ -111,11 +117,9 @@ export function createPlayer(scene, pixelTexture) {
 
       if (dx || dz) {
         const len = Math.hypot(dx, dz)
-        if (dx < 0) this.facing = 'left'
-        else if (dx > 0) this.facing = 'right'
-        else if (dz < 0) this.facing = 'up'
-        else this.facing = 'down'
-        this.setFrame(this.facing)
+        // atan2(dx, -dz): 0 = up, pi/2 = right, pi = down. Round to 45 degrees.
+        const angle = Math.atan2(dx, -dz)
+        this.setHeading(Math.round((Math.PI - angle) / (Math.PI / 4)))
 
         const nx = this.x + (dx / len) * SPEED * dt
         const nz = this.z + (dz / len) * SPEED * dt

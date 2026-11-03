@@ -112,6 +112,15 @@ function simulate(dt) {
   camera.position.lerp(camPos, 1 - Math.pow(0.0015, dt))
   camera.lookAt(camTarget)
 
+  // the locket hovers and turns
+  world.relic.rotation.y = t * 1.15
+  world.relic.position.y = world.relicBaseY + Math.sin(t * 1.9) * 0.09
+  world.relicLight.position.set(
+    world.relic.position.x,
+    world.relic.position.y + 0.12,
+    world.relic.position.z
+  )
+
   // relic and doorway pulse
   world.relicLight.intensity = 6.5 + Math.sin(t * 2.4) * 2.2
   world.doorLight.intensity = 30 + Math.sin(t * 1.3) * 4
@@ -159,6 +168,7 @@ window.__neo = {
     x: +player.x.toFixed(2),
     z: +player.z.toFixed(2),
     facing: player.facing,
+    heading: player.heading,
     vaulting: player.vaulting,
     vaultT: player._vault ? +player._vault.t.toFixed(3) : null,
     vaultTo: player._vault ? +player._vault.to.toFixed(2) : null,
