@@ -94,6 +94,70 @@ Every timing assertion in the Playwright suite will depend on that split.
 
 ---
 
+## Tasks 16-19 · restart, frame budget, tests, CI · 3 November 2026
+
+### 16 · Restart
+
+`R` puts the run back to the top without a page reload. Everything resets — position, bag, door
+collider, hinge angle, the end flag — **except the memory**. Once the text has been seen, a restart
+skips it and opens the door directly, because a second run should not replay twenty-four seconds of
+story.
+
+The camera is **snapped** on restart rather than lerped. Left to the lerp, restarting from the far
+end of the alley put her off-screen at the spawn.
+
+### 17 · Frame budget — measured, and the measurement is not valid
+
+```
+fps 7.7   frameMs 130.57   draws 531   tris 6,428
+```
+
+**The renderer is SwiftShader** — a software rasteriser, reported by
+`WEBGL_debug_renderer_info`. 7.7 fps says nothing about a real GPU and must not be quoted as if it
+did. What *is* real: **531 draw calls for 6,400 triangles** is draw-call bound, not geometry bound,
+and it is high. On a laptop in the pilot this is the number that could hurt.
+
+**AC7 is therefore half-met:** input is tested and works; the frame budget is **unverified on real
+hardware**. Recording the honest position rather than a number that flatters the build.
+
+### 18 · The test suite
+
+13 tests, all passing:
+
+```
+boot.spec.js        3   loads without throwing, canvas sized, frame timings reported
+loop.spec.js        5   pickup, memory, every line, door, end, and the shut door
+gate.spec.js        5   unreachable before, reachable after, locket unmissable, restart x2
+smoke.spec.js       3   the deployed build (skipped locally, run by CI)
+```
+
+Every test drives `window.__neo` rather than the wall clock, so a 24-second memory runs in
+milliseconds and results are identical on every machine.
+
+**One thing that nearly lied:** the first run failed 10 of 13 with `spawn Unknown system error -88`.
+That was not the tests — it was six parallel Chromiums exhausting the process limit under software
+rendering. `workers: 1` and all 13 pass in 1m 24s.
+
+### 19 · CI, and a wall
+
+`.github/workflows/ci.yml`: install, build, install Chromium, test, keep the report, deploy, then
+**smoke test the deployed URL** — not `dist/`, because a passing suite against a local folder does
+not prove the published artifact boots.
+
+**The deploy is blocked.** This repo is private on a free plan, and GitHub Pages refuses:
+
+```
+422  Your current plan does not support GitHub Pages for this repository.
+```
+
+The `deploy` and `smoke` jobs are guarded by `vars.PAGES_ENABLED` so CI runs green either way; the
+switch flips once a target exists. Options: make the repo public (immediate), or deploy to
+Netlify/Vercel/Cloudflare on a free account (keeps the repo private, needs the PM to own it).
+
+**This is the one Phase 2 requirement that is built but not yet executed.**
+
+---
+
 ## The bag, and an unmissable key item · 3 November 2026
 
 PM: *"when a player picks something up, store it in the bag as inventory — so they cannot walk out

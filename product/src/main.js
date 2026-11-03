@@ -78,6 +78,35 @@ let ended = false
 let message = ''
 let messageUntil = 0
 const PICKUP_RANGE = 4.5
+let memorySeen = false
+
+function restart() {
+  player.reset()
+  relicTaken = false
+  world.relic.visible = true
+  world.relicLight.intensity = 6.5
+  inventory.clear()
+  overlay.close()
+  if (!world.colliders.includes(world.doorCollider)) world.colliders.push(world.doorCollider)
+  world.doorHinge.rotation.y = 0
+  doorOpen = false
+  ended = false
+  message = 'R — restart'
+  messageUntil = 0
+
+  // the second run should not replay twenty-four seconds of text
+  camera.position.set(player.x * 0.55, 3.7, player.z + 8.8)
+
+  if (memorySeen) {
+    inventory.add(LOCKET)
+    relicTaken = true
+    world.relic.visible = false
+    world.relicLight.intensity = 0
+    openDoor()
+  }
+  return true
+}
+
 function openDoor() {
   if (doorOpen) return false
   // the bag is the authority: no locket, no way through
@@ -113,6 +142,8 @@ addEventListener('keydown', (e) => {
   // fire the vault on the event, not by polling in the frame loop: a short press
   // can fall entirely between two frames and be missed
   if (e.code === 'Space' && !e.repeat && !overlay.isOpen) player.tryVault()
+
+  if (e.code === 'KeyR' && !e.repeat) restart()
 
   if (e.code === 'KeyE' && !e.repeat) {
     if (overlay.isOpen) {
@@ -154,6 +185,7 @@ function simulate(dt) {
     world.relic.visible = false
     world.relicLight.intensity = 0
     overlay.open()
+    memorySeen = true
   }
 
   // the gate swings inward once the memory has been seen
@@ -178,7 +210,7 @@ function simulate(dt) {
   )
 
   // relic and doorway pulse
-  world.relicLight.intensity = 6.5 + Math.sin(t * 2.4) * 2.2
+  if (!relicTaken) world.relicLight.intensity = 6.5 + Math.sin(t * 2.4) * 2.2
   world.doorLight.intensity = 30 + Math.sin(t * 1.3) * 4
 
   if (t < messageUntil && message) {
@@ -201,7 +233,12 @@ function simulate(dt) {
   }
 }
 
+const perf = { last: performance.now(), ms: 16.7, fps: 60 }
 function frame() {
+  const now = performance.now()
+  perf.ms = perf.ms * 0.9 + (now - perf.last) * 0.1
+  perf.fps = 1000 / perf.ms
+  perf.last = now
   simulate(Math.min(clock.getDelta(), 0.05))
   renderer.render(scene, camera)
   requestAnimationFrame(frame)
@@ -271,6 +308,9 @@ window.__neo = {
     return overlay.open()
   },
   bag: () => inventory.state(),
+  restart: () => restart(),
+  perf: () => ({ fps: +perf.fps.toFixed(1), frameMs: +perf.ms.toFixed(2),
+                 draws: renderer.info.render.calls, tris: renderer.info.render.triangles }),
   closeMemory: () => {
     const r = overlay.close()
     if (r) openDoor()

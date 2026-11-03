@@ -69,6 +69,13 @@ export function createPlayer(scene, pixelTexture) {
     },
 
     /** true when the player is close enough to the broken wall to vault it */
+    reset() {
+      this.x = 0
+      this.z = Z_SOUTH
+      this._vault = null
+      this.setHeading(4)
+    },
+
     nearBarrier() {
       return !this.vaulting && Math.abs(this.z - BARRIER_Z) <= VAULT_REACH
     },

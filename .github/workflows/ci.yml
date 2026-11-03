@@ -1,0 +1,105 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: product
+
+jobs:
+  test:
+    name: build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: product/package-lock.json
+
+      - name: install
+        run: npm ci
+
+      - name: build
+        run: npm run build
+
+      - name: install a browser
+        run: npx playwright install --with-deps chromium
+
+      - name: test
+        run: npm test
+
+      - name: keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: product/playwright-report/
+          retention-days: 14
+
+      - name: keep the build
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: product/dist
+
+  deploy:
+    name: deploy to pages
+    needs: test
+    # Pages needs a public repo or a paid plan. The variable is switched on when
+    # the deployment target is available; until then CI still runs and passes.
+    if: >-
+      vars.PAGES_ENABLED == 'true'
+      && github.ref == 'refs/heads/main'
+      && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  smoke:
+    name: smoke test the deployment
+    needs: deploy
+    if: vars.PAGES_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: product/package-lock.json
+
+      - name: install
+        run: npm ci
+        working-directory: product
+
+      - name: install a browser
+        run: npx playwright install --with-deps chromium
+        working-directory: product
+
+      # the deployed URL is what the marker will open, so test that and not dist/
+      - name: smoke
+        run: npx playwright test tests/smoke.spec.js
+        working-directory: product
+        env:
+          SMOKE_URL: ${{ needs.deploy.outputs.page_url }}
