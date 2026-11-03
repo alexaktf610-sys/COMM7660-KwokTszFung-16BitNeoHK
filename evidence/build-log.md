@@ -94,6 +94,41 @@ Every timing assertion in the Playwright suite will depend on that split.
 
 ---
 
+## Task 15 · the soft-lock audit · 30 October 2026
+
+A gate is only a gate if the way through is genuinely shut. `window.__neo.reachable()` walks a
+breadth-first search over a 0.35-unit grid of standable points, from the spawn to a point past the
+door, treating the broken wall as passable where a vault would reach it — a vault is a legitimate
+way through, not a cheat.
+
+```
+door shut : reached=false, 2795 cells explored
+door open : reached=true,  2642 cells
+```
+
+That is AC5 and AC6 verified by construction rather than by eye: **the memory is load-bearing**, and
+once it is seen the way out exists.
+
+### Two bugs it found immediately
+
+**You could walk around the door.** The shut-door collider was `-1.9..1.9` but the opening is 3.7
+wide, so the leaf blocked the middle and left a gap at each jamb. Widened to `-3.7..3.7`. Without
+this the gate was decorative — the audit would have passed every hand test.
+
+**The search escaped the alley.** Bounds of `x ±12, z -36..3` let the BFS route *around* the north
+wall, outside the level, and still claim the goal was reachable. Bounded to the interior
+(`x ±7.3, z -33.9..1.9`). The first version of the audit **passed a build that was broken**, which
+is the argument for writing it as a search rather than a walkthrough.
+
+### What AC6 does and does not promise
+
+The critical path works: find the locket, open the door, leave. A player who **misses** the locket
+still reaches a shut door with no exit, and the HUD tells them so. That is a hint over a dead end,
+not the absence of one. Recorded honestly as a pilot risk — the observation of a participant
+standing there is worth more than a quiet fix.
+
+---
+
 ## Task 13 · the memory gates the door · 30 October 2026
 
 The doorway was a hole in the wall: bright, unguarded, and passable from the first frame. It is

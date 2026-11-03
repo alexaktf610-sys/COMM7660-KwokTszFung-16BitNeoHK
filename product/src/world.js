@@ -316,7 +316,7 @@ export function buildWorld(scene, loader, pixelTexture, plainTexture) {
   north.position.set(0, WALL_H / 2, Z_FAR - 0.5)
   north.castShadow = true
   scene.add(north)
-  world.doorCollider = box(-1.9, 1.9, Z_DOOR - 0.4, Z_DOOR + 0.5) // the shut door
+  world.doorCollider = box(-3.7, 3.7, Z_DOOR - 0.4, Z_DOOR + 0.5) // the whole opening
   world.colliders.push(world.doorCollider)
 
   const south = new THREE.Mesh(new THREE.BoxGeometry(16, WALL_H, 1), endMat)

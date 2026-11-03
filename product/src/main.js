@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { buildWorld, BARRIER_Z, RELIC_POS, Z_DOOR } from './world.js'
+import { buildWorld, BARRIER_Z, RELIC_POS, Z_DOOR, Z_SOUTH } from './world.js'
 import { createPlayer } from './player.js'
 import { createOverlay } from './overlay.js'
 import { RELIC_MEMORY, MEMORY_PACING } from './data/relic-memory.js'
@@ -212,6 +212,48 @@ addEventListener('resize', () => {
 window.__neo = {
   ready: true,
   vault: () => player.tryVault(),
+  // Soft-lock audit: breadth-first over a grid of standable points, from the
+  // spawn to just past the door. The broken wall is treated as passable where a
+  // vault would reach it, because a vault is a legitimate way through.
+  reachable: (step = 0.35) => {
+    const R = 0.44
+    const barrel = { minX: -5.6, maxX: 5.6, minZ: BARRIER_Z - 0.18, maxZ: BARRIER_Z + 0.18 }
+    const hit = (x, z) => {
+      for (const c of world.colliders) {
+        if (x + R > c.minX && x - R < c.maxX && z + R > c.minZ && z - R < c.maxZ) return true
+      }
+      // the barrier stops her, except within vault reach of it
+      if (Math.abs(z - BARRIER_Z) > 1.0) {
+        if (x + R > barrel.minX && x - R < barrel.maxX && z + R > barrel.minZ && z - R < barrel.maxZ) return true
+      }
+      return false
+    }
+    const k = (x, z) => `${Math.round(x / step)}|${Math.round(z / step)}`
+    const start = [0, Z_SOUTH - 0.6]
+    const goal = [0, Z_DOOR - 0.9]
+    if (hit(...start)) return { reached: false, reason: 'spawn blocked', cells: 0 }
+    const seen = new Set([k(...start)])
+    const queue = [start]
+    let cells = 0
+    while (queue.length && cells < 200000) {
+      const [x, z] = queue.shift()
+      cells++
+      if (Math.hypot(x - goal[0], z - goal[1]) < 1.0) {
+        return { reached: true, cells, visited: seen.size }
+      }
+      for (const [dx, dz] of [[step, 0], [-step, 0], [0, step], [0, -step]]) {
+        const nx = x + dx, nz = z + dz
+        // stay inside the alley: outside these bounds the BFS can walk around the walls
+        if (nx < -7.3 || nx > 7.3 || nz < -33.9 || nz > 1.9) continue
+        const key = k(nx, nz)
+        if (seen.has(key)) continue
+        seen.add(key)
+        if (hit(nx, nz)) continue
+        queue.push([nx, nz])
+      }
+    }
+    return { reached: false, cells, visited: seen.size, reason: 'exhausted' }
+  },
   debug: () => ({ keys: { ...keys }, open: overlay.isOpen, taken: relicTaken,
                   x: player.x, z: player.z, vaulting: player.vaulting,
                   hasVault: !!player._vault }),
