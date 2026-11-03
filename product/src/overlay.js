@@ -15,38 +15,38 @@ const CSS = `
 }
 #memory.open { opacity: 1; }
 #memory .frame {
-  width: min(540px, 84vw); height: fit-content; max-height: 90vh; padding: 20px 30px 16px;
+  width: min(500px, 84vw); height: fit-content; max-height: 90vh; padding: 20px 30px 16px;
   border: 1px solid rgba(232,221,200,.22);
   background: rgba(12,11,8,.93);
   box-shadow: 0 30px 80px rgba(0,0,0,.7); flex: 0 0 auto;
   text-align: center;
 }
 #memory h2 {
-  margin: 0 0 8px; font-size: 12px; font-weight: 400; letter-spacing: .18em;
+  margin: 0 0 6px; font-size: 11px; font-weight: 400; letter-spacing: .18em;
   text-transform: uppercase; color: #c9b48a;
 }
 #memory .locket {
-  width: 74px; height: 74px; image-rendering: pixelated;
+  width: 58px; height: 58px; image-rendering: pixelated;
   filter: drop-shadow(0 0 26px rgba(255,214,150,.28));
   margin: 0 auto 8px; display: block;
 }
 #memory .photo {
-  margin: 0 0 10px; font-size: 10.5px; font-style: italic; line-height: 1.5;
+  margin: 0 0 14px; font-size: 9.5px; font-style: italic; line-height: 1.45;
   color: #a99c84;
 }
-#memory .lines { min-height: 92px; max-height: 44vh; overflow-y: auto; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; scrollbar-width: thin; }
+#memory .lines { min-height: 78px; max-height: 33vh; overflow-y: auto; display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; scrollbar-width: thin; }
 #memory .line {
-  font-size: 12.5px; line-height: 1.45; opacity: 0; transform: translateY(4px);
+  font-size: 11.5px; line-height: 1.42; opacity: 0; transform: translateY(4px);
   transition: opacity .7s ease, transform .7s ease;
 }
 #memory .line.shown { opacity: 1; transform: none; }
 #memory .closing {
-  margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: #e6d2a8;
+  margin: 8px 0 0; font-size: 11px; line-height: 1.45; color: #e6d2a8;
   opacity: 0; transition: opacity 1s ease; font-style: italic;
 }
 #memory .closing.shown { opacity: 1; }
 #memory .signature {
-  margin: 10px 0 0; font-size: 8.5px; letter-spacing: .16em; text-transform: uppercase;
+  margin: 8px 0 0; font-size: 8px; letter-spacing: .16em; text-transform: uppercase;
   color: #6f6555;
 }
 #memory .hint {

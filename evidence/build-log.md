@@ -5,7 +5,7 @@ played it and its acceptance check passes — not when an agent reports success.
 
 ---
 
-## Tasks 8–11 · 30 October 2026 · the slice
+## Tasks 8–11 · 3 November 2026 · the slice
 
 **Stack:** Phaser 3.90.0 · Vite 6.4.5 · Node 26.11.0 · Playwright Chromium (cached)
 
@@ -54,7 +54,7 @@ with the relic at (536, 136) — 20 px away, unobstructed.
 
 ---
 
-## Tasks 8–11, rebuilt in 3D · 30 October 2026
+## Tasks 8–11, rebuilt in 3D · 3 November 2026
 
 The PM chose the 3D route after seeing the spike. The Phaser build moved to `archive/phaser-2d/`
 — kept, not deleted, because it is the evidence for the comparison.
@@ -94,7 +94,46 @@ Every timing assertion in the Playwright suite will depend on that split.
 
 ---
 
-## Task 15 · the soft-lock audit · 30 October 2026
+## The bag, and an unmissable key item · 3 November 2026
+
+PM: *"when a player picks something up, store it in the bag as inventory — so they cannot walk out
+the door when the locket is missed."*
+
+Taking that at face value, an inventory alone does nothing: a player who never walks within reach of
+the locket never puts anything in the bag. **The fix is not the bag, it is the pickup.** So:
+
+| | |
+|---|---|
+| **Pickup** | **Automatic** within 4.5 units. No prompt, no key, nothing to miss |
+| **Bag** | `inventory.add(item)` on pickup, bottom-left, one slot per item |
+| **Gate** | `openDoor()` asks `inventory.has('locket')`, not a scene flag |
+| **Range** | 3.9 units is the cabinet's distance from the centre line, so 1.9 let a player walk straight past. 4.5 catches anyone walking the alley |
+
+**The bag is the authority.** The door no longer reads `relicTaken`; it reads the inventory. Two
+sources of truth for "does she have it?" is how a gate and a HUD end up disagreeing.
+
+**Verified:**
+
+```
+bag at start : []
+auto-picked  : bag=['locket']  overlayOpen=True   (walking the centre line, z=-22.2)
+door         : open=True  angle=-1.45
+walked out   : z=-34.45  ended=True  bag=['locket']
+```
+
+### What this does to AC6
+
+The dead end recorded under task 15 is **closed by construction**, not by a hint. A player walking
+the alley from the vault to the door passes within 4.5 units of the cabinet and cannot arrive at the
+shut door without the locket. The HUD line at the door stays as a fallback for anyone who teleports
+or restarts oddly, but it should never fire in normal play.
+
+The earlier hint — *"The door is shut. The locket in your bag must open it."* — now names the bag,
+because the bag is now a thing the player can see.
+
+---
+
+## Task 15 · the soft-lock audit · 3 November 2026
 
 A gate is only a gate if the way through is genuinely shut. `window.__neo.reachable()` walks a
 breadth-first search over a 0.35-unit grid of standable points, from the spawn to a point past the
@@ -129,7 +168,7 @@ standing there is worth more than a quiet fix.
 
 ---
 
-## Task 13 · the memory gates the door · 30 October 2026
+## Task 13 · the memory gates the door · 3 November 2026
 
 The doorway was a hole in the wall: bright, unguarded, and passable from the first frame. It is
 now a **steel leaf on a hinge**, shut, with the light bleeding around its edges — and it only
@@ -175,7 +214,7 @@ of thing Phase 2's revision is supposed to answer.
 
 ---
 
-## Task 12 · the pickup and the memory overlay · 30 October 2026
+## Task 12 · the pickup and the memory overlay · 3 November 2026
 
 Approaching the locket within **1.9 units** swaps the HUD to *"E — take the locket"*. E hides the
 relic, extinguishes its light, and opens the overlay. Movement is suspended until E closes it.
@@ -218,7 +257,7 @@ so a player reading for the first time knows they can leave early.
 
 ---
 
-## Eight headings · 30 October 2026
+## Eight headings · 3 November 2026
 
 PM: **"make the character able to turn 360, for more freedom in exploration."**
 
@@ -262,7 +301,7 @@ pointing at a wall; `heading` drives the sprite.
 
 ---
 
-## The locket hovers · 30 October 2026
+## The locket hovers · 3 November 2026
 
 PM: **"yes, hover and spin."**
 
@@ -280,7 +319,7 @@ they were reading as stage lights rather than daylight through a broken slab.
 
 ---
 
-## Trunk and leg ratios · 30 October 2026
+## Trunk and leg ratios · 3 November 2026
 
 PM: **"shorter legs, longer trunk."**
 
@@ -301,7 +340,7 @@ lit doorway rather than a hole in the render.
 
 ---
 
-## Torso proportions · 30 October 2026
+## Torso proportions · 3 November 2026
 
 The PM: **"torso proportion looks so weird."** It was — the torso was **10.5 units tall and 18.8
 wide**, i.e. wider than it was tall, with a head a fifth of the figure. That's the silhouette of a
@@ -337,7 +376,7 @@ different display, this is the thread to pull.
 
 ---
 
-## Character reshaped · 30 October 2026
+## Character reshaped · 3 November 2026
 
 The PM flagged that the 32 × 48 figure read as Lego or Roblox — squared-off limbs, a box head, a
 toy feel — and asked for a human silhouette instead.
@@ -367,7 +406,7 @@ character's tint was dropped — it was washing an olive jacket to pale grey.
 
 ---
 
-## Character · 30 October 2026
+## Character · 3 November 2026
 
 The PM supplied a character reference: a female scavenger — dark hair tied back, a dirty grey
 scarf with rust fringes, a patched olive field jacket over a stained pale shirt, black cargo
@@ -397,7 +436,7 @@ Generator: `~/.hermes/cache/scratch/gen_character.py`, outside the repo.
 
 ---
 
-## Character scale · 30 October 2026
+## Character scale · 3 November 2026
 
 Sprite raised from 1.15 × 2.05 units — 1.6 × 2.05 — with the collision radius from 0.34 to 0.44
 and the contact shadow from 0.42 to 0.58. Resting y moved to 1.02, half the new height. He now
@@ -419,7 +458,7 @@ filter.**
 
 ---
 
-## Light and the cabinet · 30 October 2026
+## Light and the cabinet · 3 November 2026
 
 **Light raised just enough to read as abandoned rather than unlit.** Hemisphere 0.62 → 0.92,
 ambient 0.3 → 0.46, sun 0.55 → 0.85, exposure 1.1 → 1.18, shaft opacity 0.085 → 0.11. The alley is
@@ -445,7 +484,7 @@ material carries `0xbfb4a6` now so he sits in the scene.
 
 ---
 
-## Ground floor · 30 October 2026
+## Ground floor · 3 November 2026
 
 The base of both blocks was a flat dark band with nothing on it — the largest uninterrupted
 surface at eye level. Now:
@@ -475,7 +514,7 @@ source.
 
 ---
 
-## Window bays · 30 October 2026
+## Window bays · 3 November 2026
 
 The plain dark rectangles on both walls — the window openings — read as generic. Every opening in
 the block is now shut against whatever is outside: five variants, distributed by a hash of the bay
@@ -496,7 +535,7 @@ the map colour dropped to `0x9c9c9c`.
 
 ---
 
-## Door pass · 30 October 2026 — **reverted the same day**
+## Door pass · 3 November 2026 — **reverted the same day**
 
 The PM's note about generic rectangles turned out to refer to the **window bays**, not the door
 (see below). The barred-and-boarded door and the furniture pile were built, then removed at the
@@ -521,7 +560,7 @@ profile. Reverted, and the crop is the check to use from now on.
 
 ---
 
-## Grit pass · 30 October 2026
+## Grit pass · 3 November 2026
 
 The PM's direction: gritty floor and wall, a dirty and dark environment, worn-out fabrics, and a
 broken ceiling as the only source of light. The estate palette stays; the light goes.
@@ -543,7 +582,7 @@ the outside world present without lighting the scene.
 
 ---
 
-## Art direction · 30 October 2026
+## Art direction · 3 November 2026
 
 The PM supplied a reference: a dense public-housing estate at sunset — weathered teal concrete,
 vertical Chinese signage, laundry across the gap, vines down the walls, and warm light.
@@ -576,7 +615,7 @@ placeholders. The sky, vines and laundry are generated the same way. Script:
 
 ---
 
-## Camera and perspective · revised 30 October 2026
+## Camera and perspective · revised 3 November 2026
 
 The PM's reference is Ocarina of Time's behind-the-back third-person view: character's back low in
 frame, environment receding ahead, objective at the vanishing point.

@@ -145,6 +145,17 @@ Track all significant project decisions — what was decided, why, and who appro
 
 ---
 
+## Entry 016
+- **Date:** 2026-11-03
+- **Decision:** Key items are picked up **automatically on approach** and stored in an **inventory**, and the door gate reads the inventory rather than a scene flag.
+- **Why:** the PM asked for a bag so a player "cannot walk out the door when the locket is missed". A bag alone does not achieve that — a player who never walks within reach of the locket never puts anything in it. The pickup radius was the actual defect: the cabinet sits 3.9 units off the centre line and the trigger was 1.9, so walking straight up the alley missed it entirely.
+- **What changed:** pickup radius 1.9 → 4.5 (catches anyone walking the alley); `product/src/inventory.js` added; `openDoor()` now tests `inventory.has('locket')` instead of `relicTaken`; the HUD prompt for the locket was removed because there is no longer a key to press.
+- **Consequence:** the AC6 dead end recorded under task 15 is closed by construction rather than by a hint. A player cannot reach the shut door without the locket. The door's fallback message now names the bag, because the bag is visible from the first pickup.
+- **Scope:** no change to the PRD's three must-haves or AC1–AC7. The inventory is the mechanism for AC3 and AC5, not a new feature.
+- **Approved by:** PM (student)
+
+---
+
 ## Entry 015
 - **Date:** 2026-10-13
 - **Decision:** Add a sixth specification to the frozen sensitivity set — **Welch's t-test on `log(1 + reviews)`** — the two-group comparison designated by the course itself (Week 4 slide 71, "INDEPENDENT MEANS | Welch t").

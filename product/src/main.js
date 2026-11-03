@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { buildWorld, BARRIER_Z, RELIC_POS, Z_DOOR, Z_SOUTH } from './world.js'
 import { createPlayer } from './player.js'
 import { createOverlay } from './overlay.js'
+import { createInventory } from './inventory.js'
 import { RELIC_MEMORY, MEMORY_PACING } from './data/relic-memory.js'
 
 // ---------------------------------------------------------------------------
@@ -68,15 +69,19 @@ scene.add(sun)
 const world = buildWorld(scene, loader, pixelTexture, plainTexture)
 const player = createPlayer(scene, pixelTexture)
 const overlay = createOverlay(RELIC_MEMORY, MEMORY_PACING, 'assets/relic.png')
+const inventory = createInventory('assets/relic.png')
 
 let relicTaken = false
+const LOCKET = { id: 'locket', name: 'Jade locket', key: true }
 let doorOpen = false
 let ended = false
 let message = ''
 let messageUntil = 0
-const PICKUP_RANGE = 1.9
+const PICKUP_RANGE = 4.5
 function openDoor() {
   if (doorOpen) return false
+  // the bag is the authority: no locket, no way through
+  if (!inventory.has(LOCKET.id)) return false
   doorOpen = true
   // the shut door was the only thing stopping her; remove it from the collider list
   world.colliders = world.colliders.filter((c) => c !== world.doorCollider)
@@ -113,11 +118,6 @@ addEventListener('keydown', (e) => {
     if (overlay.isOpen) {
       overlay.close()
       openDoor()
-    } else if (nearRelic()) {
-      relicTaken = true
-      world.relic.visible = false
-      world.relicLight.intensity = 0
-      overlay.open()
     }
   }
 })
@@ -147,6 +147,14 @@ function simulate(dt) {
   camTarget.set(player.x * 0.8, 1.45, player.z - 9.5)
   camera.position.lerp(camPos, 1 - Math.pow(0.0015, dt))
   camera.lookAt(camTarget)
+
+  // she takes it by walking up to it: no prompt, no key, nothing to miss
+  if (nearRelic() && inventory.add(LOCKET)) {
+    relicTaken = true
+    world.relic.visible = false
+    world.relicLight.intensity = 0
+    overlay.open()
+  }
 
   // the gate swings inward once the memory has been seen
   if (doorOpen && world.doorHinge.rotation.y > -1.45) {
@@ -180,13 +188,10 @@ function simulate(dt) {
     hud.style.opacity = '0'
   } else if (ended) {
     hud.style.opacity = '0'
-  } else if (nearRelic()) {
-    hud.textContent = 'E — take the locket'
-    hud.style.opacity = '1'
   } else if (!doorOpen && player.z < -30.5) {
     // the door will not open without the locket; say so rather than letting a
     // player stand at a shut door with no idea what they missed
-    hud.textContent = 'The door is shut. Something in the alley must open it.'
+    hud.textContent = 'The door is shut. The locket in your bag must open it.'
     hud.style.opacity = '1'
   } else if (player.nearBarrier()) {
     hud.textContent = 'SPACE — vault'
@@ -259,11 +264,13 @@ window.__neo = {
                   hasVault: !!player._vault }),
   take: () => {
     if (!nearRelic()) return false
+    if (!inventory.add(LOCKET)) return false
     relicTaken = true
     world.relic.visible = false
     world.relicLight.intensity = 0
     return overlay.open()
   },
+  bag: () => inventory.state(),
   closeMemory: () => {
     const r = overlay.close()
     if (r) openDoor()
@@ -300,6 +307,7 @@ window.__neo = {
     nearBarrier: player.nearBarrier(),
     nearRelic: nearRelic(),
     relicTaken,
+    bag: inventory.state(),
     doorOpen,
     doorAngle: +world.doorHinge.rotation.y.toFixed(2),
     ended,
