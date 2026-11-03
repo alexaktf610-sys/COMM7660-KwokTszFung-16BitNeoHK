@@ -15,7 +15,10 @@ test.describe('the deployed build', () => {
     const res = await request.get(URL)
     expect(res.status()).toBe(200)
     const body = await res.text()
-    expect(body).toContain('<canvas')
+    // the canvas is created by Three.js at runtime, so the served HTML carries the
+    // title and the bundle, not the element itself
+    expect(body).toContain('16-Bit Neo HK')
+    expect(body).toMatch(/<script[^>]+src="\.\//)
   })
 
   test('boots and exposes the test surface', async ({ page }) => {
