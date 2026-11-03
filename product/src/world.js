@@ -316,7 +316,8 @@ export function buildWorld(scene, loader, pixelTexture, plainTexture) {
   north.position.set(0, WALL_H / 2, Z_FAR - 0.5)
   north.castShadow = true
   scene.add(north)
-  world.colliders.push(box(-3.6, 3.6, Z_DOOR - 0.4, Z_DOOR + 0.45)) // stop at the threshold
+  world.doorCollider = box(-1.9, 1.9, Z_DOOR - 0.4, Z_DOOR + 0.5) // the shut door
+  world.colliders.push(world.doorCollider)
 
   const south = new THREE.Mesh(new THREE.BoxGeometry(16, WALL_H, 1), endMat)
   south.position.set(0, WALL_H / 2, Z_NEAR + 0.5)
@@ -484,12 +485,44 @@ export function buildWorld(scene, loader, pixelTexture, plainTexture) {
   // --- the far opening -----------------------------------------------------
   // A plain warm rectangle: the street beyond, overexposed. Deliberately simple -
   // the barred-and-boarded treatment belongs on the windows, not on this.
+  // the light beyond the door, only visible once the leaf swings
   const opening = new THREE.Mesh(
     new THREE.PlaneGeometry(3.0, 4.4),
     new THREE.MeshBasicMaterial({ color: 0xc9a878, fog: false, toneMapped: false })
   )
-  opening.position.set(0, 2.2, Z_DOOR + 0.06)
+  opening.position.set(0, 2.2, Z_DOOR + 0.02)
   scene.add(opening)
+
+  // the door itself: a steel leaf on a hinge at the left jamb. Closed until the
+  // memory has been seen; then it swings inward and the alley opens out.
+  const hinge = new THREE.Group()
+  hinge.position.set(-1.5, 0, Z_DOOR + 0.26)
+  const leaf = new THREE.Mesh(
+    new THREE.BoxGeometry(3.0, 4.4, 0.14),
+    new THREE.MeshStandardMaterial({ color: 0x4a4840, roughness: 0.72, metalness: 0.35 })
+  )
+  leaf.position.set(1.5, 2.2, 0)
+  leaf.castShadow = true
+  hinge.add(leaf)
+
+  // seam and handle so it reads as a door, not a wall
+  const seam = new THREE.Mesh(
+    new THREE.BoxGeometry(0.06, 4.2, 0.16),
+    new THREE.MeshStandardMaterial({ color: 0x2a2823, roughness: 0.9 })
+  )
+  seam.position.set(2.96, 2.2, 0)
+  hinge.add(seam)
+
+  const handle = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.06, 0.06, 0.36, 8),
+    new THREE.MeshStandardMaterial({ color: 0x8a7c58, roughness: 0.5, metalness: 0.7 })
+  )
+  handle.rotation.z = Math.PI / 2
+  handle.position.set(2.62, 2.05, 0.12)
+  hinge.add(handle)
+
+  scene.add(hinge)
+  world.doorHinge = hinge
 
   const doorLight = new THREE.PointLight(0xffd79a, 30, 22, 2)
   doorLight.position.set(0, 2.0, Z_DOOR + 1.2)

@@ -94,6 +94,52 @@ Every timing assertion in the Playwright suite will depend on that split.
 
 ---
 
+## Task 13 · the memory gates the door · 30 October 2026
+
+The doorway was a hole in the wall: bright, unguarded, and passable from the first frame. It is
+now a **steel leaf on a hinge**, shut, with the light bleeding around its edges — and it only
+opens once the memory has been seen.
+
+**The gate is the PRD's third must-have.** Without it the locket is scenery you can walk past;
+with it, the exploration has a reason.
+
+```
+shut      collider at z -33.4..-32.5, leaf at 0 rad
+opens     memory closed -> collider removed from world.colliders,
+          hinge swings to -1.45 rad at 2.4 rad/s
+end       past z -34.4 -> "You step out into the light. · end of the prototype"
+```
+
+The hinge is a `Group` at the left jamb with the leaf offset half its width, so `rotation.y` swings
+it open the way a door actually moves rather than spinning it about its centre.
+
+**Verified:**
+
+```
+1. shut, blocked at z=-32.05  doorOpen=false
+2. after memory  doorOpen=true  angle=-1.45
+3. through       z=-34.47  doorOpen=true  ended=true
+```
+
+### The soft-lock I nearly shipped
+
+AC6 forbids a dead end on the critical path, and this gate creates one: **a player who never finds
+the locket reaches a shut door with no way out.** The door is the only exit and the locket is
+optional.
+
+Two fixes, in order of cheapness:
+
+1. **Tell them.** Standing at the door with it shut, the HUD reads *"The door is shut. Something in
+   the alley must open it."* That turns a dead end into a direction.
+2. **The locket glows and sits beside the path.** It is not hidden, and the cabinet is on the way
+   north. The pilot will say whether that is enough.
+
+This is a **known risk for the pilot**, not a solved problem. If a participant stands at the door
+without having found the locket, the observation is worth more than a fix — it is exactly the kind
+of thing Phase 2's revision is supposed to answer.
+
+---
+
 ## Task 12 · the pickup and the memory overlay · 30 October 2026
 
 Approaching the locket within **1.9 units** swaps the HUD to *"E — take the locket"*. E hides the

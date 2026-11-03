@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { buildWorld, BARRIER_Z, RELIC_POS } from './world.js'
+import { buildWorld, BARRIER_Z, RELIC_POS, Z_DOOR } from './world.js'
 import { createPlayer } from './player.js'
 import { createOverlay } from './overlay.js'
 import { RELIC_MEMORY, MEMORY_PACING } from './data/relic-memory.js'
@@ -70,7 +70,21 @@ const player = createPlayer(scene, pixelTexture)
 const overlay = createOverlay(RELIC_MEMORY, MEMORY_PACING, 'assets/relic.png')
 
 let relicTaken = false
+let doorOpen = false
+let ended = false
+let message = ''
+let messageUntil = 0
 const PICKUP_RANGE = 1.9
+function openDoor() {
+  if (doorOpen) return false
+  doorOpen = true
+  // the shut door was the only thing stopping her; remove it from the collider list
+  world.colliders = world.colliders.filter((c) => c !== world.doorCollider)
+  message = 'The door gives.'
+  messageUntil = t + 2.6
+  return true
+}
+
 const nearRelic = () =>
   !relicTaken &&
   Math.hypot(player.x - world.relic.position.x, player.z - world.relic.position.z) <= PICKUP_RANGE
@@ -98,6 +112,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyE' && !e.repeat) {
     if (overlay.isOpen) {
       overlay.close()
+      openDoor()
     } else if (nearRelic()) {
       relicTaken = true
       world.relic.visible = false
@@ -125,13 +140,25 @@ function simulate(dt) {
   t += dt
 
   overlay.update(dt)
-  if (!overlay.isOpen) player.update(dt, keys, world)
+  if (!overlay.isOpen && !ended) player.update(dt, keys, world)
 
   // camera trails behind and above, looking up the street past the character
   camPos.set(player.x * 0.55, 3.7, player.z + 8.8)
   camTarget.set(player.x * 0.8, 1.45, player.z - 9.5)
   camera.position.lerp(camPos, 1 - Math.pow(0.0015, dt))
   camera.lookAt(camTarget)
+
+  // the gate swings inward once the memory has been seen
+  if (doorOpen && world.doorHinge.rotation.y > -1.45) {
+    world.doorHinge.rotation.y = Math.max(-1.45, world.doorHinge.rotation.y - dt * 2.4)
+  }
+
+  // she walks out
+  if (!ended && doorOpen && player.z < Z_DOOR - 1.4) {
+    ended = true
+    message = 'You step out into the light.  ·  end of the prototype'
+    messageUntil = t + 9999
+  }
 
   // the locket hovers and turns
   world.relic.rotation.y = t * 1.15
@@ -146,10 +173,20 @@ function simulate(dt) {
   world.relicLight.intensity = 6.5 + Math.sin(t * 2.4) * 2.2
   world.doorLight.intensity = 30 + Math.sin(t * 1.3) * 4
 
-  if (overlay.isOpen) {
+  if (t < messageUntil && message) {
+    hud.textContent = message
+    hud.style.opacity = '1'
+  } else if (overlay.isOpen) {
+    hud.style.opacity = '0'
+  } else if (ended) {
     hud.style.opacity = '0'
   } else if (nearRelic()) {
     hud.textContent = 'E — take the locket'
+    hud.style.opacity = '1'
+  } else if (!doorOpen && player.z < -30.5) {
+    // the door will not open without the locket; say so rather than letting a
+    // player stand at a shut door with no idea what they missed
+    hud.textContent = 'The door is shut. Something in the alley must open it.'
     hud.style.opacity = '1'
   } else if (player.nearBarrier()) {
     hud.textContent = 'SPACE — vault'
@@ -185,7 +222,11 @@ window.__neo = {
     world.relicLight.intensity = 0
     return overlay.open()
   },
-  closeMemory: () => overlay.close(),
+  closeMemory: () => {
+    const r = overlay.close()
+    if (r) openDoor()
+    return r
+  },
   keys: () => ({ ...keys }),
   /** advance the simulation deterministically, then draw one frame */
   step: (dt = 1 / 60, frames = 1) => {
@@ -217,6 +258,9 @@ window.__neo = {
     nearBarrier: player.nearBarrier(),
     nearRelic: nearRelic(),
     relicTaken,
+    doorOpen,
+    doorAngle: +world.doorHinge.rotation.y.toFixed(2),
+    ended,
     overlay: overlay.state(),
     barrierZ: BARRIER_Z,
     relic: RELIC_POS,
