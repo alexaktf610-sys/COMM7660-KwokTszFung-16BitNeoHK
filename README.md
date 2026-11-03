@@ -8,7 +8,47 @@
 - Intended audience: Players aged 12 and above
 - Research question: among PC titles released 2024-10-09 → 2026-10-09, does a game's setting — cyberpunk mercenary action (Concept A) versus post-apocalyptic scavenger treasure-hunt (Concept B) — associate with player-review engagement, and if so which concept does the evidence favour?
 
+## Phase 2 — the prototype
+
+**16-Bit Neo HK** is a playable browser prototype built with **Three.js 0.170 + Vite 6**.
+
+You are a scavenger in a flooded, abandoned Hong Kong public-housing block. Walk north, vault a
+broken wall, and find a locket in a cabinet. Taking it hands you a memory — a photograph of a man,
+a woman and a child, and a birthmark that matches your dead mother's. The shut door at the end of
+the alley opens only once that memory is yours.
+
+**The loop, end to end:**
+
+```
+spawn → walk → vault the wall → the cabinet takes the locket into your bag
+      → the memory plays → the door swings open → walk out
+```
+
+- **Play it:** [alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK](https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK/)
+- **Controls:** `WASD` / arrows to move · `SPACE` to vault · `E` to put the memory away · `R` to restart
+- **Source:** [`product/`](product/) — the 2D Phaser version it replaced is kept at [`archive/phaser-2d/`](archive/phaser-2d/) as comparison evidence
+- **Run locally:** `cd product && npm ci && npm run dev`
+- **Tests:** `cd product && npm test` — 13 Playwright tests, all passing
+- **Build narrative:** [`evidence/build-log.md`](evidence/build-log.md) — every correction, with dates that match the commits
+
+### How it got here
+
+The first build was 2D, in Phaser. It worked, but a tilemap cannot produce the behind-the-back
+perspective the reference called for, so the product moved to Three.js and the Phaser build was
+archived rather than deleted. The character went through three redraws — 16×16, then 32×48, then
+48×64 with **eight headings** — after the four-heading version read as snapping between poses
+rather than turning.
+
+### What is real and what is not
+
+| | |
+|---|---|
+| ✅ Working | the loop above, 13 automated tests, CI on every push, a deployed smoke test |
+| ⚠ Measured but not valid | frame rate — the test browser is a software rasteriser, so the number says nothing about a real GPU |
+| ⬜ Not done | the pilot, the revision it drives, and `v0.2` |
+
 ## Submission
+
 - Phase 1 (media analytics and product justification): due Mon 19 Oct 2026
 - Phase 2 (working prototype): due Thu 19 Nov 2026
 - Instructor collaborator: fffchaobu — invited 7/10/2026, accepted 11/10/2026
@@ -22,10 +62,12 @@
 - **Phase 1 route:** [data and codebook](data/) → [conceptual and statistical model](docs/analysis-model.md) → [principal findings](analysis/outputs/model_results_2026-10-10.md) → [development decision](docs/decision-memo.md)
 - **Moodle report:** [`docs/phase1-report.md`](docs/phase1-report.md); the exported Word/PDF copy is attached to the Release
 
-**Phase 2 — not yet submitted** (due Thu 19 Nov 2026)
+**Phase 2 — in progress** (due Thu 19 Nov 2026)
 
-- **Release / tag:** not yet created
-- **Phase 2 route:** working prototype · changes from Phase 1 · tests and CI/CD workflow runs · user-pilot findings · final recommendation <br>_(each link is added as that artifact lands)_
+- **Release / tag:** `v0.1` not yet cut — the playable slice is on `main` and deployed
+- **Live build:** [alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK](https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK/)
+- **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — build, 13 Playwright tests, deploy to Pages, then a smoke test against the **deployed URL**
+- **Phase 2 route:** [working prototype](product/) → [build narrative](evidence/build-log.md) → [tests](product/tests/) → [CI runs](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/actions) → user-pilot findings → final recommendation <br>_(pilot and revision links are added as those artifacts land)_
 
 ## Phase 1 Project structure
 - Working plan: [`docs/phase1-working-plan.md`](docs/phase1-working-plan.md) — Concept A & B, research question, audience, sampling
@@ -40,11 +82,16 @@
 - Phase 1 report: [`docs/phase1-report.md`](docs/phase1-report.md) — the 1,143-word submission report (the Moodle copy is generated from this file)
 
 ## Project structure
-- `docs/` — plan, sources, memo, PRD
+- `docs/` — plan, sources, memo, PRD, Phase 2 execution plan
 - `data/` — permitted raw and clean data
 - `analysis/` — Python/R scripts and outputs
+- `product/` — **the Phase 2 prototype**: Three.js source, assets, Playwright tests
+- `archive/phaser-2d/` — the superseded 2D build, kept as comparison evidence
+- `evidence/` — the build log, with corrections and dates that match the commits
+- `media/` — asset inventory and licences
+- `.github/workflows/` — CI: build, test, deploy, smoke test
 - `records/` — the student's own spot-checks and decision/verification log
-- `skills/` — agent instructions/skills (`collect-media-data`, `validate-media-data`, `analyze-and-report`), mirrored at `.agents/skills/`, the location the brief documents for Codex
+- `skills/` — agent instructions/skills (`collect-media-data`, `validate-media-data`, `analyze-and-report`, `build-media-mvp`, `test-and-release`), mirrored at `.agents/skills/`, the location the brief documents for Codex
 - `logs/` — agent-use and personal-review notes
 
 ## Progress log
@@ -75,3 +122,17 @@
 - 17/10/2026-Cross-checked against the handout's *Required Results and Checks* and found one requirement unmet: **the standard error was never reported in the report, and no document explained one.** Added it to §3 — SE = 0.557 log units, the interval's ratio span ×0.08 to ×0.71, and what its width means for the decision. Prose 1,175 words, inside the 1,000–1,200 limit
 - 18/10/2026-Moved the **`phase1-analytics` tag** from `f36b8c7` to `8dbc98d`. The original tag predated three days of Phase 1 evidence, so the frozen snapshot carried no access block, no `Table 1` label, no standard error and a PRD still saying ×3.9. It now freezes the report as submitted
 - 18/10/2026-Corrected the report's **access block** to cite `8dbc98d` rather than the superseded `f36b8c7`, in the markdown and the Word document, and re-exported the PDF. Bound the draft Release to the tag via the API with `target_commitish` pinned to `8dbc98d`, so publishing cannot create a stray tag at `main`
+
+## Phase 2 progress log
+
+- 31/10/2026-Scaffolded Phase 2: `product/` on Three.js 0.170 + Vite 6, the two skills the brief names (`build-media-mvp`, `test-and-release`), the asset inventory and licences, and a dated amendment to the PRD recording the move from Phaser
+- 3/11/2026-Built the playable slice: collision, walking, the vault, the relic, the 40 × 60 alley dressed as an abandoned Hong Kong estate — teal facades, shutters, moss, laundry, a broken ceiling with four light shafts. The 2D Phaser build is archived at `archive/phaser-2d/` rather than deleted, as comparison evidence
+- 3/11/2026-Redrew the character three times — 16×16, then 32×48, then **48×64 with eight headings** — after the four-heading version read as snapping between poses instead of turning. Movement was never the problem; the art was
+- 3/11/2026-Wrote the memory text (134 words, nine beats) into `product/src/data/relic-memory.js`, so the prose lives in data and the engine never holds it
+- 3/11/2026-The locket became a double-sided plane that **hovers and spins** — a `Sprite` always faces the camera and cannot turn
+- 3/11/2026-Task 12: automatic pickup and the memory overlay, revealed on the simulation clock so a test can walk 24 seconds of story in milliseconds
+- 3/11/2026-Task 13: the memory **gates the door** — a steel leaf on a hinge, shut until the memory is seen. Standing at it shut prints *"The door is shut. The locket in your bag must open it."*
+- 3/11/2026-Task 15: the soft-lock audit — a breadth-first search over the walkable grid. It found that the shut-door collider was narrower than the opening (you could walk **around** the door) and that the search itself could escape the alley around the north wall. Both fixed; `reachable()` now ships as a test hook
+- 3/11/2026-The bag: key items are taken **automatically** within 4.5 units and stored in an inventory, and the door asks the bag rather than a scene flag. The pickup radius was the actual defect — the cabinet sits 3.9 units off the centre line, so walking the alley missed it entirely. AC6's dead end is now closed by construction (Decision 016)
+- 3/11/2026-Tasks 16-19: restart without a reload; a frame-budget measurement that is **invalid** because the test browser is SwiftShader, so `fps 7.7` says nothing about real hardware; **13 Playwright tests passing**; and CI that builds, tests, deploys, then smoke-tests the deployed URL
+- 3/11/2026-Repo made public and GitHub Pages enabled so the deployment requirement could actually execute. History scanned first: 96 commits, zero tokens, keys or `.env` files
