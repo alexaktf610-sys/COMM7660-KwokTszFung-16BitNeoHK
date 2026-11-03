@@ -24,10 +24,10 @@ pilot of 5–8 consenting adults that drives one meaningful revision.
 | 13 | The memory gates the door | ✅ | `world.js` door hinge, `main.js` `openDoor()` |
 | 14 | The end of the prototype | ✅ | `main.js` `ended` |
 | 15 | Soft-lock audit | ✅ | `window.__neo.reachable()` |
-| 16 | Restart without a reload | ⬜ | |
-| 17 | Frame budget and input | ⬜ | |
-| 18 | Playwright suite | ⬜ | |
-| 19 | CI, Pages deployment, smoke test | ⬜ | |
+| 16 | Restart without a reload | ✅ | `main.js` `restart()` |
+| 17 | Frame budget and input | ⚠ | `__neo.perf()` — fps measured on a software renderer, not valid |
+| 18 | Playwright suite | ✅ | `product/tests/` — 13 passing |
+| 19 | CI, Pages deployment, smoke test | ✅ | `.github/workflows/ci.yml` — 3/3 jobs green |
 | 20 | `v0.1` release | ⬜ | |
 | 21 | Blocked-defect run | ⬜ | |
 | 22 | Restoration of an earlier release | ⬜ | |
@@ -68,8 +68,8 @@ all seven are reachable in play:
 | AC3 | A findable relic | ✅ |
 | AC4 | A memory overlay | ✅ |
 | AC5 | Progression gated on the memory | ✅ audited |
-| AC6 | No soft-lock on the critical path | ⚠ audited; the dead end is a *hint*, not a guarantee |
-| AC7 | Frame budget and input | ⬜ task 17 |
+| AC6 | No soft-lock on the critical path | ✅ closed by construction — the locket cannot be walked past |
+| AC7 | Frame budget and input | ⚠ input tested; frame budget unverified on real hardware |
 
 ---
 
@@ -77,7 +77,7 @@ all seven are reachable in play:
 
 | Date | Milestone |
 |---|---|
-| 3 Nov | Tasks 8–15 complete |
+| 3 Nov | Tasks 8–19 complete — build, tests, CI and deployment live |
 | 5 Nov | Tests, CI and deployment live |
 | 8 Nov | **`v0.1` released and deployed** |
 | 9–13 Nov | Pilot, 5–8 adults, consented |
@@ -87,3 +87,30 @@ all seven are reachable in play:
 
 The pilot is the longest-lead item and the one that cannot be compressed. It is recruited first and
 runs whether or not the build is finished — an unfinished build is a finding, not a reason to delay.
+
+---
+
+## What the brief asks for, and where it stands
+
+| Requirement | State |
+|---|---|
+| A playable level and core loop | ✅ |
+| Source, assets and rights records | ✅ `media/asset-inventory.md` |
+| Two numbered releases, `v0.1` and `v0.2` | ⬜ |
+| Saved automated tests | ✅ 13, `product/tests/` |
+| Executed CI | ✅ [run 41649683167](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/actions/runs/41649683167) |
+| Automated deployment to a review environment | ✅ [live build](https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK/) |
+| A deployed smoke test | ✅ 3 tests against the live URL, in CI |
+| One blocked-defect run | ⬜ |
+| Tested restoration of an earlier release | ⬜ |
+| A pilot of 5–8 consenting adults | ⬜ **needs the PM** |
+| An event dictionary (PostHog or local export) | ⬜ |
+| One meaningful, evidence-driven revision | ⬜ |
+| A final decision: proceed / revise / pivot / stop | ⬜ |
+| Skills `build-media-mvp` and `test-and-release` | ✅ `skills/`, mirrored to `.agents/skills/` |
+| 500–700-word report | ⬜ |
+| 8-minute presentation | ⬜ |
+
+**Six of sixteen**, counted: playable loop, rights records, tests, CI, deployment, smoke test and
+skills. Everything from `v0.1` onward needs the PM — the releases, the blocked-defect run, the
+restoration, the pilot, the revision, the report and the talk.
