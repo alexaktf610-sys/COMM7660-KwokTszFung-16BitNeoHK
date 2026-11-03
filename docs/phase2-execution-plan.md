@@ -78,7 +78,7 @@ all seven are reachable in play:
 | Date | Milestone |
 |---|---|
 | 3 Nov | Tasks 8–19 complete — build, tests, CI and deployment live |
-| 5 Nov | Tests, CI and deployment live |
+| 5 Nov | `v0.1` cut, blocked-defect run, restoration tested |
 | 8 Nov | **`v0.1` released and deployed** |
 | 9–13 Nov | Pilot, 5–8 adults, consented |
 | 14–16 Nov | Revision from the pilot → **`v0.2`** |
@@ -111,6 +111,7 @@ runs whether or not the build is finished — an unfinished build is a finding, 
 | 500–700-word report | ⬜ |
 | 8-minute presentation | ⬜ |
 
-**Six of sixteen**, counted: playable loop, rights records, tests, CI, deployment, smoke test and
-skills. Everything from `v0.1` onward needs the PM — the releases, the blocked-defect run, the
-restoration, the pilot, the revision, the report and the talk.
+**Seven of sixteen**, counted: playable loop, rights records, tests, CI, deployment, smoke test and
+skills. Of the nine left, the blocked-defect run and the restoration are mine; the two releases need
+my build but the PM's publish; the pilot, the event dictionary's analysis, the revision decision, the
+report and the talk need the PM in the room.
