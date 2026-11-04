@@ -46,7 +46,7 @@ test.describe('no soft-lock', () => {
       window.__neo.step(1 / 60, 30)
       return window.__neo.state()
     })
-    expect(st.z).toBeCloseTo(2, 1)     // back at the spawn
+    expect(st.z).toBeCloseTo(-5, 1)     // back at the spawn
     expect(st.bag).toEqual(['locket']) // the bag survives
     expect(st.doorOpen).toBe(true)     // the door stays open
     expect(st.overlay.open).toBe(false) // and the memory does not replay

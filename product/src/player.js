@@ -54,7 +54,7 @@ export function createPlayer(scene, pixelTexture) {
 
   const player = {
     x: 0,
-    z: Z_SOUTH,
+    z: Z_SOUTH - 7.0,
     heading: 4,
     facing: 'up',
     vaulting: false,
@@ -69,9 +69,12 @@ export function createPlayer(scene, pixelTexture) {
     },
 
     /** true when the player is close enough to the broken wall to vault it */
+    sprite,
+    blob,
+
     reset() {
       this.x = 0
-      this.z = Z_SOUTH
+      this.z = Z_SOUTH - 7.0
       this._vault = null
       this.setHeading(4)
     },

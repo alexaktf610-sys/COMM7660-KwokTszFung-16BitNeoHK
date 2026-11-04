@@ -94,6 +94,37 @@ Every timing assertion in the Playwright suite will depend on that split.
 
 ---
 
+## The character was invisible at spawn · 3 November 2026
+
+PM: *"i noticed the character is not showing."*
+
+She was rendering. Every property on the sprite was correct — visible, in the scene, 384 × 192 texture
+loaded, offset `0.5 / 0.667` for heading 4, scale 1.6 × 2.13, position `(0, 1.06, 2)`.
+
+**The camera was outside the level.** It trails the player by 8.8 units, and the spawn sat at
+`Z_SOUTH = 2`, so the camera landed at `z = 10.8` — nearly nine units behind the back wall, looking
+*through* it at a sprite the wall was hiding. Walking north brought her into view, which is why the
+bug only appeared at the start.
+
+Two changes:
+
+```
+spawn        z = 2      ->  z = -5     (7 units north, so the camera has room)
+camera clamp  none      ->  min(player.z + 8.8, Z_SOUTH - 0.9)
+```
+
+The clamp is the real fix. Moving the spawn alone would hide the symptom at the start and leave it
+reachable anywhere the player stands near the south wall.
+
+**Two tests asserted the old spawn** (`toBeCloseTo(2, 1)`) and now assert `-5`. They were checking a
+coordinate, not a behaviour — worth knowing that a spawn position can change without any behavioural
+test noticing.
+
+**Not caught by the suite**, because every test teleports the player to a working position before
+asserting anything. The one state no test occupied was the one the player starts in.
+
+---
+
 ## Guidance: an objective, and F to interact · 3 November 2026
 
 PM: *"add some lootable items… and quest guidance as 'Main quest: find the relic'."*

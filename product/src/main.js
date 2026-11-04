@@ -218,7 +218,9 @@ function simulate(dt) {
   if (!overlay.isOpen && !ended) player.update(dt, keys, world)
 
   // camera trails behind and above, looking up the street past the character
-  camPos.set(player.x * 0.55, 3.7, player.z + 8.8)
+  // the camera trails 8.8 units; at the south end that would put it outside the
+  // level, looking through the back wall at a sprite the wall hides
+  camPos.set(player.x * 0.55, 3.7, Math.min(player.z + 8.8, Z_SOUTH - 0.9))
   camTarget.set(player.x * 0.8, 1.45, player.z - 9.5)
   camera.position.lerp(camPos, 1 - Math.pow(0.0015, dt))
   camera.lookAt(camTarget)
@@ -358,6 +360,22 @@ window.__neo = {
   },
   bag: () => inventory.state(),
   guidance: () => guidance.state(),
+  playerDebug: () => ({
+    x: +player.x.toFixed(2), z: +player.z.toFixed(2),
+    sprite: {
+      visible: player.sprite.visible,
+      pos: player.sprite.position.toArray().map(n => +n.toFixed(2)),
+      scale: player.sprite.scale.toArray().map(n => +n.toFixed(2)),
+      inScene: !!player.sprite.parent,
+      matVisible: player.sprite.material.visible,
+      opacity: player.sprite.material.opacity,
+      hasMap: !!player.sprite.material.map,
+      mapImg: player.sprite.material.map && player.sprite.material.map.image ?
+        { w: player.sprite.material.map.image.width, h: player.sprite.material.map.image.height } : null,
+      offset: player.sprite.material.map ? player.sprite.material.map.offset.toArray() : null,
+      repeat: player.sprite.material.map ? player.sprite.material.map.repeat.toArray() : null,
+    },
+  }),
   events: () => log.payload(),
   exportEvents: () => log.download(),
   eventCount: () => log.count,

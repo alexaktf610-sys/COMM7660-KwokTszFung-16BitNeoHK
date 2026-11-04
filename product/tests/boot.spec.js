@@ -7,7 +7,7 @@ test.describe('the build boots', () => {
 
     const st = await state(page)
     expect(st.x).toBeCloseTo(0, 1)
-    expect(st.z).toBeCloseTo(2, 1)
+    expect(st.z).toBeCloseTo(-5, 1)
     expect(st.bag).toEqual([])
     expect(st.doorOpen).toBe(false)
     expect(st.ended).toBe(false)
