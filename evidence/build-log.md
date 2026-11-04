@@ -94,6 +94,55 @@ Every timing assertion in the Playwright suite will depend on that split.
 
 ---
 
+## Guidance: an objective, and F to interact · 3 November 2026
+
+PM: *"add some lootable items… and quest guidance as 'Main quest: find the relic'."*
+
+Both were refused for `v0.1`, and one of the refusals was wrong in a useful way.
+
+**Lootables — deferred.** Not a small adjustment: item art, spawn logic, multiple bag slots, a reason
+to pick things up, and tests for all of it. More importantly it changes what the pilot measures —
+give players loot and they chase loot, and a 10-minute session testing a memory gate becomes a
+session testing scavenging. It is the strongest `v0.2` candidate on the list.
+
+**A quest banner — refused, then redesigned.** The PM pushed back, correctly: a banner is the
+convention, and players expect one. The objection was never to guidance, it was to *spoiling*: a
+banner reading "find the relic" answers the question the pilot asks, and pre-spoils a memory whose
+whole force is discovery.
+
+The version that satisfies both:
+
+```
+OBJECTIVE
+  Search the block   →   Remember   →   Leave
+```
+
+Three words, top-left, changing at each beat. It never says *locket*, so the memory still lands.
+It tells you **how far** you are, not **what** to look for — which is the difference between an
+objective and a spoiler.
+
+**F to take.** The locket was auto-picked so it could not be missed; that is what closed the AC6
+dead end. F reintroduces the risk, so it comes with two guards: a bold `F — take it` prompt within
+range, and the door hint, which now names the bag rather than only reporting that the door is shut.
+
+```
+product/src/guidance.js   the control hint and the objective line
+F  take        E  dismiss       SPACE  vault       R  restart
+```
+
+The control hint fades after 22 seconds, or immediately when the locket is taken — it teaches the
+keys and then gets out of the way.
+
+**Tests updated, not weakened.** The old suite asserted `walking the alley takes the locket without a
+keypress`, which is now false by design. It asserts the new contract instead: walking into range
+leaves the bag empty, `nearRelic` is true, pressing F takes it. The gate test changed from "the
+locket cannot be walked past" to "walking past without pressing F leaves the door shut" — a weaker
+guarantee, honestly stated, and the one the pilot will now test.
+
+13 passing.
+
+---
+
 ## The pilot event log · 3 November 2026
 
 Phase 2 requires an event dictionary, and the pilot needs one that works **before** the build is

@@ -4,6 +4,7 @@ import { createPlayer } from './player.js'
 import { createOverlay } from './overlay.js'
 import { createInventory } from './inventory.js'
 import { createEventLog } from './events.js'
+import { createGuidance } from './guidance.js'
 import { RELIC_MEMORY, MEMORY_PACING } from './data/relic-memory.js'
 
 // ---------------------------------------------------------------------------
@@ -72,6 +73,9 @@ const player = createPlayer(scene, pixelTexture)
 const overlay = createOverlay(RELIC_MEMORY, MEMORY_PACING, 'assets/relic.png')
 const inventory = createInventory('assets/relic.png')
 const log = createEventLog()
+const guidance = createGuidance()
+guidance.showControls(22)
+guidance.setObjective('search')
 overlay.onLine = (n) => log.log('memory_line', { line: n })
 
 let relicTaken = false
@@ -96,6 +100,8 @@ function restart() {
   world.doorHinge.rotation.y = 0
   doorOpen = false
   ended = false
+  guidance.setObjective(memorySeen ? 'leave' : 'search')
+  if (!memorySeen) guidance.showControls(12)
   message = 'R — restart'
   messageUntil = 0
 
@@ -128,6 +134,7 @@ function openDoor() {
   world.colliders = world.colliders.filter((c) => c !== world.doorCollider)
   message = 'The door gives.'
   messageUntil = t + 2.6
+  guidance.setObjective('leave')
   log.log('door_opened', { bag: inventory.state() })
   return true
 }
@@ -157,6 +164,20 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Space' && !e.repeat && !overlay.isOpen) {
     const ok = player.tryVault()
     log.log('vault_attempt', { ok: !!ok, z: +player.z.toFixed(2) })
+  }
+
+  if (e.code === 'KeyF' && !e.repeat && !overlay.isOpen && nearRelic()) {
+    if (inventory.add(LOCKET)) {
+      relicTaken = true
+      world.relic.visible = false
+      world.relicLight.intensity = 0
+      log.log('relic_taken', { x: +player.x.toFixed(2), z: +player.z.toFixed(2) })
+      log.log('memory_open')
+      memorySeen = true
+      guidance.hideControls()
+      guidance.setObjective('remember')
+      overlay.open()
+    }
   }
 
   if (e.code === 'KeyE' && (e.ctrlKey || e.metaKey)) {
@@ -193,6 +214,7 @@ function simulate(dt) {
   t += dt
 
   overlay.update(dt)
+  guidance.tick()
   if (!overlay.isOpen && !ended) player.update(dt, keys, world)
 
   // camera trails behind and above, looking up the street past the character
@@ -201,16 +223,6 @@ function simulate(dt) {
   camera.position.lerp(camPos, 1 - Math.pow(0.0015, dt))
   camera.lookAt(camTarget)
 
-  // she takes it by walking up to it: no prompt, no key, nothing to miss
-  if (nearRelic() && inventory.add(LOCKET)) {
-    relicTaken = true
-    world.relic.visible = false
-    world.relicLight.intensity = 0
-    overlay.open()
-    log.log('relic_taken', { x: +player.x.toFixed(2), z: +player.z.toFixed(2) })
-    log.log('memory_open')
-    memorySeen = true
-  }
 
   // the gate swings inward once the memory has been seen
   if (doorOpen && world.doorHinge.rotation.y > -1.45) {
@@ -253,6 +265,9 @@ function simulate(dt) {
     // the door will not open without the locket; say so rather than letting a
     // player stand at a shut door with no idea what they missed
     hud.textContent = 'The door is shut. The locket in your bag must open it.'
+    hud.style.opacity = '1'
+  } else if (nearRelic()) {
+    hud.textContent = 'F — take it'
     hud.style.opacity = '1'
   } else if (player.nearBarrier()) {
     hud.textContent = 'SPACE — vault'
@@ -334,9 +349,15 @@ window.__neo = {
     relicTaken = true
     world.relic.visible = false
     world.relicLight.intensity = 0
+    log.log('relic_taken', { x: +player.x.toFixed(2), z: +player.z.toFixed(2) })
+    log.log('memory_open')
+    memorySeen = true
+    guidance.hideControls()
+    guidance.setObjective('remember')
     return overlay.open()
   },
   bag: () => inventory.state(),
+  guidance: () => guidance.state(),
   events: () => log.payload(),
   exportEvents: () => log.download(),
   eventCount: () => log.count,
@@ -380,6 +401,7 @@ window.__neo = {
     doorAngle: +world.doorHinge.rotation.y.toFixed(2),
     ended,
     overlay: overlay.state(),
+    guidance: guidance.state(),
     barrierZ: BARRIER_Z,
     relic: RELIC_POS,
     camera: {

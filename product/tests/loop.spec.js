@@ -1,21 +1,28 @@
 import { test, expect } from '@playwright/test'
-import { boot, state, walkToTheLocket, finishMemory, approachDoor } from './helpers.js'
+import { boot, state, walkToTheLocket, takeTheLocket, finishMemory, approachDoor } from './helpers.js'
 
 test.describe('the core loop', () => {
-  test('walking the alley takes the locket without a keypress', async ({ page }) => {
+  test('walking into range offers the locket, and F takes it', async ({ page }) => {
     await boot(page)
     expect((await state(page)).bag).toEqual([])
 
     await walkToTheLocket(page)
+    // in range, but not yet taken
+    expect((await state(page)).bag).toEqual([])
+    expect((await state(page)).nearRelic).toBe(true)
 
-    const st = await state(page)
-    expect(st.bag, 'the locket should be picked up automatically').toEqual(['locket'])
+    await page.keyboard.press('f')
+    const st = await page.evaluate(() => {
+      window.__neo.step(1 / 60, 2)
+      return window.__neo.state()
+    })
+    expect(st.bag).toEqual(['locket'])
     expect(st.relicTaken).toBe(true)
   })
 
   test('taking the locket opens the memory and reveals every line', async ({ page }) => {
     await boot(page)
-    await walkToTheLocket(page)
+    await takeTheLocket(page)
 
     expect((await state(page)).overlay.open).toBe(true)
     expect((await state(page)).overlay.revealed).toBe(0)
@@ -31,7 +38,7 @@ test.describe('the core loop', () => {
 
   test('closing the memory opens the door', async ({ page }) => {
     await boot(page)
-    await walkToTheLocket(page)
+    await takeTheLocket(page)
     await finishMemory(page)
 
     const st = await state(page)
@@ -41,7 +48,7 @@ test.describe('the core loop', () => {
 
   test('walking through the open door ends the prototype', async ({ page }) => {
     await boot(page)
-    await walkToTheLocket(page)
+    await takeTheLocket(page)
     await finishMemory(page)
     await approachDoor(page)
 

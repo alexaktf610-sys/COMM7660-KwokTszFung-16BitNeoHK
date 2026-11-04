@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { boot, state, walkToTheLocket, finishMemory } from './helpers.js'
+import { boot, state, walkToTheLocket, takeTheLocket, finishMemory } from './helpers.js'
 
 test.describe('no soft-lock', () => {
   test('the door is unreachable until the locket is taken', async ({ page }) => {
@@ -12,23 +12,33 @@ test.describe('no soft-lock', () => {
 
   test('after the memory the far side is reachable', async ({ page }) => {
     await boot(page)
-    await walkToTheLocket(page)
+    await takeTheLocket(page)
     await finishMemory(page)
 
     const after = await page.evaluate(() => window.__neo.reachable())
     expect(after.reached).toBe(true)
   })
 
-  test('the locket cannot be walked past', async ({ page }) => {
+  test('walking past without pressing F leaves the door shut', async ({ page }) => {
     await boot(page)
     await walkToTheLocket(page)
-    // the whole point of the 4.5-unit radius: walking the centre line is enough
-    expect((await state(page)).bag).toContain('locket')
+    // F is required now, so the bag stays empty unless they interact
+    const st = await state(page)
+    expect(st.bag).toEqual([])
+    expect(st.nearRelic).toBe(true)
+
+    await page.evaluate(() => window.__neo.teleport(0, -31))
+    const atDoor = await page.evaluate(() => {
+      window.__neo.hold('KeyW', 1 / 60, 90)
+      return window.__neo.state()
+    })
+    expect(atDoor.doorOpen).toBe(false)
+    expect(atDoor.z).toBeGreaterThan(-33)
   })
 
   test('restart after the memory keeps the locket and skips the text', async ({ page }) => {
     await boot(page)
-    await walkToTheLocket(page)
+    await takeTheLocket(page)
     await finishMemory(page)
 
     const st = await page.evaluate(() => {

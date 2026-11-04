@@ -145,6 +145,17 @@ Track all significant project decisions — what was decided, why, and who appro
 
 ---
 
+## Entry 017
+- **Date:** 2026-11-03
+- **Decision:** Add a persistent three-word objective and a fading control hint. Add **F to interact** for the locket, replacing automatic pickup. Defer lootable items to `v0.2`.
+- **Why:** the PM asked for a "Main quest: find the relic" banner on the grounds that players expect one, and that is correct — guidance is conventional. The objection was never to guidance but to the spoiler: naming the relic answers the very question the pilot asks, and pre-spoils a memory built on discovery.
+- **What changed:** `product/src/guidance.js`. Objective reads `Search the block` → `Remember` → `Leave`, never naming the locket, so it reports progress rather than directing search. Control hint lists WASD / SPACE / F / E and fades after 22 seconds or on pickup.
+- **Consequence for AC6:** F reintroduces the possibility of reaching a shut door empty-handed, which automatic pickup had closed. Mitigated by a bold `F — take it` prompt within range and by the door hint naming the bag. The gate test was rewritten from "the locket cannot be walked past" to "walking past without pressing F leaves the door shut" — a weaker guarantee, recorded rather than hidden.
+- **Deferred:** lootables. They change what the pilot measures — a 10-minute session testing a memory gate would become one testing scavenging — and they are the strongest candidate for the `v0.2` revision.
+- **Approved by:** PM (student)
+
+---
+
 ## Entry 016
 - **Date:** 2026-11-03
 - **Decision:** Key items are picked up **automatically on approach** and stored in an **inventory**, and the door gate reads the inventory rather than a scene flag.

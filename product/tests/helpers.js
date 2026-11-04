@@ -23,13 +23,22 @@ export async function state(page) {
   return page.evaluate(() => window.__neo.state())
 }
 
-/** Walk from a point up the alley and take whatever is in reach. */
+/** Walk from a point up the alley into range of the cabinet. */
 export async function walkToTheLocket(page) {
   await page.evaluate(() => {
     window.__neo.teleport(0, -19)
     window.__neo.step(1 / 60, 5)
     window.__neo.hold('KeyW', 1 / 60, 60)
   })
+}
+
+/** Walk into range and press F, since picking up is no longer automatic. */
+export async function takeTheLocket(page) {
+  await walkToTheLocket(page)
+  await page.evaluate(() => window.__neo.step(1 / 60, 2))
+  // the real path: dispatch F rather than calling the hook, so the key handler is tested
+  await page.keyboard.press('f')
+  await page.evaluate(() => window.__neo.step(1 / 60, 2))
 }
 
 /** Run the memory to the end and put it away. */
