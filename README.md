@@ -20,15 +20,15 @@ the alley opens only once that memory is yours.
 **The loop, end to end:**
 
 ```
-spawn → walk → vault the wall → the cabinet takes the locket into your bag
-      → the memory plays → the door swings open → walk out
+spawn → walk north → vault the broken wall → the cabinet offers the locket
+      → F takes it → the memory plays → the door swings open → walk out
 ```
 
 - **Play it:** [alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK](https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK/)
 - **Controls:** `WASD` / arrows to move · `SPACE` to vault · `F` to take · `E` to put the memory away · `I` to open the bag · `M` to mute · `R` to restart
 - **Source:** [`product/`](product/) — the 2D Phaser version it replaced is kept at [`archive/phaser-2d/`](archive/phaser-2d/) as comparison evidence
 - **Run locally:** `cd product && npm ci && npm run dev`
-- **Tests:** `cd product && npm test` — 13 Playwright tests, all passing
+- **Tests:** `cd product && npm test` — 22 Playwright tests, all passing
 - **Build narrative:** [`evidence/build-log.md`](evidence/build-log.md) — every correction, with dates that match the commits
 - **Soundtrack:** *Retro Dreamscape* by Twin Musicom, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) — full attribution in [`LICENSES.md`](LICENSES.md)
 
@@ -44,9 +44,13 @@ rather than turning.
 
 | | |
 |---|---|
-| ✅ Working | the loop above, 13 automated tests, CI on every push, a deployed smoke test |
-| ⚠ Measured but not valid | frame rate — the test browser is a software rasteriser, so the number says nothing about a real GPU |
+| ✅ Working | the loop above, 22 automated tests, CI on every push, a deployed smoke test, `v0.1` released |
+| ⚠ Measured but not valid | frame rate — the test browser is a software rasteriser, so the number says nothing about a real GPU. The pilot is the first real-hardware test |
+| ⚠ Design, not guarantee | the locket is taken with `F`, so it *can* be walked past. A bold prompt and a door hint mitigate it; they do not make it impossible |
 | ⬜ Not done | the pilot, the revision it drives, and `v0.2` |
+
+The **[`v0.1` release notes](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/releases/tag/v0.1)**
+carry the same table. A release note that only lists successes is a marketing document.
 
 ## Submission
 
@@ -65,10 +69,15 @@ rather than turning.
 
 **Phase 2 — in progress** (due Thu 19 Nov 2026)
 
-- **Release / tag:** `v0.1` not yet cut — the playable slice is on `main` and deployed
+- **`v0.1` (the pilot build):** tag [`v0.1`](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/releases/tag/v0.1) → commit `4f3463c` — **frozen**
 - **Live build:** [alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK](https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK/)
-- **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — build, 13 Playwright tests, deploy to Pages, then a smoke test against the **deployed URL**
-- **Phase 2 route:** [working prototype](product/) → [build narrative](evidence/build-log.md) → [tests](product/tests/) → [CI runs](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/actions) → user-pilot findings → final recommendation <br>_(pilot and revision links are added as those artifacts land)_
+- **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — build, 22 Playwright tests, deploy to Pages, then a smoke test against the **deployed URL**. Green on `4f3463c`: [run 41858167246](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/actions/runs/41858167246)
+- **Phase 2 route:** [working prototype](product/) → [build narrative](evidence/build-log.md) → [tests](product/tests/) → [CI runs](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/actions) → user-pilot findings → revision → **`v0.2`** → final recommendation
+- **`v0.2`:** not yet cut. Built from what the pilot shows, between 14 and 16 November.
+
+**The tag is frozen.** Participants play `v0.1`, not `main`. A defect found in the pilot is recorded as
+a finding and fixed in `v0.2` — otherwise the build that was tested and the build that ships are
+different things, and the revision has nothing to be measured against.
 
 ## Phase 1 Project structure
 - Working plan: [`docs/phase1-working-plan.md`](docs/phase1-working-plan.md) — Concept A & B, research question, audience, sampling
@@ -89,7 +98,7 @@ rather than turning.
 - `product/` — **the Phase 2 prototype**: Three.js source, assets, Playwright tests
 - `archive/phaser-2d/` — the superseded 2D build, kept as comparison evidence
 - `evidence/` — the build log, with corrections and dates that match the commits
-- `media/` — asset inventory and licences
+- `media/` — asset inventory; third-party licences are consolidated in [`LICENSES.md`](LICENSES.md)
 - `.github/workflows/` — CI: build, test, deploy, smoke test
 - `records/` — the student's own spot-checks and decision/verification log
 - `skills/` — agent instructions/skills (`collect-media-data`, `validate-media-data`, `analyze-and-report`, `build-media-mvp`, `test-and-release`), mirrored at `.agents/skills/`, the location the brief documents for Codex
@@ -137,3 +146,9 @@ rather than turning.
 - 3/11/2026-The bag: key items are taken **automatically** within 4.5 units and stored in an inventory, and the door asks the bag rather than a scene flag. The pickup radius was the actual defect — the cabinet sits 3.9 units off the centre line, so walking the alley missed it entirely. AC6's dead end is now closed by construction (Decision 016)
 - 3/11/2026-Tasks 16-19: restart without a reload; a frame-budget measurement that is **invalid** because the test browser is SwiftShader, so `fps 7.7` says nothing about real hardware; **13 Playwright tests passing**; and CI that builds, tests, deploys, then smoke-tests the deployed URL
 - 3/11/2026-Repo made public and GitHub Pages enabled so the deployment requirement could actually execute. History scanned first: 96 commits, zero tokens, keys or `.env` files
+- 4/11/2026-Added guidance and interaction: a three-word objective (`Search the block` → `Remember` → `Leave`), a fading control hint, and **`F` to take** the locket. The objective never names the locket, so the memory still lands as a discovery. `F` reverses Decision 016's automatic pickup, which had closed AC6 by construction — that guarantee is now a prompt and a hint, recorded as weaker rather than quietly kept (Decision 017)
+- 4/11/2026-The bag opens with **`I`**: a grid of slots on the left, the selected item's picture and description on the right. `inventory.js` became a store with no UI, so a second item is a data change rather than a code change
+- 4/11/2026-**Every texture in the game was 404.** The loader used `/assets/...` — a domain-root path — while the site is served from `/<repo>/`. The alley still looked plausible because it is built from plain coloured boxes; only the sprite, which is entirely its texture, disappeared. Reported as "the character is missing" because that was the only visible symptom. One leading slash. A new test now fails on any 404 png
+- 4/11/2026-Retired the closed-locket illustration and the HUD bag strip, restored the corner bag with the backpack as its mark, and consolidated third-party attribution into [`LICENSES.md`](LICENSES.md)
+- 4/11/2026-Added the soundtrack — *Retro Dreamscape* by Twin Musicom (CC BY 4.0), looped, **off by default**, `M` to start. A browser game that makes noise at someone unexpected is one they close
+- 4/11/2026-Cut **`v0.1`** and published the [Release](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/releases/tag/v0.1) — a day ahead of the 5 Nov target. Tag frozen; the pilot plays this commit
