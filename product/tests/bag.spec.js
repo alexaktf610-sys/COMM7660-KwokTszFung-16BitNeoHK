@@ -9,9 +9,9 @@ test.describe('the bag', () => {
       window.__neo.step(1 / 60, 2)
       return window.__neo.state()
     })
-    expect(st.bagPanel.open).toBe(true)
-    expect(st.bagPanel.items).toEqual([])
-    await expect(page.locator('#bagpanel .empty')).toHaveText('Nothing yet.')
+    expect(st.bagScreen.open).toBe(true)
+    expect(st.bagScreen.items).toEqual([])
+    await expect(page.locator('#bagscreen .empty-note')).toHaveText('Empty.')
   })
 
   test('I closes it again', async ({ page }) => {
@@ -22,7 +22,7 @@ test.describe('the bag', () => {
       window.__neo.step(1 / 60, 2)
       return window.__neo.state()
     })
-    expect(st.bagPanel.open).toBe(false)
+    expect(st.bagScreen.open).toBe(false)
   })
 
   test('after the memory the locket is in the bag', async ({ page }) => {
@@ -34,26 +34,24 @@ test.describe('the bag', () => {
       window.__neo.step(1 / 60, 2)
       return window.__neo.state()
     })
-    expect(st.bagPanel.open).toBe(true)
-    expect(st.bagPanel.items).toEqual(['locket'])
-    await expect(page.locator('#bagpanel .row .name')).toHaveText('Jade locket')
+    expect(st.bagScreen.open).toBe(true)
+    expect(st.bagScreen.items).toEqual(['locket'])
+    await expect(page.locator('#bagscreen .slot.filled')).toHaveCount(1)
+    await expect(page.locator('#bagscreen .count')).toHaveText('Capacity 1/12')
   })
 
-  test('the locket can be looked at closely, and put back', async ({ page }) => {
+  test('the locket fills the detail pane when selected', async ({ page }) => {
     await boot(page)
     await takeTheLocket(page)
     await finishMemory(page)
     await page.keyboard.press('i')
-    await page.locator('#bagpanel .row').click()
-    expect((await state(page)).bagPanel.looking).toBe('locket')
 
-    await page.keyboard.press('i')
-    const st = await page.evaluate(() => {
-      window.__neo.step(1 / 60, 2)
-      return window.__neo.state()
-    })
-    expect(st.bagPanel.looking).toBe(null)
-    expect(st.bagPanel.open).toBe(true) // back to the list, not out of the bag
+    // it is selected by default, so the pane is already populated
+    const st = await state(page)
+    expect(st.bagScreen.selected).toBe('locket')
+    await expect(page.locator('#bagscreen .detail h3')).toHaveText('Jade locket')
+    await expect(page.locator('#bagscreen .detail .desc')).toContainText('給豆豆')
+    await expect(page.locator('#bagscreen .detail .art img')).toBeVisible()
   })
 
   test('movement pauses while the bag is open', async ({ page }) => {

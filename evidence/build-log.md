@@ -94,6 +94,37 @@ Every timing assertion in the Playwright suite will depend on that split.
 
 ---
 
+## The bag becomes a screen · 4 November 2026
+
+PM supplied a reference inventory — grid on the left, picture and description on the right — and asked
+for the locket to show beside the list rather than in a separate close-up.
+
+**The old design had two screens:** a list, then a full-screen enlargement. That is one screen too
+many. Clicking an item should reveal it *in place*, not navigate away from the bag you were just
+looking at.
+
+Now: **four columns of slots on the left, a detail pane on the right** — picture, name, "Quest item",
+description. Selecting a slot updates the pane. Nothing is a modal inside a modal.
+
+```
+Capacity 1/12
+I / Esc — close        click — select
+```
+
+**The description lives on the item**, not in the screen: `description` and `art` are fields on the
+locker object in `main.js`, so a second item needs data, not code.
+
+**Two layout corrections the screenshot forced:**
+
+- The description was three paragraphs of 52 words and ran past the pane, cutting the line that
+  matters — 給豆豆 — off the bottom. Trimmed to 41 words so the engraving is the last thing visible.
+- The detail art is 178 px tall rather than the 74 vh of the old close-up. At full-screen the locket
+  is a poster; at this size it is an object being examined, which is what the screen is for.
+
+18 passing.
+
+---
+
 ## The bag opens · 3 November 2026
 
 PM: *"whenever I can open the bag whenever I want, so that after I picked up the locket, I can check it
