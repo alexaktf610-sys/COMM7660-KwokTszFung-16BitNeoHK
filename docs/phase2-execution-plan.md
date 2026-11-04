@@ -31,7 +31,9 @@ pilot of 5–8 consenting adults that drives one meaningful revision.
 | 20 | `v0.1` release | ⬜ | |
 | 21 | Blocked-defect run | ⬜ | |
 | 22 | Restoration of an earlier release | ⬜ | |
-| 23 | Pilot, 5–8 adults | ⬜ | |
+| 23a | Recruit 5–8 adults — invitations sent | ✅ | PM, 3 Nov |
+| 23b | Run the sessions, 9–13 Nov | ⬜ | needs the PM |
+| 23c | Write up the findings | ⬜ | |
 | 24 | One evidence-driven revision → `v0.2` | ⬜ | |
 | 25 | Report, 500–700 words | ⬜ | |
 | 26 | Presentation, 8 minutes | ⬜ | |
@@ -80,7 +82,7 @@ all seven are reachable in play:
 | 3 Nov | Tasks 8–19 complete — build, tests, CI and deployment live |
 | 5 Nov | `v0.1` cut, blocked-defect run, restoration tested |
 | 8 Nov | **`v0.1` released and deployed** |
-| 9–13 Nov | Pilot, 5–8 adults, consented |
+| 9–13 Nov | Pilot sessions, 5–8 adults — **invited 3 Nov** |
 | 14–16 Nov | Revision from the pilot → **`v0.2`** |
 | 17–18 Nov | Report, 500–700 words; presentation |
 | **19 Nov** | **Submission** |
@@ -103,7 +105,8 @@ runs whether or not the build is finished — an unfinished build is a finding, 
 | A deployed smoke test | ✅ 3 tests against the live URL, in CI |
 | One blocked-defect run | ⬜ |
 | Tested restoration of an earlier release | ⬜ |
-| A pilot of 5–8 consenting adults | ⬜ **needs the PM** |
+| A pilot of 5–8 consenting adults — recruited | ✅ invitations sent 3 Nov |
+| A pilot — sessions run and written up | ⬜ 9–13 Nov |
 | An event dictionary (PostHog or local export) | ✅ `docs/event-dictionary.md` |
 | One meaningful, evidence-driven revision | ⬜ |
 | A final decision: proceed / revise / pivot / stop | ⬜ |
@@ -111,7 +114,7 @@ runs whether or not the build is finished — an unfinished build is a finding, 
 | 500–700-word report | ⬜ |
 | 8-minute presentation | ⬜ |
 
-**Seven of sixteen**, counted: playable loop, rights records, tests, CI, deployment, smoke test and
-skills. Of the nine left, the blocked-defect run and the restoration are mine; the two releases need
-my build but the PM's publish; the pilot, the event dictionary's analysis, the revision decision, the
-report and the talk need the PM in the room.
+**Eight of seventeen**, counted: playable loop, rights records, tests, CI, deployment, smoke test,
+skills, and the event dictionary. Of the nine left, the blocked-defect run and the restoration are
+mine; the two releases need my build but the PM's publish; running the pilot, the revision decision,
+the report and the talk need the PM in the room.
