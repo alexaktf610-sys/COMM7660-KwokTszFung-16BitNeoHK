@@ -104,7 +104,7 @@ different things, and the revision has nothing to be measured against.
 - `skills/` — agent instructions/skills (`collect-media-data`, `validate-media-data`, `analyze-and-report`, `build-media-mvp`, `test-and-release`), mirrored at `.agents/skills/`, the location the brief documents for Codex
 - `logs/` — agent-use and personal-review notes
 
-## Progress log
+## Phase 1 progress log
 - 7/10/2026-Invitation sent to fffchaobu (accepted 11/10/2026)
 - 8/10/2026-Project structure + AGENTS.md; working plan drafted (Concept A & B)
 - 9/10/2026-Pilot v2 (20 titles), codebook, source manifest; 6 PM decisions frozen; clean dataset; supplementary sample (16 titles, 1990-2026)
