@@ -94,6 +94,30 @@ Every timing assertion in the Playwright suite will depend on that split.
 
 ---
 
+## The bag opens · 3 November 2026
+
+PM: *"whenever I can open the bag whenever I want, so that after I picked up the locket, I can check it
+in my bag after opening it with I."*
+
+`I` toggles a bag panel. `I` again, or Escape, closes it. Movement pauses while it is up, the same as
+the memory — a menu you can walk around in is a menu that gets someone killed in a game with enemies,
+and even without them it reads as broken.
+
+**Anything in the bag can be looked at closely.** Click the row, and the item fills the screen at
+74 vh with a caption. For the locket that is the photograph — so the player can return to it without
+replaying twenty-four seconds of memory, which is the difference between an item and a keepsake.
+
+The camera close-up is deliberate: the memory overlay shows the locket at 176 px because it is one
+element in a scene; the bag shows it at **74 vh** because there the object *is* the point.
+
+**Five tests:** opens empty and says "Nothing yet", closes on a second I, holds the locket after the
+memory, the close-up opens and puts the player *back to the list* rather than out of the bag, and
+movement is frozen while it is open.
+
+18 passing.
+
+---
+
 ## The bag gets a bag · 3 November 2026
 
 PM supplied a pixel-art backpack and asked for it as the bag icon.

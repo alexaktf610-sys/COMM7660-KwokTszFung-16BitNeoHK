@@ -5,6 +5,7 @@ import { createOverlay } from './overlay.js'
 import { createInventory } from './inventory.js'
 import { createEventLog } from './events.js'
 import { createGuidance } from './guidance.js'
+import { createBagPanel } from './bagpanel.js'
 import { RELIC_MEMORY, MEMORY_PACING } from './data/relic-memory.js'
 
 // ---------------------------------------------------------------------------
@@ -74,12 +75,18 @@ const overlay = createOverlay(RELIC_MEMORY, MEMORY_PACING, 'assets/locket_open.p
 const inventory = createInventory('assets/locket_closed.png')
 const log = createEventLog()
 const guidance = createGuidance()
+const bagPanel = createBagPanel(() => inventory.list(), 'assets/locket_open.png', (id) => log.log('bag_inspect', { item: id }))
 guidance.showControls(22)
 guidance.setObjective('search')
 overlay.onLine = (n) => log.log('memory_line', { line: n })
 
 let relicTaken = false
-const LOCKET = { id: 'locket', name: 'Jade locket', key: true }
+const LOCKET = {
+  id: 'locket',
+  name: 'Jade locket',
+  key: true,
+  closerCaption: 'Worn gold. A faded print of three figures. 給豆豆, on the back.',
+}
 let doorOpen = false
 let ended = false
 let message = ''
@@ -96,6 +103,8 @@ function restart() {
   world.relicLight.intensity = 6.5
   inventory.clear()
   overlay.close()
+  bagPanel.closeLook()
+  bagPanel.close()
   if (!world.colliders.includes(world.doorCollider)) world.colliders.push(world.doorCollider)
   world.doorHinge.rotation.y = 0
   doorOpen = false
@@ -166,6 +175,23 @@ addEventListener('keydown', (e) => {
     log.log('vault_attempt', { ok: !!ok, z: +player.z.toFixed(2) })
   }
 
+  if (e.code === 'KeyI' && !e.repeat && !overlay.isOpen) {
+    if (bagPanel.isLooking) {
+      bagPanel.closeLook()
+    } else if (bagPanel.isOpen) {
+      bagPanel.close()
+    } else {
+      bagPanel.open()
+      log.log('bag_open')
+    }
+    return
+  }
+
+  if (e.code === 'Escape' && !e.repeat) {
+    if (bagPanel.isLooking) bagPanel.closeLook()
+    else if (bagPanel.isOpen) bagPanel.close()
+  }
+
   if (e.code === 'KeyF' && !e.repeat && !overlay.isOpen && nearRelic()) {
     if (inventory.add(LOCKET)) {
       relicTaken = true
@@ -215,7 +241,7 @@ function simulate(dt) {
 
   overlay.update(dt)
   guidance.tick()
-  if (!overlay.isOpen && !ended) player.update(dt, keys, world)
+  if (!overlay.isOpen && !bagPanel.isShowing && !ended) player.update(dt, keys, world)
 
   // camera trails behind and above, looking up the street past the character
   // the camera trails 8.8 units; at the south end that would put it outside the
@@ -252,7 +278,9 @@ function simulate(dt) {
   if (!relicTaken) world.relicLight.intensity = 6.5 + Math.sin(t * 2.4) * 2.2
   world.doorLight.intensity = 30 + Math.sin(t * 1.3) * 4
 
-  if (t < messageUntil && message) {
+  if (bagPanel.isShowing) {
+    hud.style.opacity = '0'
+  } else if (t < messageUntil && message) {
     hud.textContent = message
     hud.style.opacity = '1'
   } else if (overlay.isOpen) {
@@ -360,6 +388,9 @@ window.__neo = {
   },
   bag: () => inventory.state(),
   guidance: () => guidance.state(),
+  bagPanel: () => bagPanel.state(),
+  openBag: () => { const r = bagPanel.open(); if (r) log.log('bag_open'); return r },
+  closeBag: () => bagPanel.close(),
   playerDebug: () => ({
     x: +player.x.toFixed(2), z: +player.z.toFixed(2),
     sprite: {
@@ -420,6 +451,7 @@ window.__neo = {
     ended,
     overlay: overlay.state(),
     guidance: guidance.state(),
+    bagPanel: bagPanel.state(),
     barrierZ: BARRIER_Z,
     relic: RELIC_POS,
     camera: {
