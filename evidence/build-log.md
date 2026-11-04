@@ -94,6 +94,20 @@ Every timing assertion in the Playwright suite will depend on that split.
 
 ---
 
+## The bag gets a bag · 3 November 2026
+
+PM supplied a pixel-art backpack and asked for it as the bag icon.
+
+It sits at the **head of the strip**, not inside a slot: the slots hold what she is carrying, and the
+backpack is the container. It is present whether the bag is empty or full, so the HUD reads as a bag
+with things in it rather than a row of mystery boxes.
+
+**One trap:** `render()` clears the strip on every change, so the icon disappeared the instant
+anything was picked up. It is re-appended inside `render()` now — visible on the *second* pickup,
+which is why the check was done after taking the locket rather than before.
+
+---
+
 ## The locket, drawn · 3 November 2026
 
 PM supplied two illustrations — the locket closed with 給豆豆 on the back, and the locket open showing

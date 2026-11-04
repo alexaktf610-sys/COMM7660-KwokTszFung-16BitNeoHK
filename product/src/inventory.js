@@ -17,7 +17,11 @@ const CSS = `
   pointer-events: none;
 }
 #bag.shown { opacity: 1; transform: none; }
-#bag .strip { display: flex; gap: 5px; }
+#bag .strip { display: flex; gap: 5px; align-items: center; }
+#bag .bagicon {
+  width: 26px; height: 26px; image-rendering: pixelated; display: block;
+  margin-right: 1px; opacity: .92;
+}
 #bag .slot {
   width: 30px; height: 30px; display: grid; place-items: center;
   background: rgba(232,221,200,.06); border: 1px solid rgba(232,221,200,.18);
@@ -40,8 +44,12 @@ export function createInventory(locketIcon) {
   const root = document.createElement('div')
   root.id = 'bag'
   root.innerHTML = `
-    <div class="strip"><div class="slot empty"></div></div>
+    <div class="strip">
+      <img class="bagicon" alt="" src="assets/bag.png">
+      <div class="slot empty"></div>
+    </div>
     <span class="label">BAG</span>`
+  const icon = root.querySelector('.bagicon')
   document.body.appendChild(root)
 
   const strip = root.querySelector('.strip')
@@ -49,6 +57,7 @@ export function createInventory(locketIcon) {
 
   function render() {
     strip.innerHTML = ''
+    strip.appendChild(icon)
     if (items.size === 0) {
       const slot = document.createElement('div')
       slot.className = 'slot empty'
