@@ -14,7 +14,7 @@ const SLOTS = 12
 const CSS = `
 #bagscreen {
   position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-  background: rgba(10,8,6,.88);
+  background: rgba(7,6,5,.975);
   opacity: 0; pointer-events: none; transition: opacity .28s ease;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #e6d7b6;
 }
@@ -30,9 +30,13 @@ const CSS = `
 }
 
 #bagscreen header {
-  grid-column: 1 / -1; display: flex; align-items: baseline; gap: 14px;
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 11px;
   padding-bottom: 8px; margin-bottom: 12px;
   border-bottom: 1px solid rgba(201,164,98,.26);
+}
+#bagscreen .bagmark {
+  width: 34px; height: 34px; image-rendering: pixelated; display: block;
+  align-self: center; margin-right: -2px;
 }
 #bagscreen h2 {
   margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 26px; font-weight: 400;
@@ -111,6 +115,7 @@ export function createBagScreen(itemsProvider, onSelect) {
   root.innerHTML = `
     <div class="card">
       <header>
+        <img class="bagmark" alt="" src="assets/bag.png">
         <h2>Bag</h2>
         <span class="count"></span>
       </header>

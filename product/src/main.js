@@ -72,7 +72,7 @@ scene.add(sun)
 const world = buildWorld(scene, loader, pixelTexture, plainTexture)
 const player = createPlayer(scene, pixelTexture)
 const overlay = createOverlay(RELIC_MEMORY, MEMORY_PACING, 'assets/locket_open.png')
-const inventory = createInventory('assets/locket_closed.png')
+const inventory = createInventory()
 const log = createEventLog()
 const guidance = createGuidance()
 const bagScreen = createBagScreen(() => inventory.list(), (id) => log.log('bag_inspect', { item: id }))
@@ -85,6 +85,7 @@ const LOCKET = {
   id: 'locket',
   name: 'Jade locket',
   key: true,
+  icon: 'assets/locket_closed.png',
   art: 'assets/locket_open.png',
   description:
     'Worn gold, black at the edges where the plating has gone. The clasp still holds.\n\n' +
