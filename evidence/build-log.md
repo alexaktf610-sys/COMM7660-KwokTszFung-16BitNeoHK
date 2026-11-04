@@ -126,6 +126,26 @@ existed but had never decoded — and that led to the network tab, where thirty 
 **New test:** `every texture the page asks for exists` fails on any 404 PNG. A missing texture is a
 silent failure, which is exactly what a suite should be watching for.
 
+---
+
+## One bag, not two · 4 November 2026
+
+PM: *"there are two icons for the bag, remove the old one."*
+
+The bottom-left strip and the bag screen were both showing the backpack — two indicators for one
+container, and the strip's only real job (how much are you carrying) is done far better by
+`Capacity 1/12` on the screen.
+
+**`inventory.js` is now a store with no UI.** It holds items and answers `has(id)`, nothing else.
+`createInventory()` no longer takes an icon, because items carry their own — which is what makes a
+second item a data change rather than a code change.
+
+The backpack moved to the **header of the bag screen**, where it marks what you are looking at instead
+of competing with the game for the corner of the screen.
+
+Backdrop also went 88 % → 97.5 % opaque: the alley was legible *through* the inventory, which made it
+read as a transparent overlay rather than a screen.
+
 19 passing.
 
 ---
