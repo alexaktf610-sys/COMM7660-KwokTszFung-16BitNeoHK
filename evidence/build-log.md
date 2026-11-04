@@ -94,6 +94,42 @@ Every timing assertion in the Playwright suite will depend on that split.
 
 ---
 
+## One leading slash · 4 November 2026
+
+PM: *"when I run the test, my character is still missing."*
+
+She was not missing. **Every texture in the game was 404** — sky, paving, stain, all five window
+variants, both shutters, grime, vines, the player sheet. The build had been running on untextured
+geometry since the move to GitHub Pages, and the alley still looked plausible because it is built
+from plain coloured boxes. The player is not a box; without her sheet she rendered as nothing.
+
+**Cause:**
+
+```js
+loader.load(`/assets/${file}`)   // domain root -> /assets/player.png
+loader.load(`assets/${file}`)    // page-relative -> /<repo>/assets/player.png
+```
+
+`vite.config.js` sets `base: './'` and the site is served from `/<repo>/`, so a leading slash points
+at `https://alexaktf610-sys.github.io/assets/` — which does not exist. Both loaders are fixed.
+
+**Why it went unnoticed for so long:** every other texture failure was invisible. A missing cobble
+texture leaves a grey box that still reads as a wall. Only the sprite, which is entirely its texture,
+disappeared. The bug was reported as "the character is missing" because that was the only symptom
+that could be seen.
+
+**Diagnosis path**, worth recording because the first three answers were all "correct":
+the sprite was `visible`, `inScene`, `matVisible`, `opacity: 1`, `hasMap: true`, offset `0.5/0.667`.
+Everything about the sprite was right. `mapImg: null` was the only wrong value — the texture object
+existed but had never decoded — and that led to the network tab, where thirty PNGs were 404.
+
+**New test:** `every texture the page asks for exists` fails on any 404 PNG. A missing texture is a
+silent failure, which is exactly what a suite should be watching for.
+
+19 passing.
+
+---
+
 ## The bag becomes a screen · 4 November 2026
 
 PM supplied a reference inventory — grid on the left, picture and description on the right — and asked

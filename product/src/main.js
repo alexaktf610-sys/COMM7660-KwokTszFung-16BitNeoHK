@@ -36,7 +36,7 @@ document.body.appendChild(renderer.domElement)
 const loader = new THREE.TextureLoader()
 
 function pixelTexture(file, rx = 1, ry = 1) {
-  const t = loader.load(`/assets/${file}`)
+  const t = loader.load(`assets/${file}`)
   t.magFilter = THREE.NearestFilter
   t.minFilter = THREE.NearestFilter
   t.wrapS = t.wrapT = THREE.RepeatWrapping
@@ -46,7 +46,7 @@ function pixelTexture(file, rx = 1, ry = 1) {
 }
 
 function plainTexture(file) {
-  const t = loader.load(`/assets/${file}`)
+  const t = loader.load(`assets/${file}`)
   t.magFilter = THREE.NearestFilter
   t.minFilter = THREE.LinearMipmapLinearFilter
   t.colorSpace = THREE.SRGBColorSpace

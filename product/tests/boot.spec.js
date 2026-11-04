@@ -28,3 +28,14 @@ test.describe('the build boots', () => {
     expect(perf.draws).toBeGreaterThan(0)
   })
 })
+
+test('every texture the page asks for exists', async ({ page }) => {
+  const missing = []
+  page.on('response', (r) => {
+    if (/\.png(\?|$)/.test(r.url()) && r.status() === 404) missing.push(r.url().split('/').pop())
+  })
+  await boot(page)
+  await page.evaluate(() => window.__neo.step(1 / 60, 5))
+  // nothing in the level should be a 404: a missing texture is a silent, invisible failure
+  expect(missing, 'textures returned 404').toEqual([])
+})
