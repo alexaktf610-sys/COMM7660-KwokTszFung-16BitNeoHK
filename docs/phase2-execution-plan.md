@@ -26,9 +26,9 @@ pilot of 5–8 consenting adults that drives one meaningful revision.
 | 15 | Soft-lock audit | ✅ | `window.__neo.reachable()` |
 | 16 | Restart without a reload | ✅ | `main.js` `restart()` |
 | 17 | Frame budget and input | ⚠ | `__neo.perf()` — fps measured on a software renderer, not valid |
-| 18 | Playwright suite | ✅ | `product/tests/` — 13 passing |
+| 18 | Playwright suite | ✅ | `product/tests/` — 22 passing |
 | 19 | CI, Pages deployment, smoke test | ✅ | `.github/workflows/ci.yml` — 3/3 jobs green |
-| 20 | `v0.1` release | ⬜ | |
+| 20 | `v0.1` release | ✅ | tag `v0.1` → `4f3463c`, [Release](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/releases/tag/v0.1) |
 | 21 | Blocked-defect run | ⬜ | |
 | 22 | Restoration of an earlier release | ⬜ | |
 | 23a | Recruit 5–8 adults — invitations sent | ✅ | PM, 3 Nov |
@@ -37,6 +37,7 @@ pilot of 5–8 consenting adults that drives one meaningful revision.
 | 24 | One evidence-driven revision → `v0.2` | ⬜ | |
 | 25 | Report, 500–700 words | ⬜ | |
 | 26 | Presentation, 8 minutes | ⬜ | |
+| 27 | Final decision: proceed / revise / pivot / stop | ⬜ | written, in the report |
 
 ---
 
@@ -80,8 +81,9 @@ all seven are reachable in play:
 | Date | Milestone |
 |---|---|
 | 3 Nov | Tasks 8–19 complete — build, tests, CI and deployment live |
-| 5 Nov | `v0.1` cut, blocked-defect run, restoration tested |
-| 8 Nov | **`v0.1` released and deployed** |
+| 4 Nov | `v0.1` cut and released (a day early) |
+| 5 Nov | Blocked-defect run, restoration tested |
+| 6–8 Nov | Dry run, briefing page, buffer |
 | 9–13 Nov | Pilot sessions, 5–8 adults — **invited 3 Nov** |
 | 14–16 Nov | Revision from the pilot → **`v0.2`** |
 | 17–18 Nov | Report, 500–700 words; presentation |
