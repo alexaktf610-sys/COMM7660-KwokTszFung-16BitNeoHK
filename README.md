@@ -25,11 +25,12 @@ spawn → walk → vault the wall → the cabinet takes the locket into your bag
 ```
 
 - **Play it:** [alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK](https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK/)
-- **Controls:** `WASD` / arrows to move · `SPACE` to vault · `F` to take · `E` to put the memory away · `I` to open the bag · `R` to restart
+- **Controls:** `WASD` / arrows to move · `SPACE` to vault · `F` to take · `E` to put the memory away · `I` to open the bag · `M` to mute · `R` to restart
 - **Source:** [`product/`](product/) — the 2D Phaser version it replaced is kept at [`archive/phaser-2d/`](archive/phaser-2d/) as comparison evidence
 - **Run locally:** `cd product && npm ci && npm run dev`
 - **Tests:** `cd product && npm test` — 13 Playwright tests, all passing
 - **Build narrative:** [`evidence/build-log.md`](evidence/build-log.md) — every correction, with dates that match the commits
+- **Soundtrack:** *Retro Dreamscape* by Twin Musicom, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) — full attribution in [`LICENSES.md`](LICENSES.md)
 
 ### How it got here
 

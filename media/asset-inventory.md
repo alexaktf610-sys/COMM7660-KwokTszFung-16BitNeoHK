@@ -106,3 +106,13 @@ shapes standing in for text.
 ## Attribution
 
 Art: **Kenney** (<https://kenney.nl>) — CC0 1.0. Credit offered voluntarily.
+
+## Audio
+
+| File | Source | Licence | Notes |
+|---|---|---|---|
+| `retro-dreamscape.mp3` | *Retro Dreamscape* — Twin Musicom | CC BY 4.0 | 3:16, 7.5 MB, unaltered. Looped at 34 % volume, faded in over 2.2 s. Full attribution in `LICENSES.md` |
+
+The track does not preload: it is 7.5 MB, and a pilot participant should see the game before the
+browser downloads a song. It starts on the first keypress or click, because browsers refuse audio
+until the page has been interacted with.

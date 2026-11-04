@@ -154,6 +154,49 @@ files, one truth about what the locket looks like.
 
 ---
 
+## Retro Dreamscape, and a licence file · 4 November 2026
+
+PM supplied *Retro Dreamscape* by Twin Musicom (CC BY 4.0) and asked for it looped, with the
+attribution on GitHub.
+
+**`product/src/audio.js`** — 3:16, 7.5 MB, looped at 34 % volume with a 2.2 s fade in.
+
+**Music is off by default; `M` turns it on.** The PM asked for it in the game at the same time as
+asking me to stop playing it, and both requests are reasonable — so the track is there, and it waits
+to be asked for. A browser game that starts making noise at someone unexpected is a browser game they
+close. Participants may be on a call, in a shared room, or wearing headphones at 1 a.m.
+
+**No preload.** `readyState` is 0 until the first `M`: the game paints before the browser fetches a
+7.5 MB file. Verified — `0` on load, `4` the moment playback begins.
+
+**Two bugs in my own first version:**
+
+- `play()` rejected and I faded the volume up anyway, so the state reported `started: false` at
+  `volume: 0.34` — a track claimed to be off while audibly on. Volume now only rises after the promise
+  resolves.
+- The rejection reason was swallowed. It is now captured, which is how I found out that a headless tab
+  pauses background media (`AbortError: video-only background media was paused to save power`) — an
+  artefact of the test environment, not of the build. `Emulation.setFocusEmulationEnabled` makes
+  Chromium treat the page as focused, and playback then verified.
+
+**`LICENSES.md`** at the repo root, with the attribution exactly as supplied.
+
+### The source link is dead, and that is recorded
+
+`twinmusicom.org` no longer belongs to Twin Musicom. Both the song URL and the bare domain now
+redirect to a Vietnamese sports-streaming site. The attribution reproduces the URL verbatim — altering
+an attribution field would be worse than reporting its state — but `LICENSES.md` says plainly that
+following it will not find the track.
+
+**The licence itself is unaffected.** CC BY 4.0 is irrevocable: the grant was made when the work was
+published under it, and a lapsed domain cannot withdraw it. What has changed is *provenance* — the file
+can no longer be traced to a live source page, so the honest statement is that it came from the
+artist's site while that site was still the artist's.
+
+22 passing.
+
+---
+
 ## One bag, not two · 4 November 2026
 
 PM: *"there are two icons for the bag, remove the old one."*

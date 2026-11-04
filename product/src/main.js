@@ -6,6 +6,7 @@ import { createInventory } from './inventory.js'
 import { createEventLog } from './events.js'
 import { createGuidance } from './guidance.js'
 import { createBagScreen } from './bagscreen.js'
+import { createSoundtrack } from './audio.js'
 import { RELIC_MEMORY, MEMORY_PACING } from './data/relic-memory.js'
 
 // ---------------------------------------------------------------------------
@@ -76,6 +77,7 @@ const inventory = createInventory()
 const log = createEventLog()
 const guidance = createGuidance()
 const bagScreen = createBagScreen(() => inventory.list(), (id) => log.log('bag_inspect', { item: id }))
+const soundtrack = createSoundtrack(log)
 guidance.showControls(22)
 guidance.setObjective('search')
 overlay.onLine = (n) => log.log('memory_line', { line: n })
@@ -218,6 +220,8 @@ addEventListener('keydown', (e) => {
     log.download()
     return
   }
+
+  if (e.code === 'KeyM' && !e.repeat) soundtrack.toggleMute()
 
   if (e.code === 'KeyR' && !e.repeat) restart()
 
@@ -398,6 +402,7 @@ window.__neo = {
   bagScreen: () => bagScreen.state(),
   openBag: () => { const r = bagScreen.open(); if (r) log.log('bag_open'); return r },
   closeBag: () => bagScreen.close(),
+  mute: () => soundtrack.toggleMute(),
   playerDebug: () => ({
     x: +player.x.toFixed(2), z: +player.z.toFixed(2),
     sprite: {
@@ -459,6 +464,7 @@ window.__neo = {
     overlay: overlay.state(),
     guidance: guidance.state(),
     bagScreen: bagScreen.state(),
+    audio: soundtrack.state(),
     barrierZ: BARRIER_Z,
     relic: RELIC_POS,
     camera: {
