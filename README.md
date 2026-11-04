@@ -30,6 +30,7 @@ spawn → walk north → vault the broken wall → the cabinet offers the locket
 - **Run locally:** `cd product && npm ci && npm run dev`
 - **Tests:** `cd product && npm test` — 22 Playwright tests, all passing
 - **Build narrative:** [`evidence/build-log.md`](evidence/build-log.md) — every correction, with dates that match the commits
+- **The whole intended game:** [`docs/vision.md`](docs/vision.md) — sixteen beats, four acts, costed. `v0.1` is three of them
 - **Soundtrack:** *Retro Dreamscape* by Twin Musicom, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) — full attribution in [`LICENSES.md`](LICENSES.md)
 
 ### How it got here
@@ -48,6 +49,10 @@ rather than turning.
 | ⚠ Measured but not valid | frame rate — the test browser is a software rasteriser, so the number says nothing about a real GPU. The pilot is the first real-hardware test |
 | ⚠ Design, not guarantee | the locket is taken with `F`, so it *can* be walked past. A bold prompt and a door hint mitigate it; they do not make it impossible |
 | ⬜ Not done | the pilot, the revision it drives, and `v0.2` |
+
+**Scale, stated plainly:** the intended game is [sixteen beats across four acts](docs/vision.md), costed
+at roughly 24 working days. `v0.1` is three of those beats. The full arc was scoped and deliberately not
+attempted inside a fifteen-day window.
 
 The **[`v0.1` release notes](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/releases/tag/v0.1)**
 carry the same table. A release note that only lists successes is a marketing document.
