@@ -42,6 +42,7 @@ test.describe('the deployed build', () => {
       window.__neo.teleport(0, -19)
       window.__neo.step(1 / 60, 5)
       window.__neo.hold('KeyW', 1 / 60, 60)
+      window.__neo.take()            // F is required since v0.1
       window.__neo.step(0.1, 250)
       window.__neo.closeMemory()
       window.__neo.step(0.1, 10)

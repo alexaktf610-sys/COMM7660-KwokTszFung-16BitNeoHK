@@ -141,6 +141,12 @@ guarantee, honestly stated, and the one the pilot will now test.
 
 13 passing.
 
+**The smoke test broke and CI caught it.** `tests/smoke.spec.js` still drove the old auto-pickup flow,
+so after F replaced it the memory never opened and the loop never completed. The smoke suite is
+skipped locally without `SMOKE_URL`, which is exactly why my 13 green tests did not notice — a
+reminder that the one suite which runs only in CI is the one no local run protects. Fixed by calling
+`take()` explicitly; verified against the live deployment, 3 passing.
+
 ---
 
 ## The pilot event log · 3 November 2026
