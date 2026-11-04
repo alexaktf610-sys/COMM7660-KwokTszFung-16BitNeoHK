@@ -97,6 +97,7 @@ export function createOverlay(memory, pacing, locketSrc) {
   })
 
   const o = {
+    onLine: null,
     isOpen: false,
     t: 0,
     revealed: 0,
@@ -130,6 +131,7 @@ export function createOverlay(memory, pacing, locketSrc) {
       while (this.revealed < due) {
         lineEls[this.revealed].classList.add('shown')
         this.revealed++
+        if (this.onLine) this.onLine(this.revealed)
       }
 
       if (!this.closingShown && this.revealed >= lineEls.length && this.t >= lineEls.length * per + 0.5) {

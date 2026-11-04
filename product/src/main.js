@@ -3,6 +3,7 @@ import { buildWorld, BARRIER_Z, RELIC_POS, Z_DOOR, Z_SOUTH } from './world.js'
 import { createPlayer } from './player.js'
 import { createOverlay } from './overlay.js'
 import { createInventory } from './inventory.js'
+import { createEventLog } from './events.js'
 import { RELIC_MEMORY, MEMORY_PACING } from './data/relic-memory.js'
 
 // ---------------------------------------------------------------------------
@@ -70,6 +71,8 @@ const world = buildWorld(scene, loader, pixelTexture, plainTexture)
 const player = createPlayer(scene, pixelTexture)
 const overlay = createOverlay(RELIC_MEMORY, MEMORY_PACING, 'assets/relic.png')
 const inventory = createInventory('assets/relic.png')
+const log = createEventLog()
+overlay.onLine = (n) => log.log('memory_line', { line: n })
 
 let relicTaken = false
 const LOCKET = { id: 'locket', name: 'Jade locket', key: true }
@@ -81,6 +84,8 @@ const PICKUP_RANGE = 4.5
 let memorySeen = false
 
 function restart() {
+  log.log('restart', { at: +t.toFixed(1) })
+  doorTriedShut = false
   player.reset()
   relicTaken = false
   world.relic.visible = true
@@ -107,6 +112,13 @@ function restart() {
   return true
 }
 
+function closeMemory() {
+  if (!overlay.close()) return false
+  log.log('memory_closed', { at: +overlay.t.toFixed(1), revealed: overlay.revealed })
+  openDoor()
+  return true
+}
+
 function openDoor() {
   if (doorOpen) return false
   // the bag is the authority: no locket, no way through
@@ -116,6 +128,7 @@ function openDoor() {
   world.colliders = world.colliders.filter((c) => c !== world.doorCollider)
   message = 'The door gives.'
   messageUntil = t + 2.6
+  log.log('door_opened', { bag: inventory.state() })
   return true
 }
 
@@ -141,15 +154,21 @@ addEventListener('keydown', (e) => {
   if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault()
   // fire the vault on the event, not by polling in the frame loop: a short press
   // can fall entirely between two frames and be missed
-  if (e.code === 'Space' && !e.repeat && !overlay.isOpen) player.tryVault()
+  if (e.code === 'Space' && !e.repeat && !overlay.isOpen) {
+    const ok = player.tryVault()
+    log.log('vault_attempt', { ok: !!ok, z: +player.z.toFixed(2) })
+  }
+
+  if (e.code === 'KeyE' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault()
+    log.download()
+    return
+  }
 
   if (e.code === 'KeyR' && !e.repeat) restart()
 
   if (e.code === 'KeyE' && !e.repeat) {
-    if (overlay.isOpen) {
-      overlay.close()
-      openDoor()
-    }
+    if (overlay.isOpen) closeMemory()
   }
 })
 addEventListener('keyup', (e) => { keys[e.code] = false })
@@ -167,6 +186,9 @@ let t = 0
 // Split out of the render loop so tests can advance the world deterministically:
 // a backgrounded tab throttles requestAnimationFrame to a crawl, which makes any
 // timing-based assertion meaningless.
+let doorTriedShut = false
+log.log('session_start', { sessionId: log.sessionId })
+
 function simulate(dt) {
   t += dt
 
@@ -185,6 +207,8 @@ function simulate(dt) {
     world.relic.visible = false
     world.relicLight.intensity = 0
     overlay.open()
+    log.log('relic_taken', { x: +player.x.toFixed(2), z: +player.z.toFixed(2) })
+    log.log('memory_open')
     memorySeen = true
   }
 
@@ -197,6 +221,7 @@ function simulate(dt) {
   if (!ended && doorOpen && player.z < Z_DOOR - 1.4) {
     ended = true
     message = 'You step out into the light.  ·  end of the prototype'
+    log.log('ended', { at: +t.toFixed(1), bag: inventory.state() })
     messageUntil = t + 9999
   }
 
@@ -221,6 +246,10 @@ function simulate(dt) {
   } else if (ended) {
     hud.style.opacity = '0'
   } else if (!doorOpen && player.z < -30.5) {
+    if (!doorTriedShut) {
+      doorTriedShut = true
+      log.log('door_tried_shut', { x: +player.x.toFixed(2), z: +player.z.toFixed(2) })
+    }
     // the door will not open without the locket; say so rather than letting a
     // player stand at a shut door with no idea what they missed
     hud.textContent = 'The door is shut. The locket in your bag must open it.'
@@ -308,14 +337,13 @@ window.__neo = {
     return overlay.open()
   },
   bag: () => inventory.state(),
+  events: () => log.payload(),
+  exportEvents: () => log.download(),
+  eventCount: () => log.count,
   restart: () => restart(),
   perf: () => ({ fps: +perf.fps.toFixed(1), frameMs: +perf.ms.toFixed(2),
                  draws: renderer.info.render.calls, tris: renderer.info.render.triangles }),
-  closeMemory: () => {
-    const r = overlay.close()
-    if (r) openDoor()
-    return r
-  },
+  closeMemory: () => closeMemory(),
   keys: () => ({ ...keys }),
   /** advance the simulation deterministically, then draw one frame */
   step: (dt = 1 / 60, frames = 1) => {

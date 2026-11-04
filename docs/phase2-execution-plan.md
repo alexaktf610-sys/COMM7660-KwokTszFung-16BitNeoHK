@@ -104,7 +104,7 @@ runs whether or not the build is finished — an unfinished build is a finding, 
 | One blocked-defect run | ⬜ |
 | Tested restoration of an earlier release | ⬜ |
 | A pilot of 5–8 consenting adults | ⬜ **needs the PM** |
-| An event dictionary (PostHog or local export) | ⬜ |
+| An event dictionary (PostHog or local export) | ✅ `docs/event-dictionary.md` |
 | One meaningful, evidence-driven revision | ⬜ |
 | A final decision: proceed / revise / pivot / stop | ⬜ |
 | Skills `build-media-mvp` and `test-and-release` | ✅ `skills/`, mirrored to `.agents/skills/` |

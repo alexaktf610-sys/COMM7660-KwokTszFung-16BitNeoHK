@@ -94,6 +94,57 @@ Every timing assertion in the Playwright suite will depend on that split.
 
 ---
 
+## The pilot event log · 3 November 2026
+
+Phase 2 requires an event dictionary, and the pilot needs one that works **before** the build is
+frozen — a dictionary added afterwards has no data to describe.
+
+**`product/src/events.js`** — events held in memory, mirrored to `localStorage`, exported by hand.
+Nothing is sent anywhere, so the consent form's promise (screen, voice, notes) holds unamended.
+
+```
+?p=P3    labels the session, matching the consent form and the recording
+Ctrl+E   downloads neo16-events-P3.json
+```
+
+Time is **milliseconds since page load**, not wall clock: that is the offset needed to line an event
+up with a moment in the recording.
+
+**Nine events.** `session_start`, `vault_attempt`, `relic_taken`, `memory_open`, `memory_line`,
+`memory_closed`, `door_tried_shut`, `door_opened`, `ended`, `restart`.
+
+**Verified on a full run:**
+
+```
+     0 ms  session_start      {sessionId: P4}
+  8227 ms  door_tried_shut    {x: 0, z: -31.07}
+  8232 ms  restart            {at: 4.1}
+  8238 ms  relic_taken        {x: 0, z: -22.23}
+  8238 ms  memory_open
+  8241 ms  memory_closed      {at: 25.3, revealed: 8}
+  8242 ms  door_opened        {bag: [locket]}
+  8242 ms  ended              {at: 31, bag: [locket]}
+```
+
+plus eight `memory_line` events between open and close.
+
+**Persistence checked:** a reload keeps the session (2 → 3 events, same ID); a new `p` value starts
+clean (1 event). A crash should not cost the data, but two participants must never share a file.
+
+**One bug the test caught:** `memory_closed` never fired, because the log call sat inside the `E`
+key handler and the test hook called `overlay.close()` directly. Closing is now a single
+`closeMemory()` function used by both, so the key and the hook cannot diverge.
+
+**`docs/event-dictionary.md`** carries the dictionary, what each event is evidence for by acceptance
+criterion, how to read a session with `jq`, and the limits — no cursor or gaze data, and the log
+timestamps the recording rather than replacing it.
+
+The signal worth watching: **`door_tried_shut` should be absent**. The 4.5-unit pickup radius makes a
+dead end unreachable in normal play, so if it appears in a real session the level is broken, not the
+participant.
+
+---
+
 ## Tasks 16-19 · restart, frame budget, tests, CI · 3 November 2026
 
 ### 16 · Restart
