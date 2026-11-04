@@ -35,8 +35,6 @@ export const RELIC_MEMORY = {
   // The engraving is the last beat, so it gets its own moment rather than a line
   // in the sequence: she turns the locket over after the memory has landed.
   closing: 'You turn it over. Someone has scratched three characters into the back: 給豆豆.',
-
-  signature: 'Written by Kwok Tsz Fung',
 }
 
 // Optional: the overlay's timing, in seconds per line.

@@ -94,6 +94,38 @@ Every timing assertion in the Playwright suite will depend on that split.
 
 ---
 
+## The locket, drawn · 3 November 2026
+
+PM supplied two illustrations — the locket closed with 給豆豆 on the back, and the locket open showing
+the family photograph — and asked for the signature credit to go.
+
+**Placement:**
+
+| Where | Which | Why |
+|---|---|---|
+| The alley | closed | what she actually sees on the cabinet |
+| The bag | closed | the icon should be the object, not a memory |
+| The memory overlay | **open** | the photograph is the point of the scene |
+
+`relic.png` — the 16 × 16 pixel locket — is retired. `locket_closed.png` (255 × 314) and
+`locket_open.png` (257 × 314) were cropped to their alpha bounding box on the way in, so no figure
+sits in a margin of transparent pixels.
+
+**Signature removed** from the overlay and from `relic-memory.js`. It was a credit line under a piece
+of fiction nobody had asked to be credited for, and it competed with the closing engraving, which is
+the line that should land last.
+
+**Two layout corrections:**
+
+- The backdrop was 95.5 % opaque, which left the alley — and the control hint — legible *through* the
+  memory. Now effectively opaque.
+- The locket went 132 px → **176 px**. At 132 it read as an icon beside the text; the photograph is the
+  emotional centre of the scene and needs to be the largest thing in the frame.
+
+Frame height 515 px in a 577 px viewport, no scrolling, all eight lines and the closing visible.
+
+---
+
 ## The character was invisible at spawn · 3 November 2026
 
 PM: *"i noticed the character is not showing."*

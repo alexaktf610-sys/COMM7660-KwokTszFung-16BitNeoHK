@@ -8,7 +8,7 @@
 const CSS = `
 #memory {
   position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(ellipse at 50% 40%, rgba(14,11,8,.955), rgba(4,3,2,.99));
+  background: radial-gradient(ellipse at 50% 42%, rgba(11,9,7,.998), rgba(3,2,2,1));
   opacity: 0; pointer-events: none; transition: opacity .6s ease;
   font-family: ui-serif, Georgia, 'Times New Roman', serif;
   color: #e8ddc8;
@@ -26,7 +26,7 @@ const CSS = `
   text-transform: uppercase; color: #c9b48a;
 }
 #memory .locket {
-  width: 58px; height: 58px; image-rendering: pixelated;
+  height: 176px; width: auto; display: block; margin: 0 auto 12px;
   filter: drop-shadow(0 0 26px rgba(255,214,150,.28));
   margin: 0 auto 8px; display: block;
 }
@@ -45,10 +45,6 @@ const CSS = `
   opacity: 0; transition: opacity 1s ease; font-style: italic;
 }
 #memory .closing.shown { opacity: 1; }
-#memory .signature {
-  margin: 8px 0 0; font-size: 8px; letter-spacing: .16em; text-transform: uppercase;
-  color: #6f6555;
-}
 #memory .hint {
   margin: 8px 0 0; font-size: 9.5px; letter-spacing: .14em; color: #7e735f;
   opacity: 1;
@@ -69,7 +65,6 @@ export function createOverlay(memory, pacing, locketSrc) {
       <p class="photo"></p>
       <div class="lines"></div>
       <p class="closing"></p>
-      <p class="signature"></p>
       <p class="hint">E — put it away</p>
     </div>`
   document.body.appendChild(root)
@@ -79,14 +74,12 @@ export function createOverlay(memory, pacing, locketSrc) {
     photo: root.querySelector('.photo'),
     lines: root.querySelector('.lines'),
     closing: root.querySelector('.closing'),
-    signature: root.querySelector('.signature'),
     hint: root.querySelector('.hint'),
   }
 
   el.title.textContent = memory.title
   el.photo.textContent = memory.photo
   el.closing.textContent = memory.closing
-  el.signature.textContent = memory.signature
 
   const lineEls = memory.lines.map((text) => {
     const p = document.createElement('p')
