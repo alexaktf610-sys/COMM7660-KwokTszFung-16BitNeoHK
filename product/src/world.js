@@ -583,7 +583,7 @@ export function buildWorld(scene, loader, pixelTexture, plainTexture) {
   const relic = new THREE.Mesh(
     new THREE.PlaneGeometry(0.5, 0.62),
     new THREE.MeshStandardMaterial({
-      map: plainTexture('locket_closed.png'),
+      map: plainTexture('locket_open.png'),
       transparent: true,
       alphaTest: 0.3,
       side: THREE.DoubleSide,

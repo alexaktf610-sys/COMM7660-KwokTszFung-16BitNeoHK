@@ -128,6 +128,32 @@ silent failure, which is exactly what a suite should be watching for.
 
 ---
 
+## The corner bag comes back · 4 November 2026
+
+PM: *"restore BAG icon, remove the closed locket, keep the backpack."*
+
+Removing the strip was the wrong call. The bag screen answers "what is this?"; the corner answers
+"am I carrying anything?" — and those are different questions, asked at different moments. A glance
+you can take mid-walk is worth more than a screen you have to open.
+
+**So both exist, with different jobs:**
+
+| | |
+|---|---|
+| Corner strip | backpack + item icons. A glance. Visible only once you are carrying something |
+| Bag screen (`I`) | grid, picture, description. A read |
+
+**The closed locket is retired.** `locket_closed.png` is deleted and the three places that used it —
+the corner slot, the bag grid, and the object on the cabinet in the alley — all point at
+`locket_open.png`. The backpack is the only bag icon.
+
+That leaves two images in the assets: the backpack, and the locket open with the photograph. Fewer
+files, one truth about what the locket looks like.
+
+19 passing, zero 404s.
+
+---
+
 ## One bag, not two · 4 November 2026
 
 PM: *"there are two icons for the bag, remove the old one."*

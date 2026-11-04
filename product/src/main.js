@@ -85,7 +85,7 @@ const LOCKET = {
   id: 'locket',
   name: 'Jade locket',
   key: true,
-  icon: 'assets/locket_closed.png',
+  icon: 'assets/locket_open.png',
   art: 'assets/locket_open.png',
   description:
     'Worn gold, black at the edges where the plating has gone. The clasp still holds.\n\n' +
