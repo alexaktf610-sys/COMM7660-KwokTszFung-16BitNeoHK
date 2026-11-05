@@ -19,7 +19,10 @@ export default defineConfig({
   webServer: process.env.SMOKE_URL
     ? undefined
     : {
-        command: 'npm run preview',
+        // build first: `npm run preview` serves dist/, so without this a local
+        // `npm test` silently validates the previous bundle. CI builds separately,
+        // and rebuilding here costs half a second.
+        command: 'npm run build && npm run preview',
         url: 'http://127.0.0.1:4173',
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,
