@@ -50,7 +50,16 @@ the bad build never reached production. The fix was verified green before the ga
 > something that dismisses the memory without pressing `E` could tell the difference. That is the
 > argument for automated tests, and this run is the evidence for it.
 
-`[task 22 — restoration — to be added once run]`
+Restoration was tested the same way, and taught something about proof. Production was rolled back to
+`v0.1` by re-running that commit's workflow — no branch moved, no history rewritten — and the Pages
+deployment record confirms production pointed at `4f3463c` for eight minutes before returning to
+`7d6d4e8`. The restored build was smoke-tested against the live URL, not merely found to be present.
+
+But the two commits build **identical bytes**: everything since `v0.1` has been documentation and
+tests. The site looked the same during the rollback as before it. That is not a weakness in the
+test — it is what a rollback of a non-functional change actually is — but it does mean the only
+honest evidence is the deployment record and a functional check, and that a rollback across a real
+code change remains untested.
 
 ## 5. Findings — `[needs the pilot]`
 

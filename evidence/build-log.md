@@ -1179,6 +1179,86 @@ said nothing about the file on disk. The distinction is invisible until it costs
 
 ---
 
+## The restoration test · 5 November 2026
+
+Making a release is the easy half. The brief also asks for restoration: put production back on an
+earlier release, prove it is there, and get back. This is the record.
+
+### What was restored
+
+| | |
+|---|---|
+| Production before | `7d6d4e8` — `main` |
+| Rolled back to | `4f3463c` — the `v0.1` release commit |
+| Back to | `7d6d4e8` |
+| Wall clock, trigger to verified | **9 minutes** |
+
+The mechanism on GitHub Pages plus Actions is to **re-run the workflow for the older commit**. The
+deploy job is gated on `github.ref == 'refs/heads/main'` and the original run was a push to `main`, so
+re-running it republishes that commit's artifact. No branch was moved, no tag rewritten, nothing
+force-pushed.
+
+### The proof problem, and why it matters
+
+The artifact is **byte-identical** across these two commits:
+
+```
+product/src changes, 4f3463c..7d6d4e8   0
+bundle, served before rollback    index-B5c_Frfm.js  sha256 4f2aa229…
+bundle, served after rollback     index-B5c_Frfm.js  sha256 4f2aa229…
+```
+
+Everything since `v0.1` has been documentation and tests. So **the live site looks exactly the same
+either way**, and no amount of staring at it would tell you whether the rollback had happened.
+
+That is not a flaw in the test, it is the point of it: a restoration that changes nothing visible is
+still a restoration, and the only honest evidence is the deployment record. Which is why the
+verification is three independent things, not one:
+
+**1. The Pages deployment record.**
+
+```
+id=7578085781  sha=7d6d4e8  15:42:19   before
+id=7578420080  sha=4f3463c  15:56:01   rolled back
+id=7578604943  sha=7d6d4e8  16:04:47   restored
+```
+
+Production pointed at `4f3463c` for eight minutes, and the record says so with timestamps.
+
+**2. The restored build was functionally exercised.** Not "the file is there" — played:
+
+```
+SMOKE_URL=https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK/?p=RESTORE npx playwright test tests/smoke.spec.js
+
+✓ serves the page
+✓ boots and exposes the test surface
+✓ the core loop still completes from the deployed build     3 passed
+```
+
+**3. The way back was verified the same way** — smoke test green on the restored `7d6d4e8`, and the
+served `index.html` hash matches the pre-rollback value:
+
+```
+index.html sha256  before 6becfe0ff2d914d3
+                   after  6becfe0ff2d914d3
+```
+
+### What this does and does not prove
+
+**Proves:** an earlier release can be put back into production without touching git history; the
+pipeline refuses to publish a partial or broken artifact; the restored build boots and plays; and the
+return trip leaves production exactly where it started.
+
+**Does not prove:** that a rollback across a *functional* change would be clean. This one moved
+between two commits that build the same bytes. Restoring across a change to `product/src` would
+exercise migrations, `localStorage` shape, and the event-log schema — none of which exist yet, and
+none of which this test touches.
+
+Recorded that way deliberately. A restoration test that only ever runs on identical artifacts is
+weaker evidence than it looks, and the weakness should be written down rather than assumed away.
+
+---
+
 ## Reproduce
 
 ```bash
