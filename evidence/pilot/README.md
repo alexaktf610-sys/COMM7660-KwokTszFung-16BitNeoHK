@@ -21,3 +21,25 @@ stay outside the repository: the repo is public, and a participant's signature i
 marker needs.
 
 The event export schema is in [`docs/event-dictionary.md`](../../docs/event-dictionary.md).
+
+## Compatibility sweep
+
+The pilot build froze at `4f3463c` on 4 November. A defect found after participants started could not
+have been fixed without invalidating the build they tested, so fourteen checks were run against the
+**deployed** `v0.1` before the sessions: hostile `localStorage` (Safari private mode, full quota), a
+missing `?p=` label, the memory overlay and bag panel at four viewports down to 900 × 500, a rejected
+`play()` with no output device, and a refresh mid-session.
+
+All passed except one, which is recorded here rather than fixed, because fixing it would have meant a
+new build:
+
+> **A refresh keeps the abandoned run's events.** The game resets to spawn and the run stays
+> completable, but the log keeps what happened before the refresh. Two `session_start` events then sit
+> in one file with no `ended` between them, and nothing marks which half belongs to the recording.
+> Read only the events after the last `session_start`. The observation sheet carries the same
+> instruction. A `page_reload` event is a `v0.2` change.
+
+The checks live in [`product/tests/compat.spec.js`](../../product/tests/compat.spec.js) and run in CI
+on every push, so `v0.2` cannot regress them. One of them — that a refresh produces a second
+`session_start` — is a contract with the instruction above, not an endorsement of the behaviour: if
+`v0.2` changes how a reload is logged, that test should fail so the instruction gets updated.
