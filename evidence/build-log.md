@@ -1086,6 +1086,99 @@ tests, the pipeline and the revision.
 
 ---
 
+## The blocked-defect run · 5 November 2026
+
+The brief asks for a blocked defect: prove the pipeline stops a bad change rather than only
+publishing good ones. This is the record of that run. Everything below is on GitHub and linked, so
+it can be checked rather than taken on trust.
+
+### The defect
+
+`openDoor()` was moved out of `closeMemory()` and into the `E` key handler — the commit argued that
+the door is a consequence of dismissing the memory, so the call belonged with the key that dismisses
+it. The commit message said *"behaviour should be identical for anyone playing"*.
+
+**It was.** Press `E`, the memory closes, the door opens. Played by hand, nothing had changed. That
+is exactly what makes it a good defect: it is invisible to the method a solo developer relies on
+most.
+
+It is only wrong for anything that dismisses the memory without going through the keyboard — the
+test hook, and any future gamepad or touch binding. Those would open the memory, close it, and leave
+the player in a shut alley with no way forward.
+
+### What CI said
+
+| | |
+|---|---|
+| Branch | `refactor/move-door-open-into-key-handler` |
+| Failing run | [`42047743845`](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/actions/runs/42047743845) |
+| Result | **4 failed**, each failed twice — deterministic, not flake |
+
+```
+✘ gate.spec.js:13     after the memory the far side is reachable
+✘ loop.spec.js:39     closing the memory opens the door
+✘ loop.spec.js:49     walking through the open door ends the prototype
+✘ compat.spec.js:184  a refresh mid-memory leaves the run completable
+```
+
+```
+Error: expect(received).toBe(expected) // Object.is equality
+Expected: true
+Received: false        ← doorOpen after closeMemory()
+```
+
+`deploy to pages` and `smoke test the deployment` were **skipped**. The job graph is
+`test → deploy → smoke`, so a red test means production is never touched.
+
+### The block was enforced, not remembered
+
+`main` carries a branch protection rule requiring the `build and test` check:
+
+```
+required_status_checks: contexts: ["build and test"], strict: true
+```
+
+With the check failing, `mergeable_state` was `blocked`. Not a convention in a document — the merge
+button was disabled by the repository.
+
+### The fix, and why the PR was closed instead of merged
+
+[`0848614`](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/pull/1) restores the
+call to `closeMemory()` and leaves the key handler as it was. Verified green on that commit
+([run `42050547115`](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/actions/runs/42050547115)),
+after which `mergeable_state` returned to `clean` on its own.
+
+The PR was **closed, not merged**. Merging would put `ca9e9f8`, the commit that broke the gate, into
+`main`'s history, even though the code ends up identical. `main` never contained the defect and its
+log should not claim it did. The branch is kept so both commits and both runs stay readable.
+
+### A defect in the developer loop, found by accident
+
+The first attempt at this exercise deleted the `inventory.has(LOCKET.id)` guard in `openDoor()` — and
+**all ten tests passed**.
+
+Not because the guard was redundant. Because `npm test` does not build: `playwright.config.js`
+started `npm run preview`, which serves whatever is already in `dist/`. Editing `src/` and running
+the suite tested the **previous** bundle.
+
+CI was never affected — the workflow runs `build` before `test`. The local loop was, and that is
+worse: a green suite that has not looked at the code just written is more misleading than a red one,
+because you believe it.
+
+Fixed in `5518d74`: `webServer` now runs `npm run build && npm run preview`. Verified by
+reintroducing the door defect without rebuilding — it fails in 36 seconds now.
+
+### Two things this run settled
+
+**The guard is not where the gate is.** Deleting the `inventory.has` check changed no observable
+behaviour, because the memory cannot open without the locket in the first place. That guard is
+defence in depth; the enforcement is upstream. Worth knowing, and worth not mistaking for a test gap.
+
+**A passing test is a claim about the artifact, not the source.** Until `5518d74`, a local green run
+said nothing about the file on disk. The distinction is invisible until it costs you an afternoon.
+
+---
+
 ## Reproduce
 
 ```bash
