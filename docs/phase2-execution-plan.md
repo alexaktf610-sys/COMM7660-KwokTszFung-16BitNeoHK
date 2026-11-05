@@ -29,7 +29,7 @@ pilot of 5–8 consenting adults that drives one meaningful revision.
 | 18 | Playwright suite | ✅ | `product/tests/` — 22 passing |
 | 19 | CI, Pages deployment, smoke test | ✅ | `.github/workflows/ci.yml` — 3/3 jobs green |
 | 20 | `v0.1` release | ✅ | tag `v0.1` → `4f3463c`, [Release](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/releases/tag/v0.1) |
-| 21 | Blocked-defect run | ⬜ | |
+| 21 | Blocked-defect run | ✅ | [PR #1](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/pull/1) — 4 tests failed, `mergeable_state: blocked`, deploy skipped, fixed and re-verified green |
 | 22 | Restoration of an earlier release | ⬜ | |
 | 23a | Recruit 5–8 adults — invitations sent | ✅ | PM, 3 Nov |
 | 23b | Run the sessions, 9–13 Nov | ⬜ | needs the PM |
