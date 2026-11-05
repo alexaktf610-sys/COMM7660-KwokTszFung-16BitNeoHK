@@ -139,6 +139,9 @@ function restart() {
 function closeMemory() {
   if (!overlay.close()) return false
   log.log('memory_closed', { at: +overlay.t.toFixed(1), revealed: overlay.revealed })
+  // opening the door belongs to the act of dismissing the memory, not to the key
+  // that happens to dismiss it - anything else can close the memory too
+  openDoor()
   return true
 }
 
@@ -225,10 +228,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyR' && !e.repeat) restart()
 
   if (e.code === 'KeyE' && !e.repeat) {
-    if (overlay.isOpen) {
-      closeMemory()
-      openDoor()
-    }
+    if (overlay.isOpen) closeMemory()
   }
 })
 addEventListener('keyup', (e) => { keys[e.code] = false })
