@@ -67,6 +67,11 @@ carry the same table. A release note that only lists successes is a marketing do
 - Phase 2 (working prototype): due Thu 19 Nov 2026
 - Instructor collaborator: fffchaobu — invited 7/10/2026, accepted 11/10/2026
 
+**Repository visibility:** private. The deployed build is public at the Pages URL — a Pages site is
+readable regardless of repository visibility; only the source is restricted. Going private is not a
+privacy measure for participants: no participant data enters this repository at all, public or
+private.
+
 ## Submitted versions and review routes
 
 **Phase 1**
@@ -156,7 +161,8 @@ different things, and the revision has nothing to be measured against.
 - 3/11/2026-Task 15: the soft-lock audit — a breadth-first search over the walkable grid. It found that the shut-door collider was narrower than the opening (you could walk **around** the door) and that the search itself could escape the alley around the north wall. Both fixed; `reachable()` now ships as a test hook
 - 3/11/2026-The bag: key items are taken **automatically** within 4.5 units and stored in an inventory, and the door asks the bag rather than a scene flag. The pickup radius was the actual defect — the cabinet sits 3.9 units off the centre line, so walking the alley missed it entirely. AC6's dead end is now closed by construction (Decision 016)
 - 3/11/2026-Tasks 16-19: restart without a reload; a frame-budget measurement that is **invalid** because the test browser is SwiftShader, so `fps 7.7` says nothing about real hardware; **13 Playwright tests passing**; and CI that builds, tests, deploys, then smoke-tests the deployed URL
-- 3/11/2026-Repo made public and GitHub Pages enabled so the deployment requirement could actually execute. History scanned first: 96 commits, zero tokens, keys or `.env` files
+- 4/11/2026-Repository made public temporarily, because GitHub Pages requires a public repository on the free plan and the deployment requirement had to execute. History scanned first: 96 commits, zero tokens, keys or `.env` files
+- 6/11/2026-Returned to **private** after moving the account to GitHub Pro. Pages kept deploying and the public build is unchanged; only the source is now restricted. Nothing restricted was committed during the public window — the Phase 1 data is public Steam metadata, pilot records stay off GitHub by design, and `fffchaobu` held collaborator access throughout
 - 4/11/2026-Added guidance and interaction: a three-word objective (`Search the block` → `Remember` → `Leave`), a fading control hint, and **`F` to take** the locket. The objective never names the locket, so the memory still lands as a discovery. `F` reverses Decision 016's automatic pickup, which had closed AC6 by construction — that guarantee is now a prompt and a hint, recorded as weaker rather than quietly kept (Decision 017)
 - 4/11/2026-The bag opens with **`I`**: a grid of slots on the left, the selected item's picture and description on the right. `inventory.js` became a store with no UI, so a second item is a data change rather than a code change
 - 4/11/2026-**Every texture in the game was 404.** The loader used `/assets/...` — a domain-root path — while the site is served from `/<repo>/`. The alley still looked plausible because it is built from plain coloured boxes; only the sprite, which is entirely its texture, disappeared. Reported as "the character is missing" because that was the only visible symptom. One leading slash. A new test now fails on any 404 png
