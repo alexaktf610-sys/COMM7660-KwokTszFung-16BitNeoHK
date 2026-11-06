@@ -17,13 +17,14 @@ a fifteen-day window.
 ## 2. What was built — `[written]`
 
 A Three.js alley, eight sprite headings, collision, a vault, and a relic locket that opens a
-twenty-three-second memory. The inventory is the gate's authority: no locket, no way through. The
-critical path is twenty-nine seconds — a limitation rather than a design choice worth defending, and
-naming it is more useful than hiding it.
+twenty-two-second memory. The inventory is the gate's authority: no locket, no way through. Read in
+full the run takes twenty-nine seconds; dismissed at the first line, about seven. Either way the game
+is short — a limitation rather than a design choice worth defending, and naming it is more useful
+than hiding it.
 
 ## 3. Method — `[written]`
 
-Thirty-six automated tests driven through a `window.__neo` hook rather than the clock, so a
+Thirty-nine automated tests driven through a `window.__neo` hook rather than the clock, so a
 twenty-three-second memory runs in milliseconds and results do not vary by machine. Nine events
 logged to `localStorage` and exported with `Ctrl+E`, timestamped in milliseconds since page load so
 an event can be matched to a moment on a recording. Six remote participants, each self-recording
@@ -65,6 +66,6 @@ Plus what remains unverified — frame budget on real hardware, and scope chosen
 |---|---|
 | blocked defect | [PR #1](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/pull/1), `evidence/build-log.md` § *The blocked-defect run* |
 | restoration | `evidence/build-log.md` § *The restoration test*, Pages deployment record |
-| 36 tests | `product/tests/`, CI run on `main` |
+| 39 tests | `product/tests/`, CI run on `main` |
 | scope decision | `docs/vision.md` |
 | events | `docs/event-dictionary.md` |

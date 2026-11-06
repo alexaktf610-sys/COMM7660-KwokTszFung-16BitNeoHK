@@ -28,7 +28,7 @@ spawn → walk north → vault the broken wall → the cabinet offers the locket
 - **Controls:** `WASD` / arrows to move · `SPACE` to vault · `F` to take · `E` to put the memory away · `I` to open the bag · `M` to mute · `R` to restart
 - **Source:** [`product/`](product/) — the 2D Phaser version it replaced is kept at [`archive/phaser-2d/`](archive/phaser-2d/) as comparison evidence
 - **Run locally:** `cd product && npm ci && npm run dev`
-- **Tests:** `cd product && npm test` — 36 Playwright tests, all passing
+- **Tests:** `cd product && npm test` — 39 Playwright tests: 36 run locally, 3 are smoke tests that need a deployed URL
 - **Build narrative:** [`evidence/build-log.md`](evidence/build-log.md) — every correction, with dates that match the commits
 - **What `v0.2` could be:** [`docs/v0.2-scope.md`](docs/v0.2-scope.md) — three options, costed, chosen by what the pilot shows
 - **Report draft:** [`docs/phase2-report-draft.md`](docs/phase2-report-draft.md) — sections 1–4 written, 5–6 waiting on the pilot
@@ -47,7 +47,7 @@ rather than turning.
 
 | | |
 |---|---|
-| ✅ Working | the loop above, 36 automated tests, CI on every push, a deployed smoke test, `v0.1` released, a defect blocked from merging, production rolled back and restored |
+| ✅ Working | the loop above, 39 automated tests, CI on every push, a deployed smoke test, `v0.1` released, a defect blocked from merging, production rolled back and restored |
 | ⚠ Measured but not valid | frame rate — the test browser is a software rasteriser, so the number says nothing about a real GPU. The pilot is the first real-hardware test |
 | ⚠ Design, not guarantee | the locket is taken with `F`, so it *can* be walked past. A bold prompt and a door hint mitigate it; they do not make it impossible |
 | ⚠ Known, unfixed | a page refresh keeps the abandoned run's events, so one log can hold two half-runs. Read only the events after the last `session_start`. A `v0.2` fix |
@@ -80,7 +80,7 @@ carry the same table. A release note that only lists successes is a marketing do
 
 - **`v0.1` (the pilot build):** tag [`v0.1`](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/releases/tag/v0.1) → commit `4f3463c` — **frozen**
 - **Live build:** [alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK](https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK/)
-- **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — build, 36 Playwright tests, deploy to Pages, then a smoke test against the **deployed URL**. `main` requires the test job to pass before a merge is allowed
+- **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — build, 39 Playwright tests, deploy to Pages, then a smoke test against the **deployed URL**. `main` requires the test job to pass before a merge is allowed
 - **Blocked defect:** [PR #1](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/pull/1) — a change that played identically by hand, failed four tests, was blocked by branch protection, and never reached production
 - **Restoration:** production rolled back to `4f3463c` for eight minutes and returned, verified against the live URL rather than by inspection
 - **Phase 2 route:** [working prototype](product/) → [build narrative](evidence/build-log.md) → [tests](product/tests/) → [CI runs](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/actions) → user-pilot findings → revision → **`v0.2`** → final recommendation
