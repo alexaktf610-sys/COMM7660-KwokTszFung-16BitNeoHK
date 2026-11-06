@@ -19,7 +19,7 @@ workflow file that has never run is not delivery.
 ## Inputs
 
 - `product/` — the build to release
-- `tests/` — the suite that must pass
+- `product/tests/` — the suite that must pass
 - `.github/workflows/deploy.yml` — the pipeline
 - `evidence/` — where run links and smoke-test notes are recorded
 
@@ -71,7 +71,7 @@ workflow file that has never run is not delivery.
 
 - `.github/workflows/deploy.yml` — test → build → deploy
 - `product/package.json` — `npm run build`
-- `tests/` — the suite CI runs
+- `product/tests/` — the suite CI runs
 
 ---
 

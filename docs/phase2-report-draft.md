@@ -68,4 +68,4 @@ Plus what remains unverified — frame budget on real hardware, and scope chosen
 | restoration | `evidence/build-log.md` § *The restoration test*, Pages deployment record |
 | 39 tests | `product/tests/`, CI run on `main` |
 | scope decision | `docs/vision.md` |
-| events | `docs/event-dictionary.md` |
+| events | `evaluation/event-dictionary.md` |

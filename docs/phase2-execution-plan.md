@@ -109,7 +109,7 @@ runs whether or not the build is finished — an unfinished build is a finding, 
 | Tested restoration of an earlier release | ✅ production rolled to `4f3463c` for 8 min and back |
 | A pilot of 5–8 consenting adults — recruited | ✅ invitations sent 3 Nov |
 | A pilot — sessions run and written up | ⬜ 9–13 Nov |
-| An event dictionary (PostHog or local export) | ✅ `docs/event-dictionary.md` |
+| An event dictionary (PostHog or local export) | ✅ `evaluation/event-dictionary.md` |
 | One meaningful, evidence-driven revision | ⬜ |
 | A final decision: proceed / revise / pivot / stop | ⬜ |
 | Skills `build-media-mvp` and `test-and-release` | ✅ `skills/`, mirrored to `.agents/skills/` |

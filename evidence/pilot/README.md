@@ -20,7 +20,7 @@ Render with Chromium:
 stay outside the repository: the repo is public, and a participant's signature is not evidence the
 marker needs.
 
-The event export schema is in [`docs/event-dictionary.md`](../../docs/event-dictionary.md).
+The event export schema is in [`evaluation/event-dictionary.md`](../../evaluation/event-dictionary.md).
 
 ## Compatibility sweep
 

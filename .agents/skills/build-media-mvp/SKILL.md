@@ -30,7 +30,7 @@ three must-haves, it is out of scope.
 
 - Working code in `product/src/`
 - A playable state reachable from a cold start
-- A test in `tests/` asserting the acceptance check this change satisfies
+- A test in `product/tests/` asserting the acceptance check this change satisfies
 - `evidence/build-log.md` entry: task, acceptance check, what changed, what was run
 
 ---
@@ -67,7 +67,7 @@ three must-haves, it is out of scope.
 ## Scripts
 
 - `product/package.json` — `npm run dev`, `npm run build`, `npm run test`
-- `tests/` — Playwright specs, one file per capability
+- `product/tests/` — Playwright specs, one file per capability
 
 ---
 

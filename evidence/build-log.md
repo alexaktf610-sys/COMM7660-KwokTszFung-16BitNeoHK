@@ -447,7 +447,7 @@ clean (1 event). A crash should not cost the data, but two participants must nev
 key handler and the test hook called `overlay.close()` directly. Closing is now a single
 `closeMemory()` function used by both, so the key and the hook cannot diverge.
 
-**`docs/event-dictionary.md`** carries the dictionary, what each event is evidence for by acceptance
+**`evaluation/event-dictionary.md`** carries the dictionary, what each event is evidence for by acceptance
 criterion, how to read a session with `jq`, and the limits — no cursor or gaze data, and the log
 timestamps the recording rather than replacing it.
 
