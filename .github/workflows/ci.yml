@@ -18,6 +18,28 @@ defaults:
     working-directory: product
 
 jobs:
+  analysis:
+    name: analytical correctness
+    runs-on: ubuntu-latest
+    # Table 6, page 24: "A checked estimate or calculation is reproduced from frozen
+    # permitted inputs within a justified tolerance." This refits the Phase 1 primary
+    # model from the frozen clean dataset and compares it to the recorded coefficient.
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: install
+        run: pip install -r analysis/requirements.txt
+        working-directory: .
+
+      - name: reproduce the recorded estimate
+        run: python analysis/scripts/check_primary_estimate.py
+        working-directory: .
+
   test:
     name: build and test
     runs-on: ubuntu-latest
@@ -57,9 +79,11 @@ jobs:
 
   deploy:
     name: deploy to pages
-    needs: test
+    needs: [analysis, test]
     # Pages needs a public repo or a paid plan. The variable is switched on when
     # the deployment target is available; until then CI still runs and passes.
+    # Deployment depends on every required check, not just the browser tests —
+    # Table 6, "Build and release".
     if: >-
       vars.PAGES_ENABLED == 'true'
       && github.ref == 'refs/heads/main'

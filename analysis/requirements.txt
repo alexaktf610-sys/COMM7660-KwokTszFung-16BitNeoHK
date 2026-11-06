@@ -1,0 +1,16 @@
+# Dependencies for the Phase 1 analytical check, used by the
+# "analytical correctness" job in .github/workflows/ci.yml.
+#
+# Ranges rather than exact pins: the check asserts that the estimate reproduces to
+# 1e-9, and pinning the environment would mostly prove that pip installs the same
+# wheels. Ranges prove the number is a property of the data and the specification,
+# not of one exact build of numpy.
+#
+# Recorded against these versions locally (Python 3.14.7, macOS):
+#   pandas 3.0.6 · statsmodels 0.15.0 · scipy 1.18.1 · numpy 2.5.3 · matplotlib 3.11.2
+
+pandas>=2.2,<4
+statsmodels>=0.14,<1
+scipy>=1.13,<2
+numpy>=2.0,<3
+matplotlib>=3.9,<4
