@@ -26,7 +26,7 @@ pilot of 5–8 consenting adults that drives one meaningful revision.
 | 15 | Soft-lock audit | ✅ | `window.__neo.reachable()` |
 | 16 | Restart without a reload | ✅ | `main.js` `restart()` |
 | 17 | Frame budget and input | ⚠ | `__neo.perf()` — fps measured on a software renderer, not valid |
-| 18 | Playwright suite | ✅ | `product/tests/` — 22 passing |
+| 18 | Playwright suite | ✅ | `product/tests/` — 39 tests (36 run locally, 3 need a deployed URL) |
 | 19 | CI, Pages deployment, smoke test | ✅ | `.github/workflows/ci.yml` — 3/3 jobs green |
 | 20 | `v0.1` release | ✅ | tag `v0.1` → `4f3463c`, [Release](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/releases/tag/v0.1) |
 | 21 | Blocked-defect run | ✅ | [PR #1](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/pull/1) — 4 tests failed, `mergeable_state: blocked`, deploy skipped, fixed and re-verified green |
@@ -83,7 +83,7 @@ all seven are reachable in play:
 | 3 Nov | Tasks 8–19 complete — build, tests, CI and deployment live |
 | 4 Nov | `v0.1` cut and released (a day early) |
 | 5 Nov | Blocked-defect run, restoration tested |
-| 6–8 Nov | Dry run, briefing page, buffer |
+| 6–8 Nov | Buffer — pilot materials complete (briefing, consent, sheet) |
 | 9–13 Nov | Pilot sessions, 5–8 adults — **invited 3 Nov** |
 | 14–16 Nov | Revision from the pilot → **`v0.2`** |
 | 17–18 Nov | Report, 500–700 words; presentation |
@@ -100,13 +100,13 @@ runs whether or not the build is finished — an unfinished build is a finding, 
 |---|---|
 | A playable level and core loop | ✅ |
 | Source, assets and rights records | ✅ `media/asset-inventory.md` |
-| Two numbered releases, `v0.1` and `v0.2` | ⬜ |
-| Saved automated tests | ✅ 13, `product/tests/` |
-| Executed CI | ✅ [run 41649683167](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/actions/runs/41649683167) |
+| Two numbered releases, `v0.1` and `v0.2` | ◑ `v0.1` released 4 Nov; `v0.2` after the pilot |
+| Saved automated tests | ✅ 39, `product/tests/` |
+| Executed CI | ✅ every push — build, test, deploy, smoke |
 | Automated deployment to a review environment | ✅ [live build](https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK/) |
 | A deployed smoke test | ✅ 3 tests against the live URL, in CI |
-| One blocked-defect run | ⬜ |
-| Tested restoration of an earlier release | ⬜ |
+| One blocked-defect run | ✅ [PR #1](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/pull/1) — blocked by branch protection, never deployed |
+| Tested restoration of an earlier release | ✅ production rolled to `4f3463c` for 8 min and back |
 | A pilot of 5–8 consenting adults — recruited | ✅ invitations sent 3 Nov |
 | A pilot — sessions run and written up | ⬜ 9–13 Nov |
 | An event dictionary (PostHog or local export) | ✅ `docs/event-dictionary.md` |
@@ -116,7 +116,8 @@ runs whether or not the build is finished — an unfinished build is a finding, 
 | 500–700-word report | ⬜ |
 | 8-minute presentation | ⬜ |
 
-**Eight of seventeen**, counted: playable loop, rights records, tests, CI, deployment, smoke test,
-skills, and the event dictionary. Of the nine left, the blocked-defect run and the restoration are
-mine; the two releases need my build but the PM's publish; running the pilot, the revision decision,
-the report and the talk need the PM in the room.
+**Eleven of seventeen complete, one half-done, five outstanding.** Done: playable loop, rights
+records, tests, CI, deployment, smoke test, blocked defect, restoration, recruitment, event
+dictionary, skills. Half-done: two numbered releases — `v0.1` is out. Outstanding: the sessions and
+their write-up, the revision, the final decision, the report and the talk — every one of which needs
+the PM, and four of which need the pilot first.
