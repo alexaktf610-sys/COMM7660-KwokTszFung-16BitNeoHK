@@ -34,7 +34,7 @@ pilot of 5–8 consenting adults that drives one meaningful revision.
 | 23a | Recruit 5–8 adults — invitations sent | ✅ | PM, 3 Nov |
 | 23b | Run the sessions, 9–13 Nov | ⬜ | needs the PM |
 | 23c | Write up the findings | ⬜ | |
-| 24 | One evidence-driven revision → `v0.2` | ⬜ | the full arc is in [`vision.md`](vision.md) — `v0.2` takes **one** further beat |
+| 24 | One evidence-driven revision → `v0.2` | ⬜ | [`v0.2-scope.md`](v0.2-scope.md) — three costed options, chosen by the dominant finding, threshold 3 of 6 |
 | 25 | Report, 500–700 words | ⬜ | |
 | 26 | Presentation, 8 minutes | ⬜ | |
 | 27 | Final decision: proceed / revise / pivot / stop | ⬜ | written, in the report |
