@@ -39,7 +39,10 @@ test.describe('the vault', () => {
     await boot(page, 'V2')
     await walkTo(page, WALL_Z + 0.7)
     await tap(page, 'Space')
-    await page.waitForTimeout(1_000)
+    // wait for the arc to finish, not for a second of wall clock: on a slow runner the
+    // body was still in the air when this used to read "landed"
+    await page.waitForFunction(() => window.__neo.vaulting === false, null, { timeout: 30_000 })
+    await page.waitForTimeout(200)
 
     const landed = await state(page)
     expect(landed.z).toBeLessThan(WALL_Z)

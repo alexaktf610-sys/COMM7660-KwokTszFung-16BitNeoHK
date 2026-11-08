@@ -26,7 +26,7 @@ test.describe('the event log', () => {
       await walkTo(page, RELIC_Z + 0.6)
       await tap(page, 'f')
       await waitField(page, 'memoryOpen', true, 15_000)
-      await waitLine(page, 1, 10_000)
+      await waitLine(page, 1, 90_000)
       await tap(page, 'e')
       await waitField(page, 'memoryOpen', false, 15_000)
       await walkTo(page, -30.8)

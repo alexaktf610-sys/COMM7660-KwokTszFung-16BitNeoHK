@@ -50,14 +50,26 @@ export async function walkUntil(page, predicate, limitMs = 25_000) {
   return hit
 }
 
-/** Walk north until the player's z passes targetZ, or give up. */
-export async function walkTo(page, targetZ, limitMs = 25_000) {
+/**
+ * Walk north until the player's z passes targetZ.
+ *
+ * The cap is generous and there is a stuck detector, because a wall-clock cap alone is
+ * wrong here: the game runs on fixed physics ticks, so on a slow runner it advances
+ * slower than real time and a sane-looking 25 s covers far less ground than it does on
+ * a laptop. The stuck detector stops a walk that has hit a wall from burning the cap.
+ */
+export async function walkTo(page, targetZ, limitMs = 90_000) {
   await page.keyboard.down('w')
   const t0 = Date.now()
   let s = await state(page)
+  let last = s.z
+  let still = 0
   while (Date.now() - t0 < limitMs) {
     s = await state(page)
     if (s.z <= targetZ) break
+    if (Math.abs(s.z - last) < 0.02) still++
+    else { still = 0; last = s.z }
+    if (still > 30) break
     await page.waitForTimeout(70)
   }
   await page.keyboard.up('w')
@@ -73,7 +85,15 @@ export async function waitField(page, field, expected, timeout = 20_000) {
   )
 }
 
-export async function waitLine(page, n, timeout = 35_000) {
+/**
+ * Wait for line n of the memory.
+ *
+ * Generous on purpose: the reveal is driven by game time at 2.8 s a line, and on a CI
+ * runner the game advances at roughly a third of real time under software WebGL, so the
+ * full eight lines can take ninety seconds of wall clock. The assertion is about the
+ * content, not the throughput.
+ */
+export async function waitLine(page, n, timeout = 150_000) {
   await page.waitForFunction((n) => window.__neo && window.__neo.memoryLine >= n, n, { timeout })
 }
 
