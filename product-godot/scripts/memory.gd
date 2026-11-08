@@ -179,7 +179,7 @@ func tick(delta: float) -> void:
 	_t += delta
 
 	for i in _labels.size():
-		var local := _t - float(i) * Text.SECONDS_PER_LINE
+		var local: float = _t - float(i) * Text.SECONDS_PER_LINE
 		if local < 0.0:
 			continue
 		var l := _labels[i]
@@ -190,7 +190,7 @@ func tick(delta: float) -> void:
 
 	var closing_start := float(_labels.size()) * Text.SECONDS_PER_LINE
 	if _t >= closing_start:
-		var a := clamp((_t - closing_start) / CLOSING_FADE, 0.0, 1.0)
+		var a: float = clamp((_t - closing_start) / CLOSING_FADE, 0.0, 1.0)
 		_closing.modulate.a = a
 		_engraving.modulate.a = a
 

@@ -25,6 +25,8 @@ const PICKUP_RANGE := 4.5
 
 const Dress = preload("res://scripts/dress.gd")
 const MemoryOverlay = preload("res://scripts/memory.gd")
+const Inventory = preload("res://scripts/inventory.gd")
+const BagScreen = preload("res://scripts/bag_screen.gd")
 
 var player: CharacterBody3D
 var sprite: Sprite3D
@@ -36,7 +38,7 @@ var door_shape: CollisionShape3D
 
 var relic_taken := false
 var door_open := false
-var bag: Array[String] = []
+var i_was_down := false
 var ended := false
 var heading := 4
 var _tick := 0
@@ -49,6 +51,9 @@ var _t := 0.0
 
 var memory
 var overlay_open := false
+var inventory
+var bag_screen
+var frozen := false
 
 # ─────────────────────────────────────────────────────────────────────────────
 func _ready() -> void:
@@ -61,6 +66,7 @@ func _ready() -> void:
 	_build_door()
 	_build_camera()
 	_build_memory()
+	_build_inventory()
 
 	# does the JS bridge work at all? a separate, once-only probe
 	if OS.has_feature("web"):
@@ -232,6 +238,12 @@ func _build_relic() -> void:
 	add_child(relic_light)
 
 # ── door ─────────────────────────────────────────────────────────────────────
+func _build_inventory() -> void:
+	inventory = Inventory.new()
+	bag_screen = BagScreen.new()
+	bag_screen.setup(inventory)
+	add_child(bag_screen)
+
 func _build_memory() -> void:
 	memory = MemoryOverlay.new()
 	add_child(memory)
@@ -281,6 +293,16 @@ func _physics_process(delta: float) -> void:
 		memory.tick(delta)
 		overlay_open = memory.is_open
 
+	# the bag is an I press away, and it freezes the world while it is up
+	var i_down := Input.is_physical_key_pressed(KEY_I)
+	if i_down and not i_was_down and not overlay_open and bag_screen:
+		if bag_screen.is_open:
+			bag_screen.close()
+		else:
+			bag_screen.open()
+	i_was_down = i_down
+	frozen = overlay_open or (bag_screen != null and bag_screen.is_open)
+
 	var input := Vector2.ZERO
 	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
 		input.y -= 1.0
@@ -291,7 +313,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
 		input.x += 1.0
 	input = input.normalized()
-	if overlay_open:
+	if frozen:
 		input = Vector2.ZERO
 
 	# eight headings, same arithmetic as the web build
@@ -307,7 +329,7 @@ func _physics_process(delta: float) -> void:
 	# driven by a parabola for half a second and normal movement is suspended while it
 	# runs.
 	var space_down := Input.is_physical_key_pressed(KEY_SPACE)
-	if space_down and not space_was_down and not vaulting and not overlay_open:
+	if space_down and not space_was_down and not vaulting and not frozen:
 		if abs(player.position.z - BARRIER_Z) < VAULT_REACH and player.position.z > BARRIER_Z:
 			vaulting = true
 			vault_p = 0.0
@@ -352,14 +374,14 @@ func _physics_process(delta: float) -> void:
 		relic.position.y = 1.05 + sin(_t * 1.9) * 0.09
 		if player.position.distance_to(relic.position) < PICKUP_RANGE and Input.is_physical_key_pressed(KEY_F):
 			relic_taken = true
-			bag.append("locket")
+			inventory.add(Inventory.LOCKET)
 			relic.visible = false
 			relic_light.light_energy = 0.0
 			if memory:
 				memory.open()
 
 	# the door opens once the locket is carried
-	if not door_open and relic_taken and player.position.distance_to(Vector3(0, 0.9, Z_DOOR + 2.0)) < 3.2:
+	if not door_open and inventory.has("locket") and player.position.distance_to(Vector3(0, 0.9, Z_DOOR + 2.0)) < 3.2:
 		door_open = true
 		if door_shape:
 			door_shape.disabled = true
@@ -387,7 +409,9 @@ func _publish_state() -> void:
 		"x": snappedf(player.position.x, 0.01),
 		"z": snappedf(player.position.z, 0.01),
 		"heading": heading,
-		"bag": bag,
+		"bag": inventory.state(),
+		"bagOpen": bag_screen.is_open if bag_screen else false,
+		"bagSelected": bag_screen.selected_id() if bag_screen else "",
 		"relicTaken": relic_taken,
 		"doorOpen": door_open,
 		"ended": ended,
