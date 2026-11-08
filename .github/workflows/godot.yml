@@ -28,7 +28,12 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  GODOT_VERSION: 4.7.2-stable
+  # Two spellings of the same version, and they are not interchangeable:
+  # the release tag is 4.7.2-stable, the directory Godot looks for is 4.7.2.stable.
+  # Getting this wrong installs the templates into a folder Godot never reads, and the
+  # failure is "No export template found at the expected path".
+  GODOT_TAG: 4.7.2-stable
+  GODOT_VERSION: 4.7.2.stable
   GODOT_DIR: ${{ github.workspace }}/.godot-ci
 
 jobs:
@@ -49,7 +54,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ env.GODOT_DIR }}
-          key: godot-${{ env.GODOT_VERSION }}-linux
+          key: godot-${{ env.GODOT_TAG }}-linux
 
       - name: install the engine and the templates
         if: steps.godot-cache.outputs.cache-hit != 'true'
@@ -60,15 +65,15 @@ jobs:
 
           echo "::group::download the editor"
           curl -fsSL -o godot.zip \
-            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+            "https://github.com/godotengine/godot/releases/download/${GODOT_TAG}/Godot_v${GODOT_TAG}_linux.x86_64.zip"
           unzip -q godot.zip
-          mv "Godot_v${GODOT_VERSION}_linux.x86_64" godot
+          mv "Godot_v${GODOT_TAG}_linux.x86_64" godot
           chmod +x godot
           echo "::endgroup::"
 
           echo "::group::download the export templates"
           curl -fsSL -o templates.tpz \
-            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+            "https://github.com/godotengine/godot/releases/download/${GODOT_TAG}/Godot_v${GODOT_TAG}_export_templates.tpz"
           unzip -q templates.tpz -d tpl
           echo "::endgroup::"
 
