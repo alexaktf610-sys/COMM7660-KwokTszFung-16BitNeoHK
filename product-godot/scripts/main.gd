@@ -60,7 +60,7 @@ func _build_environment() -> void:
 
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("6f8794")
-	env.ambient_light_energy = 0.44
+	env.ambient_light_energy = 0.46
 
 	# the cinematic part — this is what the mock-up was imitating
 	env.glow_enabled = true
@@ -73,9 +73,7 @@ func _build_environment() -> void:
 	env.fog_density = 0.012
 
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.15
-	env.adjustment_contrast = 1.06
+	env.adjustment_enabled = false
 
 	var we := WorldEnvironment.new()
 	we.environment = env
@@ -84,7 +82,7 @@ func _build_environment() -> void:
 	# low warm sun raking down the alley
 	var sun := DirectionalLight3D.new()
 	sun.light_color = Color("ffd9a8")
-	sun.light_energy = 1.15
+	sun.light_energy = 0.75
 	sun.shadow_enabled = true
 	sun.rotation_degrees = Vector3(-38, 34, 0)
 	sun.directional_shadow_max_distance = 60.0
@@ -103,6 +101,7 @@ func _mat(col: String, rough := 0.92) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(col)
 	m.roughness = rough
+	m.metallic_specular = 0.0
 	return m
 
 # ── geometry helpers ─────────────────────────────────────────────────────────
@@ -134,7 +133,7 @@ func _build_street() -> void:
 	var ground := solid_box(
 		Vector3(STREET_HALF * 2.0, 0.4, abs(Z_DOOR - Z_SOUTH) + 6.0),
 		Vector3(0, -0.2, (Z_SOUTH + Z_DOOR) * 0.5),
-		"3a3f42", true, 1.0)
+		"33383b", true, 1.0)
 	ground.name = "Ground"
 
 	# side walls
