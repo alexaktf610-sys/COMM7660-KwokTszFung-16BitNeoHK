@@ -41,7 +41,6 @@ var door_shape: CollisionShape3D
 
 var relic_taken := false
 var door_open := false
-var i_was_down := false
 var ended := false
 var heading := 4
 var _tick := 0
@@ -49,7 +48,6 @@ var vaulting := false
 var vault_p := 0.0
 var vault_from := Vector3.ZERO
 var vault_to := Vector3.ZERO
-var space_was_down := false
 var _t := 0.0
 
 var memory
@@ -60,8 +58,6 @@ var frozen := false
 var events
 var guidance
 var audio
-var m_was_down := false
-var r_was_down := false
 var _door_tween: Tween
 var _line_seen := -1
 var _shut_logged := false
@@ -319,12 +315,12 @@ func _build_camera() -> void:
 
 # ─────────────────────────────────────────────────────────────────────────────
 func _physics_process(delta: float) -> void:
+	# `t` advances before the ending is handled: a clock that stops is indistinguishable
+	# from a snapshot that stopped, and the suite reads the difference.
+	_t += delta
 	if ended:
-		# keep publishing after the end: the tests read `ended` from the bridge, and a
-		# frozen snapshot is indistinguishable from a run that never finished
 		_publish_state()
 		return
-	_t += delta
 	if guidance:
 		guidance.tick(delta)
 	if memory:
@@ -338,26 +334,6 @@ func _physics_process(delta: float) -> void:
 			_line_seen = ln
 			events.log_event("memory_line", {"line": ln + 1})
 
-	# the bag is an I press away, and it freezes the world while it is up
-	var i_down := Input.is_physical_key_pressed(KEY_I)
-	if i_down and not i_was_down and not overlay_open and bag_screen:
-		if bag_screen.is_open:
-			bag_screen.close()
-		else:
-			bag_screen.open()
-	i_was_down = i_down
-
-	# M starts and stops the music; off until asked
-	var m_down := Input.is_physical_key_pressed(KEY_M)
-	if m_down and not m_was_down and audio:
-		audio.toggle()
-	m_was_down = m_down
-
-	# R restarts the run
-	var r_down := Input.is_physical_key_pressed(KEY_R)
-	if r_down and not r_was_down and not frozen and not ended:
-		_restart()
-	r_was_down = r_down
 	frozen = overlay_open or (bag_screen != null and bag_screen.is_open)
 
 	var input := Vector2.ZERO
@@ -385,18 +361,6 @@ func _physics_process(delta: float) -> void:
 	# and no landing. The arc is what sells a body going over something, so position is
 	# driven by a parabola for half a second and normal movement is suspended while it
 	# runs.
-	var space_down := Input.is_physical_key_pressed(KEY_SPACE)
-	if space_down and not space_was_down and not vaulting and not frozen:
-		var in_reach: bool = abs(player.position.z - BARRIER_Z) < VAULT_REACH and player.position.z > BARRIER_Z
-		events.log_event("vault_attempt", {"ok": in_reach, "z": snappedf(player.position.z, 0.01)})
-		if in_reach:
-			vaulting = true
-			vault_p = 0.0
-			vault_from = player.position
-			vault_to = Vector3(player.position.x, player.position.y, BARRIER_Z - VAULT_TRAVEL)
-			heading = 4          # face the wall you are going over
-	space_was_down = space_down
-
 	if vaulting:
 		vault_p = min(vault_p + delta / VAULT_TIME, 1.0)
 		var vp := vault_p
@@ -431,19 +395,6 @@ func _physics_process(delta: float) -> void:
 	if relic and not relic_taken:
 		relic.rotation.y += delta * 1.15
 		relic.position.y = 1.05 + sin(_t * 1.9) * 0.09
-		if player.position.distance_to(relic.position) < PICKUP_RANGE and Input.is_physical_key_pressed(KEY_F):
-			relic_taken = true
-			inventory.add(Inventory.LOCKET)
-			events.log_event("relic_taken", {"x": snappedf(player.position.x, 0.01), "z": snappedf(player.position.z, 0.01)})
-			relic.visible = false
-			relic_light.light_energy = 0.0
-			if memory:
-				memory.open()
-				events.log_event("memory_open")
-				if guidance:
-					guidance.hide_controls()
-					guidance.set_objective("remember")
-				_line_seen = -1
 
 	# the door opens once the locket is carried
 	if not door_open and not _shut_logged and not inventory.has("locket") \
@@ -504,10 +455,85 @@ func _restart() -> void:
 
 	events.log_event("restart", {"at": snappedf(_t, 0.1)})
 
+## Every edge-triggered action is handled here, as an event.
+##
+## None of these are polled in _physics_process any more, and that is the whole point.
+## A poll only sees a key if it happens to be down on a physics frame, so a short press
+## can fall entirely between two frames and vanish. That is what happened in the suite:
+## in one run of five the vault never fired, the player stayed at the wall, and the test
+## reported "the memory never opened" for a fault two systems away. Software WebGL made
+## the frames slow enough to expose it.
+##
+## v0.1's main.js carries the same note: fire the vault on the event, not by polling in
+## the frame loop.
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_E and event.ctrl_pressed and events:
-			events.download()
+	if not (event is InputEventKey):
+		return
+	var key := event as InputEventKey
+	if not key.pressed or key.echo:
+		return
+
+	# the log export works anywhere, including over the ending
+	if key.keycode == KEY_E and key.ctrl_pressed and events:
+		events.download()
+		return
+
+	# overlays own their keys: the memory closes on any key, the bag on I or Esc
+	if frozen or ended:
+		return
+
+	match key.keycode:
+		KEY_SPACE:
+			_try_vault()
+		KEY_I:
+			if bag_screen:
+				if bag_screen.is_open:
+					bag_screen.close()
+				else:
+					bag_screen.open()
+		KEY_M:
+			if audio:
+				audio.toggle()
+		KEY_R:
+			_restart()
+		KEY_F:
+			_try_take()
+
+## Taking the locket is an event for the same reason the vault is. It used to be polled
+## alongside movement, which means a press that fell between two frames was silently
+## dropped — and at software-renderer frame rates that is most short presses. The player
+## then stands next to the relic pressing F and nothing happens, which is the worst kind
+## of prototype bug: the game looks broken and the input was fine.
+func _try_take() -> void:
+	if relic_taken or relic == null or player == null:
+		return
+	if player.position.distance_to(relic.position) >= PICKUP_RANGE:
+		return
+	relic_taken = true
+	inventory.add(Inventory.LOCKET)
+	events.log_event("relic_taken", {"x": snappedf(player.position.x, 0.01), "z": snappedf(player.position.z, 0.01)})
+	relic.visible = false
+	relic_light.light_energy = 0.0
+	if memory:
+		memory.open()
+		events.log_event("memory_open")
+		_line_seen = -1
+		if guidance:
+			guidance.hide_controls()
+			guidance.set_objective("remember")
+
+func _try_vault() -> void:
+	if vaulting:
+		return
+	var in_reach: bool = abs(player.position.z - BARRIER_Z) < VAULT_REACH and player.position.z > BARRIER_Z
+	events.log_event("vault_attempt", {"ok": in_reach, "z": snappedf(player.position.z, 0.01)})
+	if not in_reach:
+		return
+	vaulting = true
+	vault_p = 0.0
+	vault_from = player.position
+	vault_to = Vector3(player.position.x, player.position.y, BARRIER_Z - VAULT_TRAVEL)
+	heading = 4          # face the wall you are going over
 
 func _tween_door() -> void:
 	_door_tween = create_tween()

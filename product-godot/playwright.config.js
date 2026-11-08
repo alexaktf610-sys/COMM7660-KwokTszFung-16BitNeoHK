@@ -1,0 +1,30 @@
+import { defineConfig, devices } from '@playwright/test'
+
+// The Godot build. Unlike product/, there is nothing to bundle: build/web is the
+// export, produced by the Godot CLI before this runs. The suite tests the artifact.
+export default defineConfig({
+  testDir: './tests',
+  // the memory alone runs 22 s, and a full loop with the walk is about 35
+  timeout: 120_000,
+  expect: { timeout: 20_000 },
+  fullyParallel: false,
+  retries: process.env.CI ? 1 : 0,
+  workers: 1,
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  use: {
+    baseURL: 'http://127.0.0.1:4174',
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+    launchOptions: {
+      // no GPU on a runner: software WebGL is the only way this boots at all
+      args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+    },
+  },
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  webServer: {
+    command: 'python3 -m http.server 4174 --bind 127.0.0.1 --directory build/web',
+    url: 'http://127.0.0.1:4174/index.html',
+    reuseExistingServer: !process.env.CI,
+    timeout: 60_000,
+  },
+})

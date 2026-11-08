@@ -3,3 +3,8 @@
 
 # export output — rebuilt by the export command
 build/
+
+# the test runner's own furniture
+node_modules/
+test-results/
+playwright-report/
