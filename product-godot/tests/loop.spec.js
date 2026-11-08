@@ -38,6 +38,11 @@ test.describe('the core loop', () => {
     const end = await state(page)
     expect(end.bag).toContain('locket')
     expect(end.objective).toBe('leave')
+
+    // and it keeps publishing after the ending: a frozen snapshot is indistinguishable
+    // from a run that never finished
+    await page.waitForTimeout(700)
+    expect((await state(page)).t).toBeGreaterThan(end.t)
   })
 
   test('the memory can be dismissed at the first line', async ({ page }) => {
@@ -62,25 +67,4 @@ test.describe('the core loop', () => {
     await waitField(page, 'doorOpen', true, 10_000)
   })
 
-  test('a finished run keeps publishing the state', async ({ page }) => {
-    await boot(page, 'L3')
-    await walkTo(page, WALL_Z + 0.7)
-    await tap(page, 'Space')
-    await page.waitForTimeout(900)
-    await walkTo(page, RELIC_Z + 0.6)
-    await tap(page, 'f')
-    await waitField(page, 'memoryOpen', true, 15_000)
-    await tap(page, 'e')
-    await waitField(page, 'memoryOpen', false, 15_000)
-    await walkTo(page, -30.8)
-    await waitField(page, 'doorOpen', true, 15_000)
-    const finished = await walkUntil(page, () => window.__neo.ended === true, 20_000)
-    expect(finished).toBe(true)
-
-    const before = (await state(page)).t
-    await page.waitForTimeout(700)
-    const after = (await state(page)).t
-    // a frozen snapshot is indistinguishable from a run that never finished
-    expect(after).toBeGreaterThan(before)
-  })
 })

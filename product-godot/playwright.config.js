@@ -10,8 +10,11 @@ const smokeBase = SMOKE_URL ? SMOKE_URL.replace(/index\.html.*$/, '') : null
 // export, produced by the Godot CLI before this runs. The suite tests the artifact.
 export default defineConfig({
   testDir: './tests',
-  // the memory alone runs 22 s, and a full loop with the walk is about 35
-  timeout: 120_000,
+  // the memory alone runs 22 s, and a full loop with the walk is about 35 here.
+  // On a CI runner under software WebGL the same loop takes about two minutes — a boot
+  // alone is 28 s against 3 here — so the timeout is set for the slow machine, not this
+  // one. Four tests were failing on a 120 s limit while passing every assertion.
+  timeout: 240_000,
   expect: { timeout: 20_000 },
   fullyParallel: false,
   retries: process.env.CI ? 1 : 0,

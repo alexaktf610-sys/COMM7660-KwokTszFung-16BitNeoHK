@@ -40,7 +40,7 @@ jobs:
   export-and-test:
     name: export and test
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
 
     steps:
       - uses: actions/checkout@v4
