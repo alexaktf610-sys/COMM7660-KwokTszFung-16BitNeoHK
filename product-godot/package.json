@@ -2,11 +2,12 @@
   "name": "neo16-godot",
   "private": true,
   "version": "0.2.0",
-  "description": "16-Bit Neo HK — Godot 4.7.2 build, and the tests that drive it",
+  "description": "16-Bit Neo HK \u2014 Godot 4.7.2 build, and the tests that drive it",
   "scripts": {
     "serve": "python3 -m http.server 4174 --bind 127.0.0.1 --directory build/web",
     "test": "playwright test",
-    "test:headed": "playwright test --headed"
+    "test:headed": "playwright test --headed",
+    "postinstall": "node -e \"require('fs').writeFileSync('node_modules/.gdignore','')\""
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1"

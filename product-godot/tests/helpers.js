@@ -30,6 +30,26 @@ export async function tap(page, key, hold = 90) {
   await page.waitForTimeout(140)
 }
 
+/**
+ * Walk north until a predicate on the live state becomes true.
+ *
+ * Preferred over walking to a z: the end trigger sits at a fixed z, and a walk that
+ * stops one frame short of it looks exactly like a broken ending.
+ */
+export async function walkUntil(page, predicate, limitMs = 25_000) {
+  await page.keyboard.down('w')
+  const t0 = Date.now()
+  let hit = false
+  while (Date.now() - t0 < limitMs) {
+    hit = await page.evaluate(predicate)
+    if (hit) break
+    await page.waitForTimeout(70)
+  }
+  await page.keyboard.up('w')
+  await page.waitForTimeout(200)
+  return hit
+}
+
 /** Walk north until the player's z passes targetZ, or give up. */
 export async function walkTo(page, targetZ, limitMs = 25_000) {
   await page.keyboard.down('w')

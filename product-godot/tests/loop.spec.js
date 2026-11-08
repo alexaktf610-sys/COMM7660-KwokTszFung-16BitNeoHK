@@ -1,6 +1,6 @@
 import {
   test, expect, boot, state, tap, walkTo, waitField, waitLine, logEvents,
-  WALL_Z, RELIC_Z,
+  WALL_Z, RELIC_Z, walkUntil,
 } from './helpers.js'
 
 test.describe('the core loop', () => {
@@ -73,8 +73,9 @@ test.describe('the core loop', () => {
     await tap(page, 'e')
     await waitField(page, 'memoryOpen', false, 15_000)
     await walkTo(page, -30.8)
-    await walkTo(page, -34.8)
-    await waitField(page, 'ended', true, 10_000)
+    await waitField(page, 'doorOpen', true, 15_000)
+    const finished = await walkUntil(page, () => window.__neo.ended === true, 20_000)
+    expect(finished).toBe(true)
 
     const before = (await state(page)).t
     await page.waitForTimeout(700)

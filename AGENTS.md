@@ -102,6 +102,23 @@ SMOKE_URL=https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK/ \
 `npm test` rebuilds before serving — a local run that does not build validates the previous bundle,
 which fails silently and reports green.
 
+The Godot port — the build the instructor required, and the one that becomes `v0.2` — has its own
+commands. **Export first; the suite tests the artifact and does not build it.**
+
+```bash
+cd product-godot
+npm ci
+npx playwright install chromium                 # once per machine
+/Applications/Godot.app/Contents/MacOS/Godot --headless --import --path .
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . \
+  --export-release "Web" build/web/index.html
+npx playwright test                             # 21 tests against build/web
+```
+
+Run `--check-only --script <file>` on any new `.gd` file before exporting. A script that fails to
+compile produces an export that boots to a grey canvas and does nothing, with no error the build
+shows.
+
 ### Approval points
 
 I approve, personally, before:

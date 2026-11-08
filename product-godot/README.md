@@ -30,6 +30,22 @@ Requires the 4.7.2 export templates at
 The Web preset is exported with `thread_support=false`, so it runs on GitHub Pages
 without COOP/COEP headers.
 
+### Keeping the test runner out of the pack
+
+The Playwright install lives inside the project, and Godot imports *everything* under the
+project root — Playwright's browser icons alone added 22 MB of textures to the pack. Two
+things keep it out, and both are needed:
+
+- `exclude_filter` in `export_presets.cfg` keeps those paths out of the export itself;
+  it is committed, so it survives a clean checkout.
+- `.gdignore` files in `tests/` and `build/`, plus a `postinstall` script that writes
+  one into `node_modules/`, keep the *importer* from walking them in the first place.
+  Without these the import step takes minutes and fills the cache with browser icons;
+  with them it takes 2.4 seconds.
+
+Do not put a `.gdignore` at the project root: it tells Godot to ignore the entire game.
+
+
 ## Size
 
 ```
@@ -40,6 +56,24 @@ pck     78 KB
 
 Against 1 MB for the Three.js build. That is the honest cost of the engine and belongs
 in the report.
+
+## CI
+
+`.github/workflows/godot.yml` — export in a runner, then run the suite against the
+artifact.
+
+It is a separate workflow from `ci.yml`, and path-filtered to `product-godot/**`, so a
+change to the frozen Three.js build does not pay for a 1.3 GB template download and a
+second browser suite.
+
+The engine and the export templates are cached under `.godot-ci` and keyed on the Godot
+version. On a cache miss the job downloads ~1.4 GB and takes a few minutes longer; on a
+hit it restores and moves straight to importing.
+
+**There is no deploy job, deliberately.** Pages keeps serving `product/dist` until `v0.2`
+is tagged. Six participants are playing that build, and swapping a 38 MB wasm page under
+someone mid-session is not a deployment. When `v0.2` is cut, the deploy job is added here
+and the pages job in `ci.yml` is retired.
 
 ## State bridge
 
