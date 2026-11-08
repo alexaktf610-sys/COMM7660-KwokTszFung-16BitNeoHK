@@ -28,6 +28,7 @@ const MemoryOverlay = preload("res://scripts/memory.gd")
 const Inventory = preload("res://scripts/inventory.gd")
 const BagScreen = preload("res://scripts/bag_screen.gd")
 const Events = preload("res://scripts/events.gd")
+const Guidance = preload("res://scripts/guidance.gd")
 
 var player: CharacterBody3D
 var sprite: Sprite3D
@@ -56,6 +57,7 @@ var inventory
 var bag_screen
 var frozen := false
 var events
+var guidance
 var _line_seen := -1
 var _shut_logged := false
 
@@ -72,6 +74,7 @@ func _ready() -> void:
 	_build_memory()
 	_build_inventory()
 	_build_events()
+	_build_guidance()
 
 	# does the JS bridge work at all? a separate, once-only probe
 	if OS.has_feature("web"):
@@ -243,6 +246,12 @@ func _build_relic() -> void:
 	add_child(relic_light)
 
 # ── door ─────────────────────────────────────────────────────────────────────
+func _build_guidance() -> void:
+	guidance = Guidance.new()
+	add_child(guidance)
+	guidance.show_controls(22.0)
+	guidance.set_objective("search")
+
 func _build_events() -> void:
 	events = Events.new()
 	events.log_event("session_start", {"sessionId": events.session_id})
@@ -306,6 +315,8 @@ func _physics_process(delta: float) -> void:
 		_publish_state()
 		return
 	_t += delta
+	if guidance:
+		guidance.tick(delta)
 	if memory:
 		memory.tick(delta)
 		overlay_open = memory.is_open
@@ -407,6 +418,9 @@ func _physics_process(delta: float) -> void:
 			if memory:
 				memory.open()
 				events.log_event("memory_open")
+				if guidance:
+					guidance.hide_controls()
+					guidance.set_objective("remember")
 				_line_seen = -1
 
 	# the door opens once the locket is carried
@@ -418,6 +432,8 @@ func _physics_process(delta: float) -> void:
 	if not door_open and inventory.has("locket") and player.position.distance_to(Vector3(0, 0.9, Z_DOOR + 2.0)) < 3.2:
 		door_open = true
 		events.log_event("door_opened", {"bag": inventory.state()})
+		if guidance:
+			guidance.set_objective("leave")
 		if door_shape:
 			door_shape.disabled = true
 		_tween_door()
@@ -455,6 +471,8 @@ func _publish_state() -> void:
 		"bagSelected": bag_screen.selected_id() if bag_screen else "",
 		"events": events.count() if events else 0,
 		"session": events.session_id if events else "",
+		"objective": guidance.objective if guidance else "",
+		"controls": guidance.controls_visible if guidance else false,
 		"relicTaken": relic_taken,
 		"doorOpen": door_open,
 		"ended": ended,

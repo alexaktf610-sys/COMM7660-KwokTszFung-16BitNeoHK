@@ -1,0 +1,161 @@
+extends CanvasLayer
+## Guidance — task 6.
+##
+## Two pieces, kept deliberately small, as in v0.1's guidance.js: a key list that
+## teaches the controls and then gets out of the way, and an objective that says how
+## far along you are.
+##
+## The objective never names the locket. The memory is supposed to be a discovery, not
+## a checklist item — "Search the block", then "Remember", then "Leave" is the whole
+## arc of it, and anything more specific would spend the story before it is told.
+##
+## This matters more in the Godot build than it did in the browser one: the pilot is
+## remote, they are alone, and nobody is there to say "press F". If the controls are
+## not on screen at the start, the run ends with a participant standing still.
+
+const W_KEY_TEXT := Color("d8cbb0")
+const W_CONTROL := Color("8d8168")
+const W_LABEL := Color("6f6555")
+const W_TEXT := Color("e2d3b4")
+const W_FLASH := Color("f2e2bb")
+
+const OBJECTIVES := {
+	"search": "Search the block",
+	"remember": "Remember",
+	"leave": "Leave",
+}
+
+var objective := ""
+var controls_visible := false
+
+var _controls: Control
+var _objective: Control
+var _objective_text: Label
+var _hide_at := 0.0
+var _clock := 0.0
+
+func _ready() -> void:
+	layer = 5
+	_build_controls()
+	_build_objective()
+
+func _chip(text: String) -> PanelContainer:
+	var p := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 1, 1, 0.02)
+	sb.border_color = Color(0.847, 0.796, 0.690, 0.34)
+	sb.set_border_width_all(1)
+	sb.content_margin_left = 5
+	sb.content_margin_right = 5
+	sb.content_margin_top = 1
+	sb.content_margin_bottom = 1
+	p.add_theme_stylebox_override("panel", sb)
+
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 9)
+	l.add_theme_color_override("font_color", W_KEY_TEXT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	p.add_child(l)
+	return p
+
+func _row(keys: Array, action: String) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 4)
+	h.alignment = BoxContainer.ALIGNMENT_END
+	for k in keys:
+		h.add_child(_chip(String(k)))
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(5, 0)
+	h.add_child(gap)
+	var l := Label.new()
+	l.text = action
+	l.add_theme_font_size_override("font_size", 10)
+	l.add_theme_color_override("font_color", W_CONTROL)
+	h.add_child(l)
+	return h
+
+func _build_controls() -> void:
+	_controls = VBoxContainer.new()
+	_controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_controls.offset_left = -260
+	_controls.offset_top = -96
+	_controls.offset_right = -16
+	_controls.offset_bottom = -14
+	_controls.alignment = BoxContainer.ALIGNMENT_END
+	_controls.add_theme_constant_override("separation", 3)
+	_controls.modulate.a = 0.0
+	add_child(_controls)
+
+	_controls.add_child(_row(["W", "A", "S", "D"], "move"))
+	_controls.add_child(_row(["SPACE"], "vault"))
+	_controls.add_child(_row(["F"], "take"))
+	_controls.add_child(_row(["E"], "dismiss"))
+	_controls.add_child(_row(["I"], "bag"))
+
+func _build_objective() -> void:
+	_objective = VBoxContainer.new()
+	_objective.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_objective.offset_left = 18
+	_objective.offset_top = 16
+	_objective.offset_right = 300
+	_objective.offset_bottom = 96
+	_objective.add_theme_constant_override("separation", 4)
+	_objective.modulate.a = 0.0
+	add_child(_objective)
+
+	var lab := Label.new()
+	lab.text = "OBJECTIVE"
+	lab.add_theme_font_size_override("font_size", 9)
+	lab.add_theme_color_override("font_color", W_LABEL)
+	_objective.add_child(lab)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_objective.add_child(row)
+
+	var bar := ColorRect.new()
+	bar.color = Color(0.788, 0.706, 0.541, 0.55)
+	bar.custom_minimum_size = Vector2(2, 18)
+	row.add_child(bar)
+
+	_objective_text = Label.new()
+	_objective_text.text = ""
+	_objective_text.add_theme_font_size_override("font_size", 13)
+	_objective_text.add_theme_color_override("font_color", W_TEXT)
+	row.add_child(_objective_text)
+
+func show_controls(seconds := 22.0) -> void:
+	controls_visible = true
+	_hide_at = _clock + seconds
+	var tw := create_tween()
+	tw.tween_property(_controls, "modulate:a", 1.0, 0.8)
+
+func hide_controls() -> void:
+	controls_visible = false
+	_hide_at = 0.0
+	var tw := create_tween()
+	tw.tween_property(_controls, "modulate:a", 0.0, 0.6)
+
+## Returns false when the key is unknown or nothing changed, so callers can tell a
+## real transition from a no-op. The flash marks the moment the objective moves.
+func set_objective(key: String) -> bool:
+	if not OBJECTIVES.has(key) or key == objective:
+		return false
+	objective = key
+	_objective_text.text = OBJECTIVES[key]
+	var tw := create_tween()
+	tw.tween_property(_objective, "modulate:a", 1.0, 0.5)
+	var flash := create_tween()
+	_objective_text.add_theme_color_override("font_color", W_FLASH)
+	flash.tween_method(func(c: Color): _objective_text.add_theme_color_override("font_color", c),
+		W_FLASH, W_TEXT, 1.1)
+	return true
+
+func tick(delta: float) -> void:
+	_clock += delta
+	if _hide_at > 0.0 and _clock > _hide_at:
+		hide_controls()
+
+func state() -> Dictionary:
+	return {"objective": objective, "controlsVisible": controls_visible}
