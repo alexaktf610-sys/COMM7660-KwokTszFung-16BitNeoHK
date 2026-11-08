@@ -29,6 +29,7 @@ const Inventory = preload("res://scripts/inventory.gd")
 const BagScreen = preload("res://scripts/bag_screen.gd")
 const Events = preload("res://scripts/events.gd")
 const Guidance = preload("res://scripts/guidance.gd")
+const Audio = preload("res://scripts/audio.gd")
 
 var player: CharacterBody3D
 var sprite: Sprite3D
@@ -58,6 +59,8 @@ var bag_screen
 var frozen := false
 var events
 var guidance
+var audio
+var m_was_down := false
 var _line_seen := -1
 var _shut_logged := false
 
@@ -75,6 +78,7 @@ func _ready() -> void:
 	_build_inventory()
 	_build_events()
 	_build_guidance()
+	_build_audio()
 
 	# does the JS bridge work at all? a separate, once-only probe
 	if OS.has_feature("web"):
@@ -246,6 +250,10 @@ func _build_relic() -> void:
 	add_child(relic_light)
 
 # ── door ─────────────────────────────────────────────────────────────────────
+func _build_audio() -> void:
+	audio = Audio.new()
+	add_child(audio)
+
 func _build_guidance() -> void:
 	guidance = Guidance.new()
 	add_child(guidance)
@@ -336,6 +344,12 @@ func _physics_process(delta: float) -> void:
 		else:
 			bag_screen.open()
 	i_was_down = i_down
+
+	# M starts and stops the music; off until asked
+	var m_down := Input.is_physical_key_pressed(KEY_M)
+	if m_down and not m_was_down and audio:
+		audio.toggle()
+	m_was_down = m_down
 	frozen = overlay_open or (bag_screen != null and bag_screen.is_open)
 
 	var input := Vector2.ZERO
@@ -473,6 +487,9 @@ func _publish_state() -> void:
 		"session": events.session_id if events else "",
 		"objective": guidance.objective if guidance else "",
 		"controls": guidance.controls_visible if guidance else false,
+		"music": audio.is_playing() if audio else false,
+		"musicPos": snappedf(audio.position(), 0.1) if audio else 0.0,
+		"musicVol": snappedf(audio.player.volume_db, 0.1) if audio and audio.player else -80.0,
 		"relicTaken": relic_taken,
 		"doorOpen": door_open,
 		"ended": ended,
