@@ -39,6 +39,7 @@ const HINT := Color("464b51")
 
 var is_open := false
 var _t := 0.0
+var _max_line := 0
 
 var _root: Control
 var _veil: ColorRect
@@ -149,6 +150,7 @@ func open() -> void:
 	is_open = true
 	visible = true
 	_t = 0.0
+	_max_line = 0
 	for l in _labels:
 		l.visible_characters = 0
 		l.modulate.a = 0.0
@@ -187,6 +189,7 @@ func tick(delta: float) -> void:
 		var full: String = l.get_meta("full")
 		var k := int(clamp(local / TYPE_TIME, 0.0, 1.0) * float(full.length()))
 		l.visible_characters = k
+		_max_line = maxi(_max_line, i + 1)
 
 	var closing_start := float(_labels.size()) * Text.SECONDS_PER_LINE
 	if _t >= closing_start:
@@ -195,6 +198,14 @@ func tick(delta: float) -> void:
 		_engraving.modulate.a = a
 
 	_hint.modulate.a = clamp((_t - HINT_DELAY) / 1.2, 0.0, 1.0) * 0.8
+
+## Seconds into the memory, and how many lines were actually revealed — the two
+## numbers the write-up asks for when it asks whether they read it or clicked past.
+func elapsed() -> float:
+	return _t
+
+func max_line() -> int:
+	return _max_line
 
 ## For the tests: which line is on screen, and how far into the memory we are.
 func line_index() -> int:

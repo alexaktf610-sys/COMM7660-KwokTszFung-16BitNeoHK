@@ -27,6 +27,7 @@ const Dress = preload("res://scripts/dress.gd")
 const MemoryOverlay = preload("res://scripts/memory.gd")
 const Inventory = preload("res://scripts/inventory.gd")
 const BagScreen = preload("res://scripts/bag_screen.gd")
+const Events = preload("res://scripts/events.gd")
 
 var player: CharacterBody3D
 var sprite: Sprite3D
@@ -54,6 +55,9 @@ var overlay_open := false
 var inventory
 var bag_screen
 var frozen := false
+var events
+var _line_seen := -1
+var _shut_logged := false
 
 # ─────────────────────────────────────────────────────────────────────────────
 func _ready() -> void:
@@ -67,6 +71,7 @@ func _ready() -> void:
 	_build_camera()
 	_build_memory()
 	_build_inventory()
+	_build_events()
 
 	# does the JS bridge work at all? a separate, once-only probe
 	if OS.has_feature("web"):
@@ -238,6 +243,15 @@ func _build_relic() -> void:
 	add_child(relic_light)
 
 # ── door ─────────────────────────────────────────────────────────────────────
+func _build_events() -> void:
+	events = Events.new()
+	events.log_event("session_start", {"sessionId": events.session_id})
+	if memory:
+		memory.closed.connect(_on_memory_closed)
+
+func _on_memory_closed() -> void:
+	events.log_event("memory_closed", {"at": snappedf(memory.elapsed(), 0.1), "revealed": memory.max_line()})
+
 func _build_inventory() -> void:
 	inventory = Inventory.new()
 	bag_screen = BagScreen.new()
@@ -287,11 +301,21 @@ func _build_camera() -> void:
 # ─────────────────────────────────────────────────────────────────────────────
 func _physics_process(delta: float) -> void:
 	if ended:
+		# keep publishing after the end: the tests read `ended` from the bridge, and a
+		# frozen snapshot is indistinguishable from a run that never finished
+		_publish_state()
 		return
 	_t += delta
 	if memory:
 		memory.tick(delta)
 		overlay_open = memory.is_open
+
+	# each newly revealed line, so the write-up can see how far they got
+	if memory and memory.is_open:
+		var ln: int = memory.line_index()
+		if ln != _line_seen:
+			_line_seen = ln
+			events.log_event("memory_line", {"line": ln + 1})
 
 	# the bag is an I press away, and it freezes the world while it is up
 	var i_down := Input.is_physical_key_pressed(KEY_I)
@@ -330,7 +354,9 @@ func _physics_process(delta: float) -> void:
 	# runs.
 	var space_down := Input.is_physical_key_pressed(KEY_SPACE)
 	if space_down and not space_was_down and not vaulting and not frozen:
-		if abs(player.position.z - BARRIER_Z) < VAULT_REACH and player.position.z > BARRIER_Z:
+		var in_reach: bool = abs(player.position.z - BARRIER_Z) < VAULT_REACH and player.position.z > BARRIER_Z
+		events.log_event("vault_attempt", {"ok": in_reach, "z": snappedf(player.position.z, 0.01)})
+		if in_reach:
 			vaulting = true
 			vault_p = 0.0
 			vault_from = player.position
@@ -375,22 +401,37 @@ func _physics_process(delta: float) -> void:
 		if player.position.distance_to(relic.position) < PICKUP_RANGE and Input.is_physical_key_pressed(KEY_F):
 			relic_taken = true
 			inventory.add(Inventory.LOCKET)
+			events.log_event("relic_taken", {"x": snappedf(player.position.x, 0.01), "z": snappedf(player.position.z, 0.01)})
 			relic.visible = false
 			relic_light.light_energy = 0.0
 			if memory:
 				memory.open()
+				events.log_event("memory_open")
+				_line_seen = -1
 
 	# the door opens once the locket is carried
+	if not door_open and not _shut_logged and not inventory.has("locket") \
+			and player.position.distance_to(Vector3(0, 0.9, Z_DOOR + 2.0)) < 3.2:
+		_shut_logged = true
+		events.log_event("door_tried_shut", {"x": snappedf(player.position.x, 0.01), "z": snappedf(player.position.z, 0.01)})
+
 	if not door_open and inventory.has("locket") and player.position.distance_to(Vector3(0, 0.9, Z_DOOR + 2.0)) < 3.2:
 		door_open = true
+		events.log_event("door_opened", {"bag": inventory.state()})
 		if door_shape:
 			door_shape.disabled = true
 		_tween_door()
 
 	if door_open and player.position.z < Z_DOOR - 1.4 and not ended:
 		ended = true
+		events.log_event("ended", {"at": snappedf(_t, 0.1), "bag": inventory.state()})
 
 	_publish_state()
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_E and event.ctrl_pressed and events:
+			events.download()
 
 func _tween_door() -> void:
 	var tw := create_tween()
@@ -412,6 +453,8 @@ func _publish_state() -> void:
 		"bag": inventory.state(),
 		"bagOpen": bag_screen.is_open if bag_screen else false,
 		"bagSelected": bag_screen.selected_id() if bag_screen else "",
+		"events": events.count() if events else 0,
+		"session": events.session_id if events else "",
 		"relicTaken": relic_taken,
 		"doorOpen": door_open,
 		"ended": ended,
