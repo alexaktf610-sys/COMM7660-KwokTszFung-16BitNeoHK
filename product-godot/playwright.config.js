@@ -1,5 +1,11 @@
 import { defineConfig, devices } from '@playwright/test'
 
+// When SMOKE_URL is set the suite points at a build that is already being served —
+// the CI artifact, or Pages after v0.2 — and no web server is started. Both modes use
+// the same baseURL shape so the helpers work either way.
+const SMOKE_URL = process.env.SMOKE_URL
+const smokeBase = SMOKE_URL ? SMOKE_URL.replace(/index\.html.*$/, '') : null
+
 // The Godot build. Unlike product/, there is nothing to bundle: build/web is the
 // export, produced by the Godot CLI before this runs. The suite tests the artifact.
 export default defineConfig({
@@ -12,7 +18,7 @@ export default defineConfig({
   workers: 1,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: 'http://127.0.0.1:4174',
+    baseURL: smokeBase || 'http://127.0.0.1:4174',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     launchOptions: {
@@ -21,10 +27,12 @@ export default defineConfig({
     },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: {
-    command: 'python3 -m http.server 4174 --bind 127.0.0.1 --directory build/web',
-    url: 'http://127.0.0.1:4174/index.html',
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
-  },
+  webServer: SMOKE_URL
+    ? undefined
+    : {
+        command: 'python3 -m http.server 4174 --bind 127.0.0.1 --directory build/web',
+        url: 'http://127.0.0.1:4174/index.html',
+        reuseExistingServer: !process.env.CI,
+        timeout: 60_000,
+      },
 })

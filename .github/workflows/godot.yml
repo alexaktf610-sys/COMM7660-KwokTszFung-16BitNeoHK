@@ -137,3 +137,54 @@ jobs:
           name: godot-web-build
           path: product-godot/build/web/
           retention-days: 14
+
+  # Smoke the artifact the previous job produced, on a clean runner, from a directory
+  # that is not the one it was exported into.
+  #
+  # This is the half a local run cannot claim: the files exist and boot when fetched.
+  # The other half — the Pages switch and a smoke test against the real URL — happens
+  # when v0.2 is tagged, because that is when the participant-facing build changes.
+  smoke-the-artifact:
+    name: smoke the artifact
+    needs: export-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: godot-web-build
+          path: served
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: product-godot/package-lock.json
+
+      - name: install the test runner
+        working-directory: product-godot
+        run: npm ci
+
+      - name: install a browser
+        working-directory: product-godot
+        run: npx playwright install --with-deps chromium
+
+      - name: serve the artifact and smoke it
+        working-directory: product-godot
+        env:
+          SMOKE_URL: http://127.0.0.1:4180/index.html
+        run: |
+          set -uo pipefail
+          ( cd ../served && exec python3 -m http.server 4180 --bind 127.0.0.1 ) &
+          SERVER=$!
+          trap 'kill $SERVER 2>/dev/null || true' EXIT
+
+          for i in $(seq 1 20); do
+            curl -fsS "$SMOKE_URL" > /dev/null && break
+            sleep 0.5
+          done
+
+          npx playwright test tests/smoke.spec.js

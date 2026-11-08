@@ -5,7 +5,7 @@ config_version=5
 
 [application]
 
-config/name="Neo16 Spike"
+config/name="16-Bit Neo HK"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 

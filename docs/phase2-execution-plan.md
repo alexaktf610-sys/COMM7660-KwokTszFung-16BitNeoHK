@@ -1,6 +1,7 @@
 # Phase 2 — execution plan
 
 **Window:** 20 October – 19 November 2026 · **Submission:** 19 November 2026
+**Engine:** Godot 4.7.2 from `v0.2`; `v0.1` (Three.js) is frozen as the pilot build
 **Deliverable:** a functioning prototype, two numbered releases, saved tests, executed CI, an
 automated deployment with a deployed smoke test, a blocked-defect run, a tested restoration, and a
 pilot of 5–8 consenting adults that drives one meaningful revision.
@@ -38,6 +39,74 @@ pilot of 5–8 consenting adults that drives one meaningful revision.
 | 25 | Report, 500–700 words | ⬜ | |
 | 26 | Presentation, 8 minutes | ⬜ | |
 | 27 | Final decision: proceed / revise / pivot / stop | ⬜ | written, in the report |
+
+---
+
+## The engine requirement — added after the consultation
+
+**The consultation (November 2026).** The instructor's advice was that the prototype must be built
+in a game engine, deliberately — not on a browser 3D library. Unity was suggested; the choice was
+put back to the instructor, and **Godot 4.7.2 was confirmed acceptable**. Decision recorded
+8 November 2026.
+
+This is a scope change and it is treated as one. The Three.js build was not wrong, but it is not
+what was asked for, so the delivered artifact moves to Godot.
+
+### How the change is handled without breaking the pilot
+
+| Rule | Why |
+|---|---|
+| `v0.1` (`4f3463c`, Three.js) stays frozen and stays the pilot build | six participants are playing it; a build that moves under them invalidates every recording |
+| `product/` is not modified | the port is additive — every commit so far touches only `product-godot/` |
+| Pages keeps serving `product/dist` until `v0.2` is tagged | swapping a 38 MB wasm page mid-session is an incident, not a deployment |
+| the level, loop, pacing and event names are unchanged | pilot data stays comparable, and the event dictionary needs no new version |
+
+That last point is what makes the port defensible rather than a restart: the pilot measures the
+same eight lines, the same 2.8-second pacing, the same nine-event vocabulary. Only the engine
+changed.
+
+### Tasks 28–39 — the port
+
+Twelve tasks, costed at 53 hours. Full detail in [`godot-port-plan.md`](godot-port-plan.md).
+
+| # | Task | Plan | State | Evidence |
+|---|---|---|---|---|
+| 28 | Dressing pass — facades, shutters, laundry, lamps, ceiling gaps | 10 h | ✅ | `product-godot/scripts/dress.gd` (296) |
+| 29 | Vault as a timed arc | 2 h | ✅ | 0.5 s / 0.55 m / 1.9 m, edge-triggered; sampled flight in the suite |
+| 30 | Memory overlay | 6 h | ✅ | `memory.gd` (212) — 8 lines at 2.8 s, closing beat, engraving as texture |
+| 31 | Inventory and bag screen | 8 h | ✅ | `inventory.gd` (57), `bag_screen.gd` (310) |
+| 32 | Event log | 4 h | ✅ | `events.gd` (126) — `?p=`, `Ctrl+E`, eleven dictionary names |
+| 33 | Guidance | 2 h | ✅ | `guidance.gd` (161) — key list, three-state objective |
+| 34 | Audio | 2 h | ✅ | `audio.gd` (77) — off until `M`, looped, preloaded by request |
+| 35 | Restart | 2 h | ✅ | `R` keeps the locket, resets the run |
+| 36 | State bridge | 3 h | ✅ | 23 fields at 15 Hz, `__neoReady`, documented |
+| 37 | Test suite ported | 6 h | ✅ | `product-godot/tests/` — 21 Playwright tests, ~4.5 min |
+| 38 | CI for the Godot build | 4 h | ✅ | `.github/workflows/godot.yml` — cached engine and templates |
+| 39 | Deploy and smoke | 2 h | ◑ | artifact smoke job; the Pages switch waits for `v0.2` |
+
+### What the port found that playing had not
+
+Four defects, none of which showed up by hand:
+
+- the vault and the pickup were **polled** rather than evented, so a short press could fall between
+  frames and vanish — visible only under software rendering, and fatal for a participant pressing
+  `F` beside the relic
+- the published clock stopped at the ending
+- the export swept Playwright's browser icons into the pack, 32 MB where 7.8 MB belonged
+
+Each is recorded in the commit that fixed it. They are the strongest evidence in the project that
+the tests are doing work rather than decorating it.
+
+### What the engine costs
+
+| | `v0.1` Three.js | `v0.2` Godot |
+|---|---|---|
+| download | ~1 MB | 9.6 MB wasm + 7.4 MB audio, gzipped |
+| cold load | under a second | ~1 s locally; unmeasured on a home connection |
+| source | 2,130 lines js | 1,818 lines GDScript |
+
+The engine is the honest price of the requirement, and it belongs in the report next to AC7 rather
+than buried.
 
 ---
 
@@ -84,8 +153,10 @@ all seven are reachable in play:
 | 4 Nov | `v0.1` cut and released (a day early) |
 | 5 Nov | Blocked-defect run, restoration tested |
 | 6–8 Nov | Buffer — pilot materials complete (briefing, consent, sheet) |
-| 9–13 Nov | Pilot sessions, 5–8 adults — **invited 3 Nov** |
-| 14–16 Nov | Revision from the pilot → **`v0.2`** |
+| 8 Nov | Consultation: a game engine is required; Godot 4.7.2 confirmed acceptable |
+| 8 Nov | Port complete — tasks 28–38, 21 tests green; `v0.1` untouched and still the pilot build |
+| 9–13 Nov | Pilot sessions, 5–8 adults — **invited 3 Nov**, playing `v0.1` |
+| 14–16 Nov | Revision from the pilot → **`v0.2`, cut in Godot**; Pages switches at the tag |
 | 17–18 Nov | Report, 500–700 words; presentation |
 | **19 Nov** | **Submission** |
 
@@ -101,10 +172,11 @@ runs whether or not the build is finished — an unfinished build is a finding, 
 | A playable level and core loop | ✅ |
 | Source, assets and rights records | ✅ `media/asset-inventory.md` |
 | Two numbered releases, `v0.1` and `v0.2` | ◑ `v0.1` released 4 Nov; `v0.2` after the pilot |
-| Saved automated tests | ✅ 39, `product/tests/` |
-| Executed CI | ✅ every push — build, test, deploy, smoke |
+| Saved automated tests | ✅ 39 in `product/tests/`, 21 in `product-godot/tests/` |
+| Executed CI | ✅ every push — build, test, deploy, smoke; plus `godot.yml` for the port |
 | Automated deployment to a review environment | ✅ [live build](https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK/) |
-| A deployed smoke test | ✅ 3 tests against the live URL, in CI |
+| A deployed smoke test | ✅ 3 tests against the live URL, in CI; plus an artifact smoke job for the Godot build |
+| Built in a game engine — **the instructor's requirement** | ✅ Godot 4.7.2, `product-godot/`, tasks 28–39 |
 | One blocked-defect run | ✅ [PR #1](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/pull/1) — blocked by branch protection, never deployed |
 | Tested restoration of an earlier release | ✅ production rolled to `4f3463c` for 8 min and back |
 | A pilot of 5–8 consenting adults — recruited | ✅ invitations sent 3 Nov |
@@ -116,8 +188,13 @@ runs whether or not the build is finished — an unfinished build is a finding, 
 | 500–700-word report | ⬜ |
 | 8-minute presentation | ⬜ |
 
-**Eleven of seventeen complete, one half-done, five outstanding.** Done: playable loop, rights
-records, tests, CI, deployment, smoke test, blocked defect, restoration, recruitment, event
-dictionary, skills. Half-done: two numbered releases — `v0.1` is out. Outstanding: the sessions and
-their write-up, the revision, the final decision, the report and the talk — every one of which needs
-the PM, and four of which need the pilot first.
+**Twelve of eighteen complete, one half-done, five outstanding.** Done: playable loop, rights
+records, tests, CI, deployment, smoke test, the engine requirement, blocked defect, restoration,
+recruitment, event dictionary, skills. Half-done: two numbered releases — `v0.1` is out, `v0.2` is
+the Godot build. Outstanding: the sessions and their write-up, the revision, the final decision, the
+report and the talk — every one of which needs the PM, and four of which need the pilot first.
+
+The engine requirement is complete in source and in CI, but **not yet deployed**: Pages serves the
+Three.js build until `v0.2` is tagged, so the deployed artifact and the delivered artifact are the
+same thing only from that tag onward. That gap is deliberate and is closed by the release, not by a
+deploy.
