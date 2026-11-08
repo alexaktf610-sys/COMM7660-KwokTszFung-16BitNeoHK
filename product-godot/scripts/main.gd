@@ -24,6 +24,7 @@ const VAULT_TRAVEL := 1.9    # how far past the wall the landing sits
 const PICKUP_RANGE := 4.5
 
 const Dress = preload("res://scripts/dress.gd")
+const MemoryOverlay = preload("res://scripts/memory.gd")
 
 var player: CharacterBody3D
 var sprite: Sprite3D
@@ -46,6 +47,9 @@ var vault_to := Vector3.ZERO
 var space_was_down := false
 var _t := 0.0
 
+var memory
+var overlay_open := false
+
 # ─────────────────────────────────────────────────────────────────────────────
 func _ready() -> void:
 	_build_environment()
@@ -56,6 +60,7 @@ func _ready() -> void:
 	_build_relic()
 	_build_door()
 	_build_camera()
+	_build_memory()
 
 	# does the JS bridge work at all? a separate, once-only probe
 	if OS.has_feature("web"):
@@ -227,6 +232,10 @@ func _build_relic() -> void:
 	add_child(relic_light)
 
 # ── door ─────────────────────────────────────────────────────────────────────
+func _build_memory() -> void:
+	memory = MemoryOverlay.new()
+	add_child(memory)
+
 func _build_door() -> void:
 	door = Node3D.new()
 	door.position = Vector3(-3.7, 0, Z_DOOR)
@@ -268,6 +277,9 @@ func _physics_process(delta: float) -> void:
 	if ended:
 		return
 	_t += delta
+	if memory:
+		memory.tick(delta)
+		overlay_open = memory.is_open
 
 	var input := Vector2.ZERO
 	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
@@ -279,6 +291,8 @@ func _physics_process(delta: float) -> void:
 	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
 		input.x += 1.0
 	input = input.normalized()
+	if overlay_open:
+		input = Vector2.ZERO
 
 	# eight headings, same arithmetic as the web build
 	if input != Vector2.ZERO:
@@ -293,7 +307,7 @@ func _physics_process(delta: float) -> void:
 	# driven by a parabola for half a second and normal movement is suspended while it
 	# runs.
 	var space_down := Input.is_physical_key_pressed(KEY_SPACE)
-	if space_down and not space_was_down and not vaulting:
+	if space_down and not space_was_down and not vaulting and not overlay_open:
 		if abs(player.position.z - BARRIER_Z) < VAULT_REACH and player.position.z > BARRIER_Z:
 			vaulting = true
 			vault_p = 0.0
@@ -341,6 +355,8 @@ func _physics_process(delta: float) -> void:
 			bag.append("locket")
 			relic.visible = false
 			relic_light.light_energy = 0.0
+			if memory:
+				memory.open()
 
 	# the door opens once the locket is carried
 	if not door_open and relic_taken and player.position.distance_to(Vector3(0, 0.9, Z_DOOR + 2.0)) < 3.2:
@@ -376,6 +392,8 @@ func _publish_state() -> void:
 		"doorOpen": door_open,
 		"ended": ended,
 		"vaulting": vaulting,
+		"memoryOpen": overlay_open,
+		"memoryLine": memory.line_index() if memory else -1,
 		"y": snappedf(player.position.y, 0.01),
 		"t": snappedf(_t, 0.01),
 	}
