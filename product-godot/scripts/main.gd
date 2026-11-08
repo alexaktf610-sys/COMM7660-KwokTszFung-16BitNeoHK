@@ -16,6 +16,11 @@ const Z_SOUTH := 2.0
 const Z_DOOR := -33.0
 const BARRIER_Z := -14.0
 const SPEED := 4.4
+# the vault: the numbers the web build settled on
+const VAULT_REACH := 1.15    # how close the wall has to be to take it
+const VAULT_TIME := 0.5      # the arc, mouth to landing
+const VAULT_LIFT := 0.55     # how high the body rises at the top
+const VAULT_TRAVEL := 1.9    # how far past the wall the landing sits
 const PICKUP_RANGE := 4.5
 
 const Dress = preload("res://scripts/dress.gd")
@@ -34,6 +39,11 @@ var bag: Array[String] = []
 var ended := false
 var heading := 4
 var _tick := 0
+var vaulting := false
+var vault_p := 0.0
+var vault_from := Vector3.ZERO
+var vault_to := Vector3.ZERO
+var space_was_down := false
 var _t := 0.0
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -151,8 +161,17 @@ func _build_street() -> void:
 	# the broken waist-high wall — the vault
 	var barrier := solid_box(
 		Vector3(STREET_HALF * 2.0, 0.85, 0.35),
-		Vector3(0, 0.42, BARRIER_Z), "5a5348")
+		Vector3(0, 0.42, BARRIER_Z), "443d35")
 	barrier.name = "Barrier"
+
+	# a broken wall, not a countertop: the top is ragged and the base has come away.
+	# Collision stays on the single clean box underneath — ragged colliders catch the
+	# capsule on the way over and turn a vault into a snag.
+	for spec in [[-3.8, 0.98, 1.7], [-0.6, 1.06, 2.1], [3.1, 0.93, 1.4]]:
+		solid_box(Vector3(spec[2], 0.17, 0.32), Vector3(spec[0], spec[1], BARRIER_Z), "4a433a", false)
+	for spec in [[-2.5, 0.22, 0.5], [0.9, 0.15, 0.38], [3.5, 0.26, 0.55]]:
+		solid_box(Vector3(spec[1] * 2.0, spec[1], spec[2]),
+			Vector3(spec[0], spec[1] * 0.5, BARRIER_Z + 0.5), "4a433a", false)
 
 
 # ── props ────────────────────────────────────────────────────────────────────
@@ -266,14 +285,38 @@ func _physics_process(delta: float) -> void:
 		var ang := atan2(input.x, -input.y)
 		heading = int(round(fposmod(ang, TAU) / (TAU / 8.0))) % 8
 
-	# vault the broken wall
-	if Input.is_physical_key_pressed(KEY_SPACE) and abs(player.position.z - BARRIER_Z) < 1.25:
-		player.position.z = BARRIER_Z - 1.9
+	# vault the broken wall — a timed arc, not a teleport.
+	#
+	# The spike set z = BARRIER_Z - 1.9 on every frame SPACE was held, which reads as
+	# a jump cut: south of the wall in one frame, north of it in the next, with no rise
+	# and no landing. The arc is what sells a body going over something, so position is
+	# driven by a parabola for half a second and normal movement is suspended while it
+	# runs.
+	var space_down := Input.is_physical_key_pressed(KEY_SPACE)
+	if space_down and not space_was_down and not vaulting:
+		if abs(player.position.z - BARRIER_Z) < VAULT_REACH and player.position.z > BARRIER_Z:
+			vaulting = true
+			vault_p = 0.0
+			vault_from = player.position
+			vault_to = Vector3(player.position.x, player.position.y, BARRIER_Z - VAULT_TRAVEL)
+			heading = 4          # face the wall you are going over
+	space_was_down = space_down
 
-	player.velocity.x = input.x * SPEED
-	player.velocity.z = input.y * SPEED
-	player.velocity.y -= 9.8 * delta
-	player.move_and_slide()
+	if vaulting:
+		vault_p = min(vault_p + delta / VAULT_TIME, 1.0)
+		var vp := vault_p
+		var vpos := vault_from.lerp(vault_to, vp)
+		vpos.y = lerpf(vault_from.y, vault_to.y, vp) + sin(vp * PI) * VAULT_LIFT
+		player.position = vpos
+		player.velocity = Vector3.ZERO
+		if vault_p >= 1.0:
+			vaulting = false
+			player.position = vault_to
+	else:
+		player.velocity.x = input.x * SPEED
+		player.velocity.z = input.y * SPEED
+		player.velocity.y -= 9.8 * delta
+		player.move_and_slide()
 
 	# sprite column follows the heading; walk frames cycle while moving
 	if sprite:
@@ -332,6 +375,8 @@ func _publish_state() -> void:
 		"relicTaken": relic_taken,
 		"doorOpen": door_open,
 		"ended": ended,
+		"vaulting": vaulting,
+		"y": snappedf(player.position.y, 0.01),
 		"t": snappedf(_t, 0.01),
 	}
 	JavaScriptBridge.eval("window.__neo = %s;" % JSON.stringify(s), true)
