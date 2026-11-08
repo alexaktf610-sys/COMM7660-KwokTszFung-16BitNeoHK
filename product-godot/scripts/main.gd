@@ -61,6 +61,8 @@ var events
 var guidance
 var audio
 var m_was_down := false
+var r_was_down := false
+var _door_tween: Tween
 var _line_seen := -1
 var _shut_logged := false
 
@@ -350,6 +352,12 @@ func _physics_process(delta: float) -> void:
 	if m_down and not m_was_down and audio:
 		audio.toggle()
 	m_was_down = m_down
+
+	# R restarts the run
+	var r_down := Input.is_physical_key_pressed(KEY_R)
+	if r_down and not r_was_down and not frozen and not ended:
+		_restart()
+	r_was_down = r_down
 	frozen = overlay_open or (bag_screen != null and bag_screen.is_open)
 
 	var input := Vector2.ZERO
@@ -458,14 +466,52 @@ func _physics_process(delta: float) -> void:
 
 	_publish_state()
 
+## A restart is a reset with one exception: the locket.
+##
+## If she has already taken it, the run starts again and the find does not. Sending her
+## back for an item she is carrying would be busywork, and replaying the memory would
+## spend the one scene the prototype exists to show. If she has not taken it, the run
+## is clean — relic back on the cabinet, bag empty — because that is a genuine retry.
+func _restart() -> void:
+	ended = false
+	door_open = false
+	vaulting = false
+	if _door_tween and _door_tween.is_valid():
+		_door_tween.kill()
+	if door:
+		door.rotation = Vector3.ZERO
+	if door_shape:
+		door_shape.disabled = false
+
+	player.position = Vector3(0, 0.9, -5.0)
+	player.velocity = Vector3.ZERO
+	if camera:
+		camera.position = Vector3(0, 3.2, 2.6)
+	_shut_logged = false
+	_line_seen = -1
+
+	if relic_taken:
+		relic.visible = false
+		relic_light.light_energy = 0.0
+		if guidance:
+			guidance.set_objective("leave")
+	else:
+		inventory.clear()
+		relic.visible = true
+		relic_light.light_energy = 2.2
+		if guidance:
+			guidance.set_objective("search")
+
+	events.log_event("restart", {"at": snappedf(_t, 0.1)})
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_E and event.ctrl_pressed and events:
 			events.download()
 
 func _tween_door() -> void:
-	var tw := create_tween()
-	tw.tween_property(door, "rotation:y", -1.45, 0.9).set_trans(Tween.TRANS_CUBIC)
+	_door_tween = create_tween()
+	_door_tween.tween_property(door, "rotation:y", -1.45, 0.9).set_trans(Tween.TRANS_CUBIC)
 
 # ── JS bridge ────────────────────────────────────────────────────────────────
 func _publish_state() -> void:
