@@ -43,9 +43,45 @@ in the report.
 
 ## State bridge
 
-`window.__neo` publishes position, heading, bag, `relicTaken`, `doorOpen`, `ended` and
-`t` at 15 Hz. The Playwright suite reads it rather than pixels, which is what keeps the
-automated tests viable after the engine change.
+Nothing in the game talks to the page except one publisher, fifteen times a second.
+The Playwright suite reads `window.__neo` rather than pixels — that is what keeps the
+automated tests viable after the engine change, and it is the difference between a
+suite that describes behaviour and one that photographs it.
+
+Two flags sit outside the object because they are read before it exists:
+
+| flag | meaning |
+| --- | --- |
+| `window.__neoBridge` | `'ok'` once the bridge itself works |
+| `window.__neoReady` | `true` once the first full state has been published |
+
+Wait on `__neoReady`, not on `typeof window.__neo === 'object'`. The object appears on
+the first publish, but a test polling for it can catch a scene that is about to finish
+booting.
+
+| field | type | meaning |
+| --- | --- | --- |
+| `v` | int | bridge schema version, currently `1` |
+| `build` | string | `"godot"` — the Three.js build publishes no such field |
+| `x`, `y`, `z` | float | player position, 2 dp |
+| `heading` | int | 0–7, the sprite column |
+| `vaulting` | bool | an arc is running |
+| `relicTaken` | bool | the locket has been picked up at least once |
+| `doorOpen` | bool | the gate is open |
+| `ended` | bool | the far side has been reached |
+| `t` | float | seconds since the scene started |
+| `bag` | array | ids carried, in pickup order |
+| `bagOpen` | bool | the bag screen is up |
+| `bagSelected` | string | id under the cursor, `""` when empty |
+| `memoryOpen` | bool | the memory overlay is up |
+| `memoryLine` | int | 0-based index of the line on screen, `-1` when closed |
+| `objective` | string | `search`, `remember` or `leave` |
+| `controls` | bool | the key list is showing |
+| `music` | bool | the track is audible |
+| `musicPos` | float | playback position in seconds |
+| `musicVol` | float | volume in dB, `-80` when never started |
+| `events` | int | event-log entries so far |
+| `session` | string | the `?p=` label, uppercased |
 
 **Tests must enable focus emulation.** A backgrounded tab throttles the game loop to
 about two physics ticks per ten seconds, so a test without it reads a frozen world and

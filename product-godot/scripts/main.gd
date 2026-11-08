@@ -514,35 +514,76 @@ func _tween_door() -> void:
 	_door_tween.tween_property(door, "rotation:y", -1.45, 0.9).set_trans(Tween.TRANS_CUBIC)
 
 # ── JS bridge ────────────────────────────────────────────────────────────────
+## ── JS bridge ────────────────────────────────────────────────────────────────
+##
+## One publisher, one shape, fifteen times a second. Everything a test or the pilot
+## write-up needs to know about the run is in `window.__neo`; nothing else in the game
+## talks to the page. Keeping it to one place is what makes the ported suite possible
+## at all — the alternative is tests reaching into engine internals, which is how a
+## suite becomes a second implementation of the game.
+##
+## Two flags sit outside the object, because they are read before it exists:
+##
+##   window.__neoBridge   'ok' once the bridge itself works
+##   window.__neoReady    true once the first full state has been published
+##
+## Tests should wait on __neoReady, not on `typeof window.__neo === 'object'`: the
+## object appears on the first publish, but a test that polls for it can catch a
+## partially built scene that is about to finish booting.
+
+const PUBLISH_EVERY := 4
+
+var _announced := false
+
 func _publish_state() -> void:
 	_tick += 1
-	if OS.has_feature("web"):
-		JavaScriptBridge.eval("window.__tick = %d;" % _tick, true)
-	if _tick % 4 != 0:
-		return
 	if not OS.has_feature("web"):
 		return
+	if _tick % PUBLISH_EVERY != 0:
+		return
+
 	var s := {
+		"v": 1,
+		"build": "godot",
+
+		# where she is
 		"x": snappedf(player.position.x, 0.01),
+		"y": snappedf(player.position.y, 0.01),
 		"z": snappedf(player.position.z, 0.01),
 		"heading": heading,
-		"bag": inventory.state(),
-		"bagOpen": bag_screen.is_open if bag_screen else false,
-		"bagSelected": bag_screen.selected_id() if bag_screen else "",
-		"events": events.count() if events else 0,
-		"session": events.session_id if events else "",
-		"objective": guidance.objective if guidance else "",
-		"controls": guidance.controls_visible if guidance else false,
-		"music": audio.is_playing() if audio else false,
-		"musicPos": snappedf(audio.position(), 0.1) if audio else 0.0,
-		"musicVol": snappedf(audio.player.volume_db, 0.1) if audio and audio.player else -80.0,
+		"vaulting": vaulting,
+
+		# the run
 		"relicTaken": relic_taken,
 		"doorOpen": door_open,
 		"ended": ended,
-		"vaulting": vaulting,
+		"t": snappedf(_t, 0.01),
+
+		# what she is carrying, and the screen that shows it
+		"bag": inventory.state(),
+		"bagOpen": bag_screen.is_open if bag_screen else false,
+		"bagSelected": bag_screen.selected_id() if bag_screen else "",
+
+		# the memory
 		"memoryOpen": overlay_open,
 		"memoryLine": memory.line_index() if memory else -1,
-		"y": snappedf(player.position.y, 0.01),
-		"t": snappedf(_t, 0.01),
+
+		# guidance
+		"objective": guidance.objective if guidance else "",
+		"controls": guidance.controls_visible if guidance else false,
+
+		# audio
+		"music": audio.is_playing() if audio else false,
+		"musicPos": snappedf(audio.position(), 0.1) if audio else 0.0,
+		"musicVol": snappedf(audio.player.volume_db, 0.1) if audio and audio.player else -80.0,
+
+		# the event log
+		"events": events.count() if events else 0,
+		"session": events.session_id if events else "",
 	}
+
 	JavaScriptBridge.eval("window.__neo = %s;" % JSON.stringify(s), true)
+	JavaScriptBridge.eval("window.__tick = %d;" % _tick, true)
+	if not _announced:
+		_announced = true
+		JavaScriptBridge.eval("window.__neoReady = true;", true)
