@@ -24,7 +24,7 @@ test.describe('audio', () => {
     await page.waitForFunction(
       (min) => window.__neo.music === true && window.__neo.musicVol > min,
       LEVEL_MIN,
-      { timeout: 20_000 },
+      { timeout: 45_000 },
     )
 
     const s = await state(page)
@@ -39,18 +39,18 @@ test.describe('audio', () => {
     await page.waitForFunction(
       (min) => window.__neo.music === true && window.__neo.musicVol > min,
       LEVEL_MIN,
-      { timeout: 20_000 },
+      { timeout: 45_000 },
     )
     const playing = await state(page)
 
     await tap(page, 'm')
-    await page.waitForFunction(() => window.__neo.music === false, null, { timeout: 15_000 })
+    await page.waitForFunction(() => window.__neo.music === false, null, { timeout: 30_000 })
 
     const paused = await state(page)
     expect(paused.musicPos).toBeGreaterThanOrEqual(playing.musicPos - 0.3)
 
     await tap(page, 'm')
-    await page.waitForFunction(() => window.__neo.music === true, null, { timeout: 15_000 })
+    await page.waitForFunction(() => window.__neo.music === true, null, { timeout: 30_000 })
 
     const resumed = await state(page)
     // resumed, not restarted

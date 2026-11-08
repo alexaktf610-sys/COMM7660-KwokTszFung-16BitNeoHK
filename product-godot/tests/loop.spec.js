@@ -13,7 +13,7 @@ test.describe('the core loop', () => {
     expect(atWall.z).toBeGreaterThan(WALL_Z)
 
     await tap(page, 'Space')
-    await page.waitForFunction(() => window.__neo.vaulting === true, null, { timeout: 5_000 })
+    await page.waitForFunction(() => window.__neo.vaulting === true, null, { timeout: 20_000 })
     await waitField(page, 'vaulting', false, 10_000)
     expect((await state(page)).z).toBeLessThan(WALL_Z)
 
@@ -25,7 +25,7 @@ test.describe('the core loop', () => {
 
     // the memory, all eight lines
     await waitField(page, 'memoryOpen', true, 15_000)
-    await waitLine(page, 7, 35_000)
+    await waitLine(page, 7)   // the default, sized for a slow runner
     await tap(page, 'e')
     await waitField(page, 'memoryOpen', false, 15_000)
 

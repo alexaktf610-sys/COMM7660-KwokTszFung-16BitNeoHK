@@ -14,7 +14,7 @@ export default defineConfig({
   // On a CI runner under software WebGL the same loop takes about two minutes — a boot
   // alone is 28 s against 3 here — so the timeout is set for the slow machine, not this
   // one. Four tests were failing on a 120 s limit while passing every assertion.
-  timeout: 240_000,
+  timeout: 300_000,
   expect: { timeout: 20_000 },
   fullyParallel: false,
   retries: process.env.CI ? 1 : 0,
