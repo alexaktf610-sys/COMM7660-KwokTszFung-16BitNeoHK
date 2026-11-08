@@ -1,0 +1,338 @@
+extends Node3D
+## Neo16 spike — is Godot the right stack?
+##
+## Proves four things in one scene:
+##   1. the alley can be built procedurally in GDScript (no editor needed)
+##   2. a billboarded pixel sprite works in a 3D world
+##   3. WorldEnvironment lighting + shadows read like the mock-up
+##   4. a JS bridge can publish game state to the page, so Playwright can test it
+##
+## Deliberately not: the memory overlay, inventory, door gate, event log. Those are
+## the port proper. This is the question "does the stack work", answered in one
+## afternoon.
+
+const STREET_HALF := 5.5
+const Z_SOUTH := 2.0
+const Z_DOOR := -33.0
+const BARRIER_Z := -14.0
+const SPEED := 4.4
+const PICKUP_RANGE := 4.5
+
+const Dress = preload("res://scripts/dress.gd")
+
+var player: CharacterBody3D
+var sprite: Sprite3D
+var camera: Camera3D
+var relic: Sprite3D
+var relic_light: OmniLight3D
+var door: Node3D
+var door_shape: CollisionShape3D
+
+var relic_taken := false
+var door_open := false
+var bag: Array[String] = []
+var ended := false
+var heading := 4
+var _tick := 0
+var _t := 0.0
+
+# ─────────────────────────────────────────────────────────────────────────────
+func _ready() -> void:
+	_build_environment()
+	_build_street()
+	Dress.new().build(self)
+	_build_props()
+	_build_player()
+	_build_relic()
+	_build_door()
+	_build_camera()
+
+	# does the JS bridge work at all? a separate, once-only probe
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.__neoBridge = 'ok';", true)
+		print("bridge probe sent")
+
+# ── environment ──────────────────────────────────────────────────────────────
+func _build_environment() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("0d1418")
+
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("6f8794")
+	env.ambient_light_energy = 0.44
+
+	# the cinematic part — this is what the mock-up was imitating
+	env.glow_enabled = true
+	env.glow_intensity = 0.9
+	env.glow_bloom = 0.25
+	env.glow_hdr_threshold = 0.85
+
+	env.fog_enabled = true
+	env.fog_light_color = Color("1b2a33")
+	env.fog_density = 0.012
+
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 1.15
+	env.adjustment_contrast = 1.06
+
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+
+	# low warm sun raking down the alley
+	var sun := DirectionalLight3D.new()
+	sun.light_color = Color("ffd9a8")
+	sun.light_energy = 1.15
+	sun.shadow_enabled = true
+	sun.rotation_degrees = Vector3(-38, 34, 0)
+	sun.directional_shadow_max_distance = 60.0
+	add_child(sun)
+
+	# cool bounce from the west wall
+	var fill := DirectionalLight3D.new()
+	fill.light_color = Color("7fb0c8")
+	fill.light_energy = 0.22
+	fill.shadow_enabled = false
+	fill.rotation_degrees = Vector3(-20, -130, 0)
+	add_child(fill)
+
+# ── materials ────────────────────────────────────────────────────────────────
+func _mat(col: String, rough := 0.92) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(col)
+	m.roughness = rough
+	return m
+
+# ── geometry helpers ─────────────────────────────────────────────────────────
+func solid_box(size: Vector3, pos: Vector3, col: String, collide := true, rough := 0.92) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = _mat(col, rough)
+	mi.position = pos
+	add_child(mi)
+	if collide:
+		_collider(size, pos)
+	return mi
+
+func _collider(size: Vector3, pos: Vector3) -> void:
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	body.position = pos
+	add_child(body)
+
+# ── the street ───────────────────────────────────────────────────────────────
+func _build_street() -> void:
+	# ground
+	var ground := solid_box(
+		Vector3(STREET_HALF * 2.0, 0.4, abs(Z_DOOR - Z_SOUTH) + 6.0),
+		Vector3(0, -0.2, (Z_SOUTH + Z_DOOR) * 0.5),
+		"3a3f42", true, 1.0)
+	ground.name = "Ground"
+
+	# side walls
+	for side in [-1.0, 1.0]:
+		var wall := solid_box(
+			Vector3(1.0, 9.0, abs(Z_DOOR - Z_SOUTH) + 6.0),
+			Vector3(side * (STREET_HALF + 0.5), 4.5, (Z_SOUTH + Z_DOOR) * 0.5),
+			"2f4f4a", true, 0.95)
+		wall.name = "Wall%d" % int(side)
+
+	# north end only — the south end was behind the camera and blocked the view
+	solid_box(Vector3(STREET_HALF * 2.0 + 2.0, 9.0, 1.0), Vector3(0, 4.5, Z_DOOR - 4.5), "1d2e2c")
+
+
+	# the broken waist-high wall — the vault
+	var barrier := solid_box(
+		Vector3(STREET_HALF * 2.0, 0.85, 0.35),
+		Vector3(0, 0.42, BARRIER_Z), "5a5348")
+	barrier.name = "Barrier"
+
+
+# ── props ────────────────────────────────────────────────────────────────────
+func _build_props() -> void:
+	# the cabinet, off the centre line exactly as in the web build
+	solid_box(Vector3(1.0, 1.6, 0.6), Vector3(3.9, 0.8, -24.4), "4a3f33")
+	# a couple of verticals so the alley reads as a place, not a corridor
+	solid_box(Vector3(0.3, 2.6, 0.3), Vector3(-3.2, 1.3, -8.0), "3d3a33", false)
+	solid_box(Vector3(0.3, 2.6, 0.3), Vector3(2.6, 1.3, -18.0), "3d3a33", false)
+
+# ── player ───────────────────────────────────────────────────────────────────
+func _build_player() -> void:
+	player = CharacterBody3D.new()
+	player.name = "Player"
+	player.position = Vector3(0, 0.9, -5.0)
+
+	var shape := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.44
+	cap.height = 1.7
+	shape.shape = cap
+	player.add_child(shape)
+
+	sprite = Sprite3D.new()
+	sprite.texture = load("res://assets/player.png")
+	sprite.pixel_size = 0.028
+	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sprite.hframes = 8          # eight headings
+	sprite.vframes = 3          # three walk frames each
+	sprite.frame = 12 + 1       # heading 4 (away from camera), middle frame
+	sprite.position = Vector3(0, 0.15, 0)
+	player.add_child(sprite)
+
+	add_child(player)
+
+# ── relic ────────────────────────────────────────────────────────────────────
+func _build_relic() -> void:
+	relic = Sprite3D.new()
+	relic.texture = load("res://assets/relic.png")
+	relic.pixel_size = 0.014
+	relic.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	relic.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	relic.position = Vector3(3.9, 1.05, -24.4)
+	relic.name = "Relic"
+	add_child(relic)
+
+	relic_light = OmniLight3D.new()
+	relic_light.light_color = Color("ffcf8a")
+	relic_light.light_energy = 2.2
+	relic_light.omni_range = 6.0
+	relic_light.position = Vector3(3.9, 1.1, -24.4)
+	add_child(relic_light)
+
+# ── door ─────────────────────────────────────────────────────────────────────
+func _build_door() -> void:
+	door = Node3D.new()
+	door.position = Vector3(-3.7, 0, Z_DOOR)
+	add_child(door)
+
+	var leaf := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(7.4, 3.2, 0.25)
+	leaf.mesh = bm
+	leaf.material_override = _mat("6d6a63", 0.65)
+	leaf.position = Vector3(3.7, 1.6, 0)
+	door.add_child(leaf)
+
+	door_shape = _collider_at(Vector3(7.4, 3.2, 0.4), Vector3(0, 1.6, Z_DOOR))
+
+func _collider_at(size: Vector3, pos: Vector3) -> CollisionShape3D:
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	body.position = pos
+	body.name = "DoorCollider"
+	add_child(body)
+	return shape
+
+# ── camera ───────────────────────────────────────────────────────────────────
+func _build_camera() -> void:
+	camera = Camera3D.new()
+	camera.fov = 54.0
+	camera.position = Vector3(0, 3.2, 1.6)
+	camera.rotation_degrees = Vector3(-7, 0, 0)
+	camera.current = true
+	add_child(camera)
+
+# ─────────────────────────────────────────────────────────────────────────────
+func _physics_process(delta: float) -> void:
+	if ended:
+		return
+	_t += delta
+
+	var input := Vector2.ZERO
+	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
+		input.y -= 1.0
+	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
+		input.y += 1.0
+	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
+		input.x -= 1.0
+	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
+		input.x += 1.0
+	input = input.normalized()
+
+	# eight headings, same arithmetic as the web build
+	if input != Vector2.ZERO:
+		var ang := atan2(input.x, -input.y)
+		heading = int(round(fposmod(ang, TAU) / (TAU / 8.0))) % 8
+
+	# vault the broken wall
+	if Input.is_physical_key_pressed(KEY_SPACE) and abs(player.position.z - BARRIER_Z) < 1.25:
+		player.position.z = BARRIER_Z - 1.9
+
+	player.velocity.x = input.x * SPEED
+	player.velocity.z = input.y * SPEED
+	player.velocity.y -= 9.8 * delta
+	player.move_and_slide()
+
+	# sprite column follows the heading; walk frames cycle while moving
+	if sprite:
+		var moving := input != Vector2.ZERO
+		var col: int = [4, 5, 3, 2, 0, 7, 1, 6][heading]  # heading -> sheet column
+		var row := 0
+		if moving:
+			row = int(_t * 8.0) % 3
+		sprite.frame = col * 3 + row
+
+	# camera trails behind, slightly above
+	if camera and player:
+		var target := Vector3(player.position.x * 0.55, 3.2, player.position.z + 7.6)
+		camera.position = camera.position.lerp(target, 0.12)
+
+	# relic bob and spin, then take it
+	if relic and not relic_taken:
+		relic.rotation.y += delta * 1.15
+		relic.position.y = 1.05 + sin(_t * 1.9) * 0.09
+		if player.position.distance_to(relic.position) < PICKUP_RANGE and Input.is_physical_key_pressed(KEY_F):
+			relic_taken = true
+			bag.append("locket")
+			relic.visible = false
+			relic_light.light_energy = 0.0
+
+	# the door opens once the locket is carried
+	if not door_open and relic_taken and player.position.distance_to(Vector3(0, 0.9, Z_DOOR + 2.0)) < 3.2:
+		door_open = true
+		if door_shape:
+			door_shape.disabled = true
+		_tween_door()
+
+	if door_open and player.position.z < Z_DOOR - 1.4 and not ended:
+		ended = true
+
+	_publish_state()
+
+func _tween_door() -> void:
+	var tw := create_tween()
+	tw.tween_property(door, "rotation:y", -1.45, 0.9).set_trans(Tween.TRANS_CUBIC)
+
+# ── JS bridge ────────────────────────────────────────────────────────────────
+func _publish_state() -> void:
+	_tick += 1
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.__tick = %d;" % _tick, true)
+	if _tick % 4 != 0:
+		return
+	if not OS.has_feature("web"):
+		return
+	var s := {
+		"x": snappedf(player.position.x, 0.01),
+		"z": snappedf(player.position.z, 0.01),
+		"heading": heading,
+		"bag": bag,
+		"relicTaken": relic_taken,
+		"doorOpen": door_open,
+		"ended": ended,
+		"t": snappedf(_t, 0.01),
+	}
+	JavaScriptBridge.eval("window.__neo = %s;" % JSON.stringify(s), true)
