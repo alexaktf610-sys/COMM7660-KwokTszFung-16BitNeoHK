@@ -18,8 +18,7 @@ test.describe('the vault', () => {
     })
 
     await page.keyboard.down('Space')
-    await page.waitForFunction(() => window.__neo.vaulting === true, null, { timeout: 5_000 })
-    await page.waitForFunction(() => window.__neo.vaulting === false, null, { timeout: 10_000 })
+    await page.waitForFunction((w) => window.__neo.z < w, WALL_Z - 0.5, { timeout: 30_000 })
     await page.keyboard.up('Space')
 
     const peak = await page.evaluate(() => {
@@ -39,10 +38,10 @@ test.describe('the vault', () => {
     await boot(page, 'V2')
     await walkTo(page, WALL_Z + 0.7)
     await tap(page, 'Space')
-    // wait for the arc to finish, not for a second of wall clock: on a slow runner the
-    // body was still in the air when this used to read "landed"
-    await page.waitForFunction(() => window.__neo.vaulting === false, null, { timeout: 30_000 })
-    await page.waitForTimeout(200)
+    // the landing is where she ends up on the far side; waiting for the flag to fall
+    // would miss the whole arc on a page that renders twice a second
+    await page.waitForFunction((w) => window.__neo.z < w, WALL_Z - 0.5, { timeout: 30_000 })
+    await page.waitForTimeout(400)
 
     const landed = await state(page)
     expect(landed.z).toBeLessThan(WALL_Z)

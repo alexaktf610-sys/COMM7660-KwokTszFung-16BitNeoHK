@@ -13,9 +13,12 @@ test.describe('the core loop', () => {
     expect(atWall.z).toBeGreaterThan(WALL_Z)
 
     await tap(page, 'Space')
-    await page.waitForFunction(() => window.__neo.vaulting === true, null, { timeout: 20_000 })
-    await waitField(page, 'vaulting', false, 10_000)
-    expect((await state(page)).z).toBeLessThan(WALL_Z)
+    // Wait for the outcome, not for `vaulting` to be observed true. The arc lasts half a
+    // second and a page rendering at 2 fps evaluates a waitForFunction once per frame,
+    // so the flag can rise and fall between two polls — the vault happens, the test
+    // never sees it, and the failure reads as "the vault did not fire".
+    await page.waitForFunction((w) => window.__neo.z < w, WALL_Z - 0.5, { timeout: 30_000 })
+    expect((await state(page)).vaulting).toBe(false)
 
     // the locket
     await walkTo(page, RELIC_Z + 0.6)
