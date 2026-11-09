@@ -22,3 +22,15 @@ renderer/rendering_method.mobile="gl_compatibility"
 textures/canvas_textures/default_texture_filter=0
 anti_aliasing/quality/msaa_3d=0
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=1
+
+[physics]
+
+; Godot advances at most 8 physics ticks per rendered frame by default. On a machine
+; that renders slowly that means the game runs slower than real time — at 3 fps the
+; world advances at 24 ticks a second, 40% of speed — and the memory overlay, which is
+; paced in game seconds, stretched from 22 seconds to over a minute on the CI runner.
+;
+; 20 ticks per frame keeps real time down to 3 fps, which is below anything a
+; participant will see. The scene is one capsule, a few dozen boxes and some labels;
+; the extra ticks cost nothing worth measuring.
+common/max_physics_steps_per_frame=20
