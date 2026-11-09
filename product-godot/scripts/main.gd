@@ -71,6 +71,7 @@ func _ready() -> void:
 	_build_player()
 	_build_relic()
 	_build_door()
+	add_child(preload("res://scripts/pixel_pass.gd").new())
 	_build_camera()
 	_build_memory()
 	_build_inventory()
@@ -91,7 +92,7 @@ func _build_environment() -> void:
 
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("18273b")
-	env.ambient_light_energy = 0.17
+	env.ambient_light_energy = 0.21
 
 	# the cinematic part — this is what the mock-up was imitating
 	env.glow_enabled = true
