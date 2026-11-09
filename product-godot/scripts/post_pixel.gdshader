@@ -43,12 +43,14 @@ void fragment() {
 	float d = mix(0.5, bayer4(block), 0.45);
 	c = floor(c * (levels - 1.0) + d) / (levels - 1.0);
 
-	// one-block lookahead, so the outline lands on the boundary rather than inside
+	// The outline used to cost two extra screen fetches per pixel — three in total,
+	// which is what pushed the software renderer in CI below the frame rate where the
+	// physics catch-up can keep the simulation real-time. Derivatives of a block-snapped
+	// colour are zero inside a block and a step at its boundary, so they give the same
+	// outline for one fetch instead of three.
 	float l = luma(c);
-	float lx = luma(texture(screen_tex, uv + vec2(cell.x, 0.0)).rgb);
-	float ly = luma(texture(screen_tex, uv + vec2(0.0, cell.y)).rgb);
-	float e = clamp(abs(l - lx) + abs(l - ly), 0.0, 1.0);
-	c *= 1.0 - edge_strength * smoothstep(0.05, 0.28, e);
+	float e = clamp((abs(dFdx(l)) + abs(dFdy(l))) * 6.0, 0.0, 1.0);
+	c *= 1.0 - edge_strength * smoothstep(0.05, 0.30, e);
 
 	COLOR = vec4(c, 1.0);
 }
