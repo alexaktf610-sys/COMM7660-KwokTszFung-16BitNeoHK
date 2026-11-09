@@ -90,18 +90,18 @@ func _build_environment() -> void:
 	env.background_color = Color("0d1418")
 
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("6f8794")
-	env.ambient_light_energy = 0.46
+	env.ambient_light_color = Color("18273b")
+	env.ambient_light_energy = 0.17
 
 	# the cinematic part — this is what the mock-up was imitating
 	env.glow_enabled = true
-	env.glow_intensity = 0.9
-	env.glow_bloom = 0.25
-	env.glow_hdr_threshold = 0.85
+	env.glow_intensity = 1.35
+	env.glow_bloom = 0.55
+	env.glow_hdr_threshold = 0.62
 
 	env.fog_enabled = true
-	env.fog_light_color = Color("1b2a33")
-	env.fog_density = 0.012
+	env.fog_light_color = Color("0b1422")
+	env.fog_density = 0.019
 
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.adjustment_enabled = false
@@ -112,11 +112,14 @@ func _build_environment() -> void:
 
 	# low warm sun raking down the alley
 	var sun := DirectionalLight3D.new()
-	sun.light_color = Color("ffd9a8")
-	sun.light_energy = 0.75
-	sun.shadow_enabled = true
-	sun.rotation_degrees = Vector3(-38, 34, 0)
-	sun.directional_shadow_max_distance = 60.0
+	sun.light_color = Color("8ea9cf")
+	sun.light_energy = 0.10
+	# shadows off on the key: inside a roofed alley they only produced seams — a hard
+	# diagonal where the shadow map ended, and black wedges cast twenty metres by the
+	# barrier. The spots and lamps carry the depth instead.
+	sun.shadow_enabled = false
+	sun.rotation_degrees = Vector3(-72, 30, 0)
+	sun.directional_shadow_max_distance = 38.0
 	add_child(sun)
 
 	# cool bounce from the west wall
@@ -164,7 +167,7 @@ func _build_street() -> void:
 	var ground := solid_box(
 		Vector3(STREET_HALF * 2.0, 0.4, abs(Z_DOOR - Z_SOUTH) + 6.0),
 		Vector3(0, -0.2, (Z_SOUTH + Z_DOOR) * 0.5),
-		"33383b", true, 1.0)
+		"2a3238", true, 0.28)
 	ground.name = "Ground"
 
 	# side walls
@@ -179,20 +182,15 @@ func _build_street() -> void:
 	solid_box(Vector3(STREET_HALF * 2.0 + 2.0, 9.0, 1.0), Vector3(0, 4.5, Z_DOOR - 4.5), "1d2e2c")
 
 
-	# the broken waist-high wall — the vault
+	# the broken waist-high beam — the vault.
+	#
+	# Only the collider lives here. Collision stays on the single clean box: ragged
+	# colliders catch the capsule on the way over and turn a vault into a snag. The
+	# beam's shape, its broken end and the rebar are dressing, in dress.gd.
 	var barrier := solid_box(
 		Vector3(STREET_HALF * 2.0, 0.85, 0.35),
-		Vector3(0, 0.42, BARRIER_Z), "443d35")
+		Vector3(0, 0.42, BARRIER_Z), "2f4f4a")
 	barrier.name = "Barrier"
-
-	# a broken wall, not a countertop: the top is ragged and the base has come away.
-	# Collision stays on the single clean box underneath — ragged colliders catch the
-	# capsule on the way over and turn a vault into a snag.
-	for spec in [[-3.8, 0.98, 1.7], [-0.6, 1.06, 2.1], [3.1, 0.93, 1.4]]:
-		solid_box(Vector3(spec[2], 0.17, 0.32), Vector3(spec[0], spec[1], BARRIER_Z), "4a433a", false)
-	for spec in [[-2.5, 0.22, 0.5], [0.9, 0.15, 0.38], [3.5, 0.26, 0.55]]:
-		solid_box(Vector3(spec[1] * 2.0, spec[1], spec[2]),
-			Vector3(spec[0], spec[1] * 0.5, BARRIER_Z + 0.5), "4a433a", false)
 
 
 # ── props ────────────────────────────────────────────────────────────────────
@@ -278,19 +276,30 @@ func _build_memory() -> void:
 	add_child(memory)
 
 func _build_door() -> void:
+	# A lobby entrance, not a gate. It was one 7.4 x 3.2 slab hinged on its own left
+	# edge, swinging in mid-air with no wall around it — a garage door in a field. It
+	# is now two leaves in a masonry wall, 2.6 m wide, with the wall carrying the rest
+	# of the alley's width so the door is set into something.
 	door = Node3D.new()
-	door.position = Vector3(-3.7, 0, Z_DOOR)
+	door.position = Vector3(-1.30, 0, Z_DOOR - 0.02)
 	add_child(door)
 
 	var leaf := MeshInstance3D.new()
 	var bm := BoxMesh.new()
-	bm.size = Vector3(7.4, 3.2, 0.25)
+	bm.size = Vector3(2.60, 2.75, 0.14)
 	leaf.mesh = bm
-	leaf.material_override = _mat("6d6a63", 0.65)
-	leaf.position = Vector3(3.7, 1.6, 0)
+	leaf.material_override = _mat("5c5850", 0.92)
+	leaf.position = Vector3(1.30, 1.375, 0)
 	door.add_child(leaf)
+	Dress.new().dress_door(door)
 
-	door_shape = _collider_at(Vector3(7.4, 3.2, 0.4), Vector3(0, 1.6, Z_DOOR))
+	# permanent masonry either side of the opening and above it: without these the
+	# player walks around the door rather than through it
+	_collider(Vector3(4.20, 9.00, 0.60), Vector3(-3.40, 4.50, Z_DOOR - 0.30))
+	_collider(Vector3(4.20, 9.00, 0.60), Vector3(3.40, 4.50, Z_DOOR - 0.30))
+	_collider(Vector3(2.60, 6.25, 0.60), Vector3(0, 5.875, Z_DOOR - 0.30))
+
+	door_shape = _collider_at(Vector3(2.60, 2.75, 0.30), Vector3(0, 1.375, Z_DOOR))
 
 func _collider_at(size: Vector3, pos: Vector3) -> CollisionShape3D:
 	var body := StaticBody3D.new()
