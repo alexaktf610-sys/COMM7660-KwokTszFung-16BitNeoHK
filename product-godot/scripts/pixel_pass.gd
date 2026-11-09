@@ -5,6 +5,11 @@ extends CanvasLayer
 ## coarser than the display, so there is still detail inside every block; and the UI
 ## lives on higher layers, so text is never filtered through it.
 ##
+## `?pixel=0` turns it off. The test suite uses that: a full-screen pass halves the
+## frame rate on a software renderer, which is fine for a player and ruinous for a
+## suite with fixed 20-second waits — and it is a filter, not behaviour, so the tests
+## are not losing coverage of anything they are meant to catch.
+##
 ## It also switches itself off on a machine that cannot afford it. A full-screen pass
 ## costs a screen fetch per pixel, and on a software renderer — the CI runner, a
 ## laptop on integrated graphics — that takes the frame rate below the point where
@@ -26,6 +31,11 @@ var _frames := 0
 var _measured := false
 
 func _ready() -> void:
+	if _turned_off_by_query():
+		visible = false
+		set_process(false)
+		return
+
 	layer = 2
 	_rect = ColorRect.new()
 	_rect.name = "PixelPass"
@@ -39,6 +49,12 @@ func _ready() -> void:
 	mat.set_shader_parameter("edge_strength", edge_strength)
 	_rect.material = mat
 	add_child(_rect)
+
+func _turned_off_by_query() -> bool:
+	if not OS.has_feature("web"):
+		return false
+	var query := str(JavaScriptBridge.eval("window.location.search", true))
+	return query.contains("pixel=0")
 
 func _process(delta: float) -> void:
 	if _measured:

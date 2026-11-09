@@ -17,7 +17,9 @@ export const state = (page) => page.evaluate(() => window.__neo)
 export async function boot(page, label = 'T') {
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true })
-  await page.goto(`/index.html?p=${label}`)
+  // pixel=0: the post-process filter halves the frame rate on the runner's software
+  // renderer, which turns fixed waits into flaky timeouts. It is a look, not behaviour.
+  await page.goto(`/index.html?p=${label}&pixel=0`)
   await page.waitForFunction(() => window.__neoReady === true, null, { timeout: 60_000 })
   await page.waitForTimeout(250)
   return cdp
