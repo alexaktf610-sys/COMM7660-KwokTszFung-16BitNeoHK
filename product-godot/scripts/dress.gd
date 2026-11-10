@@ -52,23 +52,33 @@ func build(parent: Node3D) -> void:
 	root = parent
 	rng.seed = 20261109        # stable layout: the same alley on every build
 	flick = preload("res://scripts/flicker.gd").new()
+	flick.name = "Flicker"
 	root.add_child(flick)
-	_facades()
+	# the shell is voxels now; dress keeps the signage, light, cloth and debris
+	preload("res://scripts/voxel.gd").new().build(root)
 	_ceiling_and_shafts()
-	_shopfronts()
-	_barrier()
-	_door_wall()
 	# the lane's own lights
-	_neon("neon_shop.png", Vector3(STREET_HALF - 0.16, 4.55, -8.6), Vector2(2.7, 0.88), -90.0,
-		Color(1.0, 1.05, 0.55))
-	_neon("neon_pharm.png", Vector3(-STREET_HALF + 0.16, 3.85, -19.4), Vector2(1.55, 0.66), 90.0,
-		Color(0.85, 1.0, 0.6))
+	# the old neon boxes, dead: same boards, no light of their own
+	# The big board split in two and came apart: 永利 is still bolted to the wall,
+	# 電器 is on the road below it. Board and backing share one position — they were
+	# drifting apart because the fragment had its own offset and tilt.
+	var bx: float = STREET_HALF - 0.14
+	box(Vector3(0.10, 0.62, 1.36), Vector3(bx, 4.55, -8.6), "17181a", 1.0)
+	textured("board_yung_lee.png", Vector2(1.30, 0.56), Vector3(bx - 0.06, 4.55, -8.6),
+		-90.0, -4.0, Color(0.66, 0.64, 0.60, 1.0))
+	# the other half, face up on the paving
+	textured("board_electric.png", Vector2(1.30, 0.56), Vector3(bx - 0.55, 0.03, -10.1),
+		38.0, 0.0, Color(0.58, 0.56, 0.52, 1.0), false, 0.0, 1.0, true)
+	box(Vector3(0.10, 0.75, 1.55), Vector3(-STREET_HALF + 0.12, 3.8, -19.4), "17181a", 1.0)
+	textured("neon_pharm.png", Vector2(1.4, 0.6), Vector3(-STREET_HALF + 0.18, 3.8, -19.4),
+		90.0, 7.0, Color(0.62, 0.60, 0.58, 1.0))
 	_signs_and_grime()
 	_laundry()
 	_lamps()
 	_cables()
 	_ground_detail()
 	_scraps()
+	_rags()
 	_far_glow()
 
 # ── helpers ──────────────────────────────────────────────────────────────────
@@ -127,14 +137,14 @@ func _rod(a: Vector3, b: Vector3, r: float, col: String) -> void:
 ## sorting many overlapping transparent quads is where artefacts come from.
 func textured(tex_name: String, size: Vector2, pos: Vector3, yaw_deg := 0.0,
 		roll_deg := 0.0, tint := Color(1, 1, 1, 1), unshaded := false, emit := 0.0,
-		repeat_x := 1.0) -> MeshInstance3D:
+		repeat_x := 1.0, flat := false) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = size
 	# PlaneMesh defaults to FACE_Y — a floor. Without this every decal, pane,
 	# banner and cloth in the alley lies flat on the ground, and a vertical
 	# "wall" of texture stands where the sky panel should be.
-	pm.orientation = PlaneMesh.FACE_Z
+	pm.orientation = PlaneMesh.FACE_Y if flat else PlaneMesh.FACE_Z
 	mi.mesh = pm
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = load("res://assets/" + tex_name)
@@ -167,19 +177,29 @@ func textured(tex_name: String, size: Vector2, pos: Vector3, yaw_deg := 0.0,
 	root.add_child(mi)
 	return mi
 
-## A vertical shop banner on a bracket, the way they hang over a Hong Kong lane:
-## the board projects from the wall and is read from down the street. Two quads,
-## back to back, because a single one disappears from behind.
-func _banner(tex: String, side: float, z: float, y: float, h := 1.6) -> void:
-	var x: float = side * (STREET_HALF - 1.75)
+## A shop banner as it survives in a place like this: a bracket out of the wall, a wire
+## over it, and a board hanging off that. The bracket has to be metal-bright and reach the
+## wall, or the board reads as floating. No emission: it is lit by whatever is behind it.
+func _banner(tex: String, side: float, z: float, y: float, h := 1.6,
+		tilt := 0.0, fallen := false) -> void:
+	var x: float = side * (STREET_HALF - 1.05)
 	var w := 0.62
-	# the bracket runs the full reach, so the board looks hung rather than floating
-	box(Vector3(1.75, 0.07, 0.07), Vector3(side * (STREET_HALF - 0.88), y + h * 0.5 + 0.08, z), RUST, 0.95)
-	box(Vector3(0.05, 0.34, 0.05), Vector3(x, y + h * 0.5 + 0.02, z), RUST, 0.95)
-	textured(tex, Vector2(w, h), Vector3(x, y, z), 0.0, 0.0, Color(0.92, 0.92, 0.92, 1.0), true)
-	# the reverse of the board, dimmer and 6 cm behind: two quads 2 cm apart read as
-	# one jumbled face at an angle, which is what made the characters look rotated
-	textured(tex, Vector2(w, h), Vector3(x, y, z - 0.06), 180.0, 0.0, Color(0.45, 0.45, 0.45, 1.0), true)
+
+	if fallen:
+		textured(tex, Vector2(w, h), Vector3(side * (STREET_HALF - 0.42), 0.30, z),
+			18.0, 74.0, Color(0.62, 0.62, 0.62, 1.0))
+		return
+
+	# the arm, from the wall to over the board, plus its wall plate
+	box(Vector3(1.05, 0.08, 0.08), Vector3(side * (STREET_HALF - 0.52), y + h * 0.5 + 0.22, z),
+		"6b6a62", 0.9)
+	box(Vector3(0.10, 0.34, 0.10), Vector3(side * (STREET_HALF - 0.05), y + h * 0.5 + 0.10, z),
+		"5a594f", 0.9)
+	# the wire over the arm, kinked where the board has dropped on one side
+	box(Vector3(0.05, 0.30, 0.05), Vector3(x, y + h * 0.5 + 0.10, z), "2a2622", 1.0, 0.0, tilt * 0.5)
+
+	# one face. A back copy 2 cm behind read as a second board once the sign was tilted.
+	textured(tex, Vector2(w, h), Vector3(x, y, z), 0.0, tilt, Color(0.72, 0.72, 0.72, 1.0))
 
 # ── the two blocks ───────────────────────────────────────────────────────────
 func _facades() -> void:
@@ -321,14 +341,10 @@ func _ceiling_and_shafts() -> void:
 	for hz in HOLE_Z:
 		var a: float = hz - HOLE_HALF
 		var b: float = hz + HOLE_HALF
-		if a < cursor:
-			var slab := box(Vector3(STREET_HALF * 2.0 + 1.0, 0.35, cursor - a),
-				Vector3(0, CEIL_Y, (cursor + a) * 0.5), "1f2b2c", 1.0)
-			slab.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if a < cursor and false:
+			pass
 		cursor = b
-	var tail := box(Vector3(STREET_HALF * 2.0 + 1.0, 0.35, cursor - z_end),
-		Vector3(0, CEIL_Y, (cursor + z_end) * 0.5), "1f2b2c", 1.0)
-	tail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pass
 
 	for hz in HOLE_Z:
 		# the sky itself, seen through the break. Without this the gap was a dark
@@ -339,10 +355,12 @@ func _ceiling_and_shafts() -> void:
 		pm.orientation = PlaneMesh.FACE_Y
 		sky.mesh = pm
 		var sm := StandardMaterial3D.new()
-		sm.albedo_color = Color("101a2c")
+		sm.albedo_texture = load("res://assets/sky_stars.png")
+		sm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		sm.albedo_color = Color(0.85, 0.9, 1.0)
 		sm.emission_enabled = true
-		sm.emission = Color("152238")
-		sm.emission_energy_multiplier = 0.14
+		sm.emission = Color("14203a")
+		sm.emission_energy_multiplier = 0.06
 		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		sm.cull_mode = BaseMaterial3D.CULL_DISABLED
 		sky.material_override = sm
@@ -429,57 +447,34 @@ func _signs_and_grime() -> void:
 		90.0, 0.0, Color(0.88, 0.88, 0.88, 1.0), true)
 	textured("sign_shop.png", Vector2(1.7, 0.55), Vector3(-STREET_HALF + 0.04, 2.92, -10.2),
 		90.0, 0.0, Color(0.88, 0.88, 0.88, 1.0), true)
-	textured("sign_warning.png", Vector2(0.8, 0.8), Vector3(STREET_HALF - 0.05, 1.85, -13.6),
-		-90.0, 0.0, Color(0.88, 0.88, 0.88, 1.0), true)
 
 	# the shop banners that make the lane Cantonese rather than generically Asian
-	_banner("sign_banner_1.png", -1.0, -6.8, 4.15, 1.85)    # 雜貨
-	_banner("sign_banner_2.png", 1.0, -15.4, 4.05, 1.85)    # 藥房
-	_banner("sign_banner_3.png", -1.0, -20.9, 4.10, 1.65)   # 五金
-	_banner("sign_banner_4.png", 1.0, -26.6, 4.20, 1.65)    # 士多
+	_banner("sign_banner_1.png", -1.0, -6.8, 4.05, 1.85, 13.0)             # 雜貨, hanging
+	_banner("sign_banner_2.png", 1.0, -15.4, 3.95, 1.85, -9.0)             # 藥房, hanging
+	_banner("sign_banner_3.png", -1.0, -20.9, 4.10, 1.65, 0.0, true)       # 五金, fallen
+	_banner("sign_banner_4.png", 1.0, -26.6, 4.10, 1.65, 5.0)              # 士多, hanging
 
 	# a wet-floor sign standing out from the kerb
-	textured("sign_floor.png", Vector2(0.62, 0.42), Vector3(-3.55, 0.62, -12.4), 26.0,
-		0.0, Color(0.9, 0.9, 0.9, 1.0), true)
-	box(Vector3(0.5, 0.05, 0.34), Vector3(-3.55, 0.03, -12.4), "2a2622", 1.0, 26.0)
-	box(Vector3(0.06, 0.62, 0.06), Vector3(-3.55, 0.31, -12.4), "3a342c", 0.95)
+	textured("sign_floor.png", Vector2(0.62, 0.42), Vector3(-3.55, 0.025, -12.4), 26.0,
+		0.0, Color(0.72, 0.58, 0.46, 1.0), false, 0.0, 1.0, true)
 
 	# and the notice on the barrier
 	textured("sign_wall.png", Vector2(0.86, 0.34), Vector3(1.9, 0.62, -13.78), 0.0,
-		0.0, Color(0.9, 0.9, 0.9, 1.0), true)
-
-	# moss collecting along both wall bases
-	var z := Z_SOUTH - 1.0
-	while z > Z_DOOR + 1.0:
-		for side in [-1.0, 1.0]:
-			if int(abs(z) * 7.0) % 3 != 0:
-				textured("moss.png", Vector2(1.1, 0.85),
-					Vector3(side * (STREET_HALF - 0.03), 0.42, z), side * 90.0)
-		z -= 3.6
-
-	# grime running down the facades
-	for spec in [[-1.0, -8.5, 7.0, 2.6, 4.5], [1.0, -19.0, 6.4, 2.2, 5.2], [-1.0, -27.0, 6.9, 2.4, 4.0]]:
-		var side: float = spec[0]
-		textured("grime.png", Vector2(spec[3], spec[4]),
-			Vector3(side * (STREET_HALF - 0.02), spec[2], spec[1]), side * 90.0)
-
-	# vine hanging from the balcony line
-	for vz in [-11.5, -22.0]:
-		textured("vine.png", Vector2(0.9, 2.6), Vector3(-STREET_HALF + 0.05, 4.9, vz), 90.0)
+		0.0, Color(0.70, 0.56, 0.44, 1.0), false)
 
 # ── laundry across the alley ─────────────────────────────────────────────────
 func _laundry() -> void:
 	# The first pass drew the wash as solid-colour boxes, which read as new flags.
 	# A whole line is one strip of the laundry texture now, dimmed; the singles below
 	# hang lower, askew and darker, the way a forgotten sheet does after a week.
-	var lines := [[-9.8, 4.45], [-15.2, 4.62], [-25.5, 4.40]]
+	var lines := [[-11.5, 4.50], [-24.0, 4.55]]
 	for line in lines:
 		var lz: float = line[0]
 		var ly: float = line[1]
 		box(Vector3(STREET_HALF * 2.0 - 0.7, 0.02, 0.02), Vector3(0, ly, lz), "2a2622", 1.0)
 		# three runs with gaps between them. A single strip across eleven metres
 		# reads as a hedge, not as somebody's washing.
-		for run in [[-3.60, 2.10], [1.55, 2.20]]:
+		for run in [[-3.60, 2.10]]:
 			var rx: float = run[0]
 			var rw: float = run[1]
 			textured("laundry.png", Vector2(rw, 0.54),
@@ -487,8 +482,7 @@ func _laundry() -> void:
 				Color(0.62, 0.58, 0.53, 1.0), false, 0.16, 1.7)
 
 	# torn singles
-	for spec in [[-3.4, -6.5, 4.1], [-0.9, -6.5, 3.9], [2.6, -15.2, 4.3],
-			[-3.9, -25.5, 3.8], [1.8, -25.5, 4.0]]:
+	for spec in [[2.6, -15.2, 4.3], [-3.9, -25.5, 3.8]]:
 		var gx: float = spec[0]
 		var gz: float = spec[1]
 		var gy: float = spec[2]
@@ -525,29 +519,24 @@ func _cables() -> void:
 
 # ── ground detail ────────────────────────────────────────────────────────────
 func _ground_detail() -> void:
-	# weeds against the kerbs
-	var z := Z_SOUTH
-	var i := 0
-	while z > Z_DOOR:
-		for side in [-1.0, 1.0]:
-			if (i + int(side)) % 3 == 0:
-				box(Vector3(0.20, 0.22, 0.26),
-					Vector3(side * (STREET_HALF - 0.28), 0.11, z), "4a5c30", 1.0)
-		z -= 2.1
-		i += 1
+	# weeds and spills moved to the voxel builder; nothing left here
+	pass
 
-	# old spills — thin boxes, not planes.
-	#
-	# A PlaneMesh rotated the wrong way lights from behind and renders as a pale
-	# sheet lying on the road. That cost an hour of bisecting before the ground was
-	# turned magenta and the sheet turned magenta with it. A box has no normal
-	# ambiguity to get wrong.
-	for spec in [[1.2, -9.0, 1.8, 2.6], [-2.6, -16.0, 1.4, 3.2], [0.4, -27.0, 2.2, 2.0]]:
-		var sx: float = spec[0]
-		var sz: float = spec[1]
-		var sw: float = spec[2]
-		var sd: float = spec[3]
-		box(Vector3(sw, 0.015, sd), Vector3(sx, 0.008, sz), DIRT, 1.0)
+# ── cloth on the ground ─────────────────────────────────────────────────────
+## Torn washing that came off a line and stayed where it fell: flat on the paving, each
+## at its own angle, some folded over on itself.
+func _rags() -> void:
+	for i in range(16):
+		var x := rng.randf_range(-STREET_HALF + 0.5, STREET_HALF - 0.5)
+		var z := rng.randf_range(Z_DOOR + 2.0, Z_SOUTH - 1.0)
+		var w := rng.randf_range(0.35, 0.75)
+		var h := rng.randf_range(0.22, 0.5)
+		var tint := Color(0.52, 0.48, 0.42, 1.0) if i % 3 else Color(0.44, 0.46, 0.5, 1.0)
+		textured("laundry.png", Vector2(w, h), Vector3(x, 0.035, z),
+			rng.randf_range(0.0, 360.0), 0.0, tint, false, 0.0, 1.0, true)
+		if i % 4 == 0:
+			textured("laundry.png", Vector2(w * 0.6, h * 0.7), Vector3(x + 0.12, 0.045, z + 0.08),
+				rng.randf_range(0.0, 360.0), 0.0, tint * 0.85, false, 0.0, 1.0, true)
 
 # ── scraps ───────────────────────────────────────────────────────────────────
 ## What a lane like this actually has on the ground: broken planks, offcuts, pipe,
@@ -569,15 +558,16 @@ func _scraps() -> void:
 	# crates by the shutters
 	box(Vector3(0.62, 0.52, 0.62), Vector3(-4.55, 0.26, -9.2), "4a3c2c", 0.95, 8.0)
 	box(Vector3(0.55, 0.44, 0.55), Vector3(-4.5, 0.70, -9.15), "51412f", 0.95, -14.0)
-	box(Vector3(0.70, 0.50, 0.50), Vector3(4.5, 0.25, -21.2), "43382a", 0.95, 22.0)
 
 	# puddles: thin dark boxes, for the same reason the spills are not planes
-	for spec in [[-1.4, -11.0, 2.2, 1.6], [2.2, -20.5, 1.8, 2.4], [-2.8, -29.0, 1.6, 1.4]]:
+	for spec in [[-1.4, -11.0, 1.1, 0.7], [2.2, -20.5, 0.9, 1.0]]:
 		var px: float = spec[0]
 		var pz: float = spec[1]
 		var pw: float = spec[2]
 		var pd: float = spec[3]
-		box(Vector3(pw, 0.012, pd), Vector3(px, 0.007, pz), "1f282c", 0.06)
+		box(Vector3(pw, 0.010, pd), Vector3(px, 0.008, pz), "2c3236", 0.10)
+		box(Vector3(pw * 0.6, 0.010, pd * 0.5),
+			Vector3(px + pw * 0.45, 0.008, pz - pd * 0.35), "2c3236", 0.10)
 
 	var kinds := ["plank", "pipe", "can", "brick", "sheet"]
 	for i in range(64):
@@ -713,8 +703,7 @@ func dress_door(leaf_root: Node3D, width: float, dir: float) -> void:
 	box(Vector3(0.05, rng.randf_range(0.5, 1.1), 0.02),
 		Vector3(dir * 0.10, 0.92, 0.115), "5a3a24", 1.0)
 	# the light under the door
-	glow_box(Vector3(width - 0.10, 0.03, 0.03), Vector3(dir * width * 0.5, 0.03, 0.13),
-		"ffcf92", 1.5)
+	box(Vector3(width - 0.10, 0.03, 0.03), Vector3(dir * width * 0.5, 0.03, 0.13), "0d0f10", 1.0)
 	root = prev
 
 # ── the lobby wall the door sits in ──────────────────────────────────────────
@@ -737,8 +726,8 @@ func _door_wall() -> void:
 	box(Vector3(3.30, 0.06, 1.15), Vector3(0, 0.03, wz + 0.95), "33322c", 0.95)
 
 	# the building's name
-	textured("sign_lobby.png", Vector2(1.24, 0.37), Vector3(0, 3.30, wz + 0.31), 0.0, 0.0,
-		Color(0.95, 0.95, 0.95, 1.0), true)
+	textured("sign_lobby.png", Vector2(1.24, 0.37), Vector3(0, 3.30, wz + 0.31), 0.0, 2.0,
+		Color(0.8, 0.8, 0.8, 1.0))
 
 	# a dead lamp over the entrance
 	box(Vector3(0.34, 0.06, 0.06), Vector3(-1.52, 3.16, wz + 0.40), RUST, 0.95, 0.0, -22.0)

@@ -44,6 +44,8 @@ var door: Node3D
 var door_shape: CollisionShape3D
 
 var relic_taken := false
+var loot_nodes: Array[Node3D] = []
+var loot_taken := 0
 var door_open := false
 var ended := false
 var heading := 4
@@ -96,7 +98,7 @@ func _build_environment() -> void:
 
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("18273b")
-	env.ambient_light_energy = 0.21
+	env.ambient_light_energy = 0.32
 
 	# the cinematic part — this is what the mock-up was imitating
 	env.glow_enabled = true
@@ -200,11 +202,72 @@ func _build_street() -> void:
 
 # ── props ────────────────────────────────────────────────────────────────────
 func _build_props() -> void:
-	# the cabinet, off the centre line exactly as in the web build
-	solid_box(Vector3(1.0, 1.6, 0.6), Vector3(3.9, 0.8, -24.4), "6b5a45")
-	# a couple of verticals so the alley reads as a place, not a corridor
-	solid_box(Vector3(0.3, 2.6, 0.3), Vector3(-3.2, 1.3, -8.0), "3d3a33", false)
-	solid_box(Vector3(0.3, 2.6, 0.3), Vector3(2.6, 1.3, -18.0), "3d3a33", false)
+	_spawn_loot()
+	# A display cabinet, not a crate: light oak, glazed doors, shelves, a drawer — and
+	# finished, because nothing in this street is whole. One door hangs open, one shelf
+	# has come down and taken its crockery with it, and a leg is gone so that corner
+	# rests on the floor.
+	var cab := Node3D.new()
+	cab.position = Vector3(4.95, 0.72, -24.4)
+	cab.rotation_degrees = Vector3(0, -6.0, -9.0)
+	cab.name = "Cabinet"
+	add_child(cab)
+
+	var oak := "9c7f58"
+	var oak_d := "7d6444"
+	var glass := "1a2528"
+
+	# legs: three left, the fourth corner sits on the ground
+	for lx in [-0.42, 0.42]:
+		for lz in [-0.16, 0.16]:
+			if not (lx > 0.0 and lz > 0.0):
+				_cab_part(cab, Vector3(0.09, 0.14, 0.09), Vector3(lx, -0.73, lz), oak_d)
+
+	# carcass in 12.5 cm members
+	_cab_part(cab, Vector3(1.00, 0.12, 0.46), Vector3(0, -0.64, 0), oak)      # bottom
+	_cab_part(cab, Vector3(1.00, 0.12, 0.46), Vector3(0, 0.64, 0), oak)       # top
+	_cab_part(cab, Vector3(0.12, 1.28, 0.46), Vector3(-0.44, 0, 0), oak)      # left post
+	_cab_part(cab, Vector3(0.12, 1.28, 0.46), Vector3(0.44, 0, 0), oak)       # right post
+	_cab_part(cab, Vector3(0.88, 1.28, 0.06), Vector3(0, 0, -0.20), oak_d)    # back
+
+	# shelves: one missing, its contents on the floor of the cabinet
+	for i in range(4):
+		var sy := -0.40 + float(i) * 0.30
+		if i == 2:
+			continue
+		for k in range(4):
+			_cab_part(cab, Vector3(0.20, 0.04, 0.36),
+				Vector3(-0.33 + float(k) * 0.22, sy, 0), oak_d)
+	# fallen shelf and crockery
+	_cab_part(cab, Vector3(0.62, 0.05, 0.34), Vector3(0.10, -0.40, 0.04), oak_d)
+	for k in range(3):
+		_cab_part(cab, Vector3(0.10, 0.10, 0.10),
+			Vector3(-0.20 + float(k) * 0.18, -0.33, 0.02), "cfc6b4")
+
+	# the left door, shut: a frame of 12.5 cm sticks around a dark pane
+	_cab_part(cab, Vector3(0.42, 1.10, 0.03), Vector3(-0.24, 0.02, 0.21), glass)
+	for seg in [[0.42, 0.055, -0.24, 0.57], [0.42, 0.055, -0.24, -0.53], [0.055, 1.10, -0.45, 0.02],
+			[0.055, 1.10, -0.03, 0.02]]:
+		_cab_part(cab, Vector3(seg[0], seg[1] if seg[0] > 0.2 else 0.055, 0.05),
+			Vector3(seg[2], seg[3], 0.22), oak)
+
+	# the right door, off its top hinge and hanging open
+	var hinge := Node3D.new()
+	hinge.position = Vector3(0.44, 0.02, 0.21)
+	hinge.rotation_degrees = Vector3(0, -58.0, 0)
+	cab.add_child(hinge)
+	_cab_part(hinge, Vector3(0.42, 1.10, 0.03), Vector3(-0.21, 0, 0), glass)
+	for seg in [[0.42, 0.055, -0.21, 0.55], [0.42, 0.055, -0.21, -0.53], [0.055, 1.10, -0.42, 0],
+			[0.055, 1.10, 0.0, 0]]:
+		_cab_part(hinge, Vector3(seg[0], 0.055 if seg[0] > 0.2 else 0.055, 0.05),
+			Vector3(seg[2], seg[3], 0.01), oak)
+
+	# the drawer under the shelves, pulled out a little
+	_cab_part(cab, Vector3(0.90, 0.22, 0.05), Vector3(0, -0.50, 0.24), oak)
+	_cab_part(cab, Vector3(0.30, 0.02, 0.02), Vector3(0, -0.50, 0.27), "6b6a62")
+
+	# the two poles that used to stand either side of the beam are gone: they read as
+	# fence posts in a street that has no fence
 
 # ── player ───────────────────────────────────────────────────────────────────
 func _build_player() -> void:
@@ -233,6 +296,55 @@ func _build_player() -> void:
 	add_child(player)
 
 # ── relic ────────────────────────────────────────────────────────────────────
+## Six things worth carrying out of this street. Placed at random each run, so no pilot
+## learns where they are; the meshes are deliberately crude so they read at a glance.
+func _spawn_loot() -> void:
+	var r := RandomNumberGenerator.new()
+	r.randomize()
+	var kinds := [
+		["stick", "Wooden stick", "7a5c3a", Vector3(0.05, 0.05, 0.66)],
+		["scrap", "Metal scrap", "6e757a", Vector3(0.30, 0.02, 0.22)],
+		["water", "Bottled water", "9fb6c2", Vector3(0.07, 0.24, 0.07)],
+		["water", "Bottled water", "9fb6c2", Vector3(0.07, 0.24, 0.07)],
+		["can", "Canned food", "b9a06a", Vector3(0.09, 0.12, 0.09)],
+		["can", "Canned food", "b9a06a", Vector3(0.09, 0.12, 0.09)],
+	]
+	var taken: Array[Vector2] = []
+	for k in kinds:
+		var spot := Vector2.ZERO
+		for attempt in range(40):
+			spot = Vector2(r.randf_range(-4.2, 4.2), r.randf_range(-30.0, -4.0))
+			var clear := true
+			for t in taken:
+				if spot.distance_to(t) < 1.6:
+					clear = false
+					break
+			if clear:
+				break
+		taken.append(spot)
+		var node := Node3D.new()
+		node.position = Vector3(spot.x, 0.14, spot.y)
+		node.rotation_degrees = Vector3(0, r.randf_range(0, 360), r.randf_range(-6, 6))
+		node.set_meta("item_id", k[0])
+		node.set_meta("item_name", k[1])
+		add_child(node)
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = k[3]
+		mi.mesh = bm
+		mi.material_override = _mat(k[2], 0.9)
+		node.add_child(mi)
+		loot_nodes.append(node)
+
+func _cab_part(parent: Node3D, size: Vector3, pos: Vector3, col: String) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = _mat(col, 0.92)
+	mi.position = pos
+	parent.add_child(mi)
+
 func _build_relic() -> void:
 	# On the cabinet, not in it. The prop is 1.6 m tall and the locket used to hang at
 	# 1.05 — half a metre inside the wood, which is why it looked missing.
@@ -240,7 +352,7 @@ func _build_relic() -> void:
 	# Two crossed quads rather than a billboard sprite: a billboard always faces the
 	# camera, so a spinning locket renders as a locket that never turns.
 	relic = Node3D.new()
-	relic.position = Vector3(3.9, 1.96, -24.4)
+	relic.position = Vector3(4.72, 0.86, -24.34)
 	relic.name = "Relic"
 	add_child(relic)
 
@@ -263,9 +375,9 @@ func _build_relic() -> void:
 
 	relic_light = OmniLight3D.new()
 	relic_light.light_color = Color("ffcf8a")
-	relic_light.light_energy = 1.7
+	relic_light.light_energy = 0.0
 	relic_light.omni_range = 4.5
-	relic_light.position = Vector3(3.9, 2.0, -24.4)
+	relic_light.position = Vector3(4.72, 0.90, -24.34)
 	add_child(relic_light)
 
 # ── door ─────────────────────────────────────────────────────────────────────
@@ -433,7 +545,7 @@ func _physics_process(delta: float) -> void:
 	# relic bob and spin, then take it
 	if relic and not relic_taken:
 		relic.rotation.y += delta * 1.15
-		relic.position.y = 1.96 + sin(_t * 1.9) * 0.07
+		relic.position.y = 0.86 + sin(_t * 1.9) * 0.05
 
 	# the door opens once the locket is carried
 	# A band across the alley, not a sphere in the middle of it. The pickup sends the
@@ -495,7 +607,7 @@ func _restart() -> void:
 	else:
 		inventory.clear()
 		relic.visible = true
-		relic_light.light_energy = 2.2
+		relic_light.light_energy = 0.0
 		if guidance:
 			guidance.set_objective("search")
 
@@ -550,6 +662,31 @@ func _input(event: InputEvent) -> void:
 ## dropped — and at software-renderer frame rates that is most short presses. The player
 ## then stands next to the relic pressing F and nothing happens, which is the worst kind
 ## of prototype bug: the game looks broken and the input was fine.
+## Nearest piece within reach. Returns false if there was nothing, so F falls through
+## to the locket.
+func _try_loot() -> bool:
+	if player == null:
+		return false
+	var best: Node3D = null
+	var best_d := 2.0
+	for n in loot_nodes:
+		if not is_instance_valid(n):
+			continue
+		var d := Vector2(player.position.x - n.position.x,
+			player.position.z - n.position.z).length()
+		if d < best_d:
+			best_d = d
+			best = n
+	if best == null:
+		return false
+	inventory.add({"id": best.get_meta("item_id"), "name": best.get_meta("item_name")})
+	events.log_event("loot_taken", {"item": best.get_meta("item_id"),
+		"x": snappedf(best.position.x, 0.01), "z": snappedf(best.position.z, 0.01)})
+	loot_nodes.erase(best)
+	best.queue_free()
+	loot_taken += 1
+	return true
+
 func _try_take() -> void:
 	if relic_taken or relic == null or player == null:
 		return
