@@ -5,10 +5,9 @@ extends CanvasLayer
 ## coarser than the display, so there is still detail inside every block; and the UI
 ## lives on higher layers, so text is never filtered through it.
 ##
-## `?pixel=0` turns it off. The test suite uses that: a full-screen pass halves the
-## frame rate on a software renderer, which is fine for a player and ruinous for a
-## suite with fixed 20-second waits — and it is a filter, not behaviour, so the tests
-## are not losing coverage of anything they are meant to catch.
+## It is off by default and `?pixel=1` turns it on. At 1280x720 the grid cannot divide
+## the screen into whole pixels, and the resulting seams cost more clarity than the
+## effect is worth.
 ##
 ## It also switches itself off on a machine that cannot afford it. A full-screen pass
 ## costs a screen fetch per pixel, and on a software renderer — the CI runner, a
@@ -19,7 +18,7 @@ extends CanvasLayer
 
 const SHADER := preload("res://scripts/post_pixel.gdshader")
 
-@export var virtual_size := Vector2(960.0, 540.0)
+@export var virtual_size := Vector2(640.0, 360.0)
 @export var levels := 56.0
 @export var edge_strength := 0.15
 @export var min_fps := 5.0
@@ -31,15 +30,14 @@ var _frames := 0
 var _measured := false
 
 func _ready() -> void:
-	var mode := _query_mode()
-	if mode == "0":
+	# Off unless asked for. At 1280x720 a partial-resolution grid gives blocks that are
+	# not a whole number of screen pixels, and the seams between them read as a mesh laid
+	# over the picture. The filter stays available for anyone who wants the look.
+	if _query_mode() != "1":
 		visible = false
 		set_process(false)
 		return
-	if mode == "1":
-		# forced on: used for look tests and screenshots, where the machine is slow by
-		# circumstance rather than by capability
-		set_process(false)
+	set_process(false)
 
 	layer = 2
 	_rect = ColorRect.new()

@@ -664,60 +664,57 @@ func _neon(tex: String, pos: Vector3, size: Vector2, yaw: float, tint: Color) ->
 ## Called with the door node from main.gd so the boards move with the leaf when it
 ## opens. It was a single grey box 7.4 m wide: the flattest thing in the alley and
 ## the one surface you look at for the last ten seconds of the run.
-func dress_door(leaf_root: Node3D) -> void:
+func dress_door(leaf_root: Node3D, width: float, dir: float) -> void:
 	var prev := root
 	root = leaf_root
 
-	# seven boards over 2.52 m, one of them broken out at the bottom so the dark
-	# behind shows through — a lobby door that has been forced, not a garage shutter
-	var boards := 7
-	var bw := 2.52 / float(boards)
+	# four boards per leaf, one broken out low down so the dark behind shows through
+	var boards := 4
+	var bw := (width - 0.08) / float(boards)
 	for i in range(boards):
-		var bx := 0.04 + bw * (float(i) + 0.5)
+		var bx: float = dir * (0.04 + bw * (float(i) + 0.5))
 		var col: String = ["5c5850", "534f47", "635f56"][i % 3]
-		if i == 2:
+		if i == 1:
 			box(Vector3(bw - 0.02, 1.86, 0.06), Vector3(bx, 1.79, 0.075), col, 0.95)
 			# the piece that came away, hanging off one nail
-			box(Vector3(bw - 0.05, 0.64, 0.05), Vector3(bx + 0.05, 0.47, 0.12), col, 0.95, 0.0, 15.0)
+			box(Vector3(bw - 0.05, 0.64, 0.05),
+				Vector3(bx + dir * 0.04, 0.47, 0.12), col, 0.95, 0.0, 15.0 * dir)
 		else:
 			box(Vector3(bw - 0.02, 2.68, 0.06), Vector3(bx, 1.375, 0.075), col, 0.95)
 
-	# the meeting stile: two leaves, not one sheet
-	box(Vector3(0.05, 2.66, 0.07), Vector3(1.30, 1.375, 0.09), "3d3934", 0.9)
+	# the meeting stile: the edge that meets the other leaf
+	box(Vector3(0.05, 2.66, 0.07), Vector3(dir * (width - 0.03), 1.375, 0.09), "3d3934", 0.9)
 	# rails
-	box(Vector3(2.52, 0.16, 0.07), Vector3(1.30, 0.60, 0.09), "4a463f", 0.92)
-	box(Vector3(2.52, 0.16, 0.07), Vector3(1.30, 2.48, 0.09), "4a463f", 0.92)
+	box(Vector3(width - 0.08, 0.16, 0.07), Vector3(dir * width * 0.5, 0.60, 0.09), "4a463f", 0.92)
+	box(Vector3(width - 0.08, 0.16, 0.07), Vector3(dir * width * 0.5, 2.48, 0.09), "4a463f", 0.92)
 
-	# glazing in the upper half: one pane intact and dark, one smashed
-	for side in [[0.62, false], [1.98, true]]:
-		var gx: float = side[0]
-		var smashed: bool = side[1]
-		box(Vector3(1.02, 0.72, 0.03), Vector3(gx, 1.98, 0.10), "141a1c", 0.7)
+	# glazing: one pane intact and dark, one smashed
+	for spec in [[0.30, false], [0.72, true]]:
+		var gx: float = dir * width * float(spec[0])
+		var smashed: bool = spec[1]
+		box(Vector3(width * 0.34, 0.72, 0.03), Vector3(gx, 1.98, 0.10), "141a1c", 0.7)
 		if smashed:
-			# shards left in the frame
-			for k in range(4):
-				box(Vector3(0.16, 0.10, 0.02), Vector3(gx - 0.34 + float(k) * 0.22, 1.66 + float(k % 2) * 0.62, 0.12),
-					"2a3c40", 0.6, 0.0, rng.randf_range(-25.0, 25.0))
+			for k in range(3):
+				box(Vector3(0.14, 0.09, 0.02),
+					Vector3(gx - 0.18 + float(k) * 0.16, 1.68 + float(k % 2) * 0.58, 0.12),
+					"2a3c40", 0.6, 0.0, rng.randf_range(-25.0, 25.0) * dir)
 		else:
-			glow_box(Vector3(1.00, 0.70, 0.02), Vector3(gx, 1.98, 0.11), "3a4a44", 0.35)
+			glow_box(Vector3(width * 0.32, 0.70, 0.02), Vector3(gx, 1.98, 0.11), "3a4a44", 0.35)
 
-	# steel kick plate worn to a shine along the bottom
-	box(Vector3(2.52, 0.34, 0.05), Vector3(1.30, 0.20, 0.10), "4d4b46", 0.55)
-	# handles: two, on the meeting stile
-	box(Vector3(0.08, 0.24, 0.08), Vector3(1.16, 1.12, 0.13), "2b2925", 0.5)
-	box(Vector3(0.08, 0.24, 0.08), Vector3(1.44, 1.12, 0.13), "2b2925", 0.5)
-	box(Vector3(0.26, 0.04, 0.05), Vector3(1.06, 1.12, 0.16), "3a3833", 0.5)
-	box(Vector3(0.26, 0.04, 0.05), Vector3(1.54, 1.12, 0.16), "3a3833", 0.5)
-	# hinges on the left stile
+	# steel kick plate worn along the bottom
+	box(Vector3(width - 0.08, 0.34, 0.05), Vector3(dir * width * 0.5, 0.20, 0.10), "4d4b46", 0.55)
+	# a handle on the meeting edge
+	box(Vector3(0.08, 0.24, 0.08), Vector3(dir * (width - 0.14), 1.12, 0.13), "2b2925", 0.5)
+	box(Vector3(0.24, 0.04, 0.05), Vector3(dir * (width - 0.24), 1.12, 0.16), "3a3833", 0.5)
+	# hinges on the jamb edge
 	for hy in [0.55, 1.38, 2.20]:
-		box(Vector3(0.14, 0.14, 0.06), Vector3(0.06, hy, 0.13), "2e2c28", 0.6)
-	# rust running down from the hinges
-	for spec in [[0.10, 0.92], [2.40, 1.35], [1.30, 0.70]]:
-		var rx: float = spec[0]
-		var ry: float = spec[1]
-		box(Vector3(0.05, rng.randf_range(0.5, 1.1), 0.02), Vector3(rx, ry, 0.115), "5a3a24", 1.0)
+		box(Vector3(0.14, 0.14, 0.06), Vector3(dir * 0.06, hy, 0.13), "2e2c28", 0.6)
+	# rust running down from them
+	box(Vector3(0.05, rng.randf_range(0.5, 1.1), 0.02),
+		Vector3(dir * 0.10, 0.92, 0.115), "5a3a24", 1.0)
 	# the light under the door
-	glow_box(Vector3(2.46, 0.03, 0.03), Vector3(1.30, 0.03, 0.13), "ffcf92", 1.5)
+	glow_box(Vector3(width - 0.10, 0.03, 0.03), Vector3(dir * width * 0.5, 0.03, 0.13),
+		"ffcf92", 1.5)
 	root = prev
 
 # ── the lobby wall the door sits in ──────────────────────────────────────────

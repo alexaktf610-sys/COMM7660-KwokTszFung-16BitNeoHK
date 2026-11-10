@@ -17,7 +17,7 @@ const Z_DOOR := -33.0
 const BARRIER_Z := -14.0
 const SPEED := 4.4
 # the vault: the numbers the web build settled on
-const VAULT_REACH := 0.95    # how close the wall has to be to take it
+const VAULT_REACH := 1.30    # how close the wall has to be to take it
 const VAULT_TIME := 0.5      # the arc, mouth to landing
 const VAULT_LIFT := 0.55     # how high the body rises at the top
 const VAULT_TRAVEL := 1.9    # how far past the wall the landing sits
@@ -295,25 +295,32 @@ func _build_memory() -> void:
 	add_child(memory)
 
 func _build_door() -> void:
-	# A lobby entrance, not a gate. It was one 7.4 x 3.2 slab hinged on its own left
-	# edge, swinging in mid-air with no wall around it — a garage door in a field. It
-	# is now two leaves in a masonry wall, 2.6 m wide, with the wall carrying the rest
-	# of the alley's width so the door is set into something.
+	# A pair of leaves that part in the middle, like a tenement entrance. It was one
+	# slab hinged on its left edge, which swings like a garage and hides the opening
+	# behind the wall on the far side.
 	door = Node3D.new()
-	door.position = Vector3(-1.30, 0, Z_DOOR - 0.02)
+	door.position = Vector3(0, 0, Z_DOOR - 0.02)
+	door.name = "Door"
 	add_child(door)
 
-	var leaf := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(2.60, 2.75, 0.14)
-	leaf.mesh = bm
-	leaf.material_override = _mat("5c5850", 0.92)
-	leaf.position = Vector3(1.30, 1.375, 0)
-	door.add_child(leaf)
-	Dress.new().dress_door(door)
+	var half := 1.30
+	for side in [-1.0, 1.0]:
+		var pivot := Node3D.new()
+		pivot.name = "Leaf%s" % ("L" if side < 0.0 else "R")
+		pivot.position = Vector3(side * half, 0, 0)
+		door.add_child(pivot)
 
-	# permanent masonry either side of the opening and above it: without these the
-	# player walks around the door rather than through it
+		var leaf := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(half, 2.75, 0.14)
+		leaf.mesh = bm
+		leaf.material_override = _mat("5c5850", 0.92)
+		leaf.position = Vector3(-side * half * 0.5, 1.375, 0)
+		pivot.add_child(leaf)
+
+		Dress.new().dress_door(pivot, half, -side)
+
+	# permanent masonry either side of the opening and above it
 	_collider(Vector3(4.20, 9.00, 0.60), Vector3(-3.40, 4.50, Z_DOOR - 0.30))
 	_collider(Vector3(4.20, 9.00, 0.60), Vector3(3.40, 4.50, Z_DOOR - 0.30))
 	_collider(Vector3(2.60, 6.25, 0.60), Vector3(0, 5.875, Z_DOOR - 0.30))
@@ -463,7 +470,9 @@ func _restart() -> void:
 	if _door_tween and _door_tween.is_valid():
 		_door_tween.kill()
 	if door:
-		door.rotation = Vector3.ZERO
+		for side in [-1.0, 1.0]:
+			var leaf: Node3D = door.get_node("Leaf%s" % ("L" if side < 0.0 else "R"))
+			leaf.rotation = Vector3.ZERO
 	if door_shape:
 		door_shape.disabled = false
 
@@ -575,7 +584,11 @@ func _try_vault() -> void:
 
 func _tween_door() -> void:
 	_door_tween = create_tween()
-	_door_tween.tween_property(door, "rotation:y", -1.45, 0.9).set_trans(Tween.TRANS_CUBIC)
+	# each leaf turns about its own jamb, away from the middle
+	for side in [-1.0, 1.0]:
+		var leaf: Node3D = door.get_node("Leaf%s" % ("L" if side < 0.0 else "R"))
+		_door_tween.parallel().tween_property(leaf, "rotation:y", -side * 1.45, 0.9) \
+			.set_trans(Tween.TRANS_CUBIC)
 
 # ── JS bridge ────────────────────────────────────────────────────────────────
 ## ── JS bridge ────────────────────────────────────────────────────────────────
