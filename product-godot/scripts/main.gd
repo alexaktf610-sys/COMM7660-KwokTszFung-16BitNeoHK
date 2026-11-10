@@ -787,6 +787,8 @@ func _publish_state() -> void:
 		"heading": heading,
 		"vaulting": vaulting,
 		"airborne": not player.is_on_floor(),
+		# the same test the vault uses, published so a test can wait on the condition
+		"canVault": player.position.z > BARRIER_Z and player.position.z < BARRIER_Z + VAULT_REACH,
 
 		# the run
 		"relicTaken": relic_taken,

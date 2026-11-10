@@ -128,20 +128,36 @@ export async function strafeTo(page, x) {
  * than assumed, and retried after leaning into the wall.
  */
 export async function crossWall(page) {
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 6; attempt++) {
     if ((await state(page)).z < WALL_Z - 0.4) return
-    await walkTo(page, WALL_Z + 0.7)
-    // lean on the beam so the capsule is pressed into the band where the vault fires
+    await walkTo(page, WALL_Z + 0.9)
+
+    // Hold forward until the game itself says the vault is available. Leaning in for a
+    // fixed half second was a timing guess: on a slow runner the capsule had not crossed
+    // into the band yet, Space was an ordinary jump, and the next wait timed out.
     await page.keyboard.down('w')
-    await page.waitForTimeout(500)
+    let ready = false
+    try {
+      await page.waitForFunction(
+        // undefined means the build predates the field: press anyway rather than hang
+        (w) => window.__neo && window.__neo.z > w && window.__neo.canVault !== false,
+        WALL_Z - 0.2,
+        { timeout: 6000 },
+      )
+      ready = true
+    } catch {
+      // never got into the band: release and step back for another attempt
+    }
     await page.keyboard.up('w')
-    await page.waitForTimeout(120)
+    if (!ready) continue
+
+    await page.waitForTimeout(60)
     await tap(page, 'Space')
     try {
-      await page.waitForFunction((w) => window.__neo.z < w, WALL_Z - 0.4, { timeout: 4000 })
+      await page.waitForFunction((w) => window.__neo.z < w, WALL_Z - 0.4, { timeout: 5000 })
       return
     } catch {
-      // the press was a jump, or the arc has not started: step in and try again
+      // the vault started but has not landed: give it one more press before retrying
     }
   }
   throw new Error('could not vault the beam')
