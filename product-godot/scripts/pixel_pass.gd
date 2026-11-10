@@ -22,7 +22,7 @@ const SHADER := preload("res://scripts/post_pixel.gdshader")
 @export var virtual_size := Vector2(640.0, 360.0)
 @export var levels := 34.0
 @export var edge_strength := 0.55
-@export var min_fps := 8.0
+@export var min_fps := 5.0
 
 var _rect: ColorRect
 var _warm := 0.0
@@ -31,10 +31,15 @@ var _frames := 0
 var _measured := false
 
 func _ready() -> void:
-	if _turned_off_by_query():
+	var mode := _query_mode()
+	if mode == "0":
 		visible = false
 		set_process(false)
 		return
+	if mode == "1":
+		# forced on: used for look tests and screenshots, where the machine is slow by
+		# circumstance rather than by capability
+		set_process(false)
 
 	layer = 2
 	_rect = ColorRect.new()
@@ -50,11 +55,15 @@ func _ready() -> void:
 	_rect.material = mat
 	add_child(_rect)
 
-func _turned_off_by_query() -> bool:
+func _query_mode() -> String:
 	if not OS.has_feature("web"):
-		return false
+		return ""
 	var query := str(JavaScriptBridge.eval("window.location.search", true))
-	return query.contains("pixel=0")
+	if query.contains("pixel=0"):
+		return "0"
+	if query.contains("pixel=1"):
+		return "1"
+	return ""
 
 func _process(delta: float) -> void:
 	if _measured:
