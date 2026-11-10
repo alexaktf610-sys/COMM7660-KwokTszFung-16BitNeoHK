@@ -1270,3 +1270,34 @@ npm run build      # static build in product/dist, relative paths for Pages
 
 Test hook: `window.__neo.state()` returns position, facing, vaulting flag, relic position and the
 adjacent-to-vault flag. Used by the checks above and by the Playwright suite later.
+
+## 2026-11-10 (late) — voxel re-skin merged; CI hangs in the test step
+
+**Pushed.** `14e5919` carries the voxel re-skin; `7b907f3` carries the vault-state fix.
+
+**The merge was three-way, not a copy.** The look-dev tree was based on `3c69dd6`, not on
+HEAD: `main.gd` there was missing 148 lines that the repo had gained (door rebuild, vault
+arc, locket pivot, pixel hooks). Copying would have reverted them silently. Base chosen by
+diffing candidate commits against the copy — `3c69dd6` was the closest at 159 lines — then
+`git merge-file` for `main.gd` and `dress.gd`, both clean, no conflicts. `voxel.gd` is new
+to the repo and copies in, with `board_yung_lee.png`, `board_electric.png`, `sky_stars.png`.
+
+**A patch that printed success and did nothing.** The `canVault` bridge field was added by a
+string replace that did not match; the script printed "canVault + lootTaken published"
+regardless. `14e5919` therefore shipped a `crossWall()` waiting six seconds, six times, for a
+field that did not exist — which turned a flaky vault into a certain 16-minute failure. The
+lesson is mechanical: verify the edit in the file, never the print statement. Re-applied with
+a regex anchored to the `"airborne"` line and confirmed by reading the state back from a live
+page: `canVault false` at spawn, `true` at z −13.38, Space lands at z −15.90.
+
+**CI on `7b907f3`.** `ci` #54 green (15:39). `godot` #19 cancelled: step 11, "test the build",
+ran **67.6 minutes** without finishing, against a 12.3-minute green baseline. The export and
+setup steps took under two minutes, so this is the suite, not the build. Two candidates: the
+ribbed shutters quadrupled the block count and the runner renders in software, so every walk
+is slower; or the process hangs after the tests rather than exiting. Undecided — a local run
+with `--reporter=line` on the slowest file, watching the console, is what distinguishes them.
+
+**Still open.** Wall palette spread reads as camouflage at 12.5 cm; loot needs a rim light to
+separate it from debris; the 小心地滑 notice on the east wall still stands instead of lying;
+pilot sessions 23b (1 of 5–8 in); `docs/phase2-execution-plan.md` still ends its date table at
+19 Nov though the deadline is 12 Dec.
