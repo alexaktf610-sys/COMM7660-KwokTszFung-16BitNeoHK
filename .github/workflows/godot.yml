@@ -25,7 +25,10 @@ permissions:
 
 concurrency:
   group: godot-${{ github.ref }}
-  cancel-in-progress: true
+  # false on purpose: cancelling the run in flight leaves the commit with no verdict at
+  # all, and the repository is the evidence for the report. A queued run is worth more
+  # than a cancelled one.
+  cancel-in-progress: false
 
 env:
   # Two spellings of the same version, and they are not interchangeable:
