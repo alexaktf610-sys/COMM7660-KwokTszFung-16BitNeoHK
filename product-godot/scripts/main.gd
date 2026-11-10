@@ -21,6 +21,10 @@ const VAULT_REACH := 1.30    # how close the wall has to be to take it
 const VAULT_TIME := 0.5      # the arc, mouth to landing
 const VAULT_LIFT := 0.55     # how high the body rises at the top
 const VAULT_TRAVEL := 1.9    # how far past the wall the landing sits
+# 0.55 m. High enough to read as a jump, deliberately lower than the 0.85 m beam: a
+# jump that clears the barrier would make the vault optional and let a player leave the
+# route anywhere along the wall, which is the thing the vault exists to prevent.
+const JUMP_SPEED := 3.3
 const PICKUP_RANGE := 2.0    # next to the cabinet, measured on the floor plane
 
 const Dress = preload("res://scripts/dress.gd")
@@ -526,7 +530,7 @@ func _input(event: InputEvent) -> void:
 
 	match key.keycode:
 		KEY_SPACE:
-			_try_vault()
+			_space_action()
 		KEY_I:
 			if bag_screen:
 				if bag_screen.is_open:
@@ -565,6 +569,22 @@ func _try_take() -> void:
 		if guidance:
 			guidance.hide_controls()
 			guidance.set_objective("remember")
+
+## SPACE is a jump anywhere, and a vault when the beam is in reach. Before this it was
+## only ever the vault, so pressing it in the open alley did nothing at all — which reads
+## as a missing control rather than a deliberate one.
+func _space_action() -> void:
+	if vaulting or player == null:
+		return
+	var in_reach: bool = player.position.z > BARRIER_Z \
+		and player.position.z < BARRIER_Z + VAULT_REACH
+	if in_reach:
+		_try_vault()
+		return
+	if player.is_on_floor():
+		player.velocity.y = JUMP_SPEED
+		events.log_event("jump", {"x": snappedf(player.position.x, 0.01),
+			"z": snappedf(player.position.z, 0.01)})
 
 func _try_vault() -> void:
 	if vaulting:
@@ -629,6 +649,7 @@ func _publish_state() -> void:
 		"z": snappedf(player.position.z, 0.01),
 		"heading": heading,
 		"vaulting": vaulting,
+		"airborne": not player.is_on_floor(),
 
 		# the run
 		"relicTaken": relic_taken,

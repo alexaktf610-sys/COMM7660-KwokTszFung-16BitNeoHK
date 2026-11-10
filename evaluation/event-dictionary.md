@@ -37,7 +37,8 @@ an event to a moment in the screen recording.
 | Event | Fires when | Fields | The question it answers |
 |---|---|---|---|
 | `session_start` | page loads | `sessionId` | Was this session labelled? |
-| `vault_attempt` | SPACE pressed | `ok`, `z` | Did they find the vault, and did it work when they tried? |
+| `jump` | SPACE pressed away from the beam | `x`, `z` | Did they try to jump where jumping does nothing for the route? |
+| `vault_attempt` | SPACE pressed at the beam | `ok`, `z` | Did they find the vault, and did it work when they tried? |
 | `relic_taken` | locket enters the bag | `x`, `z` | Did the automatic pickup surprise them — and where were they standing? |
 | `memory_open` | overlay appears | — | Did the memory open at all? |
 | `memory_line` | each line revealed | `line` (1–8) | Did they read it, or click past it? |
