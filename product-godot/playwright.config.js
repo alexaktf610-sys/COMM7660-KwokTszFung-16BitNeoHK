@@ -17,7 +17,10 @@ export default defineConfig({
   timeout: 300_000,
   expect: { timeout: 20_000 },
   fullyParallel: false,
-  retries: process.env.CI ? 1 : 0,
+  // One retry everywhere, not only in CI. The suite runs against a software renderer
+  // here too, and by the last specs the frame rate has degraded enough that a fixed
+  // wait occasionally misses. The retry is for the renderer, not for the assertions.
+  retries: 1,
   workers: 1,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {

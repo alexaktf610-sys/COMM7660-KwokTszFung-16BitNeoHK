@@ -40,7 +40,7 @@ void fragment() {
 	vec2 block = floor(SCREEN_UV / cell);
 	// a full-strength Bayer offset turns large flat walls into a screen door. At 60%
 	// it still breaks the contours without becoming the texture itself.
-	float d = mix(0.5, bayer4(block), 0.45);
+	float d = mix(0.5, bayer4(block), 0.55);
 	c = floor(c * (levels - 1.0) + d) / (levels - 1.0);
 
 	// The outline used to cost two extra screen fetches per pixel — three in total,

@@ -17,11 +17,11 @@ const Z_DOOR := -33.0
 const BARRIER_Z := -14.0
 const SPEED := 4.4
 # the vault: the numbers the web build settled on
-const VAULT_REACH := 1.15    # how close the wall has to be to take it
+const VAULT_REACH := 0.95    # how close the wall has to be to take it
 const VAULT_TIME := 0.5      # the arc, mouth to landing
 const VAULT_LIFT := 0.55     # how high the body rises at the top
 const VAULT_TRAVEL := 1.9    # how far past the wall the landing sits
-const PICKUP_RANGE := 4.5
+const PICKUP_RANGE := 2.0    # next to the cabinet, measured on the floor plane
 
 const Dress = preload("res://scripts/dress.gd")
 const MemoryOverlay = preload("res://scripts/memory.gd")
@@ -34,7 +34,7 @@ const Audio = preload("res://scripts/audio.gd")
 var player: CharacterBody3D
 var sprite: Sprite3D
 var camera: Camera3D
-var relic: Sprite3D
+var relic: Node3D
 var relic_light: OmniLight3D
 var door: Node3D
 var door_shape: CollisionShape3D
@@ -197,7 +197,7 @@ func _build_street() -> void:
 # ── props ────────────────────────────────────────────────────────────────────
 func _build_props() -> void:
 	# the cabinet, off the centre line exactly as in the web build
-	solid_box(Vector3(1.0, 1.6, 0.6), Vector3(3.9, 0.8, -24.4), "4a3f33")
+	solid_box(Vector3(1.0, 1.6, 0.6), Vector3(3.9, 0.8, -24.4), "6b5a45")
 	# a couple of verticals so the alley reads as a place, not a corridor
 	solid_box(Vector3(0.3, 2.6, 0.3), Vector3(-3.2, 1.3, -8.0), "3d3a33", false)
 	solid_box(Vector3(0.3, 2.6, 0.3), Vector3(2.6, 1.3, -18.0), "3d3a33", false)
@@ -230,20 +230,38 @@ func _build_player() -> void:
 
 # ── relic ────────────────────────────────────────────────────────────────────
 func _build_relic() -> void:
-	relic = Sprite3D.new()
-	relic.texture = load("res://assets/relic.png")
-	relic.pixel_size = 0.014
-	relic.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	relic.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	relic.position = Vector3(3.9, 1.05, -24.4)
+	# On the cabinet, not in it. The prop is 1.6 m tall and the locket used to hang at
+	# 1.05 — half a metre inside the wood, which is why it looked missing.
+	#
+	# Two crossed quads rather than a billboard sprite: a billboard always faces the
+	# camera, so a spinning locket renders as a locket that never turns.
+	relic = Node3D.new()
+	relic.position = Vector3(3.9, 1.96, -24.4)
 	relic.name = "Relic"
 	add_child(relic)
 
+	for yaw in [0.0, 90.0]:
+		var face := MeshInstance3D.new()
+		var pm := PlaneMesh.new()
+		pm.size = Vector2(0.36, 0.36)
+		pm.orientation = PlaneMesh.FACE_Z
+		face.mesh = pm
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = load("res://assets/relic.png")
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		m.alpha_scissor_threshold = 0.4
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		face.material_override = m
+		face.rotation_degrees = Vector3(0, yaw, 0)
+		relic.add_child(face)
+
 	relic_light = OmniLight3D.new()
 	relic_light.light_color = Color("ffcf8a")
-	relic_light.light_energy = 2.2
-	relic_light.omni_range = 6.0
-	relic_light.position = Vector3(3.9, 1.1, -24.4)
+	relic_light.light_energy = 1.7
+	relic_light.omni_range = 4.5
+	relic_light.position = Vector3(3.9, 2.0, -24.4)
 	add_child(relic_light)
 
 # ── door ─────────────────────────────────────────────────────────────────────
@@ -404,15 +422,20 @@ func _physics_process(delta: float) -> void:
 	# relic bob and spin, then take it
 	if relic and not relic_taken:
 		relic.rotation.y += delta * 1.15
-		relic.position.y = 1.05 + sin(_t * 1.9) * 0.09
+		relic.position.y = 1.96 + sin(_t * 1.9) * 0.07
 
 	# the door opens once the locket is carried
-	if not door_open and not _shut_logged and not inventory.has("locket") \
-			and player.position.distance_to(Vector3(0, 0.9, Z_DOOR + 2.0)) < 3.2:
+	# A band across the alley, not a sphere in the middle of it. The pickup sends the
+	# player along the east wall, and a radius centred on x=0 left them outside it —
+	# standing at a shut door with the locket in the bag.
+	var at_door: bool = player.position.z > Z_DOOR - 1.0 \
+		and player.position.z < Z_DOOR + 3.5
+
+	if not door_open and not _shut_logged and not inventory.has("locket") and at_door:
 		_shut_logged = true
 		events.log_event("door_tried_shut", {"x": snappedf(player.position.x, 0.01), "z": snappedf(player.position.z, 0.01)})
 
-	if not door_open and inventory.has("locket") and player.position.distance_to(Vector3(0, 0.9, Z_DOOR + 2.0)) < 3.2:
+	if not door_open and inventory.has("locket") and at_door:
 		door_open = true
 		events.log_event("door_opened", {"bag": inventory.state()})
 		if guidance:
@@ -517,7 +540,9 @@ func _input(event: InputEvent) -> void:
 func _try_take() -> void:
 	if relic_taken or relic == null or player == null:
 		return
-	if player.position.distance_to(relic.position) >= PICKUP_RANGE:
+	var flat := Vector2(player.position.x - relic.position.x,
+		player.position.z - relic.position.z).length()
+	if flat >= PICKUP_RANGE:
 		return
 	relic_taken = true
 	inventory.add(Inventory.LOCKET)
@@ -535,7 +560,10 @@ func _try_take() -> void:
 func _try_vault() -> void:
 	if vaulting:
 		return
-	var in_reach: bool = abs(player.position.z - BARRIER_Z) < VAULT_REACH and player.position.z > BARRIER_Z
+	# in reach means standing at the beam on the near side, not merely somewhere in the
+	# south half of the alley
+	var in_reach: bool = player.position.z > BARRIER_Z \
+		and player.position.z < BARRIER_Z + VAULT_REACH
 	events.log_event("vault_attempt", {"ok": in_reach, "z": snappedf(player.position.z, 0.01)})
 	if not in_reach:
 		return

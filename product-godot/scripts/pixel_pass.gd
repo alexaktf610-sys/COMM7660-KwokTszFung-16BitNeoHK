@@ -19,9 +19,9 @@ extends CanvasLayer
 
 const SHADER := preload("res://scripts/post_pixel.gdshader")
 
-@export var virtual_size := Vector2(640.0, 360.0)
-@export var levels := 34.0
-@export var edge_strength := 0.55
+@export var virtual_size := Vector2(960.0, 540.0)
+@export var levels := 56.0
+@export var edge_strength := 0.15
 @export var min_fps := 5.0
 
 var _rect: ColorRect

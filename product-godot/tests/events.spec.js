@@ -1,6 +1,6 @@
 import {
   test, expect, boot, state, tap, walkTo, waitField, waitLine, logEvents,
-  WALL_Z, RELIC_Z,
+  WALL_Z, RELIC_Z, strafeTo, takeLocket
 } from './helpers.js'
 
 // The dictionary in evaluation/event-dictionary.md is the contract. If a name changes
@@ -19,12 +19,7 @@ test.describe('the event log', () => {
   test('a full run writes the dictionary\'s names, with the numbers the write-up needs',
     async ({ page }) => {
       await boot(page, 'E1')
-
-      await walkTo(page, WALL_Z + 0.7)
-      await tap(page, 'Space')
-      await page.waitForTimeout(900)
-      await walkTo(page, RELIC_Z + 0.6)
-      await tap(page, 'f')
+      await takeLocket(page)
       await waitField(page, 'memoryOpen', true, 15_000)
       await waitLine(page, 1, 90_000)
       await tap(page, 'e')

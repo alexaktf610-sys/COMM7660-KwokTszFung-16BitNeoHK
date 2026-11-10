@@ -108,12 +108,43 @@ export const logEvents = (page) =>
     }
   })
 
+/** Strafe until the player is at x, mirroring walkTo. */
+export async function strafeTo(page, x) {
+  const start = (await state(page)).x
+  const key = start < x ? 'd' : 'a'
+  await page.keyboard.down(key)
+  for (let i = 0; i < 300; i++) {
+    const cur = (await state(page)).x
+    if (key === 'd' ? cur >= x : cur <= x) break
+    await page.waitForTimeout(60)
+  }
+  await page.keyboard.up(key)
+  await page.waitForTimeout(250)
+}
+
 /** Walk to the locket, take it, and dismiss the memory. The setup most tests need. */
 export async function takeLocket(page) {
   await walkTo(page, WALL_Z + 0.7)
   await tap(page, 'Space')
   await page.waitForTimeout(900)
-  await walkTo(page, RELIC_Z + 0.6)
+
+  await walkTo(page, RELIC_Z)
+
+  // Then slide east until the *game* says the locket is in reach, rather than for a
+  // fixed number of metres. At software-renderer frame rates the capsule overshoots by
+  // a different amount every run, so a scripted path is a coin toss; the distance here
+  // is the same one the pickup uses.
+  await page.keyboard.down('d')
+  try {
+    await page.waitForFunction((t) => {
+      const s = window.__neo
+      return Math.hypot(s.x - 3.9, s.z - t) < 1.7
+    }, RELIC_Z, { timeout: 20_000 })
+  } finally {
+    await page.keyboard.up('d')
+  }
+  await page.waitForTimeout(200)
+
   await tap(page, 'f')
   await waitField(page, 'relicTaken', true)
   await page.waitForTimeout(300)

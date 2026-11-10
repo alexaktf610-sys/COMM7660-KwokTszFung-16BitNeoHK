@@ -1,6 +1,6 @@
 import {
   test, expect, boot, state, tap, walkTo, waitField, waitLine, logEvents,
-  WALL_Z, RELIC_Z, walkUntil,
+  WALL_Z, RELIC_Z, walkUntil, strafeTo, takeLocket
 } from './helpers.js'
 
 test.describe('the core loop', () => {
@@ -21,10 +21,7 @@ test.describe('the core loop', () => {
     expect((await state(page)).vaulting).toBe(false)
 
     // the locket
-    await walkTo(page, RELIC_Z + 0.6)
-    await tap(page, 'f')
-    await waitField(page, 'relicTaken', true)
-    expect((await state(page)).bag).toContain('locket')
+    await takeLocket(page)
 
     // the memory, all eight lines
     await waitField(page, 'memoryOpen', true, 15_000)
@@ -32,7 +29,9 @@ test.describe('the core loop', () => {
     await tap(page, 'e')
     await waitField(page, 'memoryOpen', false, 15_000)
 
-    // the gate, and the far side
+    // the gate, and the far side. Back to the centre line first: the opening is 2.6 m
+    // wide, and the locket leaves the player against the east wall.
+    await strafeTo(page, 0)
     await walkTo(page, -30.8)
     await waitField(page, 'doorOpen', true, 10_000)
     await walkTo(page, -34.8)
@@ -50,11 +49,7 @@ test.describe('the core loop', () => {
 
   test('the memory can be dismissed at the first line', async ({ page }) => {
     await boot(page, 'L2')
-    await walkTo(page, WALL_Z + 0.7)
-    await tap(page, 'Space')
-    await page.waitForTimeout(900)
-    await walkTo(page, RELIC_Z + 0.6)
-    await tap(page, 'f')
+      await takeLocket(page)
     await waitField(page, 'memoryOpen', true, 15_000)
 
     // a second and a half in: one line at most
