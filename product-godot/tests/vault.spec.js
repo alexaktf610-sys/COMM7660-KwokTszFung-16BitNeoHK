@@ -1,9 +1,14 @@
-import { test, expect, boot, state, tap, walkTo, WALL_Z } from './helpers.js'
+import { test, expect, boot, state, tap, walkTo, crossWall, WALL_Z } from './helpers.js'
 
 test.describe('the vault', () => {
   test('arcs over the wall rather than cutting across it', async ({ page }) => {
     await boot(page, 'V1')
     await walkTo(page, WALL_Z + 0.7)
+    // lean into the beam: SPACE is a jump unless the beam is really in reach
+    await page.keyboard.down('w')
+    await page.waitForTimeout(500)
+    await page.keyboard.up('w')
+    await page.waitForTimeout(120)
 
     const before = await state(page)
 
@@ -36,9 +41,7 @@ test.describe('the vault', () => {
 
   test('pressing SPACE on the far side does nothing', async ({ page }) => {
     await boot(page, 'V2')
-    await walkTo(page, WALL_Z + 0.7)
-    await tap(page, 'Space')
-    // the landing is where she ends up on the far side; waiting for the flag to fall
+    await crossWall(page)
     // would miss the whole arc on a page that renders twice a second
     await page.waitForFunction((w) => window.__neo.z < w, WALL_Z - 0.5, { timeout: 30_000 })
     await page.waitForTimeout(400)

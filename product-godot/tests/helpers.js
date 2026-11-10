@@ -122,11 +122,34 @@ export async function strafeTo(page, x) {
   await page.waitForTimeout(250)
 }
 
+/**
+ * Get over the beam. Pressing SPACE is a jump unless the beam is actually in reach, and
+ * a jump leaves the player on the same side — so the press has to be verified rather
+ * than assumed, and retried after leaning into the wall.
+ */
+export async function crossWall(page) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if ((await state(page)).z < WALL_Z - 0.4) return
+    await walkTo(page, WALL_Z + 0.7)
+    // lean on the beam so the capsule is pressed into the band where the vault fires
+    await page.keyboard.down('w')
+    await page.waitForTimeout(500)
+    await page.keyboard.up('w')
+    await page.waitForTimeout(120)
+    await tap(page, 'Space')
+    try {
+      await page.waitForFunction((w) => window.__neo.z < w, WALL_Z - 0.4, { timeout: 4000 })
+      return
+    } catch {
+      // the press was a jump, or the arc has not started: step in and try again
+    }
+  }
+  throw new Error('could not vault the beam')
+}
+
 /** Walk to the locket, take it, and dismiss the memory. The setup most tests need. */
 export async function takeLocket(page) {
-  await walkTo(page, WALL_Z + 0.7)
-  await tap(page, 'Space')
-  await page.waitForTimeout(900)
+  await crossWall(page)
 
   await walkTo(page, RELIC_Z)
 

@@ -1,14 +1,12 @@
 import {
   test, expect, boot, state, tap, walkTo, waitField, takeLocket, logEvents,
-  WALL_Z, RELIC_Z, SPAWN_Z,
+  WALL_Z, RELIC_Z, SPAWN_Z, crossWall
 } from './helpers.js'
 
 test.describe('the gate', () => {
   test('without the locket the door stays shut, and the dead end is recorded', async ({ page }) => {
     await boot(page, 'G1')
-    await walkTo(page, WALL_Z + 0.7)
-    await tap(page, 'Space')
-    await page.waitForTimeout(900)
+    await crossWall(page)
 
     // walk straight past the relic without pressing F
     await walkTo(page, -30.8)
