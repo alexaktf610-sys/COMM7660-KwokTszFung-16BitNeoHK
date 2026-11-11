@@ -13,6 +13,10 @@ on:
       - 'evidence/**'
       - 'docs/**'
       - 'media/**'
+      # the Godot tree has its own pipeline (godot.yml). A commit touching only product-godot/
+      # cannot change product/dist, which is what this workflow builds, deploys and smokes —
+      # ci #66 was a full run for exactly that.
+      - 'product-godot/**'
   pull_request:
   workflow_dispatch:
 
