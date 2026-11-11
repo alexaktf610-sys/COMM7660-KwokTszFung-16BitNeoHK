@@ -90,8 +90,9 @@ func _ready() -> void:
 		JavaScriptBridge.eval("window.__neoBridge = 'ok';", true)
 		print("bridge probe sent")
 
-	# the page pushes the held keys here; nothing is polled per tick
+	# the page pushes the held keys and the discrete presses here
 	_install_key_bridge()
+	_install_press_bridge()
 
 # ── environment ──────────────────────────────────────────────────────────────
 func _build_environment() -> void:
@@ -720,6 +721,47 @@ func _install_key_bridge() -> void:
 
 func _on_keys_pushed(args: Array) -> void:
 	_keys = str(args[0]) if args.size() > 0 else ""
+
+## Synthetic key presses for the test harness: `__neoPress("i")` from the page.
+##
+## Not a shortcut around the game's input handling — `Input.parse_input_event` puts the
+## same `InputEventKey` through the same `_input` chain a keyboard does, overlays included.
+## What it removes is the DOM. On the CI runner a discrete keydown reaches the canvas
+## unreliably: tapping I opened the bag in 0.8 s locally under an 8x CPU throttle and never
+## opened it at all on the runner, and every discrete action in the suite — I, M, F, E,
+## Space, R — was a coin toss. Held movement keys were fine, because those are sampled as
+## state rather than delivered as events.
+var _press_cb: JavaScriptObject
+
+func _install_press_bridge() -> void:
+	if not OS.has_feature("web"):
+		return
+	_press_cb = JavaScriptBridge.create_callback(_on_press_pushed)
+	JavaScriptBridge.get_interface("window").__neoPress = _press_cb
+
+func _on_press_pushed(args: Array) -> void:
+	if args.size() == 0:
+		return
+	var kc := _keycode(str(args[0]))
+	if kc == 0:
+		return
+	for pressed in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = kc
+		ev.physical_keycode = kc
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+
+func _keycode(name: String) -> int:
+	match name.to_lower():
+		"space": return KEY_SPACE
+		"escape", "esc": return KEY_ESCAPE
+		"i": return KEY_I
+		"m": return KEY_M
+		"f": return KEY_F
+		"e": return KEY_E
+		"r": return KEY_R
+		_: return 0
 
 ## The locket's reach, flat on the floor plane. One definition used by the pickup and by
 ## the state bridge, so "close enough to press F" cannot mean two different things in the

@@ -20,16 +20,40 @@ export async function boot(page, label = 'T') {
   // pixel=0: the post-process filter halves the frame rate on the runner's software
   // renderer, which turns fixed waits into flaky timeouts. It is a look, not behaviour.
   await page.goto(`/index.html?p=${label}&pixel=0`)
-  await page.waitForFunction(() => window.__neoReady === true, null, { timeout: 60_000 })
+  // Three minutes, not one. A clean boot is 1.4 s here and ~30 s on the runner, but this
+  // is a backstop, not an assertion: a Mac at load 10 took a boot past 60 s and three
+  // boot tests failed on a build that was healthy. A timeout that fires on a busy machine
+  // is a false negative, and false negatives cost more than slow ones.
+  await page.waitForFunction(() => window.__neoReady === true, null, { timeout: 180_000 })
   await page.waitForTimeout(250)
   return cdp
 }
 
-export async function tap(page, key, hold = 90) {
-  await page.keyboard.down(key)
-  await page.waitForTimeout(hold)
-  await page.keyboard.up(key)
-  await page.waitForTimeout(140)
+const NAMED = new Set(['i', 'm', 'f', 'e', 'r', 'space', 'escape', 'esc'])
+
+/**
+ * A discrete key press.
+ *
+ * Delivered through the build's `__neoPress` hook, which pushes a real `InputEventKey`
+ * through the same `_input` chain a keyboard does. A DOM keydown reaches the canvas
+ * reliably for *held* keys and unreliably for *discrete* ones on a software-rendered
+ * runner — tapping I opened the bag in 0.8 s locally under an 8x throttle and never
+ * opened it on CI, and every action in the suite inherited that coin toss.
+ */
+export async function tap(page, key) {
+  const name = key.toLowerCase()
+  if (NAMED.has(name)) {
+    await page.evaluate((n) => {
+      if (typeof window.__neoPress !== 'function') {
+        throw new Error('this build has no __neoPress hook — a discrete key cannot be delivered')
+      }
+      window.__neoPress(n)
+    }, name === 'esc' ? 'escape' : name)
+    await page.waitForTimeout(180)
+    return
+  }
+  await page.keyboard.press(key)
+  await page.waitForTimeout(180)
 }
 
 /**
@@ -220,7 +244,7 @@ export async function crossWall(page) {
     if (!ready) continue
 
     await page.waitForTimeout(60)
-    await tap(page, 'Space')
+    await tap(page, 'space')
     try {
       await page.waitForFunction((w) => window.__neo.z < w, WALL_Z - 0.4, { timeout: 5000 })
       return
