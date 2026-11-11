@@ -53,7 +53,22 @@ export default defineConfig({
       ],
     },
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [{
+    name: 'chromium',
+    use: {
+      ...devices['Desktop Chrome'],
+      // 960 x 540, not the 1280 x 720 default: 44 % of the pixels.
+      //
+      // The suite asserts published state, not pixels, and the only thing this costs is
+      // screenshot fidelity in a failure report. What it buys is headroom: on the runner
+      // the voxel build renders at roughly a fifth of real time, and #23 and #25 both
+      // wedged the page outright — the last screencast frame shows the alley rendering
+      // normally and the next `keyboard.down` never returns, with no console error and no
+      // wasm fault. Fill rate is the one knob here that reduces every frame's cost without
+      // changing a single thing the tests check.
+      viewport: { width: 960, height: 540 },
+    },
+  }],
   webServer: SMOKE_URL
     ? undefined
     : {

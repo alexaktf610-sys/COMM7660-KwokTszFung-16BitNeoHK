@@ -757,6 +757,14 @@ func _drain_actions() -> void:
 	_pending_actions.clear()
 	for a in acts:
 		_do_action(a)
+	# Publish at once, not on the fourth tick.
+	#
+	# The bridge publishes every 4 physics ticks, and at the runner's frame rate that is
+	# seconds apart — so a test waiting 5 s for `bagOpen` after an action was waiting for
+	# one sample and sometimes lost the race (#25: "opens empty" and the audio pause both
+	# failed there while passing here, where a publish lands in milliseconds). An action
+	# the page requested should be observable on the next read, so it is flushed here.
+	_publish_state(true)
 
 func _do_action(name: String) -> void:
 	match name.to_lower():
@@ -870,11 +878,13 @@ const PUBLISH_EVERY := 4
 
 var _announced := false
 
-func _publish_state() -> void:
+func _publish_state(force := false) -> void:
 	_tick += 1
 	if not OS.has_feature("web"):
 		return
-	if _tick % PUBLISH_EVERY != 0:
+	# force: the page asked for this change, so it must be readable on the next call
+	# rather than on the fourth tick.
+	if not force and _tick % PUBLISH_EVERY != 0:
 		return
 
 	var s := {
