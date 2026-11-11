@@ -738,6 +738,7 @@ func _on_keys_pushed(args: Array) -> void:
 ## unreliable ones, and it is what the Three.js build did: tests called `take()` and
 ## `step()`, not the keyboard.
 var _pending_actions: Array[String] = []
+var _acts_seen := 0
 var _action_cb: JavaScriptObject
 
 func _install_action_bridge() -> void:
@@ -747,6 +748,7 @@ func _install_action_bridge() -> void:
 	JavaScriptBridge.get_interface("window").__neoAction = _action_cb
 
 func _on_action_pushed(args: Array) -> void:
+	_acts_seen += 1
 	if args.size() > 0:
 		_pending_actions.append(str(args[0]))
 
@@ -921,6 +923,9 @@ func _publish_state(force := false) -> void:
 		"bag": inventory.state(),
 		"bagOpen": bag_screen.is_open if bag_screen else false,
 		"bagSelected": bag_screen.selected_id() if bag_screen else "",
+		# how many actions the page has pushed at the build: 0 means the bridge never
+		# delivered, >0 means it delivered and the effect is what is missing
+		"acts": _acts_seen,
 
 		# the memory
 		"memoryOpen": overlay_open,

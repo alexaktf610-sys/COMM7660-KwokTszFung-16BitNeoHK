@@ -150,11 +150,29 @@ export async function passTheDoor(page, timeout = 90_000) {
 }
 
 export async function waitField(page, field, expected, timeout = 20_000) {
-  await page.waitForFunction(
-    ([f, v]) => window.__neo && window.__neo[f] === v,
-    [field, expected],
-    { timeout },
-  )
+  try {
+    await page.waitForFunction(
+      ([f, v]) => window.__neo && window.__neo[f] === v,
+      [field, expected],
+      { timeout },
+    )
+  } catch {
+    // Fail with the state, not with a bare timeout. A CI log that says only
+    // "waitForFunction: Timeout 5000ms exceeded" cannot distinguish a game that never
+    // received the input from one that received it and did not react — and both look
+    // identical from outside (godot #25, #26).
+    let dump = 'no state published'
+    try {
+      const s = await page.evaluate(() => window.__neo)
+      if (s) {
+        const keep = ['acts', 'bagOpen', 'bagSelected', 'memoryOpen', 'relicTaken', 'doorOpen', 'ended', 'x', 'z', 't', 'music']
+        dump = JSON.stringify(Object.fromEntries(keep.filter((k) => k in s).map((k) => [k, s[k]])))
+      }
+    } catch {
+      dump = 'the page did not answer'
+    }
+    throw new Error(`waitField: ${field} never became ${JSON.stringify(expected)} within ${timeout} ms — ${dump}`)
+  }
 }
 
 /**
