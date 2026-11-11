@@ -1301,3 +1301,62 @@ with `--reporter=line` on the slowest file, watching the console, is what distin
 separate it from debris; the 小心地滑 notice on the east wall still stands instead of lying;
 pilot sessions 23b (1 of 5–8 in); `docs/phase2-execution-plan.md` still ends its date table at
 19 Nov though the deadline is 12 Dec.
+
+## 2026-11-11 — the "CI hang" was a red suite, and one stale coordinate was behind twelve failures
+
+**What the last entry got wrong.** It recorded two candidates: the ribbed shutters made the
+runner too slow, or the process hung after the tests. Neither. Run #19's own log, step 11:
+`15:28:03 -> 16:35:55`, cancelled at **67.8 minutes**, and inside it the tests were
+*failing* at **5.2 min each** — the 300 s test timeout plus its retry. No summary line was
+printed because the run was cancelled first, which is why a red suite read as a hang. Runs
+#16 (36.1 min) and #17 (42.6 min) settle it without the ambiguity: **5 failed / 15 passed**
+and **6 failed / 14 passed**, with **12 x `TimeoutError: page.waitForFunction: Timeout
+20000ms`** — and both predate the voxel merge, so the block count was never the cause.
+
+**The defect was one number.** `takeLocket()` waited on `hypot(x - 3.9, z - 24.4) < 1.7`.
+The cabinet moved to x 4.95 and the locket to 4.72, so 3.9 stopped describing the pickup.
+`walkTo(RELIC_Z)` also overshoots about 2.4 m at software frame rates, so she finished at
+z -26.83 where `|z + 24.4| = 2.43 > 1.7` — **unreachable by any amount of strafing**. Every
+test that takes the locket died in its setup: bag x2, events x1, gate x3, loop x2.
+
+**Measured, because the guesses were wrong.** Under software WebGL on this machine: **870 ms
+per state read**, game clock at **0.33x wall time**. One press-and-release moves the capsule
+**~2.3 m** and one read-decide-press cycle costs ~4 s. Two more faults of that shape:
+
+- A read-then-decide loop **oscillated**: x 0.47 <-> 4.01, a limit cycle around a target she
+  crossed eight times.
+- `strafeTo(0)` landed at **x -2.27**, against the wall beside a **2.6 m** doorway — and the
+  smallest movement the harness could command was 2.3 m. Not steerable.
+
+**The fix is the hook the Three.js build had and the Godot port lost.** `window.__neoKeys =
+"wd"` is read by `main.gd` on every physics tick and ORed with the physical keys, so a
+release costs one tick instead of a CDP round trip. Nothing in the game reads it, the
+keyboard still works in parallel, and `crossWall` keeps using real key events on purpose:
+the vault is a `keydown` handler, not a movement axis.
+
+Alongside it:
+
+- the bridge publishes **`nearRelic`** — the pickup's own test, extracted into
+  `_relic_distance()` so the game and the test that presses F cannot disagree — plus
+  `relicX`, `relicZ`, `loot`;
+- `takeLocket()` asks the build where the locket is instead of knowing;
+- `passTheDoor()` waits on **`ended`**, not on z -34.6. The ending fires at z -34.43 and
+  *freezes* the player there, so the old wait asked for something the game never does. That
+  was a coin toss, and it lost twice.
+
+**Result: 20 passed, 3 skipped (smoke needs `SMOKE_URL`), 0 retries, 10.7 minutes** — against
+36-43 minutes of failing before, and `loop.spec` alone went 6.6 min -> 2.3 min.
+
+### The lesson worth keeping
+
+A cancelled workflow prints no summary. **"It ran for an hour and never finished" is not a
+diagnosis** — read the step's log before believing it. And a 300 s per-test timeout is long
+enough to hide a 20 s helper timeout eleven times over: what cost two CI runs was a number
+in a test helper, not anything in the build.
+
+**Still open.** `maxFailures` is unset, so a red CI run still burns an hour before saying so
+— worth setting to 3. Wall palette spread reads as camouflage at 12.5 cm; loot needs a rim
+light; the 小心地滑 notice still stands instead of lying;
+`docs/phase2-execution-plan.md` still ends its date table at 19 Nov against a 12 Dec
+deadline; pilot sessions 23b at 1 of 5-8. The `?lod=1` idea for tests is now unnecessary —
+the hook fixed the cause.
