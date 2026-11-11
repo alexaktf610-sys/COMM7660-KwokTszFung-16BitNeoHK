@@ -62,7 +62,16 @@ jobs:
         run: npm run build
 
       - name: install a browser
-        run: npx playwright install --with-deps chromium
+        run: |
+          npx playwright install --with-deps chromium || {
+            # --with-deps shells out to apt for the font packages. When a runner cannot resolve
+            # security.ubuntu.com the whole job dies here, before a single test runs — twice in a row
+            # on 11 Nov (#24 attempts 1 and 2, 10.1 minutes each). The ubuntu-latest image already
+            # carries the shared libraries Chromium needs, so fall back to the plain install: a job
+            # that runs the suite without the CJK fonts is worth more than a job that never starts.
+            echo "::warning::--with-deps failed (apt/mirror unreachable); falling back to a plain browser install"
+            npx playwright install chromium
+          }
 
       - name: test
         run: npm test
@@ -123,7 +132,16 @@ jobs:
         working-directory: product
 
       - name: install a browser
-        run: npx playwright install --with-deps chromium
+        run: |
+          npx playwright install --with-deps chromium || {
+            # --with-deps shells out to apt for the font packages. When a runner cannot resolve
+            # security.ubuntu.com the whole job dies here, before a single test runs — twice in a row
+            # on 11 Nov (#24 attempts 1 and 2, 10.1 minutes each). The ubuntu-latest image already
+            # carries the shared libraries Chromium needs, so fall back to the plain install: a job
+            # that runs the suite without the CJK fonts is worth more than a job that never starts.
+            echo "::warning::--with-deps failed (apt/mirror unreachable); falling back to a plain browser install"
+            npx playwright install chromium
+          }
         working-directory: product
 
       # the deployed URL is what the marker will open, so test that and not dist/
