@@ -488,13 +488,25 @@ func _physics_process(delta: float) -> void:
 	frozen = overlay_open or (bag_screen != null and bag_screen.is_open)
 
 	var input := Vector2.ZERO
-	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
+	# The page may drive the keys instead of a keyboard: `window.__neoKeys = "wd"`.
+	#
+	# This is the deterministic hook the Three.js build had and the Godot port lost, and
+	# without it every walk in the suite is a bet on frame rate. Under software WebGL this
+	# machine reads 870 ms per round trip with the clock at 0.33x, so a key press and its
+	# release move the capsule about 2.3 m — and a 2.6 m doorway cannot be hit with a 2.3 m
+	# step. Driving the input vector from the page removes the release lag entirely: the
+	# key goes up on the next physics tick, not a second and a half later.
+	#
+	# The physical keyboard is still read, and still wins nothing: both are ORed. Nothing
+	# in the game reads this — only the state bridge sets it.
+	var kb := _bridge_keys()
+	if kb.contains("w") or Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
 		input.y -= 1.0
-	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
+	if kb.contains("s") or Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
 		input.y += 1.0
-	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
+	if kb.contains("a") or Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
 		input.x -= 1.0
-	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
+	if kb.contains("d") or Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
 		input.x += 1.0
 	input = input.normalized()
 	if frozen:
@@ -687,12 +699,26 @@ func _try_loot() -> bool:
 	loot_taken += 1
 	return true
 
+## The keys the page is holding, as a string: `window.__neoKeys = "wd"`. Empty on desktop.
+func _bridge_keys() -> String:
+	if not OS.has_feature("web"):
+		return ""
+	var v = JavaScriptBridge.eval("window.__neoKeys || ''", true)
+	return v if v is String else ""
+
+## The locket's reach, flat on the floor plane. One definition used by the pickup and by
+## the state bridge, so "close enough to press F" cannot mean two different things in the
+## game and in the test that presses it.
+func _relic_distance() -> float:
+	if relic == null or player == null:
+		return INF
+	return Vector2(player.position.x - relic.position.x,
+		player.position.z - relic.position.z).length()
+
 func _try_take() -> void:
 	if relic_taken or relic == null or player == null:
 		return
-	var flat := Vector2(player.position.x - relic.position.x,
-		player.position.z - relic.position.z).length()
-	if flat >= PICKUP_RANGE:
+	if _relic_distance() >= PICKUP_RANGE:
 		return
 	relic_taken = true
 	inventory.add(Inventory.LOCKET)
@@ -789,9 +815,19 @@ func _publish_state() -> void:
 		"airborne": not player.is_on_floor(),
 		# the same test the vault uses, published so a test can wait on the condition
 		"canVault": player.position.z > BARRIER_Z and player.position.z < BARRIER_Z + VAULT_REACH,
+		# the same test the pickup uses, for the same reason. A test that waits on
+		# hardcoded coordinates is asserting a position rather than a behaviour: the
+		# cabinet moved 0.8 m east and every setup that walked to the old spot started
+		# timing out — twelve failures across four runs, read as "the suite has become
+		# slow" because the 300 s test timeout swallowed the 20 s one that failed.
+		"nearRelic": _relic_distance() < PICKUP_RANGE,
+		"relicX": snappedf(relic.position.x, 0.01) if relic else 0.0,
+		"relicZ": snappedf(relic.position.z, 0.01) if relic else 0.0,
 
 		# the run
 		"relicTaken": relic_taken,
+		# publish the count, not the event: a test cannot observe queue_free()
+		"loot": loot_taken,
 		"doorOpen": door_open,
 		"ended": ended,
 		"t": snappedf(_t, 0.01),

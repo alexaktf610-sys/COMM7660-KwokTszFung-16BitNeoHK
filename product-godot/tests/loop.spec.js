@@ -1,6 +1,6 @@
 import {
   test, expect, boot, state, tap, walkTo, waitField, waitLine, logEvents,
-  WALL_Z, RELIC_Z, walkUntil, strafeTo, takeLocket, crossWall
+  WALL_Z, RELIC_Z, walkUntil, strafeTo, takeLocket, crossWall, passTheDoor
 } from './helpers.js'
 
 test.describe('the core loop', () => {
@@ -33,7 +33,7 @@ test.describe('the core loop', () => {
     await strafeTo(page, 0)
     await walkTo(page, -30.8)
     await waitField(page, 'doorOpen', true, 10_000)
-    await walkTo(page, -34.8)
+    await passTheDoor(page)
     await waitField(page, 'ended', true, 10_000)
 
     const end = await state(page)

@@ -79,6 +79,45 @@ export async function walkTo(page, targetZ, limitMs = 90_000) {
   return s
 }
 
+/**
+ * Hold keys *from the page* until the page sees a condition, then release.
+ *
+ * `window.__neoKeys = "wd"` is read by the build each physics tick, so the key comes up on
+ * the next tick instead of whenever a CDP round trip finishes. That difference is the whole
+ * difference between a harness that can steer and one that cannot: measured on this machine
+ * under software WebGL, a real key release lands about 2.3 m late, which is most of a 2.6 m
+ * doorway. Nothing here is a cheat — the game reads the same input vector it reads for a
+ * keyboard, and the physical keys still work in parallel.
+ */
+export async function driveUntil(page, keys, fn, arg, timeout = 60_000) {
+  await page.evaluate((k) => { window.__neoKeys = k }, keys)
+  let hit = false
+  try {
+    await page.waitForFunction(fn, arg, { timeout })
+    hit = true
+  } catch {
+    hit = false
+  } finally {
+    await page.evaluate(() => { window.__neoKeys = '' })
+  }
+  await page.waitForTimeout(150)
+  return hit
+}
+
+/**
+ * Cross the doorway and finish the run.
+ *
+ * The opening is 2.6 m wide. Drive north, and push laterally toward the centre line so
+ * axis-separated collision slides her along the end wall into the gap if she is off it.
+ * The wait is on `ended`, not on a z: the ending fires at z −34.43 and *freezes* the
+ * player there, so a wait for z −34.6 waits for something the game will never do.
+ */
+export async function passTheDoor(page, timeout = 90_000) {
+  const s = await state(page)
+  const keys = s.x > 0.4 ? 'wa' : s.x < -0.4 ? 'wd' : 'w'
+  return driveUntil(page, keys, () => window.__neo.ended === true, null, timeout)
+}
+
 export async function waitField(page, field, expected, timeout = 20_000) {
   await page.waitForFunction(
     ([f, v]) => window.__neo && window.__neo[f] === v,
@@ -120,6 +159,29 @@ export async function strafeTo(page, x) {
   }
   await page.keyboard.up(key)
   await page.waitForTimeout(250)
+}
+
+/**
+ * Hold keys until the page itself sees a condition, then release.
+ *
+ * Superseded by `driveUntil`, which drives the build's own input vector. Kept because a
+ * real keyboard is still a thing the suite should be able to use — crossWall leans on
+ * physical keys, and that is deliberate: the vault is an event handler reading `keydown`,
+ * not a movement axis.
+ */
+export async function holdUntil(page, keys, fn, arg, timeout = 60_000) {
+  for (const k of keys) await page.keyboard.down(k)
+  let hit = false
+  try {
+    await page.waitForFunction(fn, arg, { timeout })
+    hit = true
+  } catch {
+    hit = false
+  } finally {
+    for (const k of keys) await page.keyboard.up(k)
+  }
+  await page.waitForTimeout(200)
+  return hit
 }
 
 /**
@@ -167,22 +229,21 @@ export async function crossWall(page) {
 export async function takeLocket(page) {
   await crossWall(page)
 
-  await walkTo(page, RELIC_Z)
+  // Ask the build where the locket is instead of knowing. It has moved twice — onto the
+  // cabinet, and with the cabinet — and both times every test carrying the old coordinate
+  // began failing in its setup, which reads as a slow suite rather than a wrong number.
+  const relic = await page.evaluate(() => ({ x: window.__neo.relicX, z: window.__neo.relicZ }))
 
-  // Then slide east until the *game* says the locket is in reach, rather than for a
-  // fixed number of metres. At software-renderer frame rates the capsule overshoots by
-  // a different amount every run, so a scripted path is a coin toss; the distance here
-  // is the same one the pickup uses.
-  await page.keyboard.down('d')
-  try {
-    await page.waitForFunction((t) => {
-      const s = window.__neo
-      return Math.hypot(s.x - 3.9, s.z - t) < 1.7
-    }, RELIC_Z, { timeout: 20_000 })
-  } finally {
-    await page.keyboard.up('d')
+  // North to her row, then east until the game itself says the locket is in reach. Both
+  // legs are driven from the page, so a release costs one physics tick rather than a CDP
+  // round trip — the row can be hit to within a step instead of being straddled.
+  await driveUntil(page, 'w', (z) => window.__neo.z <= z, relic.z + 0.5, 90_000)
+  await driveUntil(page, 'd', () => window.__neo.nearRelic === true, null, 45_000)
+
+  const s = await state(page)
+  if (!s.nearRelic) {
+    throw new Error(`could not reach the locket: x ${s.x} z ${s.z}, relic ${relic.x}/${relic.z}`)
   }
-  await page.waitForTimeout(200)
 
   await tap(page, 'f')
   await waitField(page, 'relicTaken', true)

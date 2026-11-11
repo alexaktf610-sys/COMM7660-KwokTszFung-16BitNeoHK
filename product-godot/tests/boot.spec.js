@@ -2,8 +2,9 @@ import { test, expect, boot, state, SPAWN_Z } from './helpers.js'
 
 const REQUIRED = [
   'v', 'build',
-  'x', 'y', 'z', 'heading', 'vaulting',
-  'relicTaken', 'doorOpen', 'ended', 't',
+  'x', 'y', 'z', 'heading', 'vaulting', 'canVault',
+  'nearRelic', 'relicX', 'relicZ',
+  'relicTaken', 'loot', 'doorOpen', 'ended', 't',
   'bag', 'bagOpen', 'bagSelected',
   'memoryOpen', 'memoryLine',
   'objective', 'controls',
