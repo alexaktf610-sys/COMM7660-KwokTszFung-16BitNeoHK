@@ -3,6 +3,16 @@ name: ci
 on:
   push:
     branches: [main]
+    # A push that touches no product or test file cannot change the artifact, so it should
+    # not rebuild, reinstall a browser, re-deploy identical bytes and smoke them: a
+    # docs-only commit was costing 40-60 minutes of runner time (ci #61, #62, #63). Any
+    # commit that also touches product/, product/tests/ or this workflow still runs,
+    # because paths-ignore only skips when every changed path is ignored.
+    paths-ignore:
+      - '**/*.md'
+      - 'evidence/**'
+      - 'docs/**'
+      - 'media/**'
   pull_request:
   workflow_dispatch:
 

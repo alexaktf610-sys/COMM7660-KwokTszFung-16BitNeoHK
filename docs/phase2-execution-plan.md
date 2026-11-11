@@ -185,7 +185,7 @@ revised build.
 | Source, assets and rights records | ✅ `media/asset-inventory.md` |
 | Two numbered releases, `v0.1` and `v0.2` | ◑ `v0.1` released 4 Nov; `v0.2` after the pilot |
 | Saved automated tests | ✅ 39 in `product/tests/`, 21 in `product-godot/tests/` |
-| Executed CI | ✅ every push — build, test, deploy, smoke; plus `godot.yml` for the port |
+| Executed CI | ✅ every push that can change the build — build, test, deploy, smoke; plus `godot.yml` for the port. Docs-only pushes are excluded by path filter, because they cannot change the artifact |
 | Automated deployment to a review environment | ✅ [live build](https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK/) |
 | A deployed smoke test | ✅ 3 tests against the live URL, in CI; plus an artifact smoke job for the Godot build |
 | Built in a game engine — **the instructor's requirement** | ✅ Godot 4.7.2, `product-godot/`, tasks 28–39 |
