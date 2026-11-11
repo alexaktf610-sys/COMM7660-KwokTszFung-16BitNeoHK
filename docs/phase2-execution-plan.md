@@ -1,6 +1,6 @@
 # Phase 2 — execution plan
 
-**Window:** 20 October – 19 November 2026 · **Submission:** 19 November 2026
+**Window:** 20 October – 12 December 2026 · **Submission:** 12 December 2026
 **Engine:** Godot 4.7.2 from `v0.2`; `v0.1` (Three.js) is frozen as the pilot build
 **Deliverable:** a functioning prototype, two numbered releases, saved tests, executed CI, an
 automated deployment with a deployed smoke test, a blocked-defect run, a tested restoration, and a
@@ -147,6 +147,10 @@ all seven are reachable in play:
 
 ## Dates
 
+The submission date is **12 December**. The earlier table in this document ended at 19 Nov, which
+was wrong by three weeks and made the plan look three weeks tighter than it is; the schedule below
+is the one that governs.
+
 | Date | Milestone |
 |---|---|
 | 3 Nov | Tasks 8–19 complete — build, tests, CI and deployment live |
@@ -156,12 +160,20 @@ all seven are reachable in play:
 | 8 Nov | Consultation: a game engine is required; Godot 4.7.2 confirmed acceptable |
 | 8 Nov | Port complete — tasks 28–38, 21 tests green; `v0.1` untouched and still the pilot build |
 | 9–13 Nov | Pilot sessions, 5–8 adults — **invited 3 Nov**, playing `v0.1` |
-| 14–16 Nov | Revision from the pilot → **`v0.2`, cut in Godot**; Pages switches at the tag |
-| 17–18 Nov | Report, 500–700 words; presentation |
-| **19 Nov** | **Submission** |
+| 14–18 Nov | Sessions written up; feedback triaged into **defects** (fixed now) and **preferences** (need a pattern, not one voice) |
+| 19–25 Nov | Revision from the pilot → **`v0.2`, cut in Godot**; suite green in CI; Pages switches at the tag |
+| 26 Nov–5 Dec | Two or three sessions on `v0.2`, to check the revision rather than to discover the product |
+| 6–9 Dec | Report, 500–700 words; 8-minute presentation |
+| 10–11 Dec | Buffer — restoration re-tested on the shipped build, evidence checked against this document |
+| **12 Dec** | **Submission** |
 
 The pilot is the longest-lead item and the one that cannot be compressed. It is recruited first and
 runs whether or not the build is finished — an unfinished build is a finding, not a reason to delay.
+
+The revision date is the one worth defending: revising against a single session makes the change one
+person's quirk, and the report then has to claim evidence it does not have. The four weeks between
+v0.1 and v0.2 purchase the thing a tighter schedule could not — a second round of sessions on the
+revised build.
 
 ---
 
