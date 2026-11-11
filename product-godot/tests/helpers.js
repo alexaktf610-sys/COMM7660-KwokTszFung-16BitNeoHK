@@ -32,22 +32,23 @@ export async function boot(page, label = 'T') {
 const NAMED = new Set(['i', 'm', 'f', 'e', 'r', 'space', 'escape', 'esc'])
 
 /**
- * A discrete key press.
+ * A discrete action: `i`, `m`, `f`, `e`, `r`, `space`.
  *
- * Delivered through the build's `__neoPress` hook, which pushes a real `InputEventKey`
- * through the same `_input` chain a keyboard does. A DOM keydown reaches the canvas
- * reliably for *held* keys and unreliably for *discrete* ones on a software-rendered
- * runner — tapping I opened the bag in 0.8 s locally under an 8x throttle and never
- * opened it on CI, and every action in the suite inherited that coin toss.
+ * Delivered through the build's `__neoAction` hook, which queues the name and runs the
+ * same functions the keyboard runs, inside the physics frame. Two earlier versions went
+ * through the input system and both were intermittently lost on the CI runner — a DOM
+ * keydown (held keys fine, discrete keys not: I never opened the bag) and then
+ * `Input.parse_input_event` (the vault failed six consecutive times while the same press
+ * worked locally). The action hook is the same code path minus the two unreliable ones.
  */
 export async function tap(page, key) {
   const name = key.toLowerCase()
   if (NAMED.has(name)) {
     await page.evaluate((n) => {
-      if (typeof window.__neoPress !== 'function') {
-        throw new Error('this build has no __neoPress hook — a discrete key cannot be delivered')
+      if (typeof window.__neoAction !== 'function') {
+        throw new Error('this build has no __neoAction hook — a discrete action cannot be delivered')
       }
-      window.__neoPress(n)
+      window.__neoAction(n)
     }, name === 'esc' ? 'escape' : name)
     await page.waitForTimeout(180)
     return

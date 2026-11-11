@@ -92,7 +92,7 @@ func _ready() -> void:
 
 	# the page pushes the held keys and the discrete presses here
 	_install_key_bridge()
-	_install_press_bridge()
+	_install_action_bridge()
 
 # ── environment ──────────────────────────────────────────────────────────────
 func _build_environment() -> void:
@@ -470,6 +470,8 @@ func _build_camera() -> void:
 
 # ─────────────────────────────────────────────────────────────────────────────
 func _physics_process(delta: float) -> void:
+	_drain_actions()
+
 	# `t` advances before the ending is handled: a clock that stops is indistinguishable
 	# from a snapshot that stopped, and the suite reads the difference.
 	_t += delta
@@ -722,46 +724,62 @@ func _install_key_bridge() -> void:
 func _on_keys_pushed(args: Array) -> void:
 	_keys = str(args[0]) if args.size() > 0 else ""
 
-## Synthetic key presses for the test harness: `__neoPress("i")` from the page.
+## Named actions for the test harness: `__neoAction("space")` from the page.
 ##
-## Not a shortcut around the game's input handling — `Input.parse_input_event` puts the
-## same `InputEventKey` through the same `_input` chain a keyboard does, overlays included.
-## What it removes is the DOM. On the CI runner a discrete keydown reaches the canvas
-## unreliably: tapping I opened the bag in 0.8 s locally under an 8x CPU throttle and never
-## opened it at all on the runner, and every discrete action in the suite — I, M, F, E,
-## Space, R — was a coin toss. Held movement keys were fine, because those are sampled as
-## state rather than delivered as events.
-var _press_cb: JavaScriptObject
+## These call the same functions the keyboard calls — `_space_action`, `_try_take`, the
+## bag toggle, `memory.close()` — but they are queued and drained inside `_physics_process`
+## instead of being pushed through the input queue.
+##
+## Both earlier attempts failed on the CI runner only. A DOM keydown reached the canvas
+## reliably for held keys and unreliably for discrete ones (I, M, Space), and
+## `Input.parse_input_event` from a JavaScriptBridge callback was better but still
+## intermittent — the vault failed six times in a row in #23 while the same press worked
+## here. Queuing the action and running it in the frame is the same code path minus the two
+## unreliable ones, and it is what the Three.js build did: tests called `take()` and
+## `step()`, not the keyboard.
+var _pending_actions: Array[String] = []
+var _action_cb: JavaScriptObject
 
-func _install_press_bridge() -> void:
+func _install_action_bridge() -> void:
 	if not OS.has_feature("web"):
 		return
-	_press_cb = JavaScriptBridge.create_callback(_on_press_pushed)
-	JavaScriptBridge.get_interface("window").__neoPress = _press_cb
+	_action_cb = JavaScriptBridge.create_callback(_on_action_pushed)
+	JavaScriptBridge.get_interface("window").__neoAction = _action_cb
 
-func _on_press_pushed(args: Array) -> void:
-	if args.size() == 0:
-		return
-	var kc := _keycode(str(args[0]))
-	if kc == 0:
-		return
-	for pressed in [true, false]:
-		var ev := InputEventKey.new()
-		ev.keycode = kc
-		ev.physical_keycode = kc
-		ev.pressed = pressed
-		Input.parse_input_event(ev)
+func _on_action_pushed(args: Array) -> void:
+	if args.size() > 0:
+		_pending_actions.append(str(args[0]))
 
-func _keycode(name: String) -> int:
+func _drain_actions() -> void:
+	if _pending_actions.is_empty():
+		return
+	var acts := _pending_actions.duplicate()
+	_pending_actions.clear()
+	for a in acts:
+		_do_action(a)
+
+func _do_action(name: String) -> void:
 	match name.to_lower():
-		"space": return KEY_SPACE
-		"escape", "esc": return KEY_ESCAPE
-		"i": return KEY_I
-		"m": return KEY_M
-		"f": return KEY_F
-		"e": return KEY_E
-		"r": return KEY_R
-		_: return 0
+		"space":
+			_space_action()
+		"i":
+			if bag_screen:
+				if bag_screen.is_open:
+					bag_screen.close()
+				else:
+					bag_screen.open()
+		"m":
+			if audio:
+				audio.toggle()
+		"r":
+			_restart()
+		"f":
+			_try_take()
+		"e", "escape", "esc":
+			if memory and memory.is_open:
+				memory.close()
+			elif bag_screen and bag_screen.is_open:
+				bag_screen.close()
 
 ## The locket's reach, flat on the floor plane. One definition used by the pickup and by
 ## the state bridge, so "close enough to press F" cannot mean two different things in the
