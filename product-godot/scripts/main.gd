@@ -90,6 +90,9 @@ func _ready() -> void:
 		JavaScriptBridge.eval("window.__neoBridge = 'ok';", true)
 		print("bridge probe sent")
 
+	# the page pushes the held keys here; nothing is polled per tick
+	_install_key_bridge()
+
 # ── environment ──────────────────────────────────────────────────────────────
 func _build_environment() -> void:
 	var env := Environment.new()
@@ -499,7 +502,7 @@ func _physics_process(delta: float) -> void:
 	#
 	# The physical keyboard is still read, and still wins nothing: both are ORed. Nothing
 	# in the game reads this — only the state bridge sets it.
-	var kb := _bridge_keys()
+	var kb := _keys
 	if kb.contains("w") or Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
 		input.y -= 1.0
 	if kb.contains("s") or Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
@@ -699,12 +702,24 @@ func _try_loot() -> bool:
 	loot_taken += 1
 	return true
 
-## The keys the page is holding, as a string: `window.__neoKeys = "wd"`. Empty on desktop.
-func _bridge_keys() -> String:
+## The keys the page is holding, as a string: `__neoKeysSet("wd")` from JS. Empty until then.
+##
+## A callback, not a poll. The first version of this read `window.__neoKeys` with
+## `JavaScriptBridge.eval` on every physics tick, which crosses the JS/Wasm boundary
+## sixty times a second; on the CI runner that alone turned a 21-second boot into a
+## 1.6-minute one and pushed the whole suite past its timeouts. The page now pushes the
+## key string once per change and the tick reads a String member.
+var _keys := ""
+var _keys_cb: JavaScriptObject
+
+func _install_key_bridge() -> void:
 	if not OS.has_feature("web"):
-		return ""
-	var v = JavaScriptBridge.eval("window.__neoKeys || ''", true)
-	return v if v is String else ""
+		return
+	_keys_cb = JavaScriptBridge.create_callback(_on_keys_pushed)
+	JavaScriptBridge.get_interface("window").__neoKeysSet = _keys_cb
+
+func _on_keys_pushed(args: Array) -> void:
+	_keys = str(args[0]) if args.size() > 0 else ""
 
 ## The locket's reach, flat on the floor plane. One definition used by the pickup and by
 ## the state bridge, so "close enough to press F" cannot mean two different things in the

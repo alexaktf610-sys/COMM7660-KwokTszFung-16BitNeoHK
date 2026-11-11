@@ -90,7 +90,13 @@ export async function walkTo(page, targetZ, limitMs = 90_000) {
  * keyboard, and the physical keys still work in parallel.
  */
 export async function driveUntil(page, keys, fn, arg, timeout = 60_000) {
-  await page.evaluate((k) => { window.__neoKeys = k }, keys)
+  const push = (k) => page.evaluate((v) => {
+    if (typeof window.__neoKeysSet !== 'function') {
+      throw new Error('this build has no __neoKeysSet hook — the keys cannot be driven from the page')
+    }
+    window.__neoKeysSet(v)
+  }, k)
+  await push(keys)
   let hit = false
   try {
     await page.waitForFunction(fn, arg, { timeout })
@@ -98,7 +104,7 @@ export async function driveUntil(page, keys, fn, arg, timeout = 60_000) {
   } catch {
     hit = false
   } finally {
-    await page.evaluate(() => { window.__neoKeys = '' })
+    await push('')
   }
   await page.waitForTimeout(150)
   return hit

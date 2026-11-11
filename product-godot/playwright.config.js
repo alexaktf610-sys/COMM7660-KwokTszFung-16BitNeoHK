@@ -17,10 +17,23 @@ export default defineConfig({
   timeout: 300_000,
   expect: { timeout: 20_000 },
   fullyParallel: false,
-  // One retry everywhere, not only in CI. The suite runs against a software renderer
-  // here too, and by the last specs the frame rate has degraded enough that a fixed
-  // wait occasionally misses. The retry is for the renderer, not for the assertions.
-  retries: 1,
+  // Stop after three failures.
+  //
+  // A red run used to burn its whole budget and print nothing: #20 sat 67.3 minutes in
+  // "test the build" and was cancelled, which made a broken suite indistinguishable from
+  // a hung process — the same misreading cost two runs before that. Three failures plus a
+  // retry is ~30 minutes at worst, and it arrives with a summary attached.
+  maxFailures: 3,
+  // One retry in CI, none here. The harness is deterministic now — the page drives the
+  // keys, so a release costs a physics tick instead of a CDP round trip — and a local
+  // retry would only hide a real flake while doubling the cost of every red run. The
+  // runner keeps one retry for renderer noise it cannot control.
+  retries: process.env.CI ? 1 : 0,
+  // One worker, deliberately. Six parallel Chromiums under software WebGL exhausted the
+  // process limit on this Mac (`spawn Unknown system error -88`) and the renders starve
+  // each other anyway, so there is nothing to win by parallelising a GPU-bound suite on
+  // a CPU rasteriser. It also means one slow test blocks the other 22 — which is why
+  // maxFailures matters more here than it would in a parallel suite.
   workers: 1,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
