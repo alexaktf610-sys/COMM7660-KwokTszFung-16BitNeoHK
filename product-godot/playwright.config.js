@@ -42,7 +42,15 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     launchOptions: {
       // no GPU on a runner: software WebGL is the only way this boots at all
-      args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+      args: [
+        '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+        // Headless Chromium refuses to start an <audio> element without a user gesture,
+        // and `__neoPress` is synthetic — it delivers an InputEventKey to the game but is
+        // not a gesture, so the music never began and two audio tests failed on the runner
+        // while passing locally. This is a browser policy, not game behaviour: the pilot
+        // build is started by a real keypress and needs no flag.
+        '--autoplay-policy=no-user-gesture-required',
+      ],
     },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
