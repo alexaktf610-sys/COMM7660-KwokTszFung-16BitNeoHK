@@ -20,6 +20,13 @@ Render with Chromium:
 stay outside the repository: the repo is public, and a participant's signature is not evidence the
 marker needs.
 
+The session write-ups — [`session-p1.md`](session-p1.md), [`session-p2.md`](session-p2.md),
+[`session-p4.md`](session-p4.md) — are the exception, and they are written to stay outside that rule:
+pseudonymous ids only, no names, no raw event JSON, no recording links. Each carries its own limits
+section, because two of the three sessions are weaker instruments than they look: P1 had already
+finished the level twice before the recorded run, P2's video misses the first 32 minutes, and P4 had
+a researcher in the room.
+
 The event export schema is in [`evaluation/event-dictionary.md`](../../evaluation/event-dictionary.md).
 
 ## Compatibility sweep
