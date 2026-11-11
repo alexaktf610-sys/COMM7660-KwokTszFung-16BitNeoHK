@@ -90,13 +90,17 @@ export async function walkTo(page, targetZ, limitMs = 90_000) {
   const t0 = Date.now()
   let s = await state(page)
   let last = s.z
-  let still = 0
+  let lastMoveT = s.t
   while (Date.now() - t0 < limitMs) {
     s = await state(page)
     if (s.z <= targetZ) break
-    if (Math.abs(s.z - last) < 0.02) still++
-    else { still = 0; last = s.z }
-    if (still > 30) break
+    if (Math.abs(s.z - last) >= 0.02) { last = s.z; lastMoveT = s.t }
+    // Stuck means "no movement for 1.8 SECONDS OF GAME TIME", not "thirty polls".
+    // Thirty polls is 2.1 s of wall clock — shorter than one frame on the runner, where
+    // the state legitimately does not change while she is mid-stride. That made this
+    // detector fire on a healthy walk, return early, and turn `crossWall` into six failed
+    // vault attempts (godot #28: "could not vault the beam", intermittently).
+    else if (s.t - lastMoveT > 1.8) break
     await page.waitForTimeout(70)
   }
   await page.keyboard.up('w')
@@ -197,17 +201,19 @@ export const logEvents = (page) =>
   })
 
 /** Strafe until the player is at x, mirroring walkTo. */
-export async function strafeTo(page, x) {
+export async function strafeTo(page, x, timeout = 60_000) {
   const start = (await state(page)).x
   const key = start < x ? 'd' : 'a'
-  await page.keyboard.down(key)
-  for (let i = 0; i < 300; i++) {
-    const cur = (await state(page)).x
-    if (key === 'd' ? cur >= x : cur <= x) break
-    await page.waitForTimeout(60)
-  }
-  await page.keyboard.up(key)
-  await page.waitForTimeout(250)
+  // Driven from the page and waited on in-page, like every other leg: a 300-iteration loop
+  // of wall-clock polls gives up after 18 s, which on the runner is a handful of frames.
+  const reached = await driveUntil(
+    page,
+    key,
+    (t) => (key === 'd' ? window.__neo.x >= t : window.__neo.x <= t),
+    x,
+    timeout,
+  )
+  return reached
 }
 
 /**
@@ -253,7 +259,7 @@ export async function crossWall(page) {
         // undefined means the build predates the field: press anyway rather than hang
         (w) => window.__neo && window.__neo.z > w && window.__neo.canVault !== false,
         WALL_Z - 0.2,
-        { timeout: 6000 },
+        { timeout: 25_000 },
       )
       ready = true
     } catch {
@@ -265,7 +271,7 @@ export async function crossWall(page) {
     await page.waitForTimeout(60)
     await tap(page, 'space')
     try {
-      await page.waitForFunction((w) => window.__neo.z < w, WALL_Z - 0.4, { timeout: 5000 })
+      await page.waitForFunction((w) => window.__neo.z < w, WALL_Z - 0.4, { timeout: 25_000 })
       return
     } catch {
       // the vault started but has not landed: give it one more press before retrying
