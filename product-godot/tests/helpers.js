@@ -283,11 +283,27 @@ export async function takeLocket(page) {
   // began failing in its setup, which reads as a slow suite rather than a wrong number.
   const relic = await page.evaluate(() => ({ x: window.__neo.relicX, z: window.__neo.relicZ }))
 
-  // North to her row, then east until the game itself says the locket is in reach. Both
-  // legs are driven from the page, so a release costs one physics tick rather than a CDP
-  // round trip — the row can be hit to within a step instead of being straddled.
-  await driveUntil(page, 'w', (z) => window.__neo.z <= z, relic.z + 0.5, 90_000)
-  await driveUntil(page, 'd', () => window.__neo.nearRelic === true, null, 45_000)
+  // North to her row, then east until the game itself says the locket is in reach.
+  //
+  // The northward walk is *stopped by the build*, not by this harness: `__neoStopAt` tells
+  // the game where to stop and it drops the key in the frame it arrives. Releasing from
+  // here instead costs one CDP round trip, and on the runner that round trip was metres —
+  // three tests in #27 ended pressed against the far wall at x 5.06, past a locket whose
+  // reach is 2 m. The east leg needs no such care: it ends on a radius, and the cabinet
+  // stops her anyway.
+  await page.evaluate((z) => {
+    if (typeof window.__neoStopAt !== 'function') throw new Error('this build has no __neoStopAt hook')
+    window.__neoStopAt(z)
+    window.__neoKeysSet('w')
+  }, relic.z + 0.6)
+  try {
+    await page.waitForFunction((z) => window.__neo.z <= z, relic.z + 0.6, { timeout: 120_000 })
+  } finally {
+    await page.evaluate(() => { window.__neoKeysSet(''); window.__neoStopAt(null) })
+  }
+  await page.waitForTimeout(150)
+
+  await driveUntil(page, 'd', () => window.__neo.nearRelic === true, null, 60_000)
 
   const s = await state(page)
   if (!s.nearRelic) {

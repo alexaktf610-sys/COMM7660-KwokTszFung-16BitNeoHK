@@ -93,6 +93,7 @@ func _ready() -> void:
 	# the page pushes the held keys and the discrete presses here
 	_install_key_bridge()
 	_install_action_bridge()
+	_install_stop_bridge()
 
 # ── environment ──────────────────────────────────────────────────────────────
 func _build_environment() -> void:
@@ -506,6 +507,10 @@ func _physics_process(delta: float) -> void:
 	# The physical keyboard is still read, and still wins nothing: both are ORed. Nothing
 	# in the game reads this — only the state bridge sets it.
 	var kb := _keys
+	# the walk stops itself at the requested z, in this frame
+	if _stop_z != INF and player != null and player.position.z <= _stop_z:
+		kb = kb.replace("w", "")
+		_stop_z = INF
 	if kb.contains("w") or Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
 		input.y -= 1.0
 	if kb.contains("s") or Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
@@ -746,6 +751,29 @@ func _install_action_bridge() -> void:
 		return
 	_action_cb = JavaScriptBridge.create_callback(_on_action_pushed)
 	JavaScriptBridge.get_interface("window").__neoAction = _action_cb
+
+## Where northward walking should stop, in world z. Set from the page so a walk ends in the
+## frame it arrives instead of whenever the release finishes its round trip.
+##
+## This is the second half of the same problem `__neoKeysSet` fixed for the press: the key
+## now goes down on the next tick, but *coming up* still costs one CDP round trip, and on
+## the runner that was 2-5 metres of overshoot — far enough past the locket's row (a 2 m
+## reach) that the player ended pressed against the far wall and the pickup could never
+## happen (godot #27: three tests failed at "could not reach the locket", always at x 5.06).
+var _stop_z := INF
+var _stop_cb: JavaScriptObject
+
+func _install_stop_bridge() -> void:
+	if not OS.has_feature("web"):
+		return
+	_stop_cb = JavaScriptBridge.create_callback(_on_stop_pushed)
+	JavaScriptBridge.get_interface("window").__neoStopAt = _stop_cb
+
+func _on_stop_pushed(args: Array) -> void:
+	if args.is_empty() or args[0] == null:
+		_stop_z = INF
+		return
+	_stop_z = float(args[0])
 
 func _on_action_pushed(args: Array) -> void:
 	_acts_seen += 1
