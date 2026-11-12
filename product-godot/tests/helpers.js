@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test'
 
+// Every wait in this file is sized for the CI runner, not for a laptop.
+//
+// Measured: boot is 1.4 s here and 24 s there (~17x), and the game clock runs at 0.1-0.15x
+// real time under software WebGL. The memory alone is 22.4 s of game time, which is 150-220 s
+// of wall clock there. Waits that were fine locally fired on a healthy build, one per run,
+// and each one looked like a product bug until the boot ratio was measured (#27-#31).
 export const SPAWN_Z = -5.0
 export const WALL_Z = -14.0
 export const RELIC_Z = -24.4
@@ -63,7 +69,7 @@ export async function tap(page, key) {
  * Preferred over walking to a z: the end trigger sits at a fixed z, and a walk that
  * stops one frame short of it looks exactly like a broken ending.
  */
-export async function walkUntil(page, predicate, limitMs = 25_000) {
+export async function walkUntil(page, predicate, limitMs = 90_000) {
   await page.keyboard.down('w')
   const t0 = Date.now()
   let hit = false
@@ -118,7 +124,7 @@ export async function walkTo(page, targetZ, limitMs = 90_000) {
  * doorway. Nothing here is a cheat — the game reads the same input vector it reads for a
  * keyboard, and the physical keys still work in parallel.
  */
-export async function driveUntil(page, keys, fn, arg, timeout = 60_000) {
+export async function driveUntil(page, keys, fn, arg, timeout = 240_000) {
   const push = (k) => page.evaluate((v) => {
     if (typeof window.__neoKeysSet !== 'function') {
       throw new Error('this build has no __neoKeysSet hook — the keys cannot be driven from the page')
@@ -153,7 +159,7 @@ export async function passTheDoor(page, timeout = 90_000) {
   return driveUntil(page, keys, () => window.__neo.ended === true, null, timeout)
 }
 
-export async function waitField(page, field, expected, timeout = 20_000) {
+export async function waitField(page, field, expected, timeout = 90_000) {
   try {
     await page.waitForFunction(
       ([f, v]) => window.__neo && window.__neo[f] === v,
@@ -187,7 +193,7 @@ export async function waitField(page, field, expected, timeout = 20_000) {
  * full eight lines can take ninety seconds of wall clock. The assertion is about the
  * content, not the throughput.
  */
-export async function waitLine(page, n, timeout = 150_000) {
+export async function waitLine(page, n, timeout = 480_000) {
   await page.waitForFunction((n) => window.__neo && window.__neo.memoryLine >= n, n, { timeout })
 }
 
@@ -309,7 +315,7 @@ export async function takeLocket(page) {
   }
   await page.waitForTimeout(150)
 
-  await driveUntil(page, 'd', () => window.__neo.nearRelic === true, null, 60_000)
+  await driveUntil(page, 'd', () => window.__neo.nearRelic === true, null, 240_000)
 
   // Walk back and try again rather than fail.
   //
@@ -321,9 +327,9 @@ export async function takeLocket(page) {
   let s = await state(page)
   for (let attempt = 0; attempt < 2 && !s.nearRelic; attempt++) {
     if (s.z < relic.z - 1.0) {
-      await driveUntil(page, 's', (z) => window.__neo.z >= z, relic.z - 0.4, 60_000)
+      await driveUntil(page, 's', (z) => window.__neo.z >= z, relic.z - 0.4, 180_000)
     }
-    await driveUntil(page, 'd', () => window.__neo.nearRelic === true, null, 60_000)
+    await driveUntil(page, 'd', () => window.__neo.nearRelic === true, null, 240_000)
     s = await state(page)
   }
 
