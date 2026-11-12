@@ -3,6 +3,13 @@ import {
   WALL_Z, RELIC_Z, walkUntil, strafeTo, takeLocket, crossWall, passTheDoor
 } from './helpers.js'
 
+// This file plays the whole level in one test, and it is the only one that does. Boot alone
+// is 1.4 s here and 24 s on the runner — a 15x multiplier — so 35 s of game time is about
+// nine minutes of wall clock there, against a 300 s default that then fires *during* a
+// page call and reads exactly like a wedged browser (#28, #29). Fifteen minutes, and the
+// 90-minute job cap still holds.
+test.describe.configure({ timeout: 900_000 })
+
 test.describe('the core loop', () => {
   test('runs from spawn to the far side', async ({ page }) => {
     await boot(page, 'L1')
