@@ -1,5 +1,5 @@
 import { test, expect, boot, state, SPAWN_Z } from './helpers.js'
-import { BUDGET, CLOCK_SLOWDOWN } from './budget.js'
+import { BUDGET, measuredClockRate } from './budget.js'
 
 const REQUIRED = [
   'v', 'build',
@@ -61,19 +61,14 @@ test.describe('the Godot build boots', () => {
   // it is a fact the waits need to know.
   test('reports the runner budget', async ({ page }) => {
     const t0 = Date.now()
-    await boot(page, 'B0')
+    await boot(page, 'B0')          // boot() measures the clock rate on this page
     const bootMs = Date.now() - t0
 
-    const a = await state(page)
-    const w0 = Date.now()
-    await page.waitForTimeout(3000)
-    const b = await state(page)
-    const clock = (b.t - a.t) / ((Date.now() - w0) / 1000)
-
     console.log(
-      `runner budget: boot ${(bootMs / 1000).toFixed(1)} s, clock ${clock.toFixed(2)}x, ` +
-      `waits sized for ${CLOCK_SLOWDOWN}x, memory reveal allowed ${(BUDGET.memoryLines / 1000).toFixed(0)} s`,
+      `runner budget: boot ${(bootMs / 1000).toFixed(1)} s, ` +
+      `clock ${measuredClockRate().toFixed(2)}x, ` +
+      `memory reveal allowed ${(BUDGET.memoryLines / 1000).toFixed(0)} s`,
     )
-    expect(b.t).toBeGreaterThan(a.t)
+    expect((await state(page)).v).toBe(1)
   })
 })

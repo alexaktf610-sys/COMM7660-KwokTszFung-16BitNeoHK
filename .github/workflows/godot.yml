@@ -43,7 +43,11 @@ jobs:
   export-and-test:
     name: export and test
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
+    # 90 was enough while the waits were sized for a fixed clock ratio. They now scale with
+    # the machine actually measured (the pool has ranged 0.04x-0.29x), so a green run on a
+    # 0.04x runner takes ~2.7x the 47 min of godot #32 and would be cut off mid-suite — which
+    # looks identical to a hang and tells us nothing.
 
     steps:
       - uses: actions/checkout@v4

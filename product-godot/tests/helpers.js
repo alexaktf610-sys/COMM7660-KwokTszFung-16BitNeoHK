@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { BUDGET } from './budget.js'
+import { BUDGET, setMeasuredClock } from './budget.js'
 
 // Every wait in this file is sized for the CI runner, not for a laptop.
 //
@@ -33,6 +33,16 @@ export async function boot(page, label = 'T') {
   // is a false negative, and false negatives cost more than slow ones.
   await page.waitForFunction(() => window.__neoReady === true, null, { timeout: BUDGET.boot })
   await page.waitForTimeout(250)
+
+  // Measure how fast this machine actually runs the game before sizing any wait from it.
+  // The ratio has ranged 0.04x-0.29x across CI runners, so a constant cannot be right for
+  // both; 1.5 s of wall clock is enough to read it to two places.
+  const before = await page.evaluate(() => window.__neo.t)
+  const w0 = Date.now()
+  await page.waitForTimeout(1500)
+  const after = await page.evaluate(() => window.__neo.t)
+  setMeasuredClock((after - before) / ((Date.now() - w0) / 1000))
+
   return cdp
 }
 
