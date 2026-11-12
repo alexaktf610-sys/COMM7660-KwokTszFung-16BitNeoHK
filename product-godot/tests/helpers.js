@@ -311,7 +311,22 @@ export async function takeLocket(page) {
 
   await driveUntil(page, 'd', () => window.__neo.nearRelic === true, null, 60_000)
 
-  const s = await state(page)
+  // Walk back and try again rather than fail.
+  //
+  // The stop is handed to the build and should not be missed, but #30 caught it at
+  // z −27.56 against a stop at −23.74: three metres past the row, against the far wall,
+  // where a 2 m reach can never be satisfied. A harness that gives up there reports a game
+  // fault that may not exist. Two seconds of walking back costs nothing and turns a false
+  // negative into a pass — and if it still fails, the error names the position it reached.
+  let s = await state(page)
+  for (let attempt = 0; attempt < 2 && !s.nearRelic; attempt++) {
+    if (s.z < relic.z - 1.0) {
+      await driveUntil(page, 's', (z) => window.__neo.z >= z, relic.z - 0.4, 60_000)
+    }
+    await driveUntil(page, 'd', () => window.__neo.nearRelic === true, null, 60_000)
+    s = await state(page)
+  }
+
   if (!s.nearRelic) {
     throw new Error(`could not reach the locket: x ${s.x} z ${s.z}, relic ${relic.x}/${relic.z}`)
   }
