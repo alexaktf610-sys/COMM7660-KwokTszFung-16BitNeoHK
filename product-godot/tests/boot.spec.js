@@ -1,4 +1,5 @@
 import { test, expect, boot, state, SPAWN_Z } from './helpers.js'
+import { BUDGET, CLOCK_SLOWDOWN } from './budget.js'
 
 const REQUIRED = [
   'v', 'build',
@@ -49,5 +50,30 @@ test.describe('the Godot build boots', () => {
     expect(s.objective).toBe('search')
     expect(s.controls).toBe(true)
     expect(s.bag).toEqual([])
+  })
+
+  // Reports the numbers every other wait is derived from, on every run.
+  //
+  // This exists because six runs were spent discovering them one timeout at a time (#27-#32),
+  // each failure looking like a product bug. Now a mismatch between the runner and the budget
+  // is a line in the log — "boot 24.1 s, clock 0.11x" — instead of an inference from a
+  // timeout two hours later. It asserts nothing about speed: a slow runner is not a failure,
+  // it is a fact the waits need to know.
+  test('reports the runner budget', async ({ page }) => {
+    const t0 = Date.now()
+    await boot(page, 'B0')
+    const bootMs = Date.now() - t0
+
+    const a = await state(page)
+    const w0 = Date.now()
+    await page.waitForTimeout(3000)
+    const b = await state(page)
+    const clock = (b.t - a.t) / ((Date.now() - w0) / 1000)
+
+    console.log(
+      `runner budget: boot ${(bootMs / 1000).toFixed(1)} s, clock ${clock.toFixed(2)}x, ` +
+      `waits sized for ${CLOCK_SLOWDOWN}x, memory reveal allowed ${(BUDGET.memoryLines / 1000).toFixed(0)} s`,
+    )
+    expect(b.t).toBeGreaterThan(a.t)
   })
 })

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { BUDGET } from './budget.js'
 
 // The served smoke test.
 //
@@ -10,6 +11,10 @@ import { test, expect } from '@playwright/test'
 // Skipped unless SMOKE_URL is set, so `npx playwright test` stays hermetic.
 
 const URL = process.env.SMOKE_URL
+
+// The smoke job has a 20-minute ceiling; three tests against a served build on a runner
+// that renders at a tenth of real time need room, not 300 s.
+test.describe.configure({ timeout: BUDGET.fullRun })
 
 test.describe('the served build', () => {
   test.skip(!URL, 'no SMOKE_URL set — local run')
@@ -39,7 +44,7 @@ test.describe('the served build', () => {
     await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true })
 
     await page.goto(URL, { waitUntil: 'load' })
-    await page.waitForFunction(() => window.__neoReady === true, null, { timeout: 90_000 })
+    await page.waitForFunction(() => window.__neoReady === true, null, { timeout: BUDGET.boot })
 
     const s = await page.evaluate(() => window.__neo)
     expect(s.build).toBe('godot')
@@ -52,43 +57,66 @@ test.describe('the served build', () => {
     await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true })
 
     await page.goto(URL, { waitUntil: 'load' })
-    await page.waitForFunction(() => window.__neoReady === true, null, { timeout: 90_000 })
+    await page.waitForFunction(() => window.__neoReady === true, null, { timeout: BUDGET.boot })
 
     const S = () => page.evaluate(() => window.__neo)
-    const walk = async (z) => {
-      await page.keyboard.down('w')
-      for (let i = 0; i < 300; i++) {
-        if ((await S()).z <= z) break
-        await page.waitForTimeout(70)
+    // Driven from the page, not from CDP key events.
+    //
+    // This file kept its own helpers and its own 10 s waits, and on the runner that was the
+    // last wall standing (#32: every other test green, this one timing out 10 s after the
+    // F press). A key release there costs a round trip of seconds, so each leg here is
+    // handed to the build: __neoKeysSet holds it, __neoStopAt says where to stop, and the
+    // waits are in-page and sized like the ones in helpers.js.
+    const keys = (k) => page.evaluate((v) => window.__neoKeysSet(v), k)
+    const stopAt = (z) => page.evaluate((v) => window.__neoStopAt(v), z)
+    const press = (n) => page.evaluate((v) => window.__neoAction(v), n)
+    const wait = (fn, arg, timeout) => page.waitForFunction(fn, arg, { timeout })
+
+    const walkTo = async (z) => {
+      await stopAt(z)
+      await keys('w')
+      try {
+        await wait((t) => window.__neo.z <= t, z, BUDGET.leg)
+      } finally {
+        await keys('')
+        await stopAt(null)
       }
-      await page.keyboard.up('w')
       await page.waitForTimeout(200)
     }
-    const tap = async (key) => {
-      await page.keyboard.down(key)
-      await page.waitForTimeout(90)
-      await page.keyboard.up(key)
-      await page.waitForTimeout(140)
+
+    await walkTo(-13.3)
+    await press('space')
+    await wait(() => window.__neo.z < -14.4, null, BUDGET.leg)
+
+    await walkTo(-23.8)
+    await keys('d')
+    try {
+      await wait(() => window.__neo.nearRelic === true, null, BUDGET.leg)
+    } finally {
+      await keys('')
     }
 
-    await walk(-13.3)
-    await tap('Space')
-    await page.waitForTimeout(900)
-    await walk(-23.8)
-    await tap('f')
-    await page.waitForFunction(() => window.__neo.relicTaken === true, null, { timeout: 10_000 })
-    await page.waitForFunction(() => window.__neo.memoryOpen === true, null, { timeout: 10_000 })
-    await tap('e')
-    await page.waitForFunction(() => window.__neo.memoryOpen === false, null, { timeout: 10_000 })
-    await walk(-30.8)
-    await page.waitForFunction(() => window.__neo.doorOpen === true, null, { timeout: 15_000 })
+    await press('f')
+    await wait(() => window.__neo.relicTaken === true, null, BUDGET.leg)
+    await wait(() => window.__neo.memoryOpen === true, null, BUDGET.leg)
+    await press('e')
+    await wait(() => window.__neo.memoryOpen === false, null, BUDGET.leg)
 
-    await page.keyboard.down('w')
-    for (let i = 0; i < 300; i++) {
-      if ((await S()).ended) break
-      await page.waitForTimeout(70)
+    await walkTo(-30.8)
+    await wait(() => window.__neo.doorOpen === true, null, BUDGET.field)
+
+    // Drive into the wall rather than at a coordinate: the opening is 2.6 m wide, the
+    // locket leaves her against the east wall, and holding a bare `w` there presses into
+    // the frame beside the door forever — the same fault `passTheDoor` exists for, which
+    // this file never inherited until it timed out 480 s on it.
+    const atDoor = await S()
+    const lateral = atDoor.x > 0.4 ? 'a' : atDoor.x < -0.4 ? 'd' : ''
+    await keys('w' + lateral)
+    try {
+      await wait(() => window.__neo.ended === true, null, BUDGET.leg)
+    } finally {
+      await keys('')
     }
-    await page.keyboard.up('w')
 
     const end = await S()
     expect(end.ended).toBe(true)

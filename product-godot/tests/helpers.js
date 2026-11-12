@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { BUDGET } from './budget.js'
 
 // Every wait in this file is sized for the CI runner, not for a laptop.
 //
@@ -30,7 +31,7 @@ export async function boot(page, label = 'T') {
   // is a backstop, not an assertion: a Mac at load 10 took a boot past 60 s and three
   // boot tests failed on a build that was healthy. A timeout that fires on a busy machine
   // is a false negative, and false negatives cost more than slow ones.
-  await page.waitForFunction(() => window.__neoReady === true, null, { timeout: 180_000 })
+  await page.waitForFunction(() => window.__neoReady === true, null, { timeout: BUDGET.boot })
   await page.waitForTimeout(250)
   return cdp
 }
@@ -69,7 +70,7 @@ export async function tap(page, key) {
  * Preferred over walking to a z: the end trigger sits at a fixed z, and a walk that
  * stops one frame short of it looks exactly like a broken ending.
  */
-export async function walkUntil(page, predicate, limitMs = 90_000) {
+export async function walkUntil(page, predicate, limitMs = BUDGET.leg) {
   await page.keyboard.down('w')
   const t0 = Date.now()
   let hit = false
@@ -91,7 +92,7 @@ export async function walkUntil(page, predicate, limitMs = 90_000) {
  * slower than real time and a sane-looking 25 s covers far less ground than it does on
  * a laptop. The stuck detector stops a walk that has hit a wall from burning the cap.
  */
-export async function walkTo(page, targetZ, limitMs = 90_000) {
+export async function walkTo(page, targetZ, limitMs = BUDGET.leg) {
   await page.keyboard.down('w')
   const t0 = Date.now()
   let s = await state(page)
@@ -124,7 +125,7 @@ export async function walkTo(page, targetZ, limitMs = 90_000) {
  * doorway. Nothing here is a cheat — the game reads the same input vector it reads for a
  * keyboard, and the physical keys still work in parallel.
  */
-export async function driveUntil(page, keys, fn, arg, timeout = 240_000) {
+export async function driveUntil(page, keys, fn, arg, timeout = BUDGET.leg) {
   const push = (k) => page.evaluate((v) => {
     if (typeof window.__neoKeysSet !== 'function') {
       throw new Error('this build has no __neoKeysSet hook — the keys cannot be driven from the page')
@@ -153,13 +154,13 @@ export async function driveUntil(page, keys, fn, arg, timeout = 240_000) {
  * The wait is on `ended`, not on a z: the ending fires at z −34.43 and *freezes* the
  * player there, so a wait for z −34.6 waits for something the game will never do.
  */
-export async function passTheDoor(page, timeout = 90_000) {
+export async function passTheDoor(page, timeout = BUDGET.leg) {
   const s = await state(page)
   const keys = s.x > 0.4 ? 'wa' : s.x < -0.4 ? 'wd' : 'w'
   return driveUntil(page, keys, () => window.__neo.ended === true, null, timeout)
 }
 
-export async function waitField(page, field, expected, timeout = 90_000) {
+export async function waitField(page, field, expected, timeout = BUDGET.field) {
   try {
     await page.waitForFunction(
       ([f, v]) => window.__neo && window.__neo[f] === v,
@@ -193,7 +194,7 @@ export async function waitField(page, field, expected, timeout = 90_000) {
  * full eight lines can take ninety seconds of wall clock. The assertion is about the
  * content, not the throughput.
  */
-export async function waitLine(page, n, timeout = 480_000) {
+export async function waitLine(page, n, timeout = BUDGET.memoryLines) {
   await page.waitForFunction((n) => window.__neo && window.__neo.memoryLine >= n, n, { timeout })
 }
 
@@ -207,7 +208,7 @@ export const logEvents = (page) =>
   })
 
 /** Strafe until the player is at x, mirroring walkTo. */
-export async function strafeTo(page, x, timeout = 60_000) {
+export async function strafeTo(page, x, timeout = BUDGET.leg) {
   const start = (await state(page)).x
   const key = start < x ? 'd' : 'a'
   // Driven from the page and waited on in-page, like every other leg: a 300-iteration loop
@@ -230,7 +231,7 @@ export async function strafeTo(page, x, timeout = 60_000) {
  * physical keys, and that is deliberate: the vault is an event handler reading `keydown`,
  * not a movement axis.
  */
-export async function holdUntil(page, keys, fn, arg, timeout = 60_000) {
+export async function holdUntil(page, keys, fn, arg, timeout = BUDGET.leg) {
   for (const k of keys) await page.keyboard.down(k)
   let hit = false
   try {
@@ -265,7 +266,7 @@ export async function crossWall(page) {
         // undefined means the build predates the field: press anyway rather than hang
         (w) => window.__neo && window.__neo.z > w && window.__neo.canVault !== false,
         WALL_Z - 0.2,
-        { timeout: 25_000 },
+        { timeout: BUDGET.field },
       )
       ready = true
     } catch {
@@ -277,7 +278,7 @@ export async function crossWall(page) {
     await page.waitForTimeout(60)
     await tap(page, 'space')
     try {
-      await page.waitForFunction((w) => window.__neo.z < w, WALL_Z - 0.4, { timeout: 25_000 })
+      await page.waitForFunction((w) => window.__neo.z < w, WALL_Z - 0.4, { timeout: BUDGET.field })
       return
     } catch {
       // the vault started but has not landed: give it one more press before retrying
@@ -309,13 +310,13 @@ export async function takeLocket(page) {
     window.__neoKeysSet('w')
   }, relic.z + 0.6)
   try {
-    await page.waitForFunction((z) => window.__neo.z <= z, relic.z + 0.6, { timeout: 120_000 })
+    await page.waitForFunction((z) => window.__neo.z <= z, relic.z + 0.6, { timeout: BUDGET.leg })
   } finally {
     await page.evaluate(() => { window.__neoKeysSet(''); window.__neoStopAt(null) })
   }
   await page.waitForTimeout(150)
 
-  await driveUntil(page, 'd', () => window.__neo.nearRelic === true, null, 240_000)
+  await driveUntil(page, 'd', () => window.__neo.nearRelic === true, null, BUDGET.leg)
 
   // Walk back and try again rather than fail.
   //
@@ -327,9 +328,9 @@ export async function takeLocket(page) {
   let s = await state(page)
   for (let attempt = 0; attempt < 2 && !s.nearRelic; attempt++) {
     if (s.z < relic.z - 1.0) {
-      await driveUntil(page, 's', (z) => window.__neo.z >= z, relic.z - 0.4, 180_000)
+      await driveUntil(page, 's', (z) => window.__neo.z >= z, relic.z - 0.4, BUDGET.leg)
     }
-    await driveUntil(page, 'd', () => window.__neo.nearRelic === true, null, 240_000)
+    await driveUntil(page, 'd', () => window.__neo.nearRelic === true, null, BUDGET.leg)
     s = await state(page)
   }
 
