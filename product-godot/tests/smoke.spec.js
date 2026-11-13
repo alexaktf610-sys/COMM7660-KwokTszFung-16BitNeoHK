@@ -1,23 +1,26 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, boot, state, walkToXZ } from './helpers.js'
 import { BUDGET } from './budget.js'
 
-// The served smoke test.
+// Smoke the *served* artifact.
 //
-// It runs against a build that has been served from a directory other than the one it
-// was exported into — the CI artifact on a runner, and the Pages URL after v0.2. That
-// is the difference between "the files exist" and "the thing boots when fetched", and
-// it is the half a local run cannot claim.
+// This file answers one question: does the build the pipeline uploaded — served from a
+// directory other than the one it was exported into — actually boot and run? That is the
+// half a local export cannot claim.
 //
-// Skipped unless SMOKE_URL is set, so `npx playwright test` stays hermetic.
+// It is deliberately NOT a second playthrough. `loop.spec` walks the level end to end in
+// the job that exported it; repeating that here cost ~20 minutes of a 60-minute job to
+// re-prove something already green one job earlier, and when the two harnesses drifted the
+// duplicate failed rather than the original (godot #32, #37, #38).
+//
+// This file also used to carry its own walk/tap/stop helpers, which made it a second
+// harness with its own rules — it failed three separate times for fixes the suite's helpers
+// already had: a door funnel it never inherited, waits sized for a laptop, a key protocol it
+// did not know about. It now imports them, so the repository has one set of movement rules.
+//
+// Runs only when SMOKE_URL is set — the CI smoke job, or a deployment check.
 
 const URL = process.env.SMOKE_URL
-// `URL` is undefined in a local run — this spec skips itself without SMOKE_URL — so the
-// append has to be guarded, or collection throws at import and the *whole* suite reports
-// zero tests with a TypeError that looks like a path problem.
-const TEST_URL = !URL ? URL : URL.includes('?') ? `${URL}&aa=0` : `${URL}?aa=0`
 
-// The smoke job has a 20-minute ceiling; three tests against a served build on a runner
-// that renders at a tenth of real time need room, not 300 s.
 test.describe.configure({ timeout: BUDGET.fullRun })
 
 test.describe('the served build', () => {
@@ -40,90 +43,30 @@ test.describe('the served build', () => {
     }
   })
 
-  test('boots and exposes the bridge', async ({ page }) => {
+  test('boots from the served path and exposes the bridge', async ({ page }) => {
     const errors = []
     page.on('pageerror', (e) => errors.push(String(e)))
 
-    const cdp = await page.context().newCDPSession(page)
-    await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true })
-
-    await page.goto(TEST_URL, { waitUntil: 'load' })
-    await page.waitForFunction(() => window.__neoReady === true, null, { timeout: BUDGET.boot })
-
-    const s = await page.evaluate(() => window.__neo)
+    await boot(page, 'K1')
+    const s = await state(page)
     expect(s.build).toBe('godot')
     expect(s.v).toBe(1)
+    expect(s.z, 'the alley spawn').toBeLessThan(-2)
     expect(errors, 'the served page threw on load').toEqual([])
   })
 
-  test('the core loop completes from the served build', async ({ page }) => {
-    const cdp = await page.context().newCDPSession(page)
-    await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true })
+  test('the world runs and the state keeps publishing', async ({ page }) => {
+    await boot(page, 'K2')
+    const a = await state(page)
 
-    await page.goto(TEST_URL, { waitUntil: 'load' })
-    await page.waitForFunction(() => window.__neoReady === true, null, { timeout: BUDGET.boot })
+    // A few metres, not a playthrough: the point is that the wasm executes and the game
+    // loop advances from the served files. Everything beyond that is asserted once, in
+    // the job that owns the level.
+    await walkToXZ(page, 0, -8.5)
+    const b = await state(page)
 
-    const S = () => page.evaluate(() => window.__neo)
-    // Driven from the page, not from CDP key events.
-    //
-    // This file kept its own helpers and its own 10 s waits, and on the runner that was the
-    // last wall standing (#32: every other test green, this one timing out 10 s after the
-    // F press). A key release there costs a round trip of seconds, so each leg here is
-    // handed to the build: __neoKeysSet holds it, __neoStopAt says where to stop, and the
-    // waits are in-page and sized like the ones in helpers.js.
-    const keys = (k) => page.evaluate((v) => window.__neoKeysSet(v), k)
-    const stopAt = (z) => page.evaluate((v) => window.__neoStopAt(v), z)
-    const press = (n) => page.evaluate((v) => window.__neoAction(v), n)
-    const wait = (fn, arg, timeout) => page.waitForFunction(fn, arg, { timeout })
-
-    const walkTo = async (z) => {
-      await stopAt(z)
-      await keys('w')
-      try {
-        await wait((t) => window.__neo.z <= t, z, BUDGET.leg)
-      } finally {
-        await keys('')
-        await stopAt(null)
-      }
-      await page.waitForTimeout(200)
-    }
-
-    await walkTo(-13.3)
-    await press('space')
-    await wait(() => window.__neo.z < -14.4, null, BUDGET.leg)
-
-    await walkTo(-23.8)
-    await keys('d')
-    try {
-      await wait(() => window.__neo.nearRelic === true, null, BUDGET.leg)
-    } finally {
-      await keys('')
-    }
-
-    await press('f')
-    await wait(() => window.__neo.relicTaken === true, null, BUDGET.leg)
-    await wait(() => window.__neo.memoryOpen === true, null, BUDGET.leg)
-    await press('e')
-    await wait(() => window.__neo.memoryOpen === false, null, BUDGET.leg)
-
-    await walkTo(-30.8)
-    await wait(() => window.__neo.doorOpen === true, null, BUDGET.field)
-
-    // Drive into the wall rather than at a coordinate: the opening is 2.6 m wide, the
-    // locket leaves her against the east wall, and holding a bare `w` there presses into
-    // the frame beside the door forever — the same fault `passTheDoor` exists for, which
-    // this file never inherited until it timed out 480 s on it.
-    const atDoor = await S()
-    const lateral = atDoor.x > 0.4 ? 'a' : atDoor.x < -0.4 ? 'd' : ''
-    await keys('w' + lateral)
-    try {
-      await wait(() => window.__neo.ended === true, null, BUDGET.leg)
-    } finally {
-      await keys('')
-    }
-
-    const end = await S()
-    expect(end.ended).toBe(true)
-    expect(end.bag).toContain('locket')
+    expect(b.z).toBeLessThan(a.z - 1.0)
+    expect(b.t).toBeGreaterThan(a.t)
+    expect(b.health).toBeGreaterThan(0)
   })
 })
