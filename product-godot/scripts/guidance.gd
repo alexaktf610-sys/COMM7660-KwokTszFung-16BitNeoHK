@@ -34,10 +34,25 @@ var _objective_text: Label
 var _hide_at := 0.0
 var _clock := 0.0
 
+## The four survival bars, bottom-left: label, fill, and the width the fill started at.
+const BAR_W := 132.0
+const BARS := {
+	"health": Color("b8543f"),
+	"thirst": Color("4f9ec4"),
+	"stamina": Color("7fae63"),
+	"energy": Color("c9a24a"),
+}
+var _bars: Dictionary = {}
+var _warning: Label
+var _death: Control
+var _death_label: Label
+
 func _ready() -> void:
 	layer = 5
 	_build_controls()
 	_build_objective()
+	_build_stats()
+	_build_death()
 
 func _chip(text: String) -> PanelContainer:
 	var p := PanelContainer.new()
@@ -89,8 +104,9 @@ func _build_controls() -> void:
 
 	_controls.add_child(_row(["W", "A", "S", "D"], "move"))
 	_controls.add_child(_row(["SPACE"], "vault"))
-	_controls.add_child(_row(["F"], "take"))
 	_controls.add_child(_row(["E"], "dismiss"))
+	_controls.add_child(_row(["SHIFT"], "run"))
+	_controls.add_child(_row(["F"], "use"))
 	_controls.add_child(_row(["I"], "bag"))
 
 func _build_objective() -> void:
@@ -124,6 +140,122 @@ func _build_objective() -> void:
 	_objective_text.add_theme_font_size_override("font_size", 13)
 	_objective_text.add_theme_color_override("font_color", W_TEXT)
 	row.add_child(_objective_text)
+
+## Four thin bars, bottom-left, out of the way of the objective and the control list.
+func _build_stats() -> void:
+	var col := VBoxContainer.new()
+	col.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	col.offset_left = 18
+	col.offset_top = -104
+	col.offset_right = 18 + BAR_W + 54
+	col.offset_bottom = -16
+	col.add_theme_constant_override("separation", 5)
+	add_child(col)
+
+	for key in ["health", "thirst", "stamina", "energy"]:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		col.add_child(row)
+
+		var lab := Label.new()
+		lab.text = key.substr(0, 3).to_upper()
+		lab.custom_minimum_size = Vector2(34, 0)
+		lab.add_theme_font_size_override("font_size", 8)
+		lab.add_theme_color_override("font_color", W_LABEL)
+		row.add_child(lab)
+
+		var well := Control.new()
+		well.custom_minimum_size = Vector2(BAR_W, 7)
+		row.add_child(well)
+
+		var bg := ColorRect.new()
+		bg.color = Color(1, 1, 1, 0.07)
+		bg.size = Vector2(BAR_W, 7)
+		well.add_child(bg)
+
+		var fill := ColorRect.new()
+		fill.color = BARS[key]
+		fill.size = Vector2(BAR_W, 7)
+		well.add_child(fill)
+
+		_bars[key] = fill
+
+	# a tell for the one hazard that has no other sign: the rain is invisible until the bar
+	# moves, and a bar moving for no visible reason reads as a bug
+	_warning = Label.new()
+	_warning.text = ""
+	_warning.add_theme_font_size_override("font_size", 10)
+	_warning.add_theme_color_override("font_color", Color("d9624a"))
+	_warning.visible = false
+	col.add_child(_warning)
+
+## Called every published tick by main. Values are percent, 0..100.
+func set_stats(d: Dictionary) -> void:
+	for key in _bars.keys():
+		var v: float = clampf(float(d.get(key, 0.0)), 0.0, 100.0)
+		var fill: ColorRect = _bars[key]
+		fill.size.x = maxf(0.0, BAR_W * v / 100.0)
+		# a bar under a fifth is doing something urgent; say so in the bar itself
+		var base: Color = BARS[key]
+		fill.color = base if v > 20.0 else base.lerp(Color("e0573f"), 0.65)
+
+	# acid rain: only worth saying when it is actually reaching the body
+	var exposed := bool(d.get("raining", false)) and bool(d.get("exposed", false))
+	var coated := bool(d.get("raincoat", false))
+	_warning.visible = exposed
+	if exposed:
+		_warning.text = "ACID RAIN — COATED" if coated else "ACID RAIN — HEALTH FALLING"
+		_warning.add_theme_color_override("font_color",
+			Color("8fa08a") if coated else Color("d9624a"))
+
+func _build_death() -> void:
+	_death = Control.new()
+	_death.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_death.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_death.visible = false
+	add_child(_death)
+
+	var dim := ColorRect.new()
+	dim.color = Color(0.03, 0.02, 0.02, 0.82)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_death.add_child(dim)
+
+	var box := VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	box.offset_left = -220
+	box.offset_top = -52
+	box.offset_right = 220
+	box.offset_bottom = 60
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 8)
+	_death.add_child(box)
+
+	_death_label = Label.new()
+	_death_label.text = "YOU DID NOT MAKE IT"
+	_death_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_death_label.add_theme_font_size_override("font_size", 22)
+	_death_label.add_theme_color_override("font_color", Color("d9624a"))
+	box.add_child(_death_label)
+
+	var hint := Label.new()
+	hint.text = "[R] restart at the checkpoint      [N] start over"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.add_theme_font_size_override("font_size", 12)
+	hint.add_theme_color_override("font_color", W_TEXT)
+	box.add_child(hint)
+
+func show_death(cause := "") -> void:
+	_death_label.text = "YOU DID NOT MAKE IT" if cause == "" else cause.to_upper()
+	_death.visible = true
+	_death.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(_death, "modulate:a", 1.0, 0.6)
+
+func hide_death() -> void:
+	_death.visible = false
+
+func death_visible() -> bool:
+	return _death != null and _death.visible
 
 func show_controls(seconds := 22.0) -> void:
 	controls_visible = true

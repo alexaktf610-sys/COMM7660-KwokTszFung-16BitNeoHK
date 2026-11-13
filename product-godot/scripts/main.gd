@@ -15,7 +15,7 @@ extends Node3D
 ## in the corner of the screen, because a served build is a file on disk and a tab will
 ## happily keep running the pack it loaded an hour ago: a 13 s recording was made against a
 ## build from before the fix it was reporting, and only the dev server's own log showed it.
-const BUILD_STAMP := "13 Nov 10:06"
+const BUILD_STAMP := "13 Nov 13:58"
 const STREET_HALF := 5.5
 const Z_SOUTH := 2.0
 const Z_DOOR := -33.0
@@ -30,7 +30,21 @@ const VAULT_TRAVEL := 1.9    # how far past the wall the landing sits
 # jump that clears the barrier would make the vault optional and let a player leave the
 # route anywhere along the wall, which is the thing the vault exists to prevent.
 const JUMP_SPEED := 3.3
-const PICKUP_RANGE := 2.0    # next to the cabinet, measured on the floor plane
+const PICKUP_RANGE := 2.0
+const USE_RANGE := 2.2        # how close a water bottle or the fire has to be
+const RUN_MULT := 1.10        # Shift: 10% faster, as specified
+const SPRINT_KEYS := "shift"
+## Metres of ground per full three-frame cycle, per gait.
+##
+## The cycle is driven by distance, not by the clock, so the feet do not skate when the
+## speed changes — and the two gaits get their own cycle length, which is what makes a run
+## read as a run: quicker steps, and a bigger lift on the passing frame. Both gaits use all
+## eight heading columns; the run is not a different sheet, it is the same eight directions
+## at a different cadence, which is what the sheet's three frames per direction can carry.
+const WALK_CYCLE := 1.98
+const RUN_CYCLE := 1.45
+const WALK_LIFT := 0.026
+const RUN_LIFT := 0.050    # next to the cabinet, measured on the floor plane
 
 const Dress = preload("res://scripts/dress.gd")
 const MemoryOverlay = preload("res://scripts/memory.gd")
@@ -39,6 +53,8 @@ const BagScreen = preload("res://scripts/bag_screen.gd")
 const Events = preload("res://scripts/events.gd")
 const Guidance = preload("res://scripts/guidance.gd")
 const Audio = preload("res://scripts/audio.gd")
+const Stats = preload("res://scripts/stats.gd")
+const VOX := preload("res://scripts/voxel.gd")
 
 var player: CharacterBody3D
 var sprite: Sprite3D
@@ -57,10 +73,24 @@ var heading := 4
 var _tick := 0
 var vaulting := false
 var _query := ""
+var stats
+var running := false
+var resting := false
+var raincoat := false
+var exposed_now := false
+## Weather, one word. "clear" for now: the acid-rain rule and the raincoat stay in the build
+## and are switched by this value when a scenario wants them, rather than being deleted and
+## re-derived. `raining` in the bridge tells a player or a test which way it is set.
+var weather := "clear"
+var _checkpoint := Vector3(0, 0.9, -5.0)
+## Everything F can be pointed at, with the range that makes it "close enough". One table,
+## so the prompt, the action and the bridge cannot disagree about where a thing is.
+var _use: Array = []
 var vault_p := 0.0
 var vault_from := Vector3.ZERO
 var vault_to := Vector3.ZERO
 var _t := 0.0
+var _stride := 0.0
 
 var memory
 var overlay_open := false
@@ -80,6 +110,8 @@ func _ready() -> void:
 	_build_street()
 	Dress.new().build(self)
 	_build_props()
+	_build_stats()
+	_build_survival()
 	_build_player()
 	_build_relic()
 	_build_door()
@@ -161,15 +193,29 @@ func _mat(col: String, rough := 0.92) -> StandardMaterial3D:
 	m.metallic_specular = 0.0
 	return m
 
+## Self-lit, for the one thing in the alley that is actually on fire.
+func _glow_mat(col: String, energy := 1.4) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(col)
+	m.emission_enabled = true
+	m.emission = Color(col)
+	m.emission_energy_multiplier = energy
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return m
+
 # ── geometry helpers ─────────────────────────────────────────────────────────
-func solid_box(size: Vector3, pos: Vector3, col: String, collide := true, rough := 0.92) -> MeshInstance3D:
+func solid_box(size: Vector3, pos: Vector3, col: String, collide := true, rough := 0.92,
+		parent: Node3D = null) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = size
 	mi.mesh = bm
 	mi.material_override = _mat(col, rough)
 	mi.position = pos
-	add_child(mi)
+	if parent == null:
+		add_child(mi)
+	else:
+		parent.add_child(mi)
 	if collide:
 		_collider(size, pos)
 	return mi
@@ -397,6 +443,49 @@ func _build_relic() -> void:
 	add_child(relic_light)
 
 # ── door ─────────────────────────────────────────────────────────────────────
+func _build_stats() -> void:
+	stats = Stats.new()
+	stats.name = "Stats"
+	add_child(stats)
+	stats.died.connect(_on_died)
+	stats.stamina_drained.connect(func(): events.log_event("stamina_drained", {}))
+	stats.stat_zero.connect(func(which): events.log_event("stat_zero", {"stat": which}))
+
+## The four things F can use. They are gameplay objects, so they live in the game script
+## rather than the dresser: the position here is the position the reach test uses.
+func _build_survival() -> void:
+	# a burning drum at the checkpoint — the place you rest
+	var fire := Node3D.new()
+	fire.position = Vector3(3.9, 0, -6.4)
+	fire.name = "Fire"
+	add_child(fire)
+	solid_box(Vector3(0.78, 0.62, 0.78), Vector3(0, 0.31, 0), "2b2724", false, 0.9, fire)
+	solid_box(Vector3(0.66, 0.05, 0.66), Vector3(0, 0.66, 0), "17140f", false, 1.0, fire)
+	var coals := solid_box(Vector3(0.46, 0.05, 0.46), Vector3(0, 0.64, 0), "ff7a2a", false, 1.0, fire)
+	coals.material_override = _glow_mat("ff7a2a", 1.6)
+	var flame := OmniLight3D.new()
+	flame.light_color = Color("ff9a4a")
+	flame.light_energy = 1.15
+	flame.omni_range = 7.0
+	flame.position = Vector3(0, 1.0, 0)
+	fire.add_child(flame)
+	_use.append({"kind": "fire", "pos": Vector3(3.9, 0, -6.4), "range": USE_RANGE + 0.8,
+		"node": fire})
+
+	# water by the shutters
+	var water := solid_box(Vector3(0.16, 0.34, 0.16), Vector3(-3.05, 0.17, -8.6), "7fb4c4", false, 0.55)
+	_use.append({"kind": "water", "pos": Vector3(-3.05, 0, -8.6), "range": USE_RANGE, "node": water})
+
+	# something to eat, in its paper
+	var food := solid_box(Vector3(0.26, 0.14, 0.2), Vector3(2.35, 0.07, -12.55), "d8c9a0", false, 0.9)
+	solid_box(Vector3(0.3, 0.02, 0.24), Vector3(2.35, 0.015, -12.55), "6f6350", false, 1.0)
+	_use.append({"kind": "food", "pos": Vector3(2.35, 0, -12.55), "range": USE_RANGE, "node": food})
+
+	# the raincoat on its hook
+	var hook := solid_box(Vector3(0.06, 0.1, 0.06), Vector3(-5.34, 1.86, -7.2), "6b6250", false, 0.9)
+	var coat := solid_box(Vector3(0.16, 0.86, 0.52), Vector3(-5.28, 1.36, -7.2), "3d4a3a", false, 0.95)
+	_use.append({"kind": "coat", "pos": Vector3(-5.2, 0, -7.2), "range": USE_RANGE, "node": coat})
+
 func _build_audio() -> void:
 	audio = Audio.new()
 	add_child(audio)
@@ -534,21 +623,51 @@ func _physics_process(delta: float) -> void:
 	# The physical keyboard is still read, and still wins nothing: both are ORed. Nothing
 	# in the game reads this — only the state bridge sets it.
 	var kb := _keys
-	# the walk stops itself at the requested z, in this frame
+	# The walk stops itself at the requested z — and the stop has to be written back to
+	# `_keys`, not to this frame's copy of it.
+	#
+	# `kb` is a local copy, so stripping "w" from it stopped her for exactly one frame and
+	# then the page's held key was read again with the stop already forgotten: every leg
+	# coasted until the harness released the key, which is one round trip later and ~2 m
+	# further. Measured: asked for z -8.6, arrived -10.79. The same fault made the x leg
+	# land against the west wall instead of at the bottle.
 	if _stop_z != INF and player != null and player.position.z <= _stop_z:
-		kb = kb.replace("w", "")
+		_key_drop("w")
+		kb = _keys
 		_stop_z = INF
-	if kb.contains("w") or Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
+	# and at the requested x — eastward when the target is east, westward when it is west
+	if _stop_x != INF and player != null:
+		if _stop_dir > 0.0 and player.position.x >= _stop_x:
+			_key_drop("d")
+			kb = _keys
+			_stop_x = INF
+			_stop_dir = 0
+		elif _stop_dir < 0.0 and player.position.x <= _stop_x:
+			_key_drop("a")
+			kb = _keys
+			_stop_x = INF
+			_stop_dir = 0
+	if _key_held("w") or Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
 		input.y -= 1.0
-	if kb.contains("s") or Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
+	if _key_held("s") or Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
 		input.y += 1.0
-	if kb.contains("a") or Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
+	if _key_held("a") or Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
 		input.x -= 1.0
-	if kb.contains("d") or Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
+	if _key_held("d") or Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
 		input.x += 1.0
+	var wants_move := input != Vector2.ZERO
 	input = input.normalized()
 	if frozen:
 		input = Vector2.ZERO
+
+	# Shift runs. Ten percent, as asked: a brisk walk,
+	# not a different move set, so the vault timings and the level's pacing still hold.
+	var sprint := _key_held(SPRINT_KEYS) or Input.is_physical_key_pressed(KEY_SHIFT)
+	if resting and wants_move:
+		resting = false          # moving gets you up off the drum
+	if resting:
+		input = Vector2.ZERO
+	running = sprint and input != Vector2.ZERO
 
 	# eight headings, same arithmetic as the web build
 	if input != Vector2.ZERO:
@@ -573,23 +692,66 @@ func _physics_process(delta: float) -> void:
 			vaulting = false
 			player.position = vault_to
 	else:
-		player.velocity.x = input.x * SPEED
-		player.velocity.z = input.y * SPEED
+		var spd: float = SPEED * (RUN_MULT if running else 1.0)
+		player.velocity.x = input.x * spd
+		player.velocity.z = input.y * spd
 		player.velocity.y -= 9.8 * delta
 		player.move_and_slide()
 
-	# sprite column follows the heading; walk frames cycle while moving
+	# ── survival ─────────────────────────────────────────────────────────────
+	# One update per physics tick, from the same three facts the game already has: is she
+	# running, is she under a hole in the roof, is she sitting at the fire.
+	if stats and not stats.dead:
+		exposed_now = _rain_exposed()
+		stats.update(delta, {"running": running and not frozen, "exposed": exposed_now,
+			"raincoat": raincoat, "resting": resting})
+		if guidance:
+			var sd: Dictionary = stats.as_dict()
+			sd["exposed"] = exposed_now
+			sd["raincoat"] = raincoat
+			guidance.set_stats(sd)
+		# the checkpoint is the far side of the beam: you do not have to win it again
+		if player.position.z < BARRIER_Z and _checkpoint.z > BARRIER_Z:
+			_checkpoint = Vector3(player.position.x, 0.9, BARRIER_Z - 1.6)
+
+	# The sprite's column is the direction she faces, out of eight; the row is the frame in
+	# the gait cycle. Both gaits drive all eight columns.
 	if sprite:
 		var moving := input != Vector2.ZERO
-		var col: int = [4, 5, 3, 2, 0, 7, 1, 6][heading]  # heading -> sheet column
+		# heading -> sheet column. The sheet is cut from the reference with its columns in
+		# heading order already (N NE E SE S SW W NW), so this is the identity. The previous
+		# table ([4,5,6,7,0,1,2,3]) belonged to the older sheet, whose columns ran in a
+		# different ring; kept, it made her walk away facing the camera.
+		var col: int = heading
 		var row := 0
+		var lift := 0.0
 		if moving:
-			row = int(_t * 8.0) % 3
-		sprite.frame = col * 3 + row
+			var spd: float = SPEED * (RUN_MULT if running else 1.0)
+			_stride += spd * delta
+			var cycle: float = RUN_CYCLE if running else WALK_CYCLE
+			var phase: float = fmod(_stride / cycle, 1.0)
+			row = int(phase * 3.0) % 3
+			lift = sin(phase * TAU) * (RUN_LIFT if running else WALK_LIFT)
+		else:
+			_stride = 0.0
+			# standing still is a pose, not a frozen walk frame: breathing only
+			lift = sin(_t * 1.6) * 0.008
+		# Godot numbers a sprite sheet ROW-major: frame = row * hframes + col. The sheet is
+		# laid out column-major (each column is one direction, three frames down it), so
+		# writing col * 3 + row indexes a different cell than it means to. With the old art
+		# that landed on plausible cells and went unnoticed; with the current sheet it lands
+		# on empty ones, and the player renders as nothing at all.
+		sprite.frame = row * 8 + col
+		sprite.position.y = 0.15 + lift
 
 	# camera trails behind, slightly above
 	if camera and player:
 		var target := Vector3(player.position.x * 0.55, 3.2, player.position.z + 7.6)
+		# Stay inside the lane. The trailing offset is 7.6 m, and the level starts at z +2,
+		# so at the spawn the camera sat 0.6 m *behind* the south wall — looking at the back
+		# of it, or out of the world. Five of eight walking directions captured as a wall.
+		target.z = minf(target.z, Z_SOUTH - 1.2)
+		target.x = clampf(target.x, -STREET_HALF + 0.9, STREET_HALF - 0.9)
 		camera.position = camera.position.lerp(target, 0.12)
 
 	# relic bob and spin, then take it
@@ -629,7 +791,38 @@ func _physics_process(delta: float) -> void:
 ## back for an item she is carrying would be busywork, and replaying the memory would
 ## spend the one scene the prototype exists to show. If she has not taken it, the run
 ## is clean — relic back on the cabinet, bag empty — because that is a genuine retry.
+## Death stops the world where it is and offers the two honest options: the checkpoint you
+## reached, or the beginning. Nothing is auto-restarted — a player who dies under a hole in
+## the roof should see why before choosing.
+func _on_died() -> void:
+	frozen = true
+	running = false
+	resting = false
+	events.log_event("death", {"x": snappedf(player.position.x, 0.01),
+		"z": snappedf(player.position.z, 0.01), "rain": exposed_now})
+	if guidance:
+		guidance.show_death("YOU DID NOT MAKE IT")
+	_publish_state(true)
+
+func _revive_at(pos: Vector3) -> void:
+	_restart()
+	player.position = pos
+	player.velocity = Vector3.ZERO
+	if camera:
+		camera.position = Vector3(pos.x * 0.55, 3.2, pos.z + 7.6)
+	stats.reset()
+	frozen = false
+	resting = false
+	running = false
+	if guidance:
+		guidance.hide_death()
+		guidance.set_stats(stats.as_dict())
+	events.log_event("revive", {"x": snappedf(pos.x, 0.01), "z": snappedf(pos.z, 0.01)})
+	_publish_state(true)
+
 func _restart() -> void:
+	if stats:
+		stats.reset()
 	ended = false
 	door_open = false
 	vaulting = false
@@ -684,6 +877,14 @@ func _input(event: InputEvent) -> void:
 	# the log export works anywhere, including over the ending
 	if key.keycode == KEY_E and key.ctrl_pressed and events:
 		events.download()
+		return
+
+	# while dead the world is frozen and only two keys do anything
+	if stats and stats.dead:
+		if key.keycode == KEY_R:
+			_revive_at(_checkpoint)
+		elif key.keycode == KEY_N:
+			_revive_at(Vector3(0, 0.9, -5.0))
 		return
 
 	# overlays own their keys: the memory closes on any key, the bag on I or Esc
@@ -753,6 +954,27 @@ func _install_key_bridge() -> void:
 	_keys_cb = JavaScriptBridge.create_callback(_on_keys_pushed)
 	JavaScriptBridge.get_interface("window").__neoKeysSet = _keys_cb
 
+## The held keys arrive as a delimited list: "w", "w,shift", "w,a,shift".
+##
+## They used to be matched with `.contains()`, which is a substring test — and "wshift"
+## contains an "s", so holding w and Shift also pressed south. The two cancelled, the body
+## did not move at all, and the sprint read as "does nothing" rather than "walks twice".
+## Token matching is the only safe form once a key name is longer than one letter.
+func _key_held(k: String) -> bool:
+	if _keys == "":
+		return false
+	for part in _keys.split(",", false):
+		if part == k:
+			return true
+	return false
+
+func _key_drop(k: String) -> void:
+	var kept := PackedStringArray()
+	for part in _keys.split(",", false):
+		if part != k:
+			kept.append(part)
+	_keys = ",".join(kept)
+
 func _on_keys_pushed(args: Array) -> void:
 	_keys = str(args[0]) if args.size() > 0 else ""
 
@@ -788,19 +1010,35 @@ func _install_action_bridge() -> void:
 ## reach) that the player ended pressed against the far wall and the pickup could never
 ## happen (godot #27: three tests failed at "could not reach the locket", always at x 5.06).
 var _stop_z := INF
+## The x stop exists for the same reason as the z stop, and its absence cost a test file:
+## releasing a key from the page is one round trip, which at 870 ms and 4.4 m/s is four
+## metres of coast past the target. A stop the build enforces lands in the frame.
+var _stop_x := INF
+var _stop_dir := 0
 var _stop_cb: JavaScriptObject
+var _stop_x_cb: JavaScriptObject
 
 func _install_stop_bridge() -> void:
 	if not OS.has_feature("web"):
 		return
 	_stop_cb = JavaScriptBridge.create_callback(_on_stop_pushed)
 	JavaScriptBridge.get_interface("window").__neoStopAt = _stop_cb
+	_stop_x_cb = JavaScriptBridge.create_callback(_on_stop_x_pushed)
+	JavaScriptBridge.get_interface("window").__neoStopXAt = _stop_x_cb
 
 func _on_stop_pushed(args: Array) -> void:
 	if args.is_empty() or args[0] == null:
 		_stop_z = INF
 		return
 	_stop_z = float(args[0])
+
+func _on_stop_x_pushed(args: Array) -> void:
+	if args.is_empty() or args[0] == null:
+		_stop_x = INF
+		_stop_dir = 0
+		return
+	_stop_x = float(args[0])
+	_stop_dir = signf(_stop_x - player.position.x) if player else 0
 
 func _on_action_pushed(args: Array) -> void:
 	_acts_seen += 1
@@ -837,9 +1075,25 @@ func _do_action(name: String) -> void:
 			if audio:
 				audio.toggle()
 		"r":
-			_restart()
+			# dead: R means the checkpoint, exactly as the overlay says. Alive, R is a
+			# plain restart. The action bridge does not go through _input, so both roads
+			# have to agree about what R does.
+			if stats and stats.dead:
+				_revive_at(_checkpoint)
+			else:
+				_restart()
+		"n":
+			if stats and stats.dead:
+				_revive_at(Vector3(0, 0.9, -5.0))
 		"f":
-			_try_take()
+			if not _try_take():
+				_try_use()
+		"hurt":
+			# Test seam, like __neoAction itself: the rain needs half a minute of game time
+			# per percent, and a suite that waited for death honestly would take an hour.
+			# Nothing in the game calls this.
+			if stats:
+				stats.damage(20.0)
 		"e", "escape", "esc":
 			if memory and memory.is_open:
 				memory.close()
@@ -855,11 +1109,11 @@ func _relic_distance() -> float:
 	return Vector2(player.position.x - relic.position.x,
 		player.position.z - relic.position.z).length()
 
-func _try_take() -> void:
+func _try_take() -> bool:
 	if relic_taken or relic == null or player == null:
-		return
+		return false
 	if _relic_distance() >= PICKUP_RANGE:
-		return
+		return false
 	relic_taken = true
 	inventory.add(Inventory.LOCKET)
 	events.log_event("relic_taken", {"x": snappedf(player.position.x, 0.01), "z": snappedf(player.position.z, 0.01)})
@@ -872,6 +1126,75 @@ func _try_take() -> void:
 		if guidance:
 			guidance.hide_controls()
 			guidance.set_objective("remember")
+	return true
+
+## Acid rain falls on the alley, but the body only meets it through a broken roof. The six
+## failures in voxel.gd are the exposure zone — which makes the roof a mechanic and not only
+## a look, and gives the raincoat somewhere to matter.
+func _rain_exposed() -> bool:
+	if player == null or weather != "acid_rain":
+		return false
+	var x: float = player.position.x
+	var z: float = player.position.z
+	for h in VOX.HOLES:
+		if x > float(h["x0"]) - 0.2 and x < float(h["x1"]) + 0.2 \
+				and absf(z - float(h["z"])) < float(h["hz"]) + 0.2:
+			return true
+	return false
+
+## What F would use from where she is standing, so the HUD can prompt and a test can ask.
+func _nearest_use() -> String:
+	if player == null:
+		return ""
+	var best := ""
+	var best_d := 999.0
+	for u in _use:
+		if u.get("used", false):
+			continue
+		var d: float = Vector2(player.position.x - u["pos"].x, player.position.z - u["pos"].z).length()
+		if d < float(u["range"]) and d < best_d:
+			best = String(u["kind"])
+			best_d = d
+	return best
+
+## F is contextual: the locket first, then whatever is in reach. Written as a chain of
+## returns so one press cannot both take the locket and drink the water beside it.
+func _try_use() -> bool:
+	if player == null:
+		return false
+	var best: Dictionary = {}
+	var best_d := 999.0
+	for u in _use:
+		if u.get("used", false):
+			continue
+		var d: float = Vector2(player.position.x - u["pos"].x, player.position.z - u["pos"].z).length()
+		if d < float(u["range"]) and d < best_d:
+			best = u
+			best_d = d
+	if best.is_empty():
+		return false
+
+	match String(best["kind"]):
+		"water":
+			stats.drink(30.0)
+			best["used"] = true
+			best["node"].visible = false
+			events.log_event("drank", {"thirst": snappedf(stats.thirst, 0.01)})
+		"food":
+			stats.eat(25.0)
+			best["used"] = true
+			best["node"].visible = false
+			events.log_event("ate", {"health": snappedf(stats.health, 0.01)})
+		"coat":
+			raincoat = true
+			best["used"] = true
+			best["node"].visible = false
+			events.log_event("raincoat_on", {})
+		"fire":
+			resting = not resting
+			events.log_event("rest" if resting else "rest_end",
+				{"energy": snappedf(stats.energy, 0.01)})
+	return true
 
 ## SPACE is a jump anywhere, and a vault when the beam is in reach. Before this it was
 ## only ever the vault, so pressing it in the open alley did nothing at all — which reads
@@ -901,6 +1224,8 @@ func _space_action() -> void:
 		return
 	if player.is_on_floor():
 		player.velocity.y = JUMP_SPEED
+		if stats:
+			stats.jump_cost()
 		events.log_event("jump", {"x": snappedf(player.position.x, 0.01),
 			"z": snappedf(player.position.z, 0.01)})
 
@@ -962,6 +1287,24 @@ func _publish_state(force := false) -> void:
 		"v": 1,
 		"build": "godot",
 		"stamp": BUILD_STAMP,
+		# survival, published as it is measured: the HUD draws these numbers and the
+		# suite asserts them, so there is one source rather than two that can drift
+		"health": snappedf(stats.health, 0.01) if stats else 0.0,
+		"thirst": snappedf(stats.thirst, 0.01) if stats else 0.0,
+		"stamina": snappedf(stats.stamina, 0.01) if stats else 0.0,
+		"energy": snappedf(stats.energy, 0.01) if stats else 0.0,
+		"dead": stats.dead if stats else false,
+		"raincoat": raincoat,
+		"resting": resting,
+		"running": running,
+		"exposed": exposed_now,
+		"weather": weather,
+		"raining": weather == "acid_rain",
+		"usable": _nearest_use(),
+		"checkpointZ": snappedf(_checkpoint.z, 0.01),
+		# the drawn sprite frame, so the heading -> sheet-column table can be asserted
+		"frame": sprite.frame if sprite else -1,
+		"sheetCol": (sprite.frame % 8) if sprite else -1,
 
 		# where she is
 		"x": snappedf(player.position.x, 0.01),

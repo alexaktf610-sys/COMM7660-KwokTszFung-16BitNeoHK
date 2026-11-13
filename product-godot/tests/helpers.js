@@ -48,7 +48,9 @@ export async function boot(page, label = 'T') {
   return cdp
 }
 
-const NAMED = new Set(['i', 'm', 'f', 'e', 'r', 'space', 'escape', 'esc'])
+// 'hurt' is a test-only action: the rain needs half a minute of game time per percent,
+// so a suite that reached zero health honestly would run for an hour.
+const NAMED = new Set(['i', 'm', 'f', 'e', 'r', 'space', 'escape', 'esc', 'hurt'])
 
 /**
  * A discrete action: `i`, `m`, `f`, `e`, `r`, `space`.
@@ -221,18 +223,61 @@ export const logEvents = (page) =>
 
 /** Strafe until the player is at x, mirroring walkTo. */
 export async function strafeTo(page, x, timeout = BUDGET.leg) {
+  // Stopped by the build, not by releasing the key.
+  //
+  // Releasing from the page is one round trip, which at 4.4 m/s is ~2 m of coast: asked for
+  // the centre line and arriving at x -2.27, which is outside a 2.6 m doorway. The full-loop
+  // test then pushed north into the masonry beside the opening for ten minutes and timed out
+  // on `ended`, looking exactly like a broken ending.
   const start = (await state(page)).x
+  if (Math.abs(start - x) < 0.25) return true
   const key = start < x ? 'd' : 'a'
-  // Driven from the page and waited on in-page, like every other leg: a 300-iteration loop
-  // of wall-clock polls gives up after 18 s, which on the runner is a handful of frames.
-  const reached = await driveUntil(
-    page,
-    key,
-    (t) => (key === 'd' ? window.__neo.x >= t : window.__neo.x <= t),
-    x,
-    timeout,
-  )
-  return reached
+  await page.evaluate((t) => window.__neoStopXAt(t), x)
+  try {
+    return await driveUntil(
+      page,
+      key,
+      ([t, k]) => (k === 'd' ? window.__neo.x >= t : window.__neo.x <= t),
+      [x, key],
+      timeout,
+    )
+  } finally {
+    await page.evaluate(() => window.__neoStopXAt(null))
+  }
+}
+
+/**
+ * Walk to a point, driving each axis from the page and waiting in-page.
+ *
+ * Two legs, in order, because a diagonal hold fights the colliders: the alley is a corridor
+ * and a diagonal that clips a wall stops advancing one axis while the other still counts.
+ * Every leg is a predicate on the bridge, so it is frame-rate independent.
+ */
+export async function walkToXZ(page, x, z, timeout = BUDGET.leg) {
+  const stopZ = (v) => page.evaluate((t) => window.__neoStopAt(t), v)
+  const stopX = (v) => page.evaluate((t) => window.__neoStopXAt(t), v)
+
+  // Each axis is stopped by the build, in the frame it reaches the target. Without that,
+  // releasing the key is one round trip and she coasts ~2 m past — measured at 2.27 m on
+  // z and 2.0 m on x, which put her outside a 2.2 m reach and made two rules untestable.
+  const s0 = await state(page)
+  if (Math.abs(s0.z - z) > 0.3) {
+    await stopZ(z)
+    await driveUntil(page, z < s0.z ? 'w' : 's',
+      ([t, k]) => (k === 'w' ? window.__neo.z <= t : window.__neo.z >= t), [z, z < s0.z ? 'w' : 's'], timeout)
+    await stopZ(null)
+  }
+
+  const s1 = await state(page)
+  if (Math.abs(s1.x - x) > 0.3) {
+    const k = x > s1.x ? 'd' : 'a'
+    await stopX(x)
+    await driveUntil(page, k,
+      ([t, kk]) => (kk === 'd' ? window.__neo.x >= t : window.__neo.x <= t), [x, k], timeout)
+    await stopX(null)
+  }
+  await page.waitForTimeout(200)
+  return state(page)
 }
 
 /**
