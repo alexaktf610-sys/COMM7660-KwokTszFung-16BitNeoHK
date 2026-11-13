@@ -169,7 +169,12 @@ jobs:
     name: smoke the artifact
     needs: export-and-test
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 20 was enough when the smoke spec was three quick assertions on a light build. It now
+    # plays the level end to end against the served artifact, with a survival HUD updating
+    # every tick and build-enforced waits sized for a slow runner, and hit the cap at 20 min
+    # 16 s (godot #37): GitHub reports a job that exceeds its timeout as *cancelled*, not as
+    # failed, so the run looked like it had been stopped by hand with no red test to read.
+    timeout-minutes: 60
 
     steps:
       - uses: actions/checkout@v4
