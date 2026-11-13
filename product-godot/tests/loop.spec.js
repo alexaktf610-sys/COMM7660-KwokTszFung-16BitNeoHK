@@ -1,3 +1,4 @@
+import { BUDGET } from './budget.js'
 import {
   test, expect, boot, state, tap, walkTo, waitField, waitLine, logEvents,
   WALL_Z, RELIC_Z, walkUntil, strafeTo, takeLocket, crossWall, passTheDoor
@@ -8,7 +9,7 @@ import {
 // nine minutes of wall clock there, against a 300 s default that then fires *during* a
 // page call and reads exactly like a wedged browser (#28, #29). Fifteen minutes, and the
 // 90-minute job cap still holds.
-test.describe.configure({ timeout: 900_000 })
+test.describe.configure({ timeout: BUDGET.fullRun })
 
 test.describe('the core loop', () => {
   test('runs from spawn to the far side', async ({ page }) => {
