@@ -26,7 +26,9 @@ export async function boot(page, label = 'T') {
   await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true })
   // pixel=0: the post-process filter halves the frame rate on the runner's software
   // renderer, which turns fixed waits into flaky timeouts. It is a look, not behaviour.
-  await page.goto(`/index.html?p=${label}&pixel=0`)
+  // aa=0: 2x MSAA is on for players so thin ledges stop crawling; the suite asserts
+  // published state, not pixels, and MSAA doubles shading cost on SwiftShader.
+  await page.goto(`/index.html?p=${label}&pixel=0&aa=0`)
   // Three minutes, not one. A clean boot is 1.4 s here and ~30 s on the runner, but this
   // is a backstop, not an assertion: a Mac at load 10 took a boot past 60 s and three
   // boot tests failed on a build that was healthy. A timeout that fires on a busy machine

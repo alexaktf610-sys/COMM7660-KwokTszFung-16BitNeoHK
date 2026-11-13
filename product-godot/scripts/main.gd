@@ -11,6 +11,11 @@ extends Node3D
 ## the port proper. This is the question "does the stack work", answered in one
 ## afternoon.
 
+## Bumped whenever the exported pack changes. It is published in the state bridge and drawn
+## in the corner of the screen, because a served build is a file on disk and a tab will
+## happily keep running the pack it loaded an hour ago: a 13 s recording was made against a
+## build from before the fix it was reporting, and only the dev server's own log showed it.
+const BUILD_STAMP := "13 Nov 10:06"
 const STREET_HALF := 5.5
 const Z_SOUTH := 2.0
 const Z_DOOR := -33.0
@@ -51,6 +56,7 @@ var ended := false
 var heading := 4
 var _tick := 0
 var vaulting := false
+var _query := ""
 var vault_p := 0.0
 var vault_from := Vector3.ZERO
 var vault_to := Vector3.ZERO
@@ -77,6 +83,11 @@ func _ready() -> void:
 	_build_player()
 	_build_relic()
 	_build_door()
+	# 2x MSAA is on in project.godot so the ledges, rods and cables stop crawling as the
+	# camera moves. The suite runs on a software renderer where that is a doubling of
+	# shading cost, and it asserts published state rather than pixels — so `?aa=0` drops it.
+	if _web_query().contains("aa=0"):
+		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 	add_child(preload("res://scripts/pixel_pass.gd").new())
 	_build_camera()
 	_build_memory()
@@ -390,9 +401,25 @@ func _build_audio() -> void:
 	audio = Audio.new()
 	add_child(audio)
 
+## The page's query string, or "" outside the web build. One place, because two features
+## now read it (the pixel pass and the MSAA switch) and a second `eval` of the same value
+## is one more JS/Wasm crossing at boot.
+func _web_query() -> String:
+	if not OS.has_feature("web"):
+		return ""
+	if _query == "":
+		_query = str(JavaScriptBridge.eval("window.location.search", true))
+	return _query
+
 func _build_guidance() -> void:
 	guidance = Guidance.new()
 	add_child(guidance)
+	var stamp := Label.new()
+	stamp.text = BUILD_STAMP
+	stamp.add_theme_font_size_override("font_size", 11)
+	stamp.add_theme_color_override("font_color", Color(0.75, 0.82, 0.78, 0.45))
+	stamp.position = Vector2(14, 700)
+	guidance.add_child(stamp)
 	guidance.show_controls(22.0)
 	guidance.set_objective("search")
 
@@ -849,33 +876,47 @@ func _try_take() -> void:
 ## SPACE is a jump anywhere, and a vault when the beam is in reach. Before this it was
 ## only ever the vault, so pressing it in the open alley did nothing at all — which reads
 ## as a missing control rather than a deliberate one.
+## The beam takes a vault from either side, so a player who has crossed can come back.
+##
+## The reach used to be one-way (z above BARRIER_Z only) and `_try_vault` always landed on
+## the far side, which made the barrier a one-way valve: once over it the only way back was
+## a restart. The band is symmetric now and the side decides the landing.
+##
+##   0 = out of reach, -1 = south of the beam (landing goes north), +1 = north (landing
+##   goes south).
+func _vault_side() -> int:
+	if player == null:
+		return 0
+	var dz: float = player.position.z - BARRIER_Z
+	if absf(dz) >= VAULT_REACH:
+		return 0
+	return -1 if dz > 0.0 else 1
+
 func _space_action() -> void:
 	if vaulting or player == null:
 		return
-	var in_reach: bool = player.position.z > BARRIER_Z \
-		and player.position.z < BARRIER_Z + VAULT_REACH
-	if in_reach:
-		_try_vault()
+	var side := _vault_side()
+	if side != 0:
+		_try_vault(side)
 		return
 	if player.is_on_floor():
 		player.velocity.y = JUMP_SPEED
 		events.log_event("jump", {"x": snappedf(player.position.x, 0.01),
 			"z": snappedf(player.position.z, 0.01)})
 
-func _try_vault() -> void:
+func _try_vault(side: int) -> void:
 	if vaulting:
 		return
-	# in reach means standing at the beam on the near side, not merely somewhere in the
-	# south half of the alley
-	var in_reach: bool = player.position.z > BARRIER_Z \
-		and player.position.z < BARRIER_Z + VAULT_REACH
-	events.log_event("vault_attempt", {"ok": in_reach, "z": snappedf(player.position.z, 0.01)})
+	# in reach means standing at the beam, on either side of it
+	var in_reach: bool = side != 0
+	events.log_event("vault_attempt", {"ok": in_reach, "z": snappedf(player.position.z, 0.01),
+		"side": side})
 	if not in_reach:
 		return
 	vaulting = true
 	vault_p = 0.0
 	vault_from = player.position
-	vault_to = Vector3(player.position.x, player.position.y, BARRIER_Z - VAULT_TRAVEL)
+	vault_to = Vector3(player.position.x, player.position.y, BARRIER_Z + side * VAULT_TRAVEL)
 	heading = 4          # face the wall you are going over
 
 func _tween_door() -> void:
@@ -920,6 +961,7 @@ func _publish_state(force := false) -> void:
 	var s := {
 		"v": 1,
 		"build": "godot",
+		"stamp": BUILD_STAMP,
 
 		# where she is
 		"x": snappedf(player.position.x, 0.01),
@@ -929,7 +971,8 @@ func _publish_state(force := false) -> void:
 		"vaulting": vaulting,
 		"airborne": not player.is_on_floor(),
 		# the same test the vault uses, published so a test can wait on the condition
-		"canVault": player.position.z > BARRIER_Z and player.position.z < BARRIER_Z + VAULT_REACH,
+		"canVault": absf(player.position.z - BARRIER_Z) < VAULT_REACH,
+		"vaultSide": _vault_side(),
 		# the same test the pickup uses, for the same reason. A test that waits on
 		# hardcoded coordinates is asserting a position rather than a behaviour: the
 		# cabinet moved 0.8 m east and every setup that walked to the old spot started

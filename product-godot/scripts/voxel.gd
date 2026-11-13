@@ -14,8 +14,21 @@ const STREET_HALF := 5.5
 const Z_SOUTH := 2.0
 const Z_DOOR := -33.0
 const CEIL_Y := 8.0
-const HOLE_Z := [-4.0, -11.0, -19.0, -24.0]
-const HOLE_HALF := 1.9
+## Roof failures, each its own footprint.
+##
+## These were four identical full-width slots, 3.8 m deep, every seven metres — a module,
+## which reads as a patterned ceiling with skylights in it rather than a roof that fell in.
+## A roof does not fail to a module: one tear runs four metres along the lane, the next is a
+## single dropped slab, the next is a long crack hugging one wall, and none of them is
+## centred. x runs -5.5..5.5 across the lane, z down it.
+const HOLES := [
+	{"z": -3.6, "hz": 1.15, "x0": -5.2, "x1": 3.4},     # wide tear, open to the west
+	{"z": -9.8, "hz": 2.55, "x0": -2.6, "x1": 4.9},     # the long one over the middle
+	{"z": -13.4, "hz": 0.85, "x0": 1.8, "x1": 5.3},     # a single slab down, east side
+	{"z": -18.6, "hz": 1.95, "x0": -5.4, "x1": 0.9},    # west edge gone, east still roofed
+	{"z": -23.2, "hz": 0.7, "x0": -3.4, "x1": -0.6},    # small square
+	{"z": -27.8, "hz": 1.5, "x0": 0.4, "x1": 5.4},      # last one, against the far wall
+]
 
 # A fixed palette. Voxel art carries its identity in a small set of colours; picking hex
 # per object is what made the old street look like a 3D render with a night grade.
@@ -147,7 +160,11 @@ func _walls() -> void:
 		for y in [3.05, 6.15]:
 			var bz := z_start
 			while bz > z_end:
-				_blk(Vector3(side * (STREET_HALF - V * 1.5), y, bz), Vector3(V * 3.0, V, 0.5), "trim")
+				# Two courses deep, not one: a 12.5 cm ledge holding a 37 cm projection is a
+				# hairline at ten metres, and it shimmers because there is nothing to
+				# anti-alias against. Half the projection, twice the height, reads as a
+				# ledge and survives the distance.
+				_blk(Vector3(side * (STREET_HALF - V), y, bz), Vector3(V * 2.0, V * 2.0, 0.5), "trim")
 				bz -= 0.5
 
 ## Two rows of windows, 0.75 wide and 1.5 tall, every 2.4 m along the wall.
@@ -248,31 +265,62 @@ func _wall_objects() -> void:
 # ── the roof ─────────────────────────────────────────────────────────────────
 ## Beams across the lane with gaps where the slabs have failed, so the sky reads through
 ## a structure rather than a hole cut in a ceiling.
+## How far a point is from the nearest hole, 0 when it is inside one.
+func _hole_gap(x: float, z: float) -> float:
+	var best := 999.0
+	for h in HOLES:
+		var dx: float = maxf(maxf(h["x0"] - x, x - h["x1"]), 0.0)
+		var dz: float = maxf(absf(z - h["z"]) - h["hz"], 0.0)
+		best = minf(best, sqrt(dx * dx + dz * dz))
+	return best
+
 func _ceiling() -> void:
 	var z := Z_SOUTH + 1.0
 	while z > Z_DOOR - 1.0:
-		var holed := false
-		for hz in HOLE_Z:
-			if abs(z - hz) < HOLE_HALF:
-				holed = true
-				break
-		if not holed:
-			# the edge of every gap is ragged: blocks just outside it have fallen too
-			var near := false
-			for hz2 in HOLE_Z:
-				var dd: float = abs(z - hz2)
-				if dd > HOLE_HALF and dd < HOLE_HALF + 0.75:
-					near = true
-			var x := -STREET_HALF - 1.0
-			while x < STREET_HALF + 1.0:
-				var roll := rng.randf()
+		var x := -STREET_HALF - 1.0
+		while x < STREET_HALF + 1.0:
+			var gap: float = _hole_gap(x, z)
+			if gap > 0.0:
 				var key := "dark"
+				var roll := rng.randf()
 				if roll > 0.90: key = "road_d"
 				elif roll > 0.78: key = "road_b"
-				if not (near and rng.randf() < 0.30):
+				# Slabs come down around a failure as well as at it, so the border is
+				# ragged rather than sawn: 55% of the blocks within three quarters of a
+				# metre of a hole are simply gone.
+				var keep := 1.0
+				if gap < 0.75:
+					keep = 0.55 + gap * 0.6
+				if rng.randf() < keep:
 					_blk(Vector3(x, CEIL_Y + V * 0.5, z), Vector3(0.25, V, 0.25), key)
-				x += 0.25
+			x += 0.25
 		z -= 0.25
+
+	# Joists under the slab, across the lane, irregularly spaced. The underside was one flat
+	# unbroken plane, and that is most of why six different holes still read as a ceiling:
+	# there was nothing to say "roof" except the holes themselves. Skip a joist where it
+	# would cross a failure — half of them have come down with the slab.
+	var jz := Z_SOUTH - 1.0
+	while jz > Z_DOOR:
+		jz -= rng.randf_range(0.9, 2.1)
+		if _hole_gap(0.0, jz) < 1.2:
+			continue
+		var jx := -STREET_HALF - 0.5
+		while jx < STREET_HALF + 0.5:
+			if _hole_gap(jx, jz) > 0.0:
+				_blk(Vector3(jx, CEIL_Y - V * 0.5, jz), Vector3(0.25, V * 0.8, 0.18), "dark")
+			jx += 0.25
+
+	# A joist that survived and still crosses the gap. Without one, every opening is a
+	# clean rectangle of sky and the roof reads as a panel with holes punched in it.
+	for h in HOLES:
+		if h["hz"] < 1.3:
+			continue
+		var bz: float = h["z"] + h["hz"] - 0.15
+		var bx: float = h["x0"]
+		while bx < h["x1"]:
+			_blk(Vector3(bx, CEIL_Y + V * 0.5, bz), Vector3(0.25, V * 1.6, 0.22), "dark")
+			bx += 0.25
 
 # ── ground-floor shutters ────────────────────────────────────────────────────
 ## Slats as alternating blocks, some bent out of line. A shutter drawn as a texture is

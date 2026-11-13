@@ -39,21 +39,27 @@ test.describe('the vault', () => {
     expect(after.vaulting).toBe(false)
   })
 
-  test('pressing SPACE on the far side does nothing', async ({ page }) => {
+  test('SPACE on the far side vaults back over the beam', async ({ page }) => {
     await boot(page, 'V2')
     await crossWall(page)
-    // would miss the whole arc on a page that renders twice a second
     await page.waitForFunction((w) => window.__neo.z < w, WALL_Z - 0.5, { timeout: 30_000 })
     await page.waitForTimeout(400)
 
     const landed = await state(page)
     expect(landed.z).toBeLessThan(WALL_Z)
 
-    await tap(page, 'Space')
-    await page.waitForTimeout(700)
+    // Walk back at the beam until the game itself says it is takeable from this side —
+    // the reach used to be south-only, so this is the assertion that it is not any more.
+    await page.keyboard.down('s')
+    await page.waitForFunction(() => window.__neo.canVault === true, null, { timeout: 60_000 })
+    await page.keyboard.up('s')
+    await page.waitForTimeout(150)
 
-    const s = await state(page)
-    expect(s.vaulting).toBe(false)
-    expect(s.z).toBeCloseTo(landed.z, 1)
+    await tap(page, 'Space')
+    await page.waitForFunction(() => window.__neo.vaulting === false, null, { timeout: 60_000 })
+
+    const back = await state(page)
+    expect(back.z).toBeGreaterThan(WALL_Z)          // back on the near side
+    expect(back.z).toBeCloseTo(WALL_Z + 1.9, 0)     // at the landing, not merely past the beam
   })
 })

@@ -38,11 +38,14 @@ const DARK := "1b2226"
 const DIRT := "2a2f31"
 
 const STREET_HALF := 5.5
+## The wall's trim course (sills, lintels) protrudes one 12.5 cm voxel into the alley, so
+## anything mounted on the wall has to clear that or the masonry punches through it.
+const WALL_PROUD := 0.16
 const Z_SOUTH := 2.0
 const Z_DOOR := -33.0
 const CEIL_Y := 8.2
-const HOLE_Z := [-4.0, -11.0, -19.0, -24.0]
-const HOLE_HALF := 1.9
+const VOX := preload("res://scripts/voxel.gd")
+const HOLES := VOX.HOLES
 
 var root: Node3D
 var rng := RandomNumberGenerator.new()
@@ -62,15 +65,15 @@ func build(parent: Node3D) -> void:
 	# The big board split in two and came apart: 永利 is still bolted to the wall,
 	# 電器 is on the road below it. Board and backing share one position — they were
 	# drifting apart because the fragment had its own offset and tilt.
-	var bx: float = STREET_HALF - 0.14
-	box(Vector3(0.10, 0.62, 1.36), Vector3(bx, 4.55, -8.6), "17181a", 1.0)
+	var bx: float = STREET_HALF - WALL_PROUD
+	box(Vector3(0.10, 0.62, 1.36), Vector3(bx + 0.06, 4.55, -8.6), "17181a", 1.0)
 	textured("board_yung_lee.png", Vector2(1.30, 0.56), Vector3(bx - 0.06, 4.55, -8.6),
 		-90.0, -4.0, Color(0.66, 0.64, 0.60, 1.0))
 	# the other half, face up on the paving
 	textured("board_electric.png", Vector2(1.30, 0.56), Vector3(bx - 0.55, 0.03, -10.1),
 		38.0, 0.0, Color(0.58, 0.56, 0.52, 1.0), false, 0.0, 1.0, true)
-	box(Vector3(0.10, 0.75, 1.55), Vector3(-STREET_HALF + 0.12, 3.8, -19.4), "17181a", 1.0)
-	textured("neon_pharm.png", Vector2(1.4, 0.6), Vector3(-STREET_HALF + 0.18, 3.8, -19.4),
+	box(Vector3(0.10, 0.75, 1.55), Vector3(-STREET_HALF + WALL_PROUD + 0.05, 3.8, -19.4), "17181a", 1.0)
+	textured("neon_pharm.png", Vector2(1.4, 0.6), Vector3(-STREET_HALF + WALL_PROUD + 0.11, 3.8, -19.4),
 		90.0, 7.0, Color(0.62, 0.60, 0.58, 1.0))
 	_signs_and_grime()
 	_laundry()
@@ -149,12 +152,24 @@ func textured(tex_name: String, size: Vector2, pos: Vector3, yaw_deg := 0.0,
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = load("res://assets/" + tex_name)
 	m.albedo_color = tint
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	# NEAREST alone shimmers: a 2.1 m sign holding a 256 px texture is minified hard at
+	# distance, and per-pixel nearest sampling with no mip chain makes the image crawl
+	# as the camera moves — which reads as "the wall graphic flickers when the character
+	# walks". Nearest *with* mipmaps keeps the hard pixel edges close up and settles the
+	# distance case.
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 	m.roughness = 1.0
 	m.metallic_specular = 0.0
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	m.alpha_scissor_threshold = 0.45
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	# A wall graphic sits a couple of centimetres off a wall and the wall's own trim
+	# course pokes 12.5 cm past the same plane, so the quad and the masonry are close
+	# enough to swap depth order as the camera moves: the graphic disappears and comes
+	# back while the player walks. Writing depth and taking a later priority makes the
+	# decal behave like the surface it is painted on instead of a sheet over it.
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS
+	m.render_priority = 1
 	if repeat_x != 1.0:
 		# one 256x48 strip across nine metres gives metre-wide garments, which read
 		# as a row of flags. Tile it instead.
@@ -327,53 +342,51 @@ func _barrier() -> void:
 
 # ── the ceiling and the light that comes through it ──────────────────────────
 func _ceiling_and_shafts() -> void:
-	var z_start := Z_SOUTH + 2.0
-	var z_end := Z_DOOR - 1.0
-
-	# the slab, cut into segments so the holes are real gaps
+	# The sky sits two metres above the slab, not on it.
 	#
-	# z runs *down* the alley, so the slab between the cursor and the next gap exists
-	# when a is less than the cursor. The first version compared the other way round,
-	# which was never true: the only ceiling segment ever drawn was the last one, and
-	# the sky poured in through a gap nine metres long. It read as "the lighting is
-	# wrong" for an hour.
-	var cursor := z_start
-	for hz in HOLE_Z:
-		var a: float = hz - HOLE_HALF
-		var b: float = hz + HOLE_HALF
-		if a < cursor and false:
-			pass
-		cursor = b
-	pass
+	# At CEIL_Y + 0.3 the panels were as close to the roof as to anything else and read as
+	# lit ceiling tiles — which is what "the sky is too low and too close to the ceiling"
+	# means. Air between the slab and the sky is what makes an opening read as a hole in a
+	# roof: you see the thickness of the broken edge, then depth, then sky.
+	#
+	# Each panel is cut to its own hole and larger than it, so no edge of the panel is ever
+	# visible through the opening, and no two openings are the same shape.
+	for h in HOLES:
+		var hx: float = (h["x0"] + h["x1"]) * 0.5
+		var hw: float = h["x1"] - h["x0"]
+		var hz: float = h["z"]
+		var hd: float = h["hz"]
 
-	for hz in HOLE_Z:
-		# the sky itself, seen through the break. Without this the gap was a dark
-		# slot with a spotlight under it, which reads as a lamp rather than daylight.
 		var sky := MeshInstance3D.new()
 		var pm := PlaneMesh.new()
-		pm.size = Vector2(STREET_HALF * 2.0, HOLE_HALF * 2.0 - 0.2)
+		pm.size = Vector2(hw + 2.4, hd * 2.0 + 2.4)
 		pm.orientation = PlaneMesh.FACE_Y
 		sky.mesh = pm
 		var sm := StandardMaterial3D.new()
 		sm.albedo_texture = load("res://assets/sky_stars.png")
-		sm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		sm.albedo_color = Color(0.85, 0.9, 1.0)
+		sm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+		# 0.85 rendered the panel as a lit teal tile when seen at a grazing angle — which is
+		# every angle a player sees it from. Night sky is dark with points in it; the stars
+		# carry the detail, not the sheet they are painted on.
+		sm.albedo_color = Color(0.42, 0.48, 0.62)
 		sm.emission_enabled = true
 		sm.emission = Color("14203a")
 		sm.emission_energy_multiplier = 0.06
 		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		sm.cull_mode = BaseMaterial3D.CULL_DISABLED
 		sky.material_override = sm
-		sky.position = Vector3(0, CEIL_Y + 0.30, hz)
+		sky.position = Vector3(hx, CEIL_Y + 2.4, hz)
 		root.add_child(sky)
 
-		# the column of light itself. Two crossed additive quads with a soft vertical
-		# ramp — not a cone. The first pass used cone meshes with a solid albedo and
-		# they rendered as opaque frosted tents hanging under the roof.
+		# Light under a tear big enough to be worth one; a dropped slab gets none, which is
+		# most of why the openings stop looking interchangeable.
+		if hd < 1.0:
+			continue
+
 		for ang in [0.0, 90.0]:
 			var col := MeshInstance3D.new()
 			var cp := PlaneMesh.new()
-			cp.size = Vector2(HOLE_HALF * 2.0 + 0.4, 5.4)
+			cp.size = Vector2(minf(hw, 4.6) + 0.4, 7.2)
 			cp.orientation = PlaneMesh.FACE_Z
 			col.mesh = cp
 			var cm := StandardMaterial3D.new()
@@ -385,30 +398,28 @@ func _ceiling_and_shafts() -> void:
 			cm.cull_mode = BaseMaterial3D.CULL_DISABLED
 			cm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 			col.material_override = cm
-			col.position = Vector3(0, CEIL_Y - 0.35 - 2.7, hz)
+			col.position = Vector3(hx, CEIL_Y - 0.35 - 3.6, hz)
 			col.rotation_degrees = Vector3(0, ang, 0)
 			root.add_child(col)
 
-		# the shaft: brighter and cooler now that there is a sky above it
 		var spot := SpotLight3D.new()
 		spot.light_color = Color("dce8f5")
 		spot.light_energy = 1.30
 		spot.spot_range = 16.0
 		spot.spot_angle = 40.0
 		spot.spot_angle_attenuation = 1.7
-		spot.position = Vector3(0, CEIL_Y - 0.15, hz)
+		spot.position = Vector3(hx, CEIL_Y - 0.15, hz)
 		spot.rotation_degrees = Vector3(-90, 0, 0)
 		spot.shadow_enabled = false
 		root.add_child(spot)
 		flick.items.append({"kind": "light", "node": spot, "base": 1.30,
 			"phase": rng.randf_range(0.0, 6.28), "broken": false})
 
-		# a wide, weak fill so the pool on the floor has a soft edge, not a disc
 		var fill := OmniLight3D.new()
 		fill.light_color = Color("b9cde0")
 		fill.light_energy = 0.52
 		fill.omni_range = 9.0
-		fill.position = Vector3(0, 2.6, hz)
+		fill.position = Vector3(hx, 2.6, hz)
 		root.add_child(fill)
 
 # ── ground-floor shops ───────────────────────────────────────────────────────
@@ -443,9 +454,9 @@ func _shopfronts() -> void:
 # ── signs, moss, grime ───────────────────────────────────────────────────────
 func _signs_and_grime() -> void:
 	# the block's own signage
-	textured("sign_estate.png", Vector2(2.1, 1.05), Vector3(-STREET_HALF + 0.04, 7.35, -12.0),
+	textured("sign_estate.png", Vector2(2.1, 1.05), Vector3(-STREET_HALF + WALL_PROUD, 7.35, -12.0),
 		90.0, 0.0, Color(0.88, 0.88, 0.88, 1.0), true)
-	textured("sign_shop.png", Vector2(1.7, 0.55), Vector3(-STREET_HALF + 0.04, 2.92, -10.2),
+	textured("sign_shop.png", Vector2(1.7, 0.55), Vector3(-STREET_HALF + WALL_PROUD, 2.92, -10.2),
 		90.0, 0.0, Color(0.88, 0.88, 0.88, 1.0), true)
 
 	# the shop banners that make the lane Cantonese rather than generically Asian
@@ -462,6 +473,20 @@ func _signs_and_grime() -> void:
 	textured("sign_wall.png", Vector2(0.86, 0.34), Vector3(1.9, 0.62, -13.78), 0.0,
 		0.0, Color(0.70, 0.56, 0.44, 1.0), false)
 
+## A line across the alley that reads as rope rather than as a drawn line.
+##
+## These were single 10.3 m boxes 2 cm thick. At ten metres a 2 cm box is one pixel wide, so
+## the line crawls and blinks as the camera moves — the wall looks like it is flickering, and
+## the flicker is a clothesline. Three segments, 4.5 cm thick and 12 cm of sag: thick enough
+## to hold an edge, and no longer a ruler-straight line across the frame.
+func _wire(y: float, z: float, col := "2a2622") -> void:
+	var half: float = STREET_HALF - 0.35
+	var third: float = half / 3.0
+	var sag := 0.12
+	box(Vector3(third * 2.0, 0.045, 0.045), Vector3(-half + third, y, z), col, 1.0)
+	box(Vector3(third * 2.0, 0.045, 0.045), Vector3(0.0, y - sag, z), col, 1.0)
+	box(Vector3(third * 2.0, 0.045, 0.045), Vector3(half - third, y, z), col, 1.0)
+
 # ── laundry across the alley ─────────────────────────────────────────────────
 func _laundry() -> void:
 	# The first pass drew the wash as solid-colour boxes, which read as new flags.
@@ -471,7 +496,7 @@ func _laundry() -> void:
 	for line in lines:
 		var lz: float = line[0]
 		var ly: float = line[1]
-		box(Vector3(STREET_HALF * 2.0 - 0.7, 0.02, 0.02), Vector3(0, ly, lz), "2a2622", 1.0)
+		_wire(ly, lz)
 		# three runs with gaps between them. A single strip across eleven metres
 		# reads as a hedge, not as somebody's washing.
 		for run in [[-3.60, 2.10]]:
@@ -510,12 +535,7 @@ func _lamps() -> void:
 # ── cables sagging across the lane ───────────────────────────────────────────
 func _cables() -> void:
 	for spec in [[-3.0, 6.4], [-12.5, 6.9], [-23.0, 6.2], [-29.0, 6.6]]:
-		var cz: float = spec[0]
-		var cy: float = spec[1]
-		# three segments, the middle one lower: a sag without a curve
-		box(Vector3(2.0, 0.03, 0.03), Vector3(-1.6, cy, cz), "1a1a18", 1.0)
-		box(Vector3(2.2, 0.03, 0.03), Vector3(0, cy - 0.18, cz), "1a1a18", 1.0)
-		box(Vector3(2.0, 0.03, 0.03), Vector3(1.6, cy, cz), "1a1a18", 1.0)
+		_wire(float(spec[1]), float(spec[0]), "1a1a18")
 
 # ── ground detail ────────────────────────────────────────────────────────────
 func _ground_detail() -> void:

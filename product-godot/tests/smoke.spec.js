@@ -11,6 +11,10 @@ import { BUDGET } from './budget.js'
 // Skipped unless SMOKE_URL is set, so `npx playwright test` stays hermetic.
 
 const URL = process.env.SMOKE_URL
+// `URL` is undefined in a local run — this spec skips itself without SMOKE_URL — so the
+// append has to be guarded, or collection throws at import and the *whole* suite reports
+// zero tests with a TypeError that looks like a path problem.
+const TEST_URL = !URL ? URL : URL.includes('?') ? `${URL}&aa=0` : `${URL}?aa=0`
 
 // The smoke job has a 20-minute ceiling; three tests against a served build on a runner
 // that renders at a tenth of real time need room, not 300 s.
@@ -43,7 +47,7 @@ test.describe('the served build', () => {
     const cdp = await page.context().newCDPSession(page)
     await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true })
 
-    await page.goto(URL, { waitUntil: 'load' })
+    await page.goto(TEST_URL, { waitUntil: 'load' })
     await page.waitForFunction(() => window.__neoReady === true, null, { timeout: BUDGET.boot })
 
     const s = await page.evaluate(() => window.__neo)
@@ -56,7 +60,7 @@ test.describe('the served build', () => {
     const cdp = await page.context().newCDPSession(page)
     await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true })
 
-    await page.goto(URL, { waitUntil: 'load' })
+    await page.goto(TEST_URL, { waitUntil: 'load' })
     await page.waitForFunction(() => window.__neoReady === true, null, { timeout: BUDGET.boot })
 
     const S = () => page.evaluate(() => window.__neo)
