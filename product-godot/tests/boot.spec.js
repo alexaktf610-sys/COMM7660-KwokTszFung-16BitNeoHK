@@ -67,7 +67,7 @@ test.describe('the Godot build boots', () => {
     console.log(
       `runner budget: boot ${(bootMs / 1000).toFixed(1)} s, ` +
       `clock ${measuredClockRate().toFixed(2)}x, ` +
-      `memory reveal allowed ${(BUDGET.memoryLines / 1000).toFixed(0)} s`,
+      `memory reveal allowed ${(BUDGET.memoryLines / 1000).toFixed(0)} s of game time`,
     )
     expect((await state(page)).v).toBe(1)
   })

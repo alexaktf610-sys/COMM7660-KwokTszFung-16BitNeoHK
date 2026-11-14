@@ -1,41 +1,56 @@
-// One place for how slow THIS run's machine is — measured at boot, not assumed.
+// Budgets are GAME time now, not wall time, and they no longer depend on the machine.
 //
-// Across the CI runs on 11-12 Nov the game clock ran at 0.29x on one runner and 0.04x on the
-// next: a 7x spread on the same image, because the pool is contended and the build is a
-// software-rendered voxel scene. A fixed budget cannot cover that. Sizing for 0.1x was 2.5x
-// too short on the slow runner and timed out events and gate at 5.2 min (godot #33) — after
-// six earlier runs had been spent finding each ceiling one at a time.
+// This file used to measure the runner's clock ratio at boot (0.29x on one runner, 0.04x on
+// the next — a 7x spread on the same image) and size every wait from it. That was the right
+// call while a rendered frame was the only thing moving the game clock: it turned a false
+// failure into a slow pass. It was also the whole bill. A wait sized for a 0.04x runner takes
+// 25x longer there by construction, so the runner being slow made the suite 25x more
+// expensive instead of 25x less useful — 3,084 Actions minutes in thirteen days, ~95% of it
+// the single `npx playwright test` step.
 //
-// So `boot()` measures the ratio on every page and calls `setMeasuredClock()`, and the
-// getters below compute their waits from that number at the moment a wait is created. A slow
-// runner gets long waits automatically; a fast one is not slowed down. `preflight` still
-// prints the measurement, so a mismatch is read from the log rather than inferred.
+// The build now exposes `__neoAdvance(ms)` (main.gd, `_install_clock_bridge`), so the harness
+// runs game time instead of waiting for it. A full loop is ~35 s of game time: ~0.3 s of wall
+// clock here, a couple of seconds on the runner, same assertions. Every budget below is
+// milliseconds of *game time* except `boot` and `fullRun`, which are wall-clock facts about
+// process start and about how long a browser is allowed to live.
 
 /** Fallback before anything is measured — the slowest ratio observed so far. */
 export const CLOCK_FLOOR = 0.04
 
 let measuredClock = CLOCK_FLOOR
 
-/** Called from boot() with the ratio observed on the live page. */
+/**
+ * Called from boot() with the ratio observed on the live page.
+ *
+ * Nothing sizes a wait from this any more. It is still measured and printed because a runner
+ * that has dropped to 0.04x is worth seeing in the log next to a pass — it explains a slow
+ * suite without anyone having to infer it from a timeout two hours later.
+ */
 export function setMeasuredClock(ratio) {
   if (Number.isFinite(ratio) && ratio > 0.005 && ratio < 2) measuredClock = ratio
 }
 
 export const measuredClockRate = () => measuredClock
 
-/** Wall clock for `gameMs` of game time at the measured ratio, doubled for headroom. */
-export const forGameMs = (gameMs, floorMs = 30_000) =>
-  Math.max(floorMs, Math.round((gameMs / measuredClock) * 2))
+/**
+ * Wall-clock timeout for a build with no clock hook — the Pages artifact the smoke job
+ * serves, or any export older than the hook. Sized off the slowest ratio ever measured, so
+ * it is deliberately absurd: a backstop, not a schedule.
+ */
+export const wallFor = (gameMs) => Math.round(gameMs / CLOCK_FLOOR)
 
 export const BUDGET = {
-  /** the page booting to `__neoReady`: startup, not game time, so not scaled by the clock */
+  /** the page booting to `__neoReady`: startup, not game time — wall clock, unscaled */
   boot: 180_000,
   /** one movement leg: 8 m of walking is 1.8 s of game time; the floor covers a stall */
-  get leg() { return forGameMs(8_000, 240_000) },
+  leg: 12_000,
   /** a published field changing after an action — one or two frames */
-  get field() { return forGameMs(400, 90_000) },
+  field: 3_000,
   /** the memory reveal: 8 lines x 2.8 s of game time */
-  get memoryLines() { return forGameMs(8 * 2800, 480_000) },
-  /** a test that plays the level end to end; the job's 90 min is the real ceiling */
-  fullRun: 1_800_000,
+  memoryLines: 28_000,
+  /** how much game time one step of an advance-wait buys */
+  advance: 100,
+  /** a test that plays the level end to end: 35 s of game time, three times over, plus the
+   *  wall clock of a browser that has to boot and render its way through. Wall clock. */
+  fullRun: 300_000,
 }

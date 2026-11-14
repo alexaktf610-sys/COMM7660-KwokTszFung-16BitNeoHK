@@ -147,6 +147,7 @@ func _ready() -> void:
 	_install_key_bridge()
 	_install_action_bridge()
 	_install_stop_bridge()
+	_install_clock_bridge()
 
 # ── environment ──────────────────────────────────────────────────────────────
 func _build_environment() -> void:
@@ -172,7 +173,13 @@ func _build_environment() -> void:
 	env.glow_bloom = 0.34
 	env.glow_hdr_threshold = 0.92
 	# One wide mip only: stacked levels are what give the halo its blocky stair-stepping.
-	env.glow_levels = PackedFloat32Array([0.0, 0.0, 0.0, 1.0, 0.6, 0.0, 0.0])
+	# One wide mip only: stacked levels are what give the halo its blocky stair-stepping.
+	# set_glow_level(), not `glow_levels = [...]` — that property does not exist in Godot 4.7,
+	# and assigning it throws inside _build_environment(), taking the sun, the fog and the
+	# WorldEnvironment down with it. The game rendered with no environment and only its
+	# lamps, which is why the walls went flat and the alley lost its haze.
+	env.set_glow_level(3, 1.0)
+	env.set_glow_level(4, 0.6)
 
 	env.fog_enabled = true
 	env.fog_light_color = Color("0b1422")
@@ -640,6 +647,20 @@ func _build_camera() -> void:
 
 # ─────────────────────────────────────────────────────────────────────────────
 func _physics_process(delta: float) -> void:
+	# The page owns the clock for the length of one `__neoAdvance` call, and can hold it
+	# between calls. While either is true the engine must not tick on top of it, or the same
+	# game second is simulated twice.
+	if _clock_manual or _clock_hold > 0:
+		return
+	_tick_once(delta)
+
+## One step of the game, at whatever delta the caller hands it.
+##
+## Split out of `_physics_process` when the clock bridge landed, not before: `__neoAdvance`
+## has to run *this* code at a fixed 1/60, and a second copy of it would have been a second
+## game that slowly drifts from the first one — the exact failure mode the bridge exists to
+## remove.
+func _tick_once(delta: float) -> void:
 	_drain_actions()
 
 	# `t` advances before the ending is handled: a clock that stops is indistinguishable
@@ -1108,6 +1129,71 @@ func _on_stop_x_pushed(args: Array) -> void:
 	_stop_x = float(args[0])
 	_stop_dir = signf(_stop_x - player.position.x) if player else 0
 
+## The clock, from the page: `__neoAdvance(ms)` steps game time in fixed increments.
+##
+## Every wait in the suite used to be a bet on the runner's frame rate, because the only
+## thing moving `_t` forward was a rendered frame. Under software WebGL the same pool has
+## measured 0.29x on one runner and 0.04x on the next, so the same 35-second loop cost two
+## minutes there and twenty-five on the other — and the suite paid for both out of one
+## monthly Actions allowance (3,084 minutes in thirteen days, ~95% of it this job's single
+## `npx playwright test` step). Sizing the waits off the slowest observed machine did not
+## help: it made the slow machine slow in proportion, which is the same bill.
+##
+## So the page can own the clock. `__neoAdvance(250)` runs 250 ms of game time through the
+## same `_tick_once()` the engine calls, at a fixed 1/60, and publishes when it is done. A
+## full loop costs about a second on any machine, and the same second on the runner as here
+## — which is what makes it a test rather than a measurement of the pool.
+##
+## Real time resumes the instant the callback returns. Audio fades and the boot measurement
+## are wall-clock facts and have to keep behaving like wall-clock facts.
+##
+## `__neoHold(delta)` is the other half: it stops the engine ticking the game at all until it
+## is released, so nothing moves between two round trips of a walk. The suite needs both.
+## `__neoAdvance` gives it game time on demand; hold takes game time away when it is doing
+## something that measures position. Without hold, a 22-minute suite running beside it on the
+## same machine moved the player past a build-enforced stop, because the game kept running
+## while the harness was a round trip away — and a walk that ends 1 m long puts the capsule
+## inside the door jamb, where pushing 'w' and 'a' wedges instead of slides.
+##
+## Callbacks on `window` are held in a member: a JavaScriptObject whose only reference is
+## local gets collected and the hook goes dead mid-run.
+const CLOCK_STEP_MAX := 1_800      # one call steps at most 30 s of game time
+var _clock_manual := false
+var _clock_hold := 0
+var _clock_cb: JavaScriptObject
+var _hold_cb: JavaScriptObject
+
+func _install_clock_bridge() -> void:
+	if not OS.has_feature("web"):
+		return
+	_clock_cb = JavaScriptBridge.create_callback(_on_advance)
+	JavaScriptBridge.get_interface("window").__neoAdvance = _clock_cb
+	_hold_cb = JavaScriptBridge.create_callback(_on_hold)
+	JavaScriptBridge.get_interface("window").__neoHold = _hold_cb
+
+## Counted, not a boolean: helpers call each other (walkToXZ drives a leg with driveUntil),
+## and a boolean would be released by the inner one while the outer one is still mid-walk.
+func _on_hold(args: Array) -> void:
+	var d := int(args[0]) if args.size() > 0 else 1
+	_clock_hold = maxi(_clock_hold + d, 0)
+
+func _on_advance(args: Array) -> float:
+	var ms := float(args[0]) if args.size() > 0 else 0.0
+	if ms <= 0.0:
+		# the harness probes for the hook with 0 before it trusts it
+		return _t
+	var step := 1.0 / float(Engine.physics_ticks_per_second)
+	var steps := mini(int(round((ms / 1000.0) / step)), CLOCK_STEP_MAX)
+	_clock_manual = true
+	for i in steps:
+		_tick_once(step)
+	_clock_manual = false
+	# `force`: the page reads `window.__neo` as soon as this returns, so the sample it looks
+	# at has to be the one it just asked for, not the one from four ticks ago.
+	_publish_state(true)
+	return _t
+
+
 func _on_action_pushed(args: Array) -> void:
 	_acts_seen += 1
 	if args.size() > 0:
@@ -1438,6 +1524,14 @@ func _publish_state(force := false) -> void:
 		# the event log
 		"events": events.count() if events else 0,
 		"session": events.session_id if events else "",
+
+		# the harness's own control surface, published so a stuck walk can be read instead of
+		# inferred: which keys the build currently believes are held, and where a build-enforced
+		# stop is armed. A walk that misses its stop and a stop that was never armed look
+		# identical from outside — this is the difference, in the snapshot.
+		"keys": _keys,
+		"stopZ": -9999.0 if _stop_z == INF else snappedf(_stop_z, 0.01),
+		"stopX": -9999.0 if _stop_x == INF else snappedf(_stop_x, 0.01),
 	}
 
 	JavaScriptBridge.eval("window.__neo = %s;" % JSON.stringify(s), true)

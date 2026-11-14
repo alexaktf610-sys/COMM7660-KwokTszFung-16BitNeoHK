@@ -1,5 +1,4 @@
-import { test, expect, boot, state, tap, walkToXZ } from './helpers.js'
-import { BUDGET } from './budget.js'
+import { test, expect, boot, state, tap, holdGame, walkToXZ } from './helpers.js'
 
 // The four survival values and the rules that move them.
 //
@@ -18,13 +17,9 @@ const stats = async (page) => {
 
 /** Hold keys until the game clock has advanced by `seconds`, then release. */
 async function holdGameSeconds(page, keys, seconds) {
-  const t0 = (await state(page)).t
   await page.evaluate((k) => window.__neoKeysSet(k), keys)
   try {
-    await page.waitForFunction(
-      ([start, span]) => window.__neo.t - start >= span, [t0, seconds],
-      { timeout: BUDGET.leg },
-    )
+    await holdGame(page, seconds)
   } finally {
     await page.evaluate(() => window.__neoKeysSet(''))
   }
