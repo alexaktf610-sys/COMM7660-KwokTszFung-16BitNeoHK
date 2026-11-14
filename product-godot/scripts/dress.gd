@@ -96,7 +96,7 @@ func _mat(col: String, rough := 0.95, emit := 0.0) -> StandardMaterial3D:
 	if emit > 0.0:
 		m.emission_enabled = true
 		m.emission = Color(col)
-		m.emission_energy_multiplier = emit
+		m.emission_energy_multiplier = emit * 1.9
 	return m
 
 func box(size: Vector3, pos: Vector3, col: String, rough := 0.95, rot_y := 0.0, rot_z := 0.0) -> MeshInstance3D:
@@ -179,7 +179,7 @@ func textured(tex_name: String, size: Vector2, pos: Vector3, yaw_deg := 0.0,
 		# black and the wash reads as a row of blocky symbols hung over the alley
 		m.emission_enabled = true
 		m.emission = tint
-		m.emission_energy_multiplier = emit
+		m.emission_energy_multiplier = emit * 1.9
 	if unshaded:
 		# window panes are the one thing in the alley that must stay legible in the
 		# dark. v0.1 drew them with MeshBasicMaterial for exactly this reason; under

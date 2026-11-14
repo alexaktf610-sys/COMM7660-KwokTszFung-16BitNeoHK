@@ -15,7 +15,7 @@ extends Node3D
 ## in the corner of the screen, because a served build is a file on disk and a tab will
 ## happily keep running the pack it loaded an hour ago: a 13 s recording was made against a
 ## build from before the fix it was reporting, and only the dev server's own log showed it.
-const BUILD_STAMP := "13 Nov 13:58"
+const BUILD_STAMP := "14 Nov 03:00 anim3"
 const STREET_HALF := 5.5
 const Z_SOUTH := 2.0
 const Z_DOOR := -33.0
@@ -41,6 +41,16 @@ const SPRINT_KEYS := "shift"
 ## read as a run: quicker steps, and a bigger lift on the passing frame. Both gaits use all
 ## eight heading columns; the run is not a different sheet, it is the same eight directions
 ## at a different cadence, which is what the sheet's three frames per direction can carry.
+## Where each drawn cycle lives inside the player sheet. Kept in step with
+## scripts/build_player_anim.py, which prints this layout when it builds.
+const WALK_ROW0 := 0
+const WALK_FRAMES := 9
+const RUN_ROW0 := 9
+const RUN_FRAMES := 8
+const JUMP_ROW0 := 17
+const JUMP_FRAMES := 5
+const IDLE_ROW := 22
+
 const WALK_CYCLE := 1.98
 const RUN_CYCLE := 1.45
 const WALK_LIFT := 0.026
@@ -149,10 +159,20 @@ func _build_environment() -> void:
 	env.ambient_light_energy = 0.32
 
 	# the cinematic part — this is what the mock-up was imitating
+	# Glow, but only for things that are actually emitting.
+	#
+	# At threshold 0.62 and bloom 0.55 the lit green walls crossed the line themselves, so
+	# bloom switched on and off across them as their shading shifted — and because glow is
+	# computed on downsampled buffers, what the player sees is large rectangular patches
+	# brightening and dimming on both walls whenever the camera moves. Nothing to do with
+	# geometry or aliasing; it is a threshold sitting inside the wall's own brightness.
+	# Signage, the fire and the lamp heads sit far above 1.0, so they keep their halo.
 	env.glow_enabled = true
-	env.glow_intensity = 1.35
-	env.glow_bloom = 0.55
-	env.glow_hdr_threshold = 0.62
+	env.glow_intensity = 1.05
+	env.glow_bloom = 0.34
+	env.glow_hdr_threshold = 0.92
+	# One wide mip only: stacked levels are what give the halo its blocky stair-stepping.
+	env.glow_levels = PackedFloat32Array([0.0, 0.0, 0.0, 1.0, 0.6, 0.0, 0.0])
 
 	env.fog_enabled = true
 	env.fog_light_color = Color("0b1422")
@@ -350,7 +370,7 @@ func _build_player() -> void:
 	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sprite.hframes = 8          # eight headings
-	sprite.vframes = 3          # three walk frames each
+	sprite.vframes = 23         # walk 0-8, run 9-16, jump 17-21, idle 22
 	sprite.frame = 12 + 1       # heading 4 (away from camera), middle frame
 	sprite.position = Vector3(0, 0.15, 0)
 	player.add_child(sprite)
@@ -521,10 +541,35 @@ func _build_events() -> void:
 func _on_memory_closed() -> void:
 	events.log_event("memory_closed", {"at": snappedf(memory.elapsed(), 0.1), "revealed": memory.max_line()})
 
+## Using an item is always a click in the bag. Consumables are spent; the raincoat toggles
+## between worn and carried, and only a worn coat turns rain aside.
+func _on_item_used(id: String) -> void:
+	match id:
+		"water":
+			if stats and inventory.remove("water"):
+				stats.drink(30.0)
+				events.log_event("drank", {"thirst": snappedf(stats.thirst, 0.01), "from": "bag"})
+		"food":
+			if stats and inventory.remove("food"):
+				stats.eat(25.0)
+				events.log_event("ate", {"health": snappedf(stats.health, 0.01), "from": "bag"})
+		"raincoat":
+			var on: bool = not bool(inventory.is_active("raincoat"))
+			inventory.set_active("raincoat", on)
+			raincoat = on
+			events.log_event("raincoat_on" if on else "raincoat_off", {})
+	_after_item_used()
+
+func _after_item_used() -> void:
+	if bag_screen:
+		bag_screen.refresh()
+	_publish_state(true)
+
 func _build_inventory() -> void:
 	inventory = Inventory.new()
 	bag_screen = BagScreen.new()
 	bag_screen.setup(inventory)
+	bag_screen.item_used.connect(_on_item_used)
 	add_child(bag_screen)
 
 func _build_memory() -> void:
@@ -580,6 +625,14 @@ func _collider_at(size: Vector3, pos: Vector3) -> CollisionShape3D:
 func _build_camera() -> void:
 	camera = Camera3D.new()
 	camera.fov = 54.0
+	# Depth range matched to the level, not the engine default 0.05-4000.
+	#
+	# The alley is 35 m long and 8 m tall. Leaving `far` at 4000 spends almost all of the
+	# depth buffer's precision on distances nothing occupies, which is exactly how thin
+	# proud geometry — signage 11 cm off a wall, a 12 cm trim course — starts to fight for
+	# the same depth and flash as the camera moves.
+	camera.near = 0.10
+	camera.far = 80.0
 	camera.position = Vector3(0, 3.2, 1.6)
 	camera.rotation_degrees = Vector3(-7, 0, 0)
 	camera.current = true
@@ -714,33 +767,48 @@ func _physics_process(delta: float) -> void:
 		if player.position.z < BARRIER_Z and _checkpoint.z > BARRIER_Z:
 			_checkpoint = Vector3(player.position.x, 0.9, BARRIER_Z - 1.6)
 
-	# The sprite's column is the direction she faces, out of eight; the row is the frame in
-	# the gait cycle. Both gaits drive all eight columns.
+	# The sprite's column is the direction she faces, out of eight; the row selects the
+	# animation and its frame. Three drawn cycles share one sheet, stacked:
+	#
+	#	walk   rows 0-8     run   rows 9-16     jump   rows 17-21     idle   row 22
+	#
+	# Built by scripts/build_player_anim.py from the three dedicated sheets, so nothing here
+	# is synthesised: the walk is drawn walking, the run is drawn running, the jump is drawn
+	# leaving the ground.
 	if sprite:
 		var moving := input != Vector2.ZERO
-		# heading -> sheet column. The sheet is cut from the reference with its columns in
-		# heading order already (N NE E SE S SW W NW), so this is the identity. The previous
-		# table ([4,5,6,7,0,1,2,3]) belonged to the older sheet, whose columns ran in a
-		# different ring; kept, it made her walk away facing the camera.
+		# heading -> sheet column, identity because the builder writes columns in heading
+		# order (N NE E SE S SW W NW).
 		var col: int = heading
-		var row := 0
+		var row := IDLE_ROW
 		var lift := 0.0
-		if moving:
+
+		var airborne: bool = player != null and not player.is_on_floor()
+		if vaulting or airborne:
+			# One arc, five drawings: rise through the first, fall through the last. Vault
+			# progress is already 0..1; a plain jump is read off the vertical speed.
+			var t: float = vault_p if vaulting \
+				else clampf(0.5 - player.velocity.y / (2.0 * JUMP_SPEED), 0.0, 0.999)
+			row = JUMP_ROW0 + int(t * float(JUMP_FRAMES))
+		elif moving:
 			var spd: float = SPEED * (RUN_MULT if running else 1.0)
 			_stride += spd * delta
 			var cycle: float = RUN_CYCLE if running else WALK_CYCLE
 			var phase: float = fmod(_stride / cycle, 1.0)
-			row = int(phase * 3.0) % 3
-			lift = sin(phase * TAU) * (RUN_LIFT if running else WALK_LIFT)
+			if running:
+				row = RUN_ROW0 + int(phase * float(RUN_FRAMES)) % RUN_FRAMES
+				lift = sin(phase * TAU) * RUN_LIFT
+			else:
+				row = WALK_ROW0 + int(phase * float(WALK_FRAMES)) % WALK_FRAMES
+				lift = sin(phase * TAU) * WALK_LIFT
 		else:
 			_stride = 0.0
 			# standing still is a pose, not a frozen walk frame: breathing only
 			lift = sin(_t * 1.6) * 0.008
-		# Godot numbers a sprite sheet ROW-major: frame = row * hframes + col. The sheet is
-		# laid out column-major (each column is one direction, three frames down it), so
-		# writing col * 3 + row indexes a different cell than it means to. With the old art
-		# that landed on plausible cells and went unnoticed; with the current sheet it lands
-		# on empty ones, and the player renders as nothing at all.
+
+		# Godot numbers a sheet ROW-major: frame = row * hframes + col. Writing col * rows +
+		# row indexes a different cell entirely — that mistake once made the player render as
+		# nothing at all.
 		sprite.frame = row * 8 + col
 		sprite.position.y = 0.15 + lift
 
@@ -1174,26 +1242,30 @@ func _try_use() -> bool:
 	if best.is_empty():
 		return false
 
+	# F picks things up; the bag is where they are used. One grammar for every item, which
+	# is the point of the click-to-use rule: F never consumes, clicks never pick up.
 	match String(best["kind"]):
 		"water":
-			stats.drink(30.0)
+			inventory.add(Inventory.WATER)
 			best["used"] = true
 			best["node"].visible = false
-			events.log_event("drank", {"thirst": snappedf(stats.thirst, 0.01)})
+			events.log_event("picked_up", {"item": "water"})
 		"food":
-			stats.eat(25.0)
+			inventory.add(Inventory.FOOD)
 			best["used"] = true
 			best["node"].visible = false
-			events.log_event("ate", {"health": snappedf(stats.health, 0.01)})
+			events.log_event("picked_up", {"item": "food"})
 		"coat":
-			raincoat = true
+			inventory.add(Inventory.RAINCOAT)
 			best["used"] = true
 			best["node"].visible = false
-			events.log_event("raincoat_on", {})
+			events.log_event("picked_up", {"item": "raincoat"})
 		"fire":
 			resting = not resting
 			events.log_event("rest" if resting else "rest_end",
 				{"energy": snappedf(stats.energy, 0.01)})
+	if guidance and best.get("kind", "") in ["water", "food", "coat"]:
+		guidance.flash_hint("In the bag — press I, then click it")
 	return true
 
 ## SPACE is a jump anywhere, and a vault when the beam is in reach. Before this it was
@@ -1301,6 +1373,15 @@ func _publish_state(force := false) -> void:
 		"weather": weather,
 		"raining": weather == "acid_rain",
 		"usable": _nearest_use(),
+		# diagnostics: where the sprite is on screen, and which cell it is showing. "She is
+		# invisible" and "she is off-screen" look identical in a recording.
+		"spriteFrame": sprite.frame if sprite else -1,
+		"spriteVisible": sprite.visible if sprite else false,
+		"camZ": snappedf(camera.position.z, 0.01) if camera else 0.0,
+		"camX": snappedf(camera.position.x, 0.01) if camera else 0.0,
+		"screenX": snappedf(camera.unproject_position(player.position + Vector3(0, 0.9, 0)).x, 1.0) if camera and player else -1.0,
+		"screenY": snappedf(camera.unproject_position(player.position + Vector3(0, 0.9, 0)).y, 1.0) if camera and player else -1.0,
+		"bagRects": bag_screen.slot_rects() if bag_screen and bag_screen.is_open else [],
 		"checkpointZ": snappedf(_checkpoint.z, 0.01),
 		# the drawn sprite frame, so the heading -> sheet-column table can be asserted
 		"frame": sprite.frame if sprite else -1,

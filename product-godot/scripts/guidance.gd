@@ -244,6 +244,20 @@ func _build_death() -> void:
 	hint.add_theme_color_override("font_color", W_TEXT)
 	box.add_child(hint)
 
+## A one-line hint under the bars, for "it went into the bag" and similar.
+func flash_hint(text: String) -> void:
+	if _warning == null:
+		return
+	_warning.visible = true
+	_warning.text = text
+	_warning.add_theme_color_override("font_color", Color("d8cbb0"))
+	var tw := create_tween()
+	tw.tween_interval(3.0)
+	tw.tween_property(_warning, "modulate:a", 0.0, 0.8)
+	tw.tween_callback(func():
+		_warning.visible = false
+		_warning.modulate.a = 1.0)
+
 func show_death(cause := "") -> void:
 	_death_label.text = "YOU DID NOT MAKE IT" if cause == "" else cause.to_upper()
 	_death.visible = true

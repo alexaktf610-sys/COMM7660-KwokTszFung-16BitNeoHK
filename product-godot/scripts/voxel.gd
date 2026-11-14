@@ -33,7 +33,7 @@ const HOLES := [
 # A fixed palette. Voxel art carries its identity in a small set of colours; picking hex
 # per object is what made the old street look like a 3D render with a night grade.
 const P := {
-	"a": "3d5f58", "b": "385851", "c": "35524c", "d": "426961",
+	"a": "3d5f58", "b": "3a5c55", "c": "385a52", "d": "40645c",
 	"trim": "52746b", "dark": "1b2724", "glass": "16262b", "lit": "d8b06a",
 	"rust": "5e4030", "rust_d": "4a3226", "stone": "43564f", "metal": "4a4c48",
 	"road_a": "33363a", "road_b": "313437", "road_c": "363940", "road_d": "2f3235",
@@ -61,10 +61,21 @@ func build(parent: Node3D) -> void:
 	_flush()
 
 # ── batching ─────────────────────────────────────────────────────────────────
+## Overlap every block by a hair.
+##
+## Blocks are laid on an exact 0.25 m lattice, so neighbours touch rather than merge, and
+## float rounding leaves a sub-pixel gap that renders as a dark seam. A wall of them is a
+## dense grid of one-pixel dark lines, and a grid of one-pixel lines is the worst thing a
+## moving camera can be shown: it crawls and flashes on both walls and no mipmap can help,
+## because the seams are geometry, not texture. Widening each block by 1.5 mm closes the
+## gap. Adjacent blocks then interpenetrate slightly instead of abutting, which also means
+## no two faces are coplanar, so the fix cannot reintroduce z-fighting.
+const BLOCK_OVERLAP := 1.006
+
 func _blk(pos: Vector3, size: Vector3, key: String) -> void:
 	if not batches.has(key):
 		batches[key] = []
-	batches[key].append(Transform3D(Basis().scaled(size), pos))
+	batches[key].append(Transform3D(Basis().scaled(size * BLOCK_OVERLAP), pos))
 
 func _blk_lean(pos: Vector3, size: Vector3, key: String, roll: float) -> void:
 	if not batches.has(key):
@@ -145,7 +156,19 @@ func _walls() -> void:
 				if _is_sill(y, z) or _is_lintel(y, z):
 					_blk(Vector3(x_face - side * V * 0.5, y, z), Vector3(V, V, dz), "trim")
 					continue
-				var roll := rng.randf()
+				# Shade variation in clusters, not per block.
+				#
+				# A per-block roll made a 0.25 m noise field. At five to twenty metres those
+				# blocks are one to three pixels wide, and MSAA smooths geometric edges, not
+				# shading steps — so the wall crawled and flashed whenever the camera moved,
+				# on both sides, and no amount of mipmapping helped because these blocks are
+				# flat colour and have no texture to mip. Clustering the roll to 0.75 m keeps
+				# the dirty-brick character at a frequency the eye reads as surface, not noise.
+				# Both axes: clustering only along the wall left a fresh shade every 0.25 m
+				# of height, which is the same crawling noise rotated ninety degrees.
+				var cluster_z := int(floor(abs(z) / (V * 3.0)))
+				var cluster_y := int(row / 3)
+				var roll := _hash01(cluster_y, cluster_z)
 				var key2: String = "a"
 				if roll > 0.92: key2 = "d"
 				elif roll > 0.80: key2 = "b"
@@ -166,6 +189,14 @@ func _walls() -> void:
 				# ledge and survives the distance.
 				_blk(Vector3(side * (STREET_HALF - V), y, bz), Vector3(V * 2.0, V * 2.0, 0.5), "trim")
 				bz -= 0.5
+
+## Deterministic hash to 0..1, so a clustered wall is identical on every run and every
+## machine — `rng` is reseeded per level build, and a wall that changes between runs would
+## make the flicker measurement unrepeatable.
+func _hash01(a: int, b: int) -> float:
+	var n: int = (a * 73856093) ^ (b * 19349663)
+	n = (n ^ (n >> 13)) * 1274126177
+	return float(absi(n) % 10007) / 10007.0
 
 ## Two rows of windows, 0.75 wide and 1.5 tall, every 2.4 m along the wall.
 func _is_window(y: float, z: float) -> bool:

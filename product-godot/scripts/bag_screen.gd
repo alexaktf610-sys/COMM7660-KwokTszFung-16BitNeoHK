@@ -21,6 +21,10 @@ const W_BORDER := Color("57401f")
 const W_CARD := Color("271b13")
 const W_SLOT := Color("3a2b1b")
 
+## Clicking an item uses it: F only ever picks up from the world, so everything carried is
+## used the same way. Consumables are removed; wearables toggle their worn state.
+signal item_used(id: String)
+
 var is_open := false
 var selected := 0
 
@@ -200,7 +204,7 @@ func _build() -> void:
 	col.add_child(foot)
 
 	var hints := Label.new()
-	hints.text = "ARROWS  select        I  or  Esc  —  close"
+	hints.text = "CLICK  use        ARROWS  select        I  or  Esc  —  close"
 	hints.add_theme_font_size_override("font_size", 9)
 	hints.add_theme_color_override("font_color", W_DIM)
 	col.add_child(hints)
@@ -232,8 +236,10 @@ func close() -> void:
 func _on_slot_input(event: InputEvent, index: int) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if index < _inv.count():
+			var items: Array = _inv.list()
 			selected = index
 			refresh()
+			item_used.emit(String(items[index]["id"]))
 
 func _input(event: InputEvent) -> void:
 	if not is_open:
@@ -276,6 +282,9 @@ func refresh() -> void:
 		if i < n:
 			var it: Dictionary = items[i]
 			icon.texture = load(it["icon"])
+			# a worn item is dimmed: the player can see at a glance that it is on
+			var worn: bool = _inv.is_active(String(it["id"]))
+			_slots[i].modulate.a = 0.45 if worn else 1.0
 			_slots[i].add_theme_stylebox_override("panel",
 				_panel(Color(0.22, 0.16, 0.10, 0.7), W_BORDER, 1))
 		else:
@@ -299,9 +308,32 @@ func refresh() -> void:
 	var it: Dictionary = items[selected]
 	_art.texture = load(it["icon"])
 	_name.text = it["name"]
-	_tag.text = String(it.get("tag", "")).to_upper()
+	var tag := String(it.get("tag", "")).to_upper()
+	_tag.text = (tag + "  ·  WORN") if _inv.is_active(String(it["id"])) else tag
 	_desc.text = it["description"]
-	_engraving.visible = true
+	# the engraved characters belong to the locket alone; showing them under a water bottle
+	# reads as a corrupt label
+	_engraving.visible = String(it["id"]) == "locket"
+
+## Where the filled slots are, in viewport pixels, so a test can click a real target
+## instead of guessing at a layout it cannot see.
+func slot_rects() -> Array:
+	var out: Array = []
+	var items: Array = _inv.list()
+	# Screen pixels, computed explicitly.
+	#
+	# Controls are laid out in the project's design space (1280x720), while input arrives in
+	# window pixels — 960x540 under the test harness. `get_global_transform_with_canvas()`
+	# is not the right conversion: it reported exactly 2x the design coordinates here, well
+	# outside the 960 px window, so a test clicking what the build published hit nothing.
+	# Window size over design width is the scale the renderer actually applies.
+	var design_w: float = float(ProjectSettings.get_setting("display/window/size/viewport_width", 1280))
+	var scale: float = float(DisplayServer.window_get_size().x) / maxf(design_w, 1.0)
+	for i in range(mini(items.size(), _slots.size())):
+		var r: Rect2 = _slots[i].get_global_rect()
+		out.append({"id": String(items[i]["id"]), "x": r.position.x * scale,
+			"y": r.position.y * scale, "w": r.size.x * scale, "h": r.size.y * scale})
+	return out
 
 func selected_id() -> String:
 	var items: Array = _inv.list()

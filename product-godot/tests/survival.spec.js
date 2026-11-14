@@ -87,18 +87,59 @@ test.describe('survival', () => {
     expect((await stats(page)).st).toBeGreaterThan(justAfter)
   })
 
-  test('water restores thirst, and the bottle is used once', async ({ page }) => {
+  test('the bottle is picked up once and cannot be drunk twice', async ({ page }) => {
     await boot(page, 'S4')
     // the bottle sits by the shutters at x -3.05, z -8.6
     await walkToXZ(page, -3.05, -8.6)
     expect((await state(page)).usable).toBe('water')
 
-    const t0 = (await stats(page)).t
+    // F takes it out of the world: the prop is gone, so there is nothing left to pick up
     await tap(page, 'F')
     await page.waitForTimeout(400)
+    expect((await state(page)).bag).toContain('water')
+    expect((await state(page)).usable).not.toBe('water')
+
+    // drink it through the bag, then the same slot must not pour a second bottle
+    await tap(page, 'I')
+    await page.waitForTimeout(500)
+    const rects = await page.evaluate(() => window.__neo.bagRects)
+    const bottle = rects.find((r) => r.id === 'water')
+    expect(bottle).toBeTruthy()
+    await page.mouse.click(bottle.x + bottle.w / 2, bottle.y + bottle.h / 2)
+    await page.waitForTimeout(400)
+    const once = (await stats(page)).t
+    expect((await state(page)).bag).not.toContain('water')
+
+    await page.mouse.click(bottle.x + bottle.w / 2, bottle.y + bottle.h / 2)
+    await page.waitForTimeout(300)
+    expect((await stats(page)).t).toBeLessThanOrEqual(once + 0.5)
+  })
+
+  test('F picks up into the bag, and a click in the bag uses it', async ({ page }) => {
+    await boot(page, 'S8')
+    await walkToXZ(page, -3.05, -8.6)
+    expect((await state(page)).usable).toBe('water')
+
+    // F only ever picks up now: the bottle must land in the bag, not be drunk on the spot
+    const thirstBefore = (await stats(page)).t
+    await tap(page, 'F')
+    await page.waitForTimeout(400)
+    expect((await state(page)).bag).toContain('water')
+    expect((await stats(page)).t).toBeLessThan(thirstBefore + 5)
+
+    // open the bag, click the item the build says is there
+    await tap(page, 'I')
+    await page.waitForTimeout(500)
+    const rects = await page.evaluate(() => window.__neo.bagRects)
+    const water = rects.find((r) => r.id === 'water')
+    expect(water).toBeTruthy()
+
+    const t0 = (await stats(page)).t
+    await page.mouse.click(water.x + water.w / 2, water.y + water.h / 2)
+    await page.waitForTimeout(500)
     const after = await state(page)
-    expect(after.thirst).toBeGreaterThan(t0 + 20)   // +30, minus what draining took
-    expect(after.usable).not.toBe('water')          // it does not refill forever
+    expect(after.thirst).toBeGreaterThan(t0 + 15)     // +30, capped at 100
+    expect(after.bag).not.toContain('water')          // spent, not carried
   })
 
   test('the fire is restable, and moving gets you up off it', async ({ page }) => {
@@ -130,12 +171,27 @@ test.describe('survival', () => {
     expect(under.exposed).toBe(false)
     expect(under.raining).toBe(false)
 
-    // the coat on its hook at x -5.2, z -7.2
+    // the coat on its hook at x -5.2, z -7.2: F lifts it off the hook, a click puts it on
     await walkToXZ(page, -4.6, -7.2)
     expect((await state(page)).usable).toBe('coat')
     await tap(page, 'F')
     await page.waitForTimeout(400)
-    expect((await state(page)).raincoat).toBe(true)
+    expect((await state(page)).bag).toContain('raincoat')
+    expect((await state(page)).raincoat).toBe(false)   // carried, not yet worn
+
+    await tap(page, 'I')
+    await page.waitForTimeout(500)
+    const rects = await page.evaluate(() => window.__neo.bagRects)
+    const coat = rects.find((r) => r.id === 'raincoat')
+    expect(coat).toBeTruthy()
+    await page.mouse.click(coat.x + coat.w / 2, coat.y + coat.h / 2)
+    await page.waitForTimeout(400)
+    expect((await state(page)).raincoat).toBe(true)    // worn
+
+    // clicking again takes it off again, which is what "unuse" means for a wearable
+    await page.mouse.click(coat.x + coat.w / 2, coat.y + coat.h / 2)
+    await page.waitForTimeout(400)
+    expect((await state(page)).raincoat).toBe(false)
   })
 
   test('reaching zero health offers a restart, and R revives at the checkpoint', async ({ page }) => {
