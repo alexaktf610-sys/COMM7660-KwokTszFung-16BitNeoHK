@@ -12,7 +12,7 @@
 
 **16-Bit Neo HK** is a playable browser prototype built with **Three.js 0.170 + Vite 6**.
 
-You are a scavenger in a flooded, abandoned Hong Kong public-housing block. Walk north, vault a
+You are a scavenger in an abandoned Hong Kong public-housing block. Walk north, vault a
 broken wall, and find a locket in a cabinet. Taking it hands you a memory — a photograph of a man,
 a woman and a child, and a birthmark that matches your dead mother's. The shut door at the end of
 the alley opens only once that memory is yours.
