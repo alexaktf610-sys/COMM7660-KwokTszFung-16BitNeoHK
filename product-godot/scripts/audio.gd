@@ -14,13 +14,16 @@ extends Node
 ## someone else in the room; music that starts itself is the fastest way to make a
 ## participant turn the volume down and stop hearing anything.
 
-const TRACK := "res://assets/retro-dreamscape.mp3"
+const TRACK := "res://assets/evening-telecast.mp3"
 const VOLUME_LINEAR := 0.34        # the level v0.1 settled on
 const FADE_IN := 2.2
 const FADE_OUT := 1.2
 
 var player: AudioStreamPlayer
-var muted := true
+var muted := false
+## The track waits for the intro film: it is loaded here but not played until start() is
+## called, which the web shell does when the film ends or is skipped.
+var started := false
 
 var _tween: Tween
 var _loaded := false
@@ -34,12 +37,32 @@ func _ready() -> void:
 		# the track is 3:16 and the loop is the point: one pass would end the scene
 		s.loop = true
 	player.stream = s
-	player.volume_db = -80.0
 	_loaded = s != null
 	add_child(player)
+	# Started at once, but the web shell holds the whole AudioContext suspended until the
+	# intro film ends (see web/intro.js), so nothing is heard under the film and the music
+	# begins the moment it clears. M still mutes and unmutes afterwards.
+	player.volume_db = linear_to_db(VOLUME_LINEAR)
+	if _loaded:
+		player.play()
+
+## Begin the track. Called once, after the intro film.
+func start() -> void:
+	if started or not _loaded:
+		return
+	started = true
+	muted = false
+	player.stream_paused = false
+	if not player.playing:
+		player.play()
+	player.volume_db = linear_to_db(VOLUME_LINEAR)
+
 
 func toggle() -> void:
 	if not _loaded:
+		return
+	if not started:
+		start()
 		return
 	if muted:
 		muted = false
@@ -61,6 +84,10 @@ func _fade_to(target_db: float, seconds: float, pause_after: bool) -> void:
 	_tween.tween_property(player, "volume_db", target_db, seconds)
 	if pause_after:
 		_tween.tween_callback(func(): player.stream_paused = true)
+
+func is_loaded() -> bool:
+	return _loaded
+
 
 func is_playing() -> bool:
 	return player != null and player.playing and not player.stream_paused

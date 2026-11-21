@@ -15,7 +15,7 @@ extends Node3D
 ## in the corner of the screen, because a served build is a file on disk and a tab will
 ## happily keep running the pack it loaded an hour ago: a 13 s recording was made against a
 ## build from before the fix it was reporting, and only the dev server's own log showed it.
-const BUILD_STAMP := "22 Nov 04:40 a1"
+const BUILD_STAMP := "23 Nov 07:20 a1"
 const STREET_HALF := 5.5
 const Z_SOUTH := 2.0
 const Z_DOOR := -33.0
@@ -51,13 +51,13 @@ const SPRINT_KEYS := "shift"
 const WALK_ROW0 := 0
 const WALK_FRAMES := 9
 const RUN_ROW0 := 9
-const RUN_FRAMES := 8
+const RUN_FRAMES := 4    # the dedicated run sheet carries four frames per direction
 const JUMP_ROW0 := 17
 const JUMP_FRAMES := 5
 const IDLE_ROW := 22
 
 const WALK_CYCLE := 1.98
-const RUN_CYCLE := 1.00     # 8 frames, so 0.125 s each: a sprint cadence, not a fast walk
+const RUN_CYCLE := 0.50     # four frames, so 0.125 s each: the same sprint cadence
 const WALK_LIFT := 0.026
 const RUN_LIFT := 0.050    # next to the cabinet, measured on the floor plane
 
@@ -132,6 +132,8 @@ var _fire_smoke_base: Array[Vector3] = []
 var _fire_flames: Array[MeshInstance3D] = []
 var _fire_flame_base: Array[Vector3] = []
 var _fire_light: OmniLight3D
+## Roof lamps, each with the energy it was built at and a phase so they breathe apart.
+var _roof_lamps: Array[Dictionary] = []
 const PLAYER_SHEET := "res://assets/player.png"
 const PLAYER_SHEET_NOPACK := "res://assets/player_nopack.png"
 
@@ -153,6 +155,8 @@ var _floor1_shown := -1
 var _shaft_mode := false
 var sleep_sprite: Sprite3D
 var sleep_words: Label3D
+## The dream bubble the words sit in, and the two circles that trail down to her head.
+var sleep_bubble: Sprite3D
 var _was_on_floor := true
 var _fall_apex := 0.0
 var _fade_hits := 0
@@ -171,7 +175,15 @@ var guidance
 var audio
 ## A one-shot for every pickup: the four on the table, the locket and the alley loot.
 const PICKUP_SOUND := "res://assets/pickup.mp3"
+## Footsteps: one loop each for walking and sprinting, played only while she is actually
+## moving on the ground. Swapping streams on a state change beats restarting the same player
+## every frame, which would machine-gun the first sample.
+const WALK_SOUND := "res://assets/walk.mp3"
+const RUN_SOUND := "res://assets/run.mp3"
 var pickup_player: AudioStreamPlayer
+var walk_player: AudioStreamPlayer
+var run_player: AudioStreamPlayer
+var _step_state := ""      # "", "walk" or "run"
 var _door_tween: Tween
 var _line_seen := -1
 var _stage := 6
@@ -209,6 +221,20 @@ var _shut_logged := false
 
 # ─────────────────────────────────────────────────────────────────────────────
 func _ready() -> void:
+	for spec in [[WALK_SOUND, -9.0], [RUN_SOUND, -9.0]]:
+		var sp := AudioStreamPlayer.new()
+		if ResourceLoader.exists(spec[0]):
+			var stream = load(spec[0])
+			if stream is AudioStreamMP3:
+				stream.loop = true
+			sp.stream = stream
+			sp.volume_db = spec[1]
+		add_child(sp)
+		if walk_player == null:
+			walk_player = sp
+		else:
+			run_player = sp
+
 	pickup_player = AudioStreamPlayer.new()
 	if ResourceLoader.exists(PICKUP_SOUND):
 		pickup_player.stream = load(PICKUP_SOUND)
@@ -706,13 +732,14 @@ func _make_fadeable(mi: MeshInstance3D) -> void:
 
 
 ## One omni light. Cheaper and easier to aim than a spot for these small rooms.
-func _light(pos: Vector3, col: String, energy: float, rng_m: float) -> void:
+func _light(pos: Vector3, col: String, energy: float, rng_m: float) -> OmniLight3D:
 	var l := OmniLight3D.new()
 	l.light_color = Color(col)
 	l.light_energy = energy
 	l.omni_range = rng_m
 	l.position = pos
 	add_child(l)
+	return l
 
 
 ## Rubble: broken concrete filling a corridor bay, plus one collider so it stops her
@@ -1326,14 +1353,18 @@ func _roof_props() -> void:
 
 	# The deck is night: without its own light it is a black plane. The fire carries the
 	# spawn, a cold fill picks the parapet out, and the corridor gets failing strip lights.
-	_light(Vector3(-2.6, DECK_Y + 1.2, -6.6), "ff9a4a", 12.0, 24.0)
-	_light(Vector3(0.0, DECK_Y + 5.0, -14.0), "8fa8cc", 5.0, 46.0)
-	# service lamps down the deck: night ambient is almost nothing, and without these the
-	# far half of the roof is a black field with the parapet just visible at its edge
+	# Every one of them flickers (see _tick_lights): a roof lit by steady lamps read as a
+	# studio, not as a fire on a tenement.
+	_roof_lamps.append({"node": _light(Vector3(-2.6, DECK_Y + 1.2, -6.6), "ff9a4a", 12.0, 24.0), "base": 12.0, "phase": 0.0})
+	_roof_lamps.append({"node": _light(Vector3(0.0, DECK_Y + 5.0, -14.0), "8fa8cc", 5.0, 46.0), "base": 5.0, "phase": 2.1})
 	for i in range(4):
-		_light(Vector3(-3.4 if i % 2 == 0 else 3.4, DECK_Y + 2.4, -10.0 - float(i) * 5.4),
-			"ffd7a8", 5.0, 16.0)
-	_light(Vector3(0.0, DECK_Y + 3.0, -22.0), "8aa0c0", 1.6, 24.0)
+		_roof_lamps.append({
+			"node": _light(Vector3(-3.4 if i % 2 == 0 else 3.4, DECK_Y + 2.4, -10.0 - float(i) * 5.4),
+				"ffd7a8", 5.0, 16.0),
+			"base": 5.0,
+			"phase": 0.9 + float(i) * 1.4,
+		})
+	_roof_lamps.append({"node": _light(Vector3(0.0, DECK_Y + 3.0, -22.0), "8aa0c0", 1.6, 24.0), "base": 1.6, "phase": 3.3})
 
 
 # ── props ────────────────────────────────────────────────────────────────────
@@ -1416,7 +1447,7 @@ func _build_player() -> void:
 	elif start_mode == "roof":
 		# wakes on the deck beside the fire ring; ?start=alley keeps the alley spawn the
 		# existing twenty-eight tests were written against
-		player.position = Vector3(-2.3, DECK_Y + 0.9, -27.6)
+		player.position = Vector3(-3.15, DECK_Y + 0.9, -27.6)
 		_checkpoint = player.position
 
 	var shape := CollisionShape3D.new()
@@ -1448,31 +1479,41 @@ func _build_player() -> void:
 	# turned toward the fire instead of square to the camera: a flat sprite cannot face a
 	# direction without becing edge-on, so it is yawed far enough to read as a three-quarter
 	# view of her back and shoulders
-	sleep_sprite.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-	sleep_sprite.rotation_degrees = Vector3(0, 58.0, 0)
+	# square to the camera, not yawed toward the fire: a fixed 58 degrees left her drawn
+	# three-quarter and, from the chase camera, half-turned away from the player
+	sleep_sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sleep_sprite.rotation_degrees = Vector3.ZERO
 	sleep_sprite.position = Vector3(0, -0.85, 0)
 	sleep_sprite.visible = false
 	player.add_child(sleep_sprite)
 
 	# the line she says before waking, floating over her
-	sleep_words = Label3D.new()
-	sleep_words.text = "Mama... I missed you..."
-	sleep_words.font_size = 64
-	sleep_words.pixel_size = 0.0042
-	sleep_words.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	sleep_words.no_depth_test = true
-	sleep_words.modulate = Color(0.94, 0.93, 0.86)
-	sleep_words.outline_modulate = Color(0.05, 0.05, 0.06)
-	sleep_words.outline_size = 10
-	sleep_words.position = Vector3(0.2, 1.62, 0)
-	sleep_words.visible = false
-	player.add_child(sleep_words)
+	# A thought bubble rather than bare floating text: a pixel cloud with a black outline and
+	# two trailing circles running down toward her head, the way the reference draws it.
+	sleep_bubble = Sprite3D.new()
+	sleep_bubble.texture = load("res://assets/dream_bubble.png")
+	sleep_bubble.pixel_size = 0.0057          # 456 x 236 px, about 2.6 m
+	sleep_bubble.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sleep_bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sleep_bubble.no_depth_test = true
+	sleep_bubble.render_priority = 99
+	sleep_bubble.position = Vector3(0.42, 2.05, 0)
+	sleep_bubble.visible = false
+	player.add_child(sleep_bubble)
+
+	# The words are baked into the cloud texture (scripts/build_dream_bubble.py): a Label3D
+	# antialiases, which inside a pixel-drawn cloud reads as a sticker rather than part of
+	# the art, and it also cannot be bolded without a bold face. There is no separate text
+	# node any more.
+	sleep_words = null
 	if start_mode == "roof":
 		_sleeping = true
 		sprite.visible = false
 		sleep_sprite.visible = true
 		if sleep_words:
 			sleep_words.visible = true
+		if sleep_bubble:
+			sleep_bubble.visible = true
 	# Her sprite is drawn without a depth test while she is on the roof or the second floor.
 	# Slabs and roofs kept cutting her in half up there — a surface between the camera and her
 	# body, sometimes with nothing above her at all in the scene data — and a character the
@@ -1879,7 +1920,10 @@ func _tick_fade(delta: float) -> void:
 		_fire_flames[i].position = fb + Vector3(0, 0.04 * sin(_t * 7.0 + float(i)), 0)
 		_fire_flames[i].scale = Vector3(1.0, flick, 1.0)
 	if _fire_light:
-		_fire_light.light_energy = 5.2 + 1.1 * sin(_t * 8.0) + 0.5 * sin(_t * 17.0)
+		# 5.2 clipped hard: every stone and log inside a metre of the fire rendered as cream,
+		# which read as untextured white boxes rather than a campfire. The flicker is kept.
+		_fire_light.light_energy = 1.7 + 0.35 * sin(_t * 8.0) + 0.16 * sin(_t * 17.0)
+		_tick_lights()
 
 	# the screen also dims as she walks up to the stair mouth, so the blackout arrives before
 	# the fade does and the two read as one movement into the dark
@@ -1942,8 +1986,11 @@ func _wake() -> void:
 	_sleeping = false
 	if sleep_sprite:
 		sleep_sprite.visible = false
+	# the bubble stays up for as long as she is asleep, and goes the moment she wakes
 	if sleep_words:
 		sleep_words.visible = false
+	if sleep_bubble:
+		sleep_bubble.visible = false
 	if sprite:
 		sprite.visible = true
 		_set_sheet(has_pack)
@@ -2186,6 +2233,7 @@ func _tick_once(delta: float) -> void:
 	# leaving the ground.
 	if sprite and not _sleeping:
 		var moving := input != Vector2.ZERO
+		_tick_footsteps(moving and player.is_on_floor() and not frozen, running)
 		# heading -> sheet column, identity because the builder writes columns in heading
 		# order (N NE E SE S SW W NW).
 		var col: int = heading
@@ -2340,6 +2388,7 @@ func _tick_once(delta: float) -> void:
 		ended = true
 		events.log_event("ended", {"at": snappedf(_t, 0.1), "bag": inventory.state()})
 
+	_poll_intro_flag(delta)
 	_update_loot_list()
 	_publish_state()
 
@@ -2408,7 +2457,7 @@ func _restart() -> void:
 	elif start_mode == "roof":
 		# wakes on the deck beside the fire ring; ?start=alley keeps the alley spawn the
 		# existing twenty-eight tests were written against
-		player.position = Vector3(-2.3, DECK_Y + 0.9, -27.6)
+		player.position = Vector3(-3.15, DECK_Y + 0.9, -27.6)
 		_checkpoint = player.position
 	player.velocity = Vector3.ZERO
 	if camera:
@@ -2529,6 +2578,9 @@ var _keys_cb: JavaScriptObject
 
 func _install_key_bridge() -> void:
 	if not OS.has_feature("web"):
+		# no shell, no film: a desktop run starts the music straight away
+		if audio:
+			audio.start()
 		return
 	_keys_cb = JavaScriptBridge.create_callback(_on_keys_pushed)
 	JavaScriptBridge.get_interface("window").__neoKeysSet = _keys_cb
@@ -2536,9 +2588,62 @@ func _install_key_bridge() -> void:
 	# there: "__neoTeleport(x, z)".
 	_tp_cb = JavaScriptBridge.create_callback(_on_teleport)
 	JavaScriptBridge.get_interface("window").__neoTeleport = _tp_cb
+	# The intro film lives in the web shell, so the shell tells the engine when it is over and
+	# the music starts then. The flag covers the case where the player skips before the engine
+	# has finished booting and this callback did not exist yet.
+	_intro_cb = JavaScriptBridge.create_callback(_on_intro_done)
+	JavaScriptBridge.get_interface("window").__neoIntroDone = _intro_cb
+	if bool(JavaScriptBridge.eval("window.__neoIntroDoneFlag === true")):
+		_on_intro_done([])
+	else:
+		# The film can end before the engine has booted (a skip a few seconds in, on a slow
+		# load), which means the callback above did not exist when the shell fired it. Poll
+		# the flag the shell leaves behind instead of relying on the call alone.
+		_intro_timer = Timer.new()
+		_intro_timer.wait_time = 0.5
+		_intro_timer.autostart = true
+		_intro_timer.timeout.connect(_poll_intro)
+		add_child(_intro_timer)
 
 
 var _tp_cb: JavaScriptObject
+var _intro_cb: JavaScriptObject
+var _intro_timer: Timer
+
+## The intro film is tracked by a flag the web shell leaves on `window`, polled from the
+## frame loop. The JavaScript-to-Godot callback is still registered, but it proved unreliable
+## to fire from a plain `window.__neoIntroDone()` call, and the music waiting on it simply
+## never started. A flag that is already true cannot be missed.
+var _music_released := false
+var _intro_poll := 0.0
+
+func _poll_intro_flag(delta: float) -> void:
+	if _music_released or not OS.has_feature("web"):
+		return
+	_intro_poll += delta
+	if _intro_poll < 0.25:
+		return
+	_intro_poll = 0.0
+	if bool(JavaScriptBridge.eval("window.__neoIntroDoneFlag === true")):
+		_music_released = true
+		if audio:
+			audio.start()
+
+
+## The film has ended (or been skipped): the music may begin.
+func _on_intro_done(_args: Array) -> void:
+	if _intro_timer:
+		_intro_timer.stop()
+		_intro_timer.queue_free()
+		_intro_timer = null
+	_music_released = true
+	if audio:
+		audio.start()
+
+
+func _poll_intro() -> void:
+	if OS.has_feature("web") and bool(JavaScriptBridge.eval("window.__neoIntroDoneFlag === true")):
+		_on_intro_done([])
 
 func _on_teleport(args: Array) -> void:
 	if player == null or args.size() < 2:
@@ -2818,6 +2923,36 @@ func _set_sheet(packed: bool) -> void:
 		_sprite_front.albedo_texture = tex
 
 
+## Footsteps follow the same rule as the walk cycle: sound only while she is moving along
+## the floor. Airborne, frozen or standing still and both loops are silent.
+func _tick_footsteps(moving: bool, sprinting: bool) -> void:
+	var want := "run" if (moving and sprinting) else ("walk" if moving else "")
+	if want == _step_state:
+		return
+	_step_state = want
+	if walk_player and walk_player.playing:
+		walk_player.stop()
+	if run_player and run_player.playing:
+		run_player.stop()
+	if want == "walk" and walk_player and walk_player.stream:
+		walk_player.play()
+	elif want == "run" and run_player and run_player.stream:
+		run_player.play()
+
+
+## Flicker for the roof lamps: two slow sines at different rates per lamp, never below 70%,
+## so the light breathes the way a failing bulb or a fire across the deck does.
+func _tick_lights() -> void:
+	for i in _roof_lamps.size():
+		var lamp: Dictionary = _roof_lamps[i]
+		var node: OmniLight3D = lamp["node"]
+		if not is_instance_valid(node):
+			continue
+		var ph: float = float(lamp["phase"])
+		var k: float = 0.86 + 0.10 * sin(_t * 6.3 + ph) + 0.06 * sin(_t * 11.1 + ph * 1.7)
+		node.light_energy = float(lamp["base"]) * k
+
+
 ## One sound per pickup. Restarting the stream rather than mixing two, so a fast double
 ## take does not stack into a clipped burst.
 func _play_pickup() -> void:
@@ -3095,6 +3230,10 @@ func _publish_state(force := false) -> void:
 		"weather": weather,
 		"raining": weather == "acid_rain",
 		"usable": _nearest_use(),
+		"steps": _step_state,
+		"steps_playing": (walk_player != null and walk_player.playing) or (run_player != null and run_player.playing),
+		"music_loaded": audio.is_loaded() if audio else false,
+		"music_started": audio.started if audio else false,
 		# diagnostics: where the sprite is on screen, and which cell it is showing. "She is
 		# invisible" and "she is off-screen" look identical in a recording.
 		"spriteFrame": sprite.frame if sprite else -1,

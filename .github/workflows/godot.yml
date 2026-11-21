@@ -50,6 +50,15 @@ jobs:
     # tests, which are real-time on purpose. 60 minutes is ample headroom; 150 was sized
     # for a suite that could wedge, and a wedged suite is exactly what must not bill 2.5
     # hours of Actions minutes on a student allowance.
+    # Three shards, because the suite outgrew one job. On the runner each test is 45 s to
+    # 3.5 minutes (software rendering): at commit b7542e1 the suite was 22 tests in when the
+    # 60-minute cap cancelled it, so a green local run was never going to finish here.
+    # Sharding keeps every assertion — Playwright splits by test, not by file — and each
+    # shard holds its own browser and its own export, so nothing is shared but the cache.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     timeout-minutes: 60
 
     steps:
@@ -124,6 +133,12 @@ jobs:
           cache: npm
           cache-dependency-path: product-godot/package-lock.json
 
+      # The intro menu and film are plain web assets: the exporter copies neither, so they
+      # are attached to the exported folder before anything serves it.
+      - name: attach the intro menu and film
+        working-directory: product-godot
+        run: ./scripts/attach_intro.sh
+
       - name: install the test runner
         working-directory: product-godot
         run: npm ci
@@ -143,19 +158,21 @@ jobs:
 
       - name: test the build
         working-directory: product-godot
-        run: npx playwright test
+        run: npx playwright test --shard=${{ matrix.shard }}/3
 
       - name: keep the report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: godot-playwright-report
+          name: godot-playwright-report-${{ matrix.shard }}
           path: product-godot/playwright-report/
           retention-days: 14
 
       # The exported build is the thing that ships, so it is kept: the smoke test and
       # the v0.2 release asset both come from this artifact rather than a rebuild.
+      # Only one shard uploads it, or three jobs race to write the same artifact name.
       - name: keep the build
+        if: matrix.shard == 1
         uses: actions/upload-artifact@v4
         with:
           name: godot-web-build
