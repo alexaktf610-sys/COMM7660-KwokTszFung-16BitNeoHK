@@ -43,7 +43,7 @@ const STREET_HALF := 5.5
 const WALL_PROUD := 0.16
 const Z_SOUTH := 2.0
 const Z_DOOR := -33.0
-const CEIL_Y := 8.2
+const CEIL_Y := 9.2
 const VOX := preload("res://scripts/voxel.gd")
 const HOLES := VOX.HOLES
 
@@ -375,7 +375,18 @@ func _ceiling_and_shafts() -> void:
 		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		sm.cull_mode = BaseMaterial3D.CULL_DISABLED
 		sky.material_override = sm
-		sky.position = Vector3(hx, CEIL_Y + 2.4, hz)
+		# 1.1 m above the ceiling, not 2.4: A1 puts a roof deck at 9.6, and a sky panel at
+		# 10.4 sat *above* it — from the rooftop the whole view was a starfield sheet.
+		# A1's stairwell occupies x 1.1..4.5, z -9.1..-2.8. Any panel that OVERLAPS it hangs
+		# in the stairwell mouth as a starry sheet; testing the centre alone let the
+		# neighbouring panels through, because each is cut larger than its hole.
+		var px0: float = hx - (hw + 2.4) * 0.5
+		var px1: float = hx + (hw + 2.4) * 0.5
+		var pz0: float = hz - (hd + 2.4) * 0.5
+		var pz1: float = hz + (hd + 2.4) * 0.5
+		if px1 > 1.1 and px0 < 4.5 and pz1 > -9.1 and pz0 < -2.8:
+			continue
+		sky.position = Vector3(hx, CEIL_Y + 0.12, hz)
 		root.add_child(sky)
 
 		# Light under a tear big enough to be worth one; a dropped slab gets none, which is

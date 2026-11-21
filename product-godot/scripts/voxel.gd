@@ -13,7 +13,11 @@ const V := 0.125
 const STREET_HALF := 5.5
 const Z_SOUTH := 2.0
 const Z_DOOR := -33.0
-const CEIL_Y := 8.0
+# The ceiling blocks are V tall and are placed at CEIL_Y + V*0.5, so their TOP face is at
+# CEIL_Y + V (10.2 for V = 1.0). At 9.2 that put a metre of voxel above the roof deck at 9.6,
+# which is what cut the character off at the chest and read as a slab lying on the floor.
+# 8.2 keeps the top at 9.2, safely under the deck at 9.4.
+const CEIL_Y := 8.2
 ## Roof failures, each its own footprint.
 ##
 ## These were four identical full-width slots, 3.8 m deep, every seven metres — a module,
@@ -310,7 +314,11 @@ func _ceiling() -> void:
 	while z > Z_DOOR - 1.0:
 		var x := -STREET_HALF - 1.0
 		while x < STREET_HALF + 1.0:
-			var gap: float = _hole_gap(x, z)
+			# 3. no ceiling over A1's stairwell: its entrance is in that footprint, and the
+			# slabs hung across the top of the flight. Handled downstream of the loop's own
+			# increments — a `continue` here would skip the x step and never terminate.
+			var stairwell: bool = x > 0.9 and x < 4.7 and z < -2.6 and z > -9.4
+			var gap: float = 0.0 if stairwell else _hole_gap(x, z)
 			if gap > 0.0:
 				var key := "dark"
 				var roll := rng.randf()

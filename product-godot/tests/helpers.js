@@ -128,7 +128,7 @@ export async function held(page, fn) {
  * two physics ticks per ten seconds, so a test that skips this reads a frozen world
  * and concludes the build is broken.
  */
-export async function boot(page, label = 'T') {
+export async function boot(page, label = 'T', extra = '') {
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true })
   // pixel=0: the post-process filter halves the frame rate on the runner's software
@@ -140,7 +140,7 @@ export async function boot(page, label = 'T') {
   // webServer, the CI artifact server) and a silent 404 when it does not — the published
   // build lives at /v1stats/, so the smoke job fetched /index.html and waited three minutes
   // for a page that had never loaded.
-  await page.goto(`index.html?p=${label}&pixel=0&aa=0`)
+  await page.goto(`index.html?p=${label}&pixel=0&aa=0${extra}`)
   // Three minutes, not one. A clean boot is 1.4 s here and ~30 s on the runner, but this
   // is a backstop, not an assertion: a Mac at load 10 took a boot past 60 s and three
   // boot tests failed on a build that was healthy. A timeout that fires on a busy machine

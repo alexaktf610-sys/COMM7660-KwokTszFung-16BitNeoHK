@@ -15,11 +15,16 @@ extends Node3D
 ## in the corner of the screen, because a served build is a file on disk and a tab will
 ## happily keep running the pack it loaded an hour ago: a 13 s recording was made against a
 ## build from before the fix it was reporting, and only the dev server's own log showed it.
-const BUILD_STAMP := "14 Nov 03:00 anim3"
+const BUILD_STAMP := "22 Nov 04:40 a1"
 const STREET_HALF := 5.5
 const Z_SOUTH := 2.0
 const Z_DOOR := -33.0
 const BARRIER_Z := -14.0
+# A1: the rooftop and the second floor. Heights are absolute, so the deck sits on top of the
+# alley's ceiling (voxel.gd CEIL_Y = 8.0) and the corridor hangs below it at head height.
+const DECK_Y := 9.6            # clear of the alley ceiling at 8.0: at 8.2 the deck's
+                               # underside was coplanar with it and the surface z-fought
+const FLOOR2_Y := 5.8   # clear of the shop signage that hangs into the alley at 4-5 m
 const SPEED := 4.4
 # the vault: the numbers the web build settled on
 const VAULT_REACH := 1.30    # how close the wall has to be to take it
@@ -52,7 +57,7 @@ const JUMP_FRAMES := 5
 const IDLE_ROW := 22
 
 const WALK_CYCLE := 1.98
-const RUN_CYCLE := 1.45
+const RUN_CYCLE := 1.00     # 8 frames, so 0.125 s each: a sprint cadence, not a fast walk
 const WALK_LIFT := 0.026
 const RUN_LIFT := 0.050    # next to the cabinet, measured on the floor plane
 
@@ -60,6 +65,7 @@ const Dress = preload("res://scripts/dress.gd")
 const MemoryOverlay = preload("res://scripts/memory.gd")
 const Inventory = preload("res://scripts/inventory.gd")
 const BagScreen = preload("res://scripts/bag_screen.gd")
+const LootList = preload("res://scripts/loot_list.gd")
 const Events = preload("res://scripts/events.gd")
 const Guidance = preload("res://scripts/guidance.gd")
 const Audio = preload("res://scripts/audio.gd")
@@ -87,16 +93,69 @@ var stats
 var running := false
 var resting := false
 var raincoat := false
+var has_pack := false
 var exposed_now := false
 ## Weather, one word. "clear" for now: the acid-rain rule and the raincoat stay in the build
 ## and are switched by this value when a scenario wants them, rather than being deleted and
 ## re-derived. `raining` in the bridge tells a player or a test which way it is set.
 var weather := "clear"
 var _checkpoint := Vector3(0, 0.9, -5.0)
+var start_mode := "alley"
+var debug_top := false
+var sky_dome: MeshInstance3D
+var _fires: Array[OmniLight3D] = []
+var _fade: Array[MeshInstance3D] = []
+var rng := RandomNumberGenerator.new()
+var _cam_dist := 9.8
 ## Everything F can be pointed at, with the range that makes it "close enough". One table,
 ## so the prompt, the action and the bridge cannot disagree about where a thing is.
 var _use: Array = []
 var vault_p := 0.0
+var _sleeping := false
+## Where the rooftop table stands, so the contents strip can be pinned above it.
+var _table_pos := Vector3.ZERO
+var loot_list: Control = null
+var _sprite_front: StandardMaterial3D
+# Level-change fade. One full-screen black rect above the HUD, driven from _tick_once rather
+# than a Tween: the test suite advances the clock through __neoAdvance(), which runs
+# _tick_once() directly, and engine tweens never advance that way.
+var _fade_layer: CanvasLayer
+var _fade_rect: ColorRect
+var _fade_p := 0.0
+var _fade_phase := ""
+var _fade_action: Callable
+var _hold_kind := ""
+var _dim := 0.0
+# the campfire's smoke, flame and light, animated every tick
+var _fire_smoke: Array[MeshInstance3D] = []
+var _fire_smoke_base: Array[Vector3] = []
+var _fire_flames: Array[MeshInstance3D] = []
+var _fire_flame_base: Array[Vector3] = []
+var _fire_light: OmniLight3D
+const PLAYER_SHEET := "res://assets/player.png"
+const PLAYER_SHEET_NOPACK := "res://assets/player_nopack.png"
+
+const FADE_OUT := 0.5
+const FADE_IN := 0.8
+var _fade_out_s := FADE_OUT
+var _fade_in_s := FADE_IN
+var _fade_freezes := true
+var _blink_count := 0
+var _fall_hits := 0
+var _last_drop := 0.0
+var _fall_blinked := false
+var _last_blink := -20.0
+# the stairwell mouth only blinks once per entry, not every frame inside it
+var _stair_blink_done := false
+# every piece of ground-floor geometry, and how much of it is currently shown
+var _floor1: Array[VisualInstance3D] = []
+var _floor1_shown := -1
+var _shaft_mode := false
+var sleep_sprite: Sprite3D
+var sleep_words: Label3D
+var _was_on_floor := true
+var _fall_apex := 0.0
+var _fade_hits := 0
 var vault_from := Vector3.ZERO
 var vault_to := Vector3.ZERO
 var _t := 0.0
@@ -110,21 +169,112 @@ var frozen := false
 var events
 var guidance
 var audio
+## A one-shot for every pickup: the four on the table, the locket and the alley loot.
+const PICKUP_SOUND := "res://assets/pickup.mp3"
+var pickup_player: AudioStreamPlayer
 var _door_tween: Tween
 var _line_seen := -1
+var _stage := 6
+var _roof_stage := 9
+
+func _num_from_query(key: String, dflt: int) -> int:
+	var q := _web_query()
+	var at := q.find(key)
+	if at < 0:
+		return dflt
+	var digits := ""
+	for i in range(at + key.length(), q.length()):
+		var ch := q[i]
+		if ch >= "0" and ch <= "9":
+			digits += ch
+		else:
+			break
+	return int(digits) if digits != "" else dflt
+
+
+func _stage_from_query() -> int:
+	var q := _web_query()
+	var at := q.find("build=")
+	if at < 0:
+		return 6
+	var digits := ""
+	for i in range(at + 6, q.length()):
+		var ch := q[i]
+		if ch >= "0" and ch <= "9":
+			digits += ch
+		else:
+			break
+	return int(digits) if digits != "" else 6
 var _shut_logged := false
 
 # ─────────────────────────────────────────────────────────────────────────────
 func _ready() -> void:
-	_build_environment()
-	_build_street()
-	Dress.new().build(self)
+	pickup_player = AudioStreamPlayer.new()
+	if ResourceLoader.exists(PICKUP_SOUND):
+		pickup_player.stream = load(PICKUP_SOUND)
+		pickup_player.volume_db = -6.0
+	add_child(pickup_player)
+
+	if _web_query().contains("start=roof"):
+		start_mode = "roof"
+	if _web_query().contains("start=2f"):
+		start_mode = "2f"
+	debug_top = _web_query().contains("cam=top") or _web_query().contains("cam=junction")
+	# ?build=N bisects the level build, to find which stage produces the surface that cuts
+	# the character off. 0 (or absent) builds everything.
+	_stage = _stage_from_query()
+	_roof_stage = _num_from_query("roof=", 9)
+	if _stage >= 1:
+		_build_environment()
+	if _stage >= 2:
+		_build_street()
+	if _stage >= 3:
+		_build_roof()
+	_dedupe_fade()
+	if _stage >= 1:
+		_build_sky_dome()
+	if _stage >= 2:
+		_backdrop_city()
+	if _stage >= 4:
+		Dress.new().build(self)
 	_build_props()
 	_build_stats()
 	_build_survival()
 	_build_player()
 	_build_relic()
 	_build_door()
+	_build_fade()
+	_collect_floor1()
+	# open from black: the first breath of the game is a fade in, the way the old ones did it
+	_fade_p = 1.0
+	_fade_phase = "in"
+
+	# ── debug switches, applied after the level exists ──────────────────────────
+	if _web_query().contains("nosky") and sky_dome:
+		sky_dome.visible = false
+	if _web_query().contains("awake"):
+		_wake()
+	if _web_query().contains("lift="):
+		var m := RegEx.create_from_string("lift=([0-9.]+)")
+		var r := m.search(_web_query())
+		if r:
+			player.position.y += float(r.get_string(1))
+	if _web_query().contains("novoxel"):
+		for node in find_children("*", "MultiMeshInstance3D", true, false):
+			(node as MultiMeshInstance3D).visible = false
+	if _web_query().contains("nodeck"):
+		var hide_all := _web_query().contains("nodeck=3")
+		var band := _web_query().contains("nodeck=2")
+		for ch in get_children():
+			var mi2 := ch as MeshInstance3D
+			if mi2 == null or not (mi2.mesh is BoxMesh):
+				continue
+			if hide_all:
+				mi2.visible = false
+			elif band and mi2.position.y > 9.9 and mi2.position.y < 13.2:
+				mi2.visible = false
+			elif absf(mi2.position.y - (DECK_Y - 0.2)) < 0.05:
+				mi2.visible = false
 	# 2x MSAA is on in project.godot so the ledges, rods and cables stop crawling as the
 	# camera moves. The suite runs on a software renderer where that is a doubling of
 	# shading cost, and it asserts published state rather than pixels — so `?aa=0` drops it.
@@ -152,8 +302,23 @@ func _ready() -> void:
 # ── environment ──────────────────────────────────────────────────────────────
 func _build_environment() -> void:
 	var env := Environment.new()
+	# A real sky, not a background colour. Until A1 the level never showed the sky — the
+	# alley has a roof over it — so BG_COLOR was enough. From the rooftop that flat colour
+	# reads as a dark wall across the horizon. Gradient above, haze below the horizon so the
+	# skyline sits in air rather than against a void.
+	var sky := Sky.new()
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color("2b4368")
+	sky_mat.sky_horizon_color = Color("8aa6bf")
+	sky_mat.sky_curve = 0.30
+	sky_mat.ground_bottom_color = Color("0c141c")
+	sky_mat.ground_horizon_color = Color("6b7f93")
+	sky_mat.sun_angle_max = 0.0
+	sky_mat.use_debanding = false   # dithering shows as specks on a dark sky
+	sky.sky_material = sky_mat
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("0d1418")
+	env.background_color = Color("33455c")
+	env.sky = sky
 
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("18273b")
@@ -245,7 +410,434 @@ func solid_box(size: Vector3, pos: Vector3, col: String, collide := true, rough 
 		parent.add_child(mi)
 	if collide:
 		_collider(size, pos)
+		if _may_fade(pos):
+			_make_fadeable(mi)
 	return mi
+
+## Roof-level geometry is allowed to fade only inside the building. The backdrop city is
+## built with solid_box as well, and fading it on a sight line made whole buildings vanish.
+## The fade list picks up some meshes twice (a piece that both asks to fade and sits inside
+## the building envelope). Duplicates cost a second AABB test per mesh per tick for nothing.
+func _dedupe_fade() -> void:
+	var seen := {}
+	var out: Array[MeshInstance3D] = []
+	for mi in _fade:
+		if mi == null or not is_instance_valid(mi):
+			continue
+		var id := mi.get_instance_id()
+		if seen.has(id):
+			continue
+		seen[id] = true
+		out.append(mi)
+	_fade = out
+
+
+func _may_fade(pos: Vector3) -> bool:
+	return pos.y > 5.0 and pos.y < 14.5 and absf(pos.x) < 7.0 and pos.z < 5.0 and pos.z > -33.0
+
+
+## A sky dome: a big sphere you are inside, drawn with a vertical gradient.
+##
+## Environment.BG_SKY with a ProceduralSkyMaterial rendered black in this build no matter
+## what colours it was given — the sky resource simply never reached the frame. A dome is
+## geometry, so it cannot be skipped, and it also fixes the horizon: the gradient puts the
+## sky high and the haze at eye level, which is what the roof view needed.
+func _build_sky_dome() -> void:
+	sky_dome = MeshInstance3D.new()
+	sky_dome.name = "SkyDome"
+	var sphere := SphereMesh.new()
+	sphere.radius = 900.0
+	sphere.height = 1800.0
+	sphere.radial_segments = 32
+	sphere.rings = 16
+	sky_dome.mesh = sphere
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled, shadows_disabled;
+uniform vec3 top_col : source_color = vec3(0.02, 0.035, 0.06);
+uniform vec3 hor_col : source_color = vec3(0.10, 0.14, 0.21);
+uniform vec3 bot_col : source_color = vec3(0.03, 0.04, 0.06);
+varying vec3 vdir;
+// The dome is a sphere centred on itself, so the local vertex IS the direction. Using a
+// world position interpolated across huge triangles put stars below the horizon, which is
+// why a starfield appeared on the roof.
+void vertex() { vdir = normalize(VERTEX); }
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+void fragment() {
+	vec3 dir = normalize(vdir);
+	float h = clamp(dir.y, -1.0, 1.0);
+	vec3 c;
+	if (h > 0.0) {
+		c = mix(hor_col, top_col, pow(h, 0.55));
+	} else {
+		// below the horizon is ground haze, never sky: the roof hole used to show a
+		// starfield down there, which read as the sky being in the wrong place
+		c = mix(hor_col * 0.55, bot_col, pow(-h, 0.35));
+	}
+	ALBEDO = c;
+}
+"""
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	sky_dome.material_override = mat
+	sky_dome.position = Vector3(0, 0, -14)
+	add_child(sky_dome)
+
+
+## A soft round alpha ramp, for smoke billboards. Generated rather than shipped as an
+## asset: one 64 px gradient is enough for every plume on the map.
+func _puff_texture() -> GradientTexture2D:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.5), Color(1, 1, 1, 0)])
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	t.width = 64
+	t.height = 64
+	return t
+
+
+## An unshaded roof slab: same path as _slab, no collider (it is overhead).
+func _box_roof(size: Vector3, pos: Vector3) -> MeshInstance3D:
+	var mi := _slab(size, pos, "3a4a44", false, true)
+	return mi
+
+
+## An unshaded slab: albedo straight to the frame, no lighting term.
+##
+## The roof surfaces rendered black under a lamp pointed straight at them, while their side
+## faces lit normally — so the fix is to stop asking the lighting system about these faces.
+## Unshaded also suits the flat pixel-art look the rest of the level is going for.
+func _slab(size: Vector3, pos: Vector3, col: String, collide := true, fade := false) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(col)
+	# Roof-level solid geometry is registered whether or not the caller asked: any slab above
+	# the second-floor ceiling can come between the camera and her, and a missed registration
+	# is a slab that silently hides the character.
+	var fade_it := fade or (collide and _may_fade(pos))
+	if fade_it:
+		_fade.append(mi)
+	mi.material_override = m
+	mi.position = pos
+	add_child(mi)
+	if collide:
+		_collider(size, pos)
+	return mi
+
+
+## One loose board. BoxMesh with its own material, so it can be rotated freely.
+func _board(pos: Vector3, size: Vector3, rot: Vector3, col: String) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color("46564f")
+	m.roughness = 0.855
+	mi.material_override = m
+	mi.position = pos
+	mi.rotation_degrees = rot
+	add_child(mi)
+
+
+## A balcony railing: top rail, bottom rail and balusters every 0.22 m. Along z when
+## `along_z` is true, otherwise along x.
+func _railing(origin: Vector3, length: float, along_z: bool, fade := true) -> void:
+	var half := length * 0.5
+	# a real section: 70 mm square, so the rail reads as steel and meets its neighbour at the
+	# corner point instead of overlapping it
+	var size := Vector3(0.07, 0.07, length) if along_z else Vector3(length, 0.07, 0.07)
+	_slab(size, origin + Vector3(0, 1.02, 0), "9aa7a0", false, fade)
+	var n := int((length - 0.1) / 0.22)
+	for i in range(n):
+		var t := -half + 0.05 + 0.11 + float(i) * 0.22
+		var pos := origin + (Vector3(0, 0.52, t) if along_z else Vector3(t, 0.52, 0))
+		_slab(Vector3(0.035, 1.0, 0.035), pos, "b9c4bd", false, fade)
+
+
+## Alpha of the registered fade meshes that are large enough to mask her, with position.
+func _dump_fade() -> Array:
+	var out := []
+	for mi in _fade:
+		var mm := mi.material_override as StandardMaterial3D
+		if mm == null:
+			continue
+		var ab := mi.get_aabb()
+		var area: float = maxf(ab.size.x * ab.size.z, ab.size.y * maxf(ab.size.x, ab.size.z))
+		if area < 8.0:
+			continue
+		out.append({"x": snappedf(mi.global_position.x, 0.05), "y": snappedf(mi.global_position.y, 0.05),
+			"z": snappedf(mi.global_position.z, 0.05), "a": snappedf(mm.albedo_color.a, 0.01),
+			"tr": mm.transparency, "sx": snappedf(ab.size.x, 0.05), "sz": snappedf(ab.size.z, 0.05)})
+	return out
+
+
+## Every mesh between the corridor floor and the deck, with size and position, so the
+## geometry round the corner can be read instead of guessed at from a screenshot.
+## MeshInstance3D nodes that are not boxes — custom meshes, which the box-only diagnostics
+## never looked at.
+func _dump_custom() -> Array:
+	var out := []
+	for node in find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		if mi.mesh is BoxMesh or mi.mesh is PlaneMesh or mi.mesh is QuadMesh or mi.mesh is SphereMesh:
+			continue
+		var ab: AABB = mi.global_transform * mi.get_aabb()
+		out.append({"type": mi.mesh.get_class(), "y": snappedf(ab.get_center().y, 0.05),
+			"x": snappedf(ab.get_center().x, 0.05), "z": snappedf(ab.get_center().z, 0.05),
+			"w": snappedf(ab.size.x, 0.05), "h": snappedf(ab.size.y, 0.05),
+			"d": snappedf(ab.size.z, 0.05), "vis": mi.visible})
+	return out
+
+
+## Every mesh the camera-to-body sight line passes through, found recursively.
+func _dump_ray_hits() -> Array:
+	var out := []
+	if player == null or camera == null:
+		return out
+	var eye: Vector3 = camera.global_position
+	var body: Vector3 = player.position + Vector3(0, -0.45, 0)
+	var seen := {}
+	for node in find_children("*", "VisualInstance3D", true, false):
+		var vi := node as VisualInstance3D
+		if vi == null or not vi.visible:
+			continue
+		# lights report enormous debug AABBs; only geometry can occlude her
+		if not (node is MeshInstance3D or node is MultiMeshInstance3D):
+			continue
+		var ab: AABB = vi.global_transform * vi.get_aabb()
+		var kind: String = "MultiMesh" if node is MultiMeshInstance3D else (
+			(vi as MeshInstance3D).mesh.get_class() if node is MeshInstance3D and (vi as MeshInstance3D).mesh else "?")
+		for i in range(1, 24):
+			var pt: Vector3 = eye.lerp(body, float(i) / 24.0)
+			if ab.has_point(pt):
+				var id: int = vi.get_instance_id()
+				if not seen.has(id):
+					seen[id] = true
+					out.append({"x": snappedf(ab.get_center().x, 0.05), "y": snappedf(ab.get_center().y, 0.05),
+						"z": snappedf(ab.get_center().z, 0.05), "w": snappedf(ab.size.x, 0.05),
+						"h": snappedf(ab.size.y, 0.05), "d": snappedf(ab.size.z, 0.05),
+						"t": snappedf(float(i) / 24.0, 0.01), "type": kind})
+				break
+	return out
+
+
+## Every mesh whose world AABB contains the point 0.6 m above her feet — i.e. whatever is
+## actually in front of her body, found recursively so sub-node builds are included.
+func _dump_occluders() -> Array:
+	var out := []
+	if player == null:
+		return out
+	var probe := player.position + Vector3(0, -0.55, 0)
+	for node in find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi == null or not mi.visible or mi.mesh == null:
+			continue
+		var ab: AABB = mi.global_transform * mi.get_aabb()
+		if ab.has_point(probe):
+			var sz := ab.size
+			out.append({"x": snappedf(ab.get_center().x, 0.05), "y": snappedf(ab.get_center().y, 0.05),
+				"z": snappedf(ab.get_center().z, 0.05), "w": snappedf(sz.x, 0.05),
+				"h": snappedf(sz.y, 0.05), "d": snappedf(sz.z, 0.05),
+				"type": mi.mesh.get_class()})
+	return out
+
+
+## How many meshes sit at exactly the same position AND size as another — a duplicated
+## build shows up here as a large number.
+func _count_dups() -> int:
+	var seen := {}
+	var dups := 0
+	for ch in get_children():
+		var mi := ch as MeshInstance3D
+		if mi == null or mi.mesh == null or not (mi.mesh is BoxMesh):
+			continue
+		var sz: Vector3 = (mi.mesh as BoxMesh).size
+		var key := "%0.2f|%0.2f|%0.2f|%0.2f|%0.2f|%0.2f" % [mi.position.x, mi.position.y,
+			mi.position.z, sz.x, sz.y, sz.z]
+		if seen.has(key):
+			dups += 1
+		else:
+			seen[key] = true
+	return dups
+
+
+func _dump_parts() -> Array:
+	var out := []
+	for ch in get_children():
+		var mi := ch as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var y: float = mi.global_position.y
+		if y < 4.6 or y > 13.2:
+			continue
+		var sz := Vector3.ZERO
+		if mi.mesh is BoxMesh:
+			sz = (mi.mesh as BoxMesh).size
+		elif mi.mesh is PlaneMesh:
+			sz = Vector3((mi.mesh as PlaneMesh).size.x, 0.0, (mi.mesh as PlaneMesh).size.y)
+		out.append({"x": snappedf(mi.global_position.x, 0.05), "y": snappedf(y, 0.05),
+			"z": snappedf(mi.global_position.z, 0.05), "w": snappedf(sz.x, 0.05),
+			"h": snappedf(sz.y, 0.05), "d": snappedf(sz.z, 0.05)})
+	return out
+
+
+## Register a mesh for camera-occlusion fading.
+func _make_fadeable(mi: MeshInstance3D) -> void:
+	if mi == null:
+		return
+	var mat := mi.material_override as StandardMaterial3D
+	if mat == null:
+		return
+	mat = mat.duplicate()
+	mi.material_override = mat
+	_fade.append(mi)
+
+
+## One omni light. Cheaper and easier to aim than a spot for these small rooms.
+func _light(pos: Vector3, col: String, energy: float, rng_m: float) -> void:
+	var l := OmniLight3D.new()
+	l.light_color = Color(col)
+	l.light_energy = energy
+	l.omni_range = rng_m
+	l.position = pos
+	add_child(l)
+
+
+## Rubble: broken concrete filling a corridor bay, plus one collider so it stops her
+## rather than being scenery she walks through.
+func _rubble(x0: float, x1: float, z0: float, z1: float, y: float) -> void:
+	for i in 11:
+		var fx: float = x0 + (x1 - x0) * (0.1 + 0.8 * fposmod(i * 0.37, 1.0))
+		var fz: float = z0 + (z1 - z0) * (0.12 + 0.76 * fposmod(i * 0.61, 1.0))
+		var sx: float = 0.45 + 0.85 * fposmod(i * 0.43, 1.0)
+		var sz: float = 0.45 + 0.85 * fposmod(i * 0.29, 1.0)
+		var sy: float = 0.35 + 1.15 * fposmod(i * 0.53, 1.0)
+		var col: String = "6d726c" if i % 3 else "565b58"
+		_slab(Vector3(sx, sy, sz), Vector3(fx, y + sy * 0.5, fz), col)
+	_collider(Vector3(x1 - x0, 2.2, z1 - z0), Vector3((x0 + x1) * 0.5, y + 1.1, (z0 + z1) * 0.5))
+
+
+## A broken parapet: five segments with the middle one missing, low enough to jump over
+## so the drop to the first floor is a choice rather than a wall.
+func _broken_wall(x: float, z: float, length: float, along_z: bool, y: float) -> void:
+	var seg: float = length / 5.0
+	for i in 5:
+		if i == 2:
+			continue
+		var c: float = -length * 0.5 + seg * (i + 0.5)
+		var h: float = 1.05 if i % 2 == 0 else 0.8
+		if along_z:
+			_slab(Vector3(0.3, h, seg * 0.86), Vector3(x, y + h * 0.5, z + c), "5f6a63")
+		else:
+			_slab(Vector3(seg * 0.86, h, 0.3), Vector3(x + c, y + h * 0.5, z), "5f6a63")
+
+
+## A burning hearth on the roof: brick surround open on one side, fire in the throat, warm
+## light spilling out and smoke going up.
+func _fireplace(pos: Vector3) -> void:
+	# a campfire, not a hearth: a ring of stones with timber laid across it
+	for i in 9:
+		var a: float = TAU * float(i) / 9.0
+		var w: float = 0.28 + 0.06 * float(i % 3)
+		solid_box(Vector3(w, 0.22, w), pos + Vector3(cos(a) * 0.74, 0.11, sin(a) * 0.74),
+			"565b57" if i % 2 else "6a6f6a", true)
+	# timber: two lengths across the ring, then two shorter ones on top of them
+	solid_box(Vector3(1.15, 0.16, 0.19), pos + Vector3(0, 0.20, 0.10), "5a3a24", false)
+	solid_box(Vector3(0.19, 0.16, 1.15), pos + Vector3(-0.10, 0.20, 0), "4e3220", false)
+	solid_box(Vector3(0.95, 0.15, 0.18), pos + Vector3(0.05, 0.34, -0.12), "63412a", false)
+	solid_box(Vector3(0.18, 0.15, 0.95), pos + Vector3(0.12, 0.34, 0.05), "57381f", false)
+	# embers in the ash
+	for i in 4:
+		solid_box(Vector3(0.14, 0.09, 0.14), pos + Vector3(-0.22 + 0.16 * i, 0.12, -0.1 + 0.09 * i),
+			"ff6a18", false)
+	# flame: narrow tapering tongues, hot core inside the orange
+	# knee-high, not a chimney: the tongues taper fast and stop just over a metre
+	for i: int in 5:
+		var t: float = float(i) / 4.0
+		var sz: float = 0.38 - 0.15 * t
+		var ftongue := solid_box(Vector3(sz, sz * 1.35, sz), pos + Vector3(0.05 * sin(i * 2.3),
+			0.30 + 0.10 * i, 0.04 * cos(i * 1.7)), "ff8a2a", false)
+		_fire_flames.append(ftongue)
+		_fire_flame_base.append(pos + Vector3(0.05 * sin(i * 2.3), 0.30 + 0.10 * i,
+			0.04 * cos(i * 1.7)))
+	for i: int in 3:
+		var sz2: float = 0.20 - 0.05 * i
+		solid_box(Vector3(sz2, sz2 * 1.4, sz2), pos + Vector3(0, 0.34 + 0.10 * i, 0), "ffd86a", false)
+	# smoke, thin and drifting
+	for i: int in 5:
+		var w2: float = 0.20 + 0.05 * i
+		var puff := solid_box(Vector3(w2, 0.18, w2),
+			pos + Vector3(-0.20 * i, 1.00 + 0.34 * i, 0.08 * i), "5c5e62", false)
+		_fire_smoke.append(puff)
+		_fire_smoke_base.append(pos + Vector3(-0.20 * i, 1.00 + 0.34 * i, 0.08 * i))
+	var l := OmniLight3D.new()
+	l.light_color = Color("ff8a3a")
+	l.light_energy = 6.0
+	l.omni_range = 14.0
+	l.position = pos + Vector3(0, 0.7, 0)
+	add_child(l)
+	_fire_light = l
+
+
+## The campfire's other side: a cheap folding table with the raincoat, a can and a bottle on
+## it, and her pack on the ground underneath. Every piece is a pickup.
+func _roof_table(pos: Vector3) -> void:
+	_table_pos = pos
+	var wood := "6a5237"
+	var wood2 := "57422d"
+	# top and four legs
+	solid_box(Vector3(1.30, 0.08, 0.80), pos + Vector3(0, 0.74, 0), wood, true)
+	for sx in [-0.55, 0.55]:
+		for sz in [-0.30, 0.30]:
+			solid_box(Vector3(0.07, 0.74, 0.07), pos + Vector3(sx, 0.37, sz), wood2, true)
+
+	# the raincoat, laid flat on the table: a sprite tipped over so it reads as folded cloth
+	# upright, not tipped: a flat sprite seen from a near-level camera is a thin sliver, and
+	# its centre has to sit half its own height above the tabletop or it sinks through it
+	var coat := _prop_sprite("res://assets/prop_coat.png", 0.0080,
+		pos + Vector3(-0.34, 0.980, 0.0), 0.0)
+	_use.append({"kind": "coat", "table": true, "pos": pos + Vector3(-0.34, 0, 0), "range": USE_RANGE, "node": coat})
+	# the water bottle, standing
+	var bottle := _prop_sprite("res://assets/prop_water.png", 0.0092,
+		pos + Vector3(0.34, 0.925, 0.10), 0.0)
+	_use.append({"kind": "water", "table": true, "pos": pos + Vector3(0.34, 0, 0.10), "range": USE_RANGE, "node": bottle})
+	# the can of beef, standing on the table: 48 px at this pixel size is 0.216 m tall, so its
+	# centre sits half that above the 0.78 m tabletop
+	var can := _prop_sprite("res://assets/prop_food.png", 0.0045,
+		pos + Vector3(0.10, 0.888, -0.14), 0.0)
+	_use.append({"kind": "food", "table": true, "pos": pos + Vector3(0.10, 0, -0.14), "range": USE_RANGE, "node": can})
+	# her pack, on the ground under it
+	var pack := _prop_sprite("res://assets/prop_backpack.png", 0.0062,
+		pos + Vector3(0.05, 0.150, 0.0), 0.0)
+	_use.append({"kind": "backpack", "table": true, "pos": pos + Vector3(0.05, 0, 0), "range": USE_RANGE, "node": pack})
+
+
+## A billboard sprite standing at `pos`, or tipped over by `pitch` degrees (a coat on a table).
+func _prop_sprite(path: String, pixel: float, pos: Vector3, pitch: float) -> Sprite3D:
+	var sp := Sprite3D.new()
+	sp.texture = load(path)
+	sp.pixel_size = pixel
+	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	if pitch != 0.0:
+		sp.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		sp.rotation_degrees = Vector3(pitch, 0, 0)
+	sp.position = pos
+	add_child(sp)
+	return sp
+
 
 func _collider(size: Vector3, pos: Vector3) -> void:
 	var body := StaticBody3D.new()
@@ -269,13 +861,25 @@ func _build_street() -> void:
 	# side walls
 	for side in [-1.0, 1.0]:
 		var wall := solid_box(
-			Vector3(1.0, 9.0, abs(Z_DOOR - Z_SOUTH) + 6.0),
-			Vector3(side * (STREET_HALF + 0.5), 4.5, (Z_SOUTH + Z_DOOR) * 0.5),
+			Vector3(1.0, 9.4, abs(Z_DOOR - Z_SOUTH) + 6.0),
+			Vector3(side * (STREET_HALF + 0.5), 4.7, (Z_SOUTH + Z_DOOR) * 0.5),
 			"2f4f4a", true, 0.95)
 		wall.name = "Wall%d" % int(side)
 
 	# north end only — the south end was behind the camera and blocked the view
-	solid_box(Vector3(STREET_HALF * 2.0 + 2.0, 9.0, 1.0), Vector3(0, 4.5, Z_DOOR - 4.5), "1d2e2c")
+	solid_box(Vector3(STREET_HALF * 2.0 + 2.0, 9.4, 1.0), Vector3(0, 4.7, Z_DOOR - 4.5), "1d2e2c")
+
+	# The building envelope. Above the alley walls the block had nothing: from the roof you
+	# could see over them into empty space, and the corridors had no back. These four walls
+	# carry the building up to the deck, so the whole block is one enclosed structure.
+	# Matched to the deck, not to the alley: the roof is 11.2 x 32 (x +-5.6, z 2 .. -30), so
+	# the envelope walls sit flush with that edge. They were 42 m long, 12.6 wide and ran to
+	# z -37.5, which made the brown shell overshoot the green roof on all four sides.
+	solid_box(Vector3(0.6, 3.2, 32.0), Vector3(-5.9, 11.2, -14.0), "33443f", true, 0.95)
+	solid_box(Vector3(0.6, 3.2, 32.0), Vector3(5.9, 11.2, -14.0), "33443f", true, 0.95)
+	solid_box(Vector3(12.4, 3.2, 0.6), Vector3(0, 11.2, -30.3), "33443f", true, 0.95)
+	# the back wall of the block, behind the spawn, closing the south end
+	solid_box(Vector3(12.4, 12.6, 0.6), Vector3(0, 6.3, 2.3), "33443f", true, 0.95)
 
 
 	# the broken waist-high beam — the vault.
@@ -287,6 +891,449 @@ func _build_street() -> void:
 		Vector3(STREET_HALF * 2.0, 0.85, 0.35),
 		Vector3(0, 0.42, BARRIER_Z), "2f4f4a")
 	barrier.name = "Barrier"
+
+
+# ── A1: the rooftop and the second floor ─────────────────────────────────────
+#
+# The route the player takes, and the reason each piece exists:
+#
+#   deck  →  bulkhead door  →  stairwell down to 2F  →  C-corridor  →  far stair  →  alley
+#
+# The stairwell does not continue to the ground: the annexe below it came down, and the
+# rubble is what forces the corridor. That is the whole shape of A1 — one descent, then a
+# walk around the block to the only other way down.
+## The city the roof looks out on: ruined blocks beyond the playable area, in the same flat
+## pixel palette as the level. Nothing here is reachable — there is no floor between the
+## parapet and these blocks, and no collider on them, so it is backdrop and only backdrop.
+func _backdrop_city() -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = 90210
+	var body_cols := ["1c2733", "222e3b", "18222d", "26313d"]
+	# two bands either side, and one across the far end
+	for band in range(3):
+		var count := 16
+		for i in range(count):
+			var w := r.randf_range(6.0, 16.0)
+			var d := r.randf_range(6.0, 14.0)
+			var h := r.randf_range(12.0, 46.0)
+			var x := 0.0
+			var z := 0.0
+			if band == 0:
+				x = r.randf_range(-95.0, -26.0)
+				z = r.randf_range(-95.0, 30.0)
+			elif band == 1:
+				x = r.randf_range(26.0, 95.0)
+				z = r.randf_range(-95.0, 30.0)
+			else:
+				x = r.randf_range(-90.0, 90.0)
+				z = r.randf_range(-150.0, -62.0)
+			var col: String = body_cols[r.randi() % body_cols.size()]
+			if r.randf() < 0.42:
+				# ruined: half height, sheared top
+				_slab(Vector3(w, h * 0.45, d), Vector3(x, h * 0.225, z), col, false)
+				_slab(Vector3(w * 0.6, h * 0.2, d * 0.7),
+					Vector3(x + w * 0.2, h * 0.55, z), col, false)
+			else:
+				_slab(Vector3(w, h, d), Vector3(x, h * 0.5, z), col, false)
+
+	# Scorched ground: the whole backdrop sits on burnt earth, not in a void.
+	_slab(Vector3(260.0, 0.2, 220.0), Vector3(0, 0.0, -60.0), "1b1714", false)
+	_slab(Vector3(240.0, 0.16, 200.0), Vector3(0, 0.12, -60.0), "241d18", false)
+
+	# Rubble across it: broken slabs and dust fields between the blocks.
+	for i in range(120):
+		var rx := r.randf_range(-118.0, 118.0)
+		var rz := r.randf_range(-160.0, 36.0)
+		var rw := r.randf_range(1.5, 7.0)
+		var rh := r.randf_range(0.3, 2.2)
+		_slab(Vector3(rw, rh, r.randf_range(1.5, 6.0)),
+			Vector3(rx, 0.2 + rh * 0.5, rz),
+			["2a241f", "322a23", "3a3129"][i % 3], false)
+
+	# Smoke from six of the ruins: soft billboards, each puff a different size, fading with
+	# height. Solid slabs read as dark boxes in the sky, not as smoke.
+	var puff_tex := _puff_texture()
+	for k in range(6):
+		var sx := r.randf_range(-88.0, 88.0)
+		var sz := r.randf_range(-140.0, -20.0)
+		for j in range(9):
+			var mi := MeshInstance3D.new()
+			var qm := QuadMesh.new()
+			var size := 9.0 + j * r.randf_range(4.0, 9.0)
+			qm.size = Vector2(size, size * r.randf_range(0.8, 1.3))
+			mi.mesh = qm
+			var m := StandardMaterial3D.new()
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+			m.albedo_texture = puff_tex
+			m.albedo_color = Color(0.16, 0.15, 0.14)
+			m.albedo_color.a = clampf(0.42 - float(j) * 0.035, 0.10, 0.42)
+			mi.material_override = m
+			mi.position = Vector3(sx + j * 5.5 + r.randf_range(-3.0, 3.0),
+				12.0 + j * 9.5, sz + r.randf_range(-4.0, 4.0))
+			add_child(mi)
+
+	# Fires in the ruins: four burning blocks, each with a light that actually falls on the
+	# ground and its neighbours, so the backdrop has a source rather than only a silhouette.
+	for k in range(4):
+		var fx := r.randf_range(-80.0, 80.0)
+		var fz := r.randf_range(-120.0, -40.0)
+		var fy := r.randf_range(8.0, 26.0)
+		for j in range(5):
+			var fq := MeshInstance3D.new()
+			var qm := QuadMesh.new()
+			var fs := r.randf_range(6.0, 16.0)
+			qm.size = Vector2(fs, fs * r.randf_range(1.0, 1.6))
+			fq.mesh = qm
+			var fm := StandardMaterial3D.new()
+			fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			fm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+			fm.albedo_texture = _puff_texture()
+			fm.albedo_color = Color(1.0, 0.46, 0.13) if j % 2 == 0 else Color(1.0, 0.72, 0.28)
+			fm.albedo_color.a = 0.75
+			fq.material_override = fm
+			fq.position = Vector3(fx + r.randf_range(-5.0, 5.0), fy + r.randf_range(-3.0, 6.0),
+				fz + r.randf_range(-3.0, 3.0))
+			add_child(fq)
+		var fire := OmniLight3D.new()
+		fire.light_color = Color("ff7a2a")
+		fire.light_energy = 7.0
+		fire.omni_range = 55.0
+		fire.position = Vector3(fx, fy + 2.0, fz)
+		add_child(fire)
+		_fires.append(fire)
+
+	# a pair of wrecks close enough to read as depth, still outside the parapet
+	_slab(Vector3(22.0, 15.0, 12.0), Vector3(-22.0, 7.5, -34.0), "1a2430", false)
+	_slab(Vector3(10.0, 6.0, 9.0), Vector3(20.0, 3.0, -40.0), "1a2430", false)
+
+
+func _build_roof() -> void:
+	var _roof_from := get_child_count()
+	# Four slabs, not one: the single slab capped the stairwell, so the player stood on the
+	# roof directly above her own stairs and could never enter them. The hole left open is
+	# the bulkhead footprint (x 1.1..4.5, z -2.8..-9.1).
+	# Four slabs cut to the bulkhead footprint (x 1.1..4.5, z -2.8..-9.1) — no tiling, no
+	# infill ring. The tiled version left slivers between tiles and the opening, which is the
+	# gap you could see the alley through; these edges are exact.
+	var deck_col := "5b6b62"
+	_slab(Vector3(11.2, 0.4, 4.8), Vector3(0, DECK_Y - 0.2, -0.4), deck_col, true, true)
+	_slab(Vector3(11.2, 0.4, 20.9), Vector3(0, DECK_Y - 0.2, -19.55), deck_col, true, true)
+	_slab(Vector3(6.7, 0.4, 6.3), Vector3(-2.25, DECK_Y - 0.2, -5.95), deck_col, true, true)
+	_slab(Vector3(1.1, 0.4, 6.3), Vector3(5.05, DECK_Y - 0.2, -5.95), deck_col, true, true)
+	if _roof_stage <= 1:
+		return
+
+	# parapet: 0.9 m, so the deck reads as a roof and not as a floor with a hole in it
+	_slab(Vector3(0.34, 0.9, 32.0), Vector3(-5.45, DECK_Y + 0.45, -14.0), "485a52")
+	_slab(Vector3(0.34, 0.9, 32.0), Vector3(5.45, DECK_Y + 0.45, -14.0), "485a52")
+	_slab(Vector3(11.2, 0.9, 0.34), Vector3(0, DECK_Y + 0.45, 1.8), "485a52")
+	_slab(Vector3(11.2, 0.9, 0.34), Vector3(0, DECK_Y + 0.45, -29.8), "485a52")
+	if _roof_stage <= 2:
+		return
+
+	# Invisible blockers around the parapet. The parapet is 0.9 m and the body can jump
+	# 0.55 m, so the edge was jumpable and the player could leave the level. These have no
+	# mesh: they are collision only, standing 2.6 m high just outside the parapet line.
+	for wall in [
+		[Vector3(11.6, 9.0, 0.4), Vector3(0, DECK_Y + 4.5, 2.05)],
+		[Vector3(11.6, 9.0, 0.4), Vector3(0, DECK_Y + 4.5, -30.05)],
+		[Vector3(0.4, 9.0, 32.4), Vector3(-5.65, DECK_Y + 4.5, -14.0)],
+		[Vector3(0.4, 9.0, 32.4), Vector3(5.65, DECK_Y + 4.5, -14.0)],
+	]:
+		_collider(wall[0], wall[1])
+
+	# Concrete infill either side of the bulkhead: the bulkhead is 3.4 wide in an 11.2 m
+	# deck, and without this there were two open slots beside it that you could walk into.
+	# Boarded up with planks, not concrete: six boards each side, staggered in depth and
+	# tone, the way a building gets closed off after it is condemned.
+	solid_box(Vector3(0.18, 3.4, 7.4), Vector3(1.02, DECK_Y + 1.7, -5.9), "2a2118")
+	solid_box(Vector3(0.18, 3.4, 7.4), Vector3(4.58, DECK_Y + 1.7, -5.9), "2a2118")
+	for side in [-1.0, 1.0]:
+		for b in range(6):
+			var by := DECK_Y + 0.18 + float(b) * 0.26
+			var bz := -3.0 - float(b) * 0.12
+			_slab(Vector3(0.16, 0.24, 6.4), Vector3(1.02 if side < 0.0 else 4.58, by, -5.9),
+				["6b5030", "7a5c38", "5e4629"][b % 3])
+		# two uprights holding them
+		for up in [-1.0, 1.0]:
+			_slab(Vector3(0.14, 1.7, 0.16),
+				Vector3(1.02 if side < 0.0 else 4.58, DECK_Y + 0.85, -5.9 + up * 2.9), "4a3a22")
+
+	# A rim round the stairwell opening. The deck is tiled in 1.87 x 2.0 m squares and the
+	# opening falls between tiles, which left slivers of daylight at its edges — the "gap
+	# missing concrete". The rim covers them and frames the hole as a stairwell.
+	_slab(Vector3(4.1, 0.55, 0.3), Vector3(2.8, DECK_Y + 0.27, -9.28), "5a6a62")
+	_slab(Vector3(0.3, 0.55, 6.96), Vector3(0.95, DECK_Y + 0.27, -5.95), "5a6a62")
+	_slab(Vector3(0.3, 0.55, 6.96), Vector3(4.65, DECK_Y + 0.27, -5.95), "5a6a62")
+	if _roof_stage <= 4:
+		return
+
+	if _roof_stage <= 6:
+		_bulkhead()
+		return
+	_bulkhead()
+	_corridor()
+	if _roof_stage <= 7:
+		return
+	_roof_props()
+	_collapsed_annexe()
+
+	# Everything on the roof can fade. Walking down the stairwell the camera sits outside
+	# the shaft, so the kerbs, the bulkhead walls and the deck edge all cut across it — they
+	# dissolve as the sight line passes through them rather than being deleted.
+	for i in range(_roof_from, get_child_count()):
+		var node := get_child(i)
+		var mi := node as MeshInstance3D
+		if mi == null:
+			continue
+		if mi.position.y < DECK_Y - 3.2:
+			continue          # leave the corridor and the alley below alone
+		var mat := mi.material_override as StandardMaterial3D
+		if mat == null:
+			continue
+		# Register only. Setting TRANSPARENCY_ALPHA here put every roof slab in the
+		# transparent pass, which is composited AFTER the character sprite — so the deck and
+		# the parapets blended over her at full alpha and cut her off at the chest. Occluders
+		# are hidden now, not tinted, so they stay opaque.
+		mi.material_override = mat
+		_fade.append(mi)
+
+
+## A flight of stairs: decorative steps, and one sloped collider underneath.
+##
+## CharacterBody3D has no automatic step-up — a 0.32 m riser is a wall, and the first version
+## of this stairwell was a wall the player could see through. The collider is therefore a
+## ramp at 38 degrees (inside floor_max_angle) and the steps on top are dressing that does
+## not collide.
+func _stair_run(x0: float, x1: float, z_start: float, z_end: float,
+		y_top: float, y_bottom: float, col: String) -> void:
+	var steps := int(round(abs(y_top - y_bottom) / 0.32))
+	var rise := (y_top - y_bottom) / float(steps)
+	var dz := (z_end - z_start) / float(steps)
+	var w := x1 - x0
+	for i in range(steps):
+		var y := y_top - rise * (i + 1)
+		var z := z_start + dz * (i + 0.5)
+		# NOT fadeable: the steps are scenery beside the walkway, and registering them meant the
+		# camera-to-player line crossed their boxes from the alley and the treads vanished,
+		# leaving a smooth ramp.
+		_slab(Vector3(w, 0.32, abs(dz) + 0.04),
+			Vector3((x0 + x1) * 0.5, y + 0.16, z), col, false, false)
+
+	# the ramp: one box, pitched to the flight
+	var dy := y_bottom - y_top
+	var run := z_end - z_start
+	var length := sqrt(dy * dy + run * run)
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(w, 0.24, length)
+	shape.shape = box
+	body.add_child(shape)
+	# Sunk by half its thickness plus a little: flush with the floor it leaves means the
+	# ramp's leading edge is a 10 cm lip, and CharacterBody3D cannot climb a lip either.
+	body.position = Vector3((x0 + x1) * 0.5, (y_top + y_bottom) * 0.5 - 0.20,
+		(z_start + z_end) * 0.5)
+	# Pitch from the rise over the RUN, never over dz: dz is negative for a flight heading
+	# north, and atan2(dy, dz) then returns ~141 degrees — the box lands almost upside down
+	# with its walkable face pointing at the floor. That is why the first ramp was a wall.
+	# Sign follows the direction of travel: +Z_local must point down the slope, so the pitch
+	# is atan2(-dy, run) with the SIGNED run. Using abs(run) works only for a flight heading
+	# north; a southward flight (the west stairs) came out at the wrong tilt and stood up
+	# across the alley as a black slab.
+	var pitch := rad_to_deg(atan2(-dy, run))
+	body.rotation_degrees = Vector3(pitch, 0, 0)
+	add_child(body)
+
+	# No visible ramp: it was a pale 8 m slab that covered the treads and read as a smooth
+	# wedge swallowing the shopfronts behind it. The treads are contiguous and sit proud of the
+	# collider, so they are the visible staircase.
+
+
+## The roof bulkhead: four walls, a door opening on the deck side, and the stairwell inside.
+func _bulkhead() -> void:
+	var c := "35463f"
+	# open on the west (deck) side: a closed bulkhead walls the stairwell off from the
+	# deck the player is standing on, which is what the first version did — she could see
+	# the stairs and never reach them. Jambs only, so it still reads as a doorway.
+	solid_box(Vector3(0.35, 3.0, 0.9), Vector3(1.1, DECK_Y + 1.5, -3.2), c)
+	solid_box(Vector3(0.35, 3.0, 0.9), Vector3(1.1, DECK_Y + 1.5, -8.7), c)
+	solid_box(Vector3(0.35, 3.0, 6.4), Vector3(4.5, DECK_Y + 1.5, -5.9), c)
+	solid_box(Vector3(3.8, 3.0, 0.35), Vector3(2.8, DECK_Y + 1.5, -9.1), c)
+	# door head, so the opening reads as a doorway rather than a missing wall
+	solid_box(Vector3(3.8, 0.7, 0.35), Vector3(2.8, DECK_Y + 2.65, -2.7), c)
+	solid_box(Vector3(4.2, 0.35, 6.9), Vector3(2.8, DECK_Y + 3.15, -5.9), "2d3d38")
+	# the door leaf, hanging open against the outside wall
+	solid_box(Vector3(0.12, 2.2, 1.4), Vector3(1.2, DECK_Y + 1.1, -4.0), "4a5c50")
+	# stairwell: deck down to the second floor, ending on a landing that meets the corridor
+	_fireplace(Vector3(-0.9, DECK_Y + 0.02, -27.9))
+	# the table on the other side of the fire, opposite where she sleeps
+	_roof_table(Vector3(1.25, DECK_Y, -27.9))
+
+	_stair_run(1.35, 4.25, -2.7, -7.1, DECK_Y, FLOOR2_Y, "4a5a52")
+	# concrete kerbs: solid, visible, waist high — the flight and its landing had nothing
+	# along the open sides, so one wrong step dropped you into the alley
+	_slab(Vector3(0.28, 5.6, 6.4), Vector3(1.24, 6.9, -5.9), "5a6a62")
+	_slab(Vector3(0.28, 5.6, 6.4), Vector3(4.36, 6.9, -5.9), "5a6a62")
+
+
+## The C: north along the east side, across the far end, back south along the west side,
+## to the only staircase that reaches the ground.
+func _corridor() -> void:
+	var slab := "43544c"
+	var rail := "2b3a35"
+	# east run — starts behind the stairwell landing
+	solid_box(Vector3(4.1, 0.3, 19.1), Vector3(3.4, FLOOR2_Y - 0.15, -18.75), slab)
+	# the floor turns out to meet the flight's foot at the east end
+	solid_box(Vector3(4.1, 0.3, 2.2), Vector3(3.4, FLOOR2_Y - 0.15, -8.2), slab)
+	# and again at the foot of the flight: the stair is 2.9 m wide (x 1.35..4.25) but the
+	# corridor floor only starts at x 3.55, so the west 2.2 m of the landing was open air and
+	# she dropped straight through it to the alley.
+	solid_box(Vector3(2.2, 0.3, 2.6), Vector3(2.45, FLOOR2_Y - 0.15, -9.9), slab)
+
+
+	# ── the second floor is lost ──────────────────────────────────────────────
+	# The corridor caved in. Rubble fills each leg so the floor cannot be walked: the
+	# east stair and its platform still reach the second floor, but there is no route on.
+	_rubble(1.35, 5.45, -10.2, -13.6, FLOOR2_Y)
+	_rubble(-5.45, 3.55, -27.4, -29.6, FLOOR2_Y)
+	_rubble(-5.45, -3.55, -17.6, -21.2, FLOOR2_Y)
+
+	# broken parapets round the east stair's platform: gaps at the courtyard edge, so the
+	# drop to the first floor is a jump she can take
+	_broken_wall(1.5, -8.2, 2.1, true, FLOOR2_Y)
+	_broken_wall(2.8, -7.15, 2.8, false, FLOOR2_Y)
+	_broken_wall(5.3, -8.2, 2.1, true, FLOOR2_Y)
+	# north cross
+	solid_box(Vector3(9.07, 0.3, 1.9), Vector3(-0.915, FLOOR2_Y - 0.15, -28.8), slab)
+	# west run
+	solid_box(Vector3(1.9, 0.3, 11.4), Vector3(-4.5, FLOOR2_Y - 0.15, -22.4), slab)
+
+	# railings on the inner edge, with the stair openings left clear
+	# starts south of the landing mouth, not at it: the original span began at z -9.6 and
+	# closed the only way off the stairwell onto the corridor
+	_railing(Vector3(3.62, FLOOR2_Y, -18.45), 18.5, true)
+	_collider(Vector3(0.2, 1.3, 18.3), Vector3(3.62, FLOOR2_Y + 0.65, -18.5))
+	_railing(Vector3(0.0, FLOOR2_Y, -27.72), 7.24, false, false)
+	_collider(Vector3(7.04, 1.3, 0.2), Vector3(0, FLOOR2_Y + 0.65, -27.72))
+	_railing(Vector3(-3.62, FLOOR2_Y, -23.3), 8.85, true)
+	_collider(Vector3(0.2, 1.3, 8.65), Vector3(-3.62, FLOOR2_Y + 0.65, -23.35))
+
+
+	# doors and air-conditioners along the building wall, the way a Wo Che balcony reads:
+	# the corridor is a walkway in front of somebody's flat, not a ledge in space
+	var dz := -11.0
+	while dz > -28.0:
+		solid_box(Vector3(0.12, 2.0, 0.95), Vector3(5.42, FLOOR2_Y + 1.0, dz), "2f3b38", false)
+		solid_box(Vector3(0.16, 2.1, 0.08), Vector3(5.40, FLOOR2_Y + 1.05, dz - 0.52), "4e5f58", false)
+		if rng.randf() < 0.6:
+			solid_box(Vector3(0.3, 0.55, 0.75), Vector3(5.35, FLOOR2_Y + 0.9, dz + 1.5), "6d7a72", false)
+		dz -= 3.4
+
+	# failing strip lights along the corridor, so the C can be read at night
+	for i in range(4):
+		var lz := -10.5 - float(i) * 5.0
+		_light(Vector3(4.5, FLOOR2_Y + 2.1, lz), "bcd2c4", 0.9, 6.0)
+	_light(Vector3(0.0, FLOOR2_Y + 2.1, -28.8), "bcd2c4", 0.8, 6.5)
+	_light(Vector3(-4.5, FLOOR2_Y + 2.1, -23.0), "bcd2c4", 0.8, 6.5)
+
+	# The corridor is indoors: a roof over it, so the second floor is a closed way round the
+	# block rather than a walkway hanging in the night. The alley below keeps its own ceiling.
+	_box_roof(Vector3(11.4, 0.35, 21.8), Vector3(0, 8.9, -19.3))
+	_box_roof(Vector3(2.2, 0.3, 12.0), Vector3(-4.5, 8.6, -22.0))
+
+	# Solid back wall along the corridor's outer edge: she can jump 1.1 m and the railing is
+	# 1 m, so a railing alone never contained her. This is the building's wall, and the
+	# corridor is enclosed by it.
+	_slab(Vector3(0.7, 2.6, 17.0), Vector3(5.85, FLOOR2_Y + 1.3, -21.2), "3d4d47")
+	_slab(Vector3(0.7, 2.6, 11.4), Vector3(-5.85, FLOOR2_Y + 1.3, -23.0), "3d4d47")
+	_slab(Vector3(11.2, 2.6, 0.35), Vector3(0, FLOOR2_Y + 1.3, -28.95), "3d4d47")
+
+	# Back wall at the corridor's rear end, with the landing doorway cut into it: the run
+	# had nothing behind her there, which is where she reversed out.
+	_slab(Vector3(0.7, 2.6, 6.6), Vector3(5.75, FLOOR2_Y + 1.3, -5.9), "3d4d47")
+	_slab(Vector3(0.35, 2.4, 1.6), Vector3(1.15, FLOOR2_Y + 1.2, -3.6), "3d4d47")
+
+	# Stair hall wall, as in the plan: the flight sits in its own bay, entered through a
+	# doorway at the north end rather than straight off the walkway.
+
+	# the far staircase: the only way down, landing north of the vault beam. The flight sits
+	# on a solid stringer so it reads as stairs in the world and not as floating air.
+	_stair_run(-5.3, -3.7, -17.2, -9.2, FLOOR2_Y, 0.0, slab)
+	# The west flight is closed off. Walking up it kept firing a transition, so rather than
+	# chase the trigger the stairs are blocked at the foot with a rubble pile: the alley end of
+	# the flight is unreachable, and the blocked route reads as part of the ruin.
+	_rubble(-5.45, -3.35, -11.8, -9.0, 0.9)
+	_slab(Vector3(2.1, 0.9, 0.25), Vector3(-4.4, 1.35, -12.0), "5a6a62")
+	_slab(Vector3(1.9, 0.3, 1.4), Vector3(-4.5, FLOOR2_Y - 0.15, -17.5), slab, true, false)
+	# newel posts at the head, so the opening is legible from the corridor
+	_slab(Vector3(0.18, 1.1, 0.18), Vector3(-3.75, FLOOR2_Y + 0.55, -17.0), "2b3a35")
+	_slab(Vector3(0.18, 1.1, 0.18), Vector3(-5.25, FLOOR2_Y + 0.55, -17.0), "2b3a35")
+
+
+## What the annexe did when it came down: rubble where a direct descent used to be, which
+## is the fiction that makes the corridor necessary rather than decorative.
+func _collapsed_annexe() -> void:
+	for i in range(7):
+		var w := 0.9 + float(i % 3) * 0.45
+		solid_box(Vector3(w, 0.8 + float(i % 2) * 0.5, 1.0 + float(i % 3) * 0.4),
+			Vector3(2.7 + float(i % 4) * 0.55 - 0.8, 0.5 + float(i % 2) * 0.45,
+				-7.4 - float(i) * 0.55), "5b6a63")
+
+
+## Deck dressing: broken furniture, planks, a fire ring. The brief asked for a rooftop that
+## looks lived in and given up on, not an empty slab.
+func _roof_props() -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = 4127
+	# Boards, not sheets: 50 mm thick, 240 mm wide, in muted timber tones. The first version
+	# was 0.5-1.5 m wide and 6-16 cm thick, which rendered as bright orange paper lying on
+	# the deck. Scattered loose, with one stack and a couple propped up.
+	var woods := ["4a3f30", "574632", "3f362a", "63513a"]
+	for i in range(14):
+		var length := r.randf_range(1.4, 3.0)
+		var yaw := r.randf_range(-40.0, 40.0)
+		_board(Vector3(r.randf_range(-4.2, 4.2), DECK_Y + 0.03, r.randf_range(-27.0, -1.5)),
+			Vector3(0.24, 0.05, length), Vector3(0, yaw, 0), woods[i % 4])
+	# a stack by the west kerb
+	for i in range(4):
+		_board(Vector3(-3.6 + r.randf_range(-0.1, 0.1), DECK_Y + 0.05 + float(i) * 0.055,
+			-13.4 + r.randf_range(-0.15, 0.15)),
+			Vector3(0.24, 0.05, 2.4), Vector3(0, 8.0 + float(i) * 3.0, 0), woods[i % 4])
+	# two propped against the parapet
+	_board(Vector3(-5.05, DECK_Y + 0.55, -8.2), Vector3(0.24, 0.05, 1.5),
+		Vector3(0, 12.0, 62.0), woods[1])
+	_board(Vector3(-4.95, DECK_Y + 0.5, -9.1), Vector3(0.24, 0.05, 1.4),
+		Vector3(0, -18.0, 58.0), woods[3])
+
+	# a table on its side, a chair with one leg
+	solid_box(Vector3(1.4, 0.08, 0.9), Vector3(-3.4, DECK_Y + 0.7, -12.6), "6f5c46")
+	solid_box(Vector3(0.09, 0.75, 0.09), Vector3(-3.4, DECK_Y + 0.36, -12.9), "5e4f3d")
+	solid_box(Vector3(0.5, 0.5, 0.5), Vector3(3.9, DECK_Y + 0.25, -16.2), "5a4c3c")
+	# the fire ring the character wakes beside
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.42
+	torus.outer_radius = 0.58
+	ring.mesh = torus
+	ring.material_override = _mat("4a4440", 0.95)
+	ring.position = Vector3(-2.6, DECK_Y + 0.08, -6.6)
+	add_child(ring)
+	solid_box(Vector3(0.9, 0.25, 0.9), Vector3(-2.6, DECK_Y + 0.12, -6.6), "3a3530")
+
+	# The deck is night: without its own light it is a black plane. The fire carries the
+	# spawn, a cold fill picks the parapet out, and the corridor gets failing strip lights.
+	_light(Vector3(-2.6, DECK_Y + 1.2, -6.6), "ff9a4a", 12.0, 24.0)
+	_light(Vector3(0.0, DECK_Y + 5.0, -14.0), "8fa8cc", 5.0, 46.0)
+	# service lamps down the deck: night ambient is almost nothing, and without these the
+	# far half of the roof is a black field with the parapet just visible at its edge
+	for i in range(4):
+		_light(Vector3(-3.4 if i % 2 == 0 else 3.4, DECK_Y + 2.4, -10.0 - float(i) * 5.4),
+			"ffd7a8", 5.0, 16.0)
+	_light(Vector3(0.0, DECK_Y + 3.0, -22.0), "8aa0c0", 1.6, 24.0)
 
 
 # ── props ────────────────────────────────────────────────────────────────────
@@ -363,22 +1410,83 @@ func _build_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Player"
 	player.position = Vector3(0, 0.9, -5.0)
+	if start_mode == "2f":
+		player.position = Vector3(4.4, FLOOR2_Y + 0.9, -20.0)
+		_checkpoint = player.position
+	elif start_mode == "roof":
+		# wakes on the deck beside the fire ring; ?start=alley keeps the alley spawn the
+		# existing twenty-eight tests were written against
+		player.position = Vector3(-2.3, DECK_Y + 0.9, -27.6)
+		_checkpoint = player.position
 
 	var shape := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	cap.radius = 0.44
 	cap.height = 1.7
+	player.floor_max_angle = 50.0
 	shape.shape = cap
 	player.add_child(shape)
 
 	sprite = Sprite3D.new()
-	sprite.texture = load("res://assets/player.png")
+	sprite.texture = load(PLAYER_SHEET_NOPACK if ResourceLoader.exists(PLAYER_SHEET_NOPACK) else PLAYER_SHEET)
 	sprite.pixel_size = 0.028
 	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sprite.hframes = 8          # eight headings
 	sprite.vframes = 23         # walk 0-8, run 9-16, jump 17-21, idle 22
 	sprite.frame = 12 + 1       # heading 4 (away from camera), middle frame
+	# The seated pose gets its own node. Re-using the 23-row atlas sprite kept a stale frame
+	# and drew her as a fragment, however the frame index and grid were set.
+	sleep_sprite = Sprite3D.new()
+	sleep_sprite.texture = load("res://assets/player_sleep.png")
+	sleep_sprite.pixel_size = 0.028
+	sleep_sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sleep_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sleep_sprite.hframes = 1
+	sleep_sprite.vframes = 1
+	sleep_sprite.centered = false      # feet on her origin, so she sits on the deck
+	# turned toward the fire instead of square to the camera: a flat sprite cannot face a
+	# direction without becing edge-on, so it is yawed far enough to read as a three-quarter
+	# view of her back and shoulders
+	sleep_sprite.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	sleep_sprite.rotation_degrees = Vector3(0, 58.0, 0)
+	sleep_sprite.position = Vector3(0, -0.85, 0)
+	sleep_sprite.visible = false
+	player.add_child(sleep_sprite)
+
+	# the line she says before waking, floating over her
+	sleep_words = Label3D.new()
+	sleep_words.text = "Mama... I missed you..."
+	sleep_words.font_size = 64
+	sleep_words.pixel_size = 0.0042
+	sleep_words.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sleep_words.no_depth_test = true
+	sleep_words.modulate = Color(0.94, 0.93, 0.86)
+	sleep_words.outline_modulate = Color(0.05, 0.05, 0.06)
+	sleep_words.outline_size = 10
+	sleep_words.position = Vector3(0.2, 1.62, 0)
+	sleep_words.visible = false
+	player.add_child(sleep_words)
+	if start_mode == "roof":
+		_sleeping = true
+		sprite.visible = false
+		sleep_sprite.visible = true
+		if sleep_words:
+			sleep_words.visible = true
+	# Her sprite is drawn without a depth test while she is on the roof or the second floor.
+	# Slabs and roofs kept cutting her in half up there — a surface between the camera and her
+	# body, sometimes with nothing above her at all in the scene data — and a character the
+	# player cannot see is worse than one that draws over a wall. The alley keeps the normal
+	# depth test, where crates and doors hiding her briefly reads correctly.
+	_sprite_front = StandardMaterial3D.new()
+	_sprite_front.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_sprite_front.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_sprite_front.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	_sprite_front.albedo_texture = sprite.texture
+	_sprite_front.no_depth_test = true
+	sprite.render_priority = 100   # drawn after the voxel shell, not interleaved with it
+	sprite.material_override = _sprite_front
+	_set_sheet(has_pack)
 	sprite.position = Vector3(0, 0.15, 0)
 	player.add_child(sprite)
 
@@ -573,6 +1681,12 @@ func _after_item_used() -> void:
 	_publish_state(true)
 
 func _build_inventory() -> void:
+	var loot_layer := CanvasLayer.new()
+	loot_layer.layer = 6
+	add_child(loot_layer)
+	loot_list = LootList.new()
+	loot_list.set_anchors_preset(Control.PRESET_FULL_RECT)
+	loot_layer.add_child(loot_list)
 	inventory = Inventory.new()
 	bag_screen = BagScreen.new()
 	bag_screen.setup(inventory)
@@ -588,11 +1702,14 @@ func _build_door() -> void:
 	# slab hinged on its left edge, which swings like a garage and hides the opening
 	# behind the wall on the far side.
 	door = Node3D.new()
-	door.position = Vector3(0, 0, Z_DOOR - 0.02)
+	door.position = Vector3(0, 0, Z_DOOR - 0.01)
 	door.name = "Door"
 	add_child(door)
 
-	var half := 1.30
+	# The opening is 2.60 wide and the leaves sat exactly inside it, so from anywhere but
+	# dead centre the near wall face framed them and a dark reveal showed down one side.
+	# They now overhang the jambs by 0.12 and the lintel by 0.13, which the masonry hides.
+	var half := 1.52
 	for side in [-1.0, 1.0]:
 		var pivot := Node3D.new()
 		pivot.name = "Leaf%s" % ("L" if side < 0.0 else "R")
@@ -601,10 +1718,10 @@ func _build_door() -> void:
 
 		var leaf := MeshInstance3D.new()
 		var bm := BoxMesh.new()
-		bm.size = Vector3(half, 2.75, 0.14)
+		bm.size = Vector3(half, 2.95, 0.14)
 		leaf.mesh = bm
 		leaf.material_override = _mat("5c5850", 0.92)
-		leaf.position = Vector3(-side * half * 0.5, 1.375, 0)
+		leaf.position = Vector3(-side * half * 0.5, 1.475, 0)
 		pivot.add_child(leaf)
 
 		Dress.new().dress_door(pivot, half, -side)
@@ -614,7 +1731,7 @@ func _build_door() -> void:
 	_collider(Vector3(4.20, 9.00, 0.60), Vector3(3.40, 4.50, Z_DOOR - 0.30))
 	_collider(Vector3(2.60, 6.25, 0.60), Vector3(0, 5.875, Z_DOOR - 0.30))
 
-	door_shape = _collider_at(Vector3(2.60, 2.75, 0.30), Vector3(0, 1.375, Z_DOOR))
+	door_shape = _collider_at(Vector3(3.04, 2.95, 0.30), Vector3(0, 1.475, Z_DOOR))
 
 func _collider_at(size: Vector3, pos: Vector3) -> CollisionShape3D:
 	var body := StaticBody3D.new()
@@ -629,6 +1746,165 @@ func _collider_at(size: Vector3, pos: Vector3) -> CollisionShape3D:
 	return shape
 
 # ── camera ───────────────────────────────────────────────────────────────────
+## A full-screen black rect, above the HUD, that the level changes fade through.
+func _build_fade() -> void:
+	_fade_layer = CanvasLayer.new()
+	_fade_layer.name = "Fade"
+	_fade_layer.layer = 100
+	add_child(_fade_layer)
+	_fade_rect = ColorRect.new()
+	_fade_rect.color = Color(0.02, 0.02, 0.03, 1.0)
+	_fade_rect.anchor_right = 1.0
+	_fade_rect.anchor_bottom = 1.0
+	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade_rect.visible = false
+	_fade_layer.add_child(_fade_rect)
+
+
+## Fade to black, run `action` at the darkest point, fade back in.
+##
+## The action runs at full black, so whatever it moves — the player, the camera, the stats —
+## is never seen jumping. Input is frozen while the fade is out.
+func _transition(action: Callable, out_s := FADE_OUT, in_s := FADE_IN, freeze := true,
+		hold := "") -> void:
+	if _fade_phase == "out":
+		return
+	# "in" (or a finished fade) may be replaced: the player can reach the next trigger before
+	# the previous fade has cleared, and swallowing it loses the transition entirely
+	if _fade_phase != "" and _fade_phase != "in":
+		return
+	_fade_phase = "out"
+	_fade_action = action
+	_fade_out_s = out_s
+	_fade_in_s = in_s
+	_fade_freezes = freeze
+	_hold_kind = hold
+	_blink_count += 1
+	if freeze:
+		frozen = true
+
+
+## A blink: fade out and straight back in with nothing changed. This is the old-game door
+## transition — it hides the seam between two areas of one continuous level, and on a fall it
+## hides the drop.
+func _blink(out_s := 0.16, in_s := 0.24, hold := "") -> void:
+	_transition(Callable(), out_s, in_s, false, hold)
+
+
+## Is the held blackout finished? She walks in the dark until she is down on the level below.
+func _hold_done() -> bool:
+	if player == null:
+		return true
+	if _hold_kind == "":
+		return true
+	return player.is_on_floor() and player.position.y < FLOOR2_Y + 1.3
+
+
+## Collect everything that lives on the ground floor: geometry whose top is below the second
+## floor, inside the building footprint. Voxel shells included — they are what the walls and
+## floor of the alley actually are.
+func _collect_floor1() -> void:
+	_floor1.clear()
+	for node in find_children("*", "VisualInstance3D", true, false):
+		var vi := node as VisualInstance3D
+		if vi == null or not (node is MeshInstance3D or node is MultiMeshInstance3D):
+			continue
+		if node == player or node == sprite or node == sleep_sprite:
+			continue
+		var ab: AABB = vi.global_transform * vi.get_aabb()
+		if ab.end.y > FLOOR2_Y - 0.4:
+			continue
+		var c := ab.get_center()
+		if absf(c.x) > 8.0 or c.z > 6.0 or c.z < -36.0:
+			continue
+		_floor1.append(vi)
+
+
+## Near the stair mouth the ground floor is not shown at all — the doorway reads as a void,
+## the way a dungeon doorway does in the old games. No partial reveal: the fade covers the
+## change, and whatever is below is simply absent until she is back out of the zone.
+func _tick_reveal() -> void:
+	if player == null or _floor1.is_empty():
+		return
+	var p := player.position
+	var d: float = Vector2(p.x - 2.8, p.z + 2.7).length()
+	var near_mouth: bool = d < 2.6 and p.y > DECK_Y - 1.0 and p.y < DECK_Y + 1.2
+	# she must be UP in the shaft, not standing on the alley floor beneath it: without the
+	# lower bound, walking under the stairwell at ground level hid the ground floor she was in
+	var in_shaft: bool = p.x > 1.2 and p.x < 4.4 and p.z < -2.6 and p.z > -9.3 \
+		and p.y < DECK_Y - 0.3 and p.y > FLOOR2_Y - 1.2
+	var want_hidden := near_mouth or in_shaft
+	var target: int = 0 if want_hidden else _floor1.size()
+	if target != _floor1_shown:
+		_set_floor1_visible(target)
+
+
+func _set_floor1_visible(n: int) -> void:
+	_floor1_shown = n
+	for i in _floor1.size():
+		_floor1[i].visible = i < n
+
+
+func _tick_fade(delta: float) -> void:
+	if _fade_phase == "out":
+		_fade_p = minf(_fade_p + delta / maxf(_fade_out_s, 0.01), 1.0)
+		if _fade_p >= 1.0:
+			if _fade_action.is_valid():
+				_fade_action.call()
+			_fade_action = Callable()
+			_fade_phase = "hold" if _hold_kind != "" else "in"
+	elif _fade_phase == "hold":
+		_fade_p = 1.0
+		if _hold_done():
+			_fade_phase = "in"
+			_hold_kind = ""
+	elif _fade_phase == "in":
+		_fade_p = maxf(_fade_p - delta / maxf(_fade_in_s, 0.01), 0.0)
+		if _fade_p <= 0.0:
+			_fade_phase = ""
+			if _fade_freezes:
+				frozen = false
+	# ── the fire ──────────────────────────────────────────────────────────────
+	# smoke rises and drifts, growing as it goes and wrapping when it has climbed far enough;
+	# the flames breathe and the light with them
+	for i in _fire_smoke.size():
+		var t: float = fposmod(_t * 0.42 + float(i) * 0.17, 1.0)
+		var mi := _fire_smoke[i]
+		mi.position = _fire_smoke_base[i] + Vector3(-0.55 * t, 2.0 * t, 0.35 * t)
+		var sc: float = 0.55 + 1.2 * t
+		mi.scale = Vector3(sc, sc, sc)
+	for i in _fire_flames.size():
+		var fb: Vector3 = _fire_flame_base[i]
+		var flick: float = 0.85 + 0.15 * sin(_t * 9.0 + float(i) * 1.7)
+		_fire_flames[i].position = fb + Vector3(0, 0.04 * sin(_t * 7.0 + float(i)), 0)
+		_fire_flames[i].scale = Vector3(1.0, flick, 1.0)
+	if _fire_light:
+		_fire_light.light_energy = 5.2 + 1.1 * sin(_t * 8.0) + 0.5 * sin(_t * 17.0)
+
+	# the screen also dims as she walks up to the stair mouth, so the blackout arrives before
+	# the fade does and the two read as one movement into the dark
+	_dim = 0.0
+	if player and _fade_phase == "":
+		# the stair mouth
+		var mouth := Vector3(2.8, DECK_Y, -2.7)
+		var d: float = Vector2(player.position.x - mouth.x, player.position.z - mouth.z).length()
+		if player.position.y > DECK_Y - 0.7 and d < 4.5:
+			_dim = 0.8 * clampf((4.5 - d) / 4.5, 0.0, 1.0)
+		# and the platform's open edge, so the fall dims in the same way before it blacks out
+		var on_platform: bool = player.position.y > FLOOR2_Y - 0.2 \
+			and player.position.y < FLOOR2_Y + 1.8 \
+			and player.position.z < -6.4 and player.position.z > -11.6
+		if on_platform and player.position.x > 1.3 and player.position.x < 3.8:
+			var edge: float = clampf((player.position.x - 1.35) / 2.0, 0.0, 1.0)
+			_dim = maxf(_dim, 0.8 * (1.0 - edge))
+	if _fade_rect:
+		var a := maxf(_fade_p, _dim)
+		_fade_rect.visible = a > 0.002
+		var c := _fade_rect.color
+		c.a = a
+		_fade_rect.color = c
+
+
 func _build_camera() -> void:
 	camera = Camera3D.new()
 	camera.fov = 54.0
@@ -639,13 +1915,44 @@ func _build_camera() -> void:
 	# proud geometry — signage 11 cm off a wall, a 12 cm trim course — starts to fight for
 	# the same depth and flash as the camera moves.
 	camera.near = 0.10
-	camera.far = 80.0
+	camera.far = 2000.0   # the sky dome is at 900; at 80 it was clipped away entirely
 	camera.position = Vector3(0, 3.2, 1.6)
 	camera.rotation_degrees = Vector3(-7, 0, 0)
 	camera.current = true
 	add_child(camera)
+	if debug_top:
+		camera.far = 400.0
+		if _web_query().contains("cam=side"):
+			# side elevation of the fire spot, to see what sits over her
+			camera.position = Vector3(9.0, 10.6, -27.6)
+			camera.rotation_degrees = Vector3(-4, 90, 0)
+		elif _web_query().contains("cam=junction"):
+			# looking straight at the east stairwell mouth from the corridor
+			camera.position = Vector3(4.6, 7.2, -17.4)
+			camera.rotation_degrees = Vector3(-12, 168, 0)
+		else:
+			camera.position = Vector3(0, 52, -14)
+			camera.rotation_degrees = Vector3(-89, 0, 0)
 
 # ─────────────────────────────────────────────────────────────────────────────
+## The first key press ends the opening: back to the walk sheet, standing.
+func _wake() -> void:
+	if not _sleeping:
+		return
+	_sleeping = false
+	if sleep_sprite:
+		sleep_sprite.visible = false
+	if sleep_words:
+		sleep_words.visible = false
+	if sprite:
+		sprite.visible = true
+		_set_sheet(has_pack)
+		sprite.hframes = 8
+		sprite.vframes = 23
+		sprite.frame = 22 * 8
+	events.log_event("woke", {"at": "roof"})
+
+
 func _physics_process(delta: float) -> void:
 	# The page owns the clock for the length of one `__neoAdvance` call, and can hold it
 	# between calls. While either is true the engine must not tick on top of it, or the same
@@ -682,7 +1989,8 @@ func _tick_once(delta: float) -> void:
 			_line_seen = ln
 			events.log_event("memory_line", {"line": ln + 1})
 
-	frozen = overlay_open or (bag_screen != null and bag_screen.is_open)
+	frozen = overlay_open or (bag_screen != null and bag_screen.is_open) \
+		or (_fade_phase == "out" and _fade_freezes)
 
 	var input := Vector2.ZERO
 	# The page may drive the keys instead of a keyboard: `window.__neoKeys = "wd"`.
@@ -772,6 +2080,86 @@ func _tick_once(delta: float) -> void:
 		player.velocity.y -= 9.8 * delta
 		player.move_and_slide()
 
+	_tick_fade(delta)
+	_tick_reveal()
+	# she keeps walking through a blink: only a transition that moves her (the revive) freezes
+	if _fade_phase == "out" and _fade_freezes:
+		input = Vector2.ZERO
+
+	# asleep at the fire: no movement, and the first key wakes her
+	if _sleeping:
+		input = Vector2.ZERO
+		player.velocity.x = 0.0
+		player.velocity.z = 0.0
+		if _keys != "" or Input.is_anything_pressed():
+			_wake()
+
+	# ── the stairwell mouth ───────────────────────────────────────────────────
+	# Stepping off the deck into the bulkhead shaft is the roof-to-second-floor transition, so
+	# it blinks: once on the way in, re-armed only when she is back up on the deck.
+	if player:
+		var in_shaft: bool = player.position.x > 1.2 and player.position.x < 4.4 \
+			and player.position.z < -2.6 and player.position.z > -9.3 \
+			and player.position.y < DECK_Y - 0.35 and player.position.y > FLOOR2_Y - 1.2
+		if in_shaft and not _stair_blink_done:
+			_stair_blink_done = true
+			# A door transition, not a walk in the dark: fade out at the mouth, put her at the
+			# foot of the flight while the screen is black, fade back in on the second floor.
+			# The descent is implied, the way a scene change is in an old game.
+			_transition(func() -> void:
+				player.position = Vector3(2.8, FLOOR2_Y + 0.95, -9.6)
+				player.velocity = Vector3.ZERO
+				_checkpoint = Vector3(2.8, FLOOR2_Y + 0.9, -9.6)
+				events.log_event("stair_arrive", {"y": snappedf(player.position.y, 0.01)})
+			, 0.5, 0.8, true)
+		elif not in_shaft and player.position.y > DECK_Y - 0.2:
+			_stair_blink_done = false
+
+	# ── the drop ──────────────────────────────────────────────────────────────
+	# Jumping off the ruined second floor costs 10% of health, measured from the highest
+	# point she was airborne so a jump up and down on the spot does not count.
+	if player:
+		var grounded: bool = player.is_on_floor()
+		# the fade belongs to the fall itself: fire it the instant she leaves the platform,
+		# not when she lands, so the drop is what is hidden
+		# x < 1.35 keeps this to the platform's open west edge (the ramp is x 1.35..4.25),
+		# and the height band is generous: at the very lip her feet read 6.97, not 6.65
+		if not grounded and _was_on_floor and not _fall_blinked \
+				and player.position.x < 1.4 and player.position.x > -1.0 \
+				and player.position.z < -6.5 and player.position.z > -11.6 \
+				and player.position.y > FLOOR2_Y - 1.0 and player.position.y < DECK_Y + 0.5:
+			_fall_blinked = true
+			# Same handover for the drop: black at the lip, she lands on the alley floor while
+			# the screen is out, and the 10% is charged at the moment of landing.
+			var land_x: float = clampf(player.position.x, -4.2, 4.2)
+			var land_z: float = player.position.z
+			_transition(func() -> void:
+				player.position = Vector3(land_x, 1.75, land_z)
+				player.velocity = Vector3.ZERO
+				if stats and not stats.dead:
+					stats.damage(10.0)
+					_fall_hits += 1
+					_last_drop = FLOOR2_Y + 0.95 - 0.9
+					events.log_event("fall_damage", {"drop": snappedf(_last_drop, 0.1),
+						"health": snappedf(stats.health, 0.01)})
+			, 0.6, 0.9, true)
+		if grounded and player.position.x > 1.7 and player.position.y > FLOOR2_Y - 0.3:
+			_fall_blinked = false
+		if not grounded:
+			_fall_apex = maxf(_fall_apex, player.position.y)
+		elif not _was_on_floor:
+			var drop: float = _fall_apex - player.position.y
+			if drop >= 3.6 and stats and not stats.dead:
+				stats.damage(10.0)
+				_fall_hits += 1
+				_last_drop = drop
+				events.log_event("fall_damage", {"drop": snappedf(drop, 0.1),
+					"health": snappedf(stats.health, 0.01)})
+			_fall_apex = player.position.y
+		if grounded:
+			_fall_apex = player.position.y
+		_was_on_floor = grounded
+
 	# ── survival ─────────────────────────────────────────────────────────────
 	# One update per physics tick, from the same three facts the game already has: is she
 	# running, is she under a hole in the roof, is she sitting at the fire.
@@ -796,7 +2184,7 @@ func _tick_once(delta: float) -> void:
 	# Built by scripts/build_player_anim.py from the three dedicated sheets, so nothing here
 	# is synthesised: the walk is drawn walking, the run is drawn running, the jump is drawn
 	# leaving the ground.
-	if sprite:
+	if sprite and not _sleeping:
 		var moving := input != Vector2.ZERO
 		# heading -> sheet column, identity because the builder writes columns in heading
 		# order (N NE E SE S SW W NW).
@@ -834,14 +2222,94 @@ func _tick_once(delta: float) -> void:
 		sprite.position.y = 0.15 + lift
 
 	# camera trails behind, slightly above
-	if camera and player:
-		var target := Vector3(player.position.x * 0.55, 3.2, player.position.z + 7.6)
+	var eye := camera.global_position
+	var body := player.position + Vector3(0, 0.9, 0) if player else eye
+	var seg := body - eye
+	var seg_len := maxf(seg.length(), 0.001)
+	var seg_dir := seg / seg_len
+	_fade_hits = 0
+	for mi in _fade:
+		# Segment-versus-box, not centre-versus-line. A corridor roof is 11 x 22 m, so its
+		# centre is nowhere near the sight line even when the slab covers the whole screen —
+		# which is exactly why the green kept covering everything.
+		var box := mi.get_aabb()
+		box.position += mi.global_position
+		box = box.grow(0.15)
+		var blocking := false
+		for si in range(1, 12):
+			var p := eye + seg * (float(si) / 12.0)
+			if box.has_point(p):
+				blocking = true
+				break
+		# Visibility, not alpha. A fully transparent slab still writes depth, so it kept
+		# clipping whatever stood behind it — the character's legs vanished behind an
+		# invisible roof. Hiding the node removes it from the depth pass entirely.
+		if blocking:
+			_fade_hits += 1
+		mi.visible = not blocking
+	for i in range(_fires.size()):
+		var fl := _fires[i]
+		fl.light_energy = 6.0 + 2.2 * sin(_t * 5.0 + float(i) * 2.1) + 1.1 * sin(_t * 11.0 + float(i))
+	if sky_dome and player:
+		sky_dome.position = Vector3(player.position.x, 0.0, player.position.z)
+	if camera and player and not debug_top:
+		# Height and pitch follow the level. On the deck a level camera puts the horizon across
+		# the middle of the frame and the night sky reads as a wall in front of the player;
+		# looking down 19 degrees drops the horizon into the top third, where a sky belongs.
+		var cam_up := 2.3
+		var pitch := -7.0
+		if player.position.y > 7.5:
+			cam_up = 3.4
+			pitch = -17.0
+		elif player.position.y > 3.5:
+			cam_up = 2.6
+			pitch = -12.0
+		camera.rotation_degrees.x = lerpf(camera.rotation_degrees.x, pitch, 0.10)
+		var trail := 9.8 if player.position.y > 7.5 else 7.6
+		var target := Vector3(player.position.x * 0.55, player.position.y + cam_up,
+			player.position.z + trail)
+
+		# Camera collision. A fixed offset has no idea that a wall, a roof or the bulkhead
+		# has come between it and the body, so every numeric tweak traded one occlusion for
+		# another: too low and she leaves the frame, too high and the bulkhead roof fills it.
+		# Cast from her head back to where the camera wants to be and stop at whatever the
+		# level puts in the way.
+		var pivot := player.position + Vector3(0, 1.15, 0)
+		var dir := (target - pivot).normalized()
+		var want_dist := pivot.distance_to(target)
+		var q := PhysicsRayQueryParameters3D.create(pivot, target)
+		q.collision_mask = 1
+		q.exclude = [player.get_rid()]
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		var allowed := want_dist
+		if not hit.is_empty():
+			allowed = maxf(pivot.distance_to(hit.position) - 0.35, 0.9)
+		# Ease the DISTANCE, not the position. Snapping to the hit point every frame made the
+		# camera twitch as the ray crossed edges: hit, no hit, hit again, ten times a second.
+		_cam_dist = lerpf(_cam_dist, allowed, 0.10 if allowed < _cam_dist else 0.04)
+		_cam_dist = clampf(_cam_dist, 0.9, want_dist)
+		target = pivot + dir * _cam_dist
 		# Stay inside the lane. The trailing offset is 7.6 m, and the level starts at z +2,
 		# so at the spawn the camera sat 0.6 m *behind* the south wall — looking at the back
 		# of it, or out of the world. Five of eight walking directions captured as a wall.
 		target.z = minf(target.z, Z_SOUTH - 1.2)
 		target.x = clampf(target.x, -STREET_HALF + 0.9, STREET_HALF - 0.9)
-		camera.position = camera.position.lerp(target, 0.12)
+		camera.position = camera.position.lerp(target, 0.28 if not hit.is_empty() else 0.12)
+		# Never let the eye fall below the roof she is standing on: from underneath, the deck
+		# slab covers the whole screen and she disappears behind it.
+		# Anywhere above the alley: hold the eye over the roof. The old test was `> DECK_Y -
+		# 0.6` (9.0), so a player standing on the corridor roof at 8.6 slipped under it — and
+		# from below, the deck's underside fills the screen and she is behind it.
+		if player.position.y > FLOOR2_Y - 1.4:
+			camera.position.y = maxf(camera.position.y, DECK_Y + 1.1)
+		# and LOOK at her. Pulling the camera in while it kept a fixed heading aimed it at
+		# whatever wall it had stopped against, which filled the screen with a flat plane
+		# and lost her entirely. A chase camera has to point at the body, not at a bearing.
+		if camera.position.distance_to(pivot) > 0.7:
+			var want := pivot + Vector3(0, 0.25, 0)
+			var cur := camera.global_transform
+			camera.look_at(want, Vector3.UP)
+			camera.global_transform = cur.interpolate_with(camera.global_transform, 0.25)
 
 	# relic bob and spin, then take it
 	if relic and not relic_taken:
@@ -872,6 +2340,7 @@ func _tick_once(delta: float) -> void:
 		ended = true
 		events.log_event("ended", {"at": snappedf(_t, 0.1), "bag": inventory.state()})
 
+	_update_loot_list()
 	_publish_state()
 
 ## A restart is a reset with one exception: the locket.
@@ -894,11 +2363,11 @@ func _on_died() -> void:
 	_publish_state(true)
 
 func _revive_at(pos: Vector3) -> void:
-	_restart()
-	player.position = pos
+	_transition(func() -> void:
+		_restart()
+		player.position = pos
+		_place_camera_after_revive(pos))
 	player.velocity = Vector3.ZERO
-	if camera:
-		camera.position = Vector3(pos.x * 0.55, 3.2, pos.z + 7.6)
 	stats.reset()
 	frozen = false
 	resting = false
@@ -908,6 +2377,14 @@ func _revive_at(pos: Vector3) -> void:
 		guidance.set_stats(stats.as_dict())
 	events.log_event("revive", {"x": snappedf(pos.x, 0.01), "z": snappedf(pos.z, 0.01)})
 	_publish_state(true)
+
+## After a revive: put the eye where the chase camera would have it, not at the old fixed
+## height, so the first frame out of black is not a jump.
+func _place_camera_after_revive(pos: Vector3) -> void:
+	if camera == null or player == null:
+		return
+	camera.position = Vector3(pos.x * 0.55, player.position.y + 3.4, pos.z + 9.8)
+
 
 func _restart() -> void:
 	if stats:
@@ -925,6 +2402,14 @@ func _restart() -> void:
 		door_shape.disabled = false
 
 	player.position = Vector3(0, 0.9, -5.0)
+	if start_mode == "2f":
+		player.position = Vector3(4.4, FLOOR2_Y + 0.9, -20.0)
+		_checkpoint = player.position
+	elif start_mode == "roof":
+		# wakes on the deck beside the fire ring; ?start=alley keeps the alley spawn the
+		# existing twenty-eight tests were written against
+		player.position = Vector3(-2.3, DECK_Y + 0.9, -27.6)
+		_checkpoint = player.position
 	player.velocity = Vector3.ZERO
 	if camera:
 		camera.position = Vector3(0, 3.2, 2.6)
@@ -995,7 +2480,11 @@ func _input(event: InputEvent) -> void:
 		KEY_R:
 			_restart()
 		KEY_F:
-			_try_take()
+			# The locket first, then whatever is in reach. The action bridge below already
+			# falls through like this; the keyboard did not, so F picked the locket up and
+			# silently ignored the table beside it.
+			if not _try_take():
+				_try_use()
 
 ## Taking the locket is an event for the same reason the vault is. It used to be polled
 ## alongside movement, which means a press that fell between two frames was silently
@@ -1020,6 +2509,7 @@ func _try_loot() -> bool:
 	if best == null:
 		return false
 	inventory.add({"id": best.get_meta("item_id"), "name": best.get_meta("item_name")})
+	_play_pickup()
 	events.log_event("loot_taken", {"item": best.get_meta("item_id"),
 		"x": snappedf(best.position.x, 0.01), "z": snappedf(best.position.z, 0.01)})
 	loot_nodes.erase(best)
@@ -1042,6 +2532,21 @@ func _install_key_bridge() -> void:
 		return
 	_keys_cb = JavaScriptBridge.create_callback(_on_keys_pushed)
 	JavaScriptBridge.get_interface("window").__neoKeysSet = _keys_cb
+	# Teleport hook, for reproducing a masking report at an exact spot instead of walking
+	# there: "__neoTeleport(x, z)".
+	_tp_cb = JavaScriptBridge.create_callback(_on_teleport)
+	JavaScriptBridge.get_interface("window").__neoTeleport = _tp_cb
+
+
+var _tp_cb: JavaScriptObject
+
+func _on_teleport(args: Array) -> void:
+	if player == null or args.size() < 2:
+		return
+	player.position = Vector3(float(args[0]), float(args[1]), float(args[2]) if args.size() > 2 else player.position.y)
+	player.velocity = Vector3.ZERO
+	_sleeping = false
+	_wake()
 
 ## The held keys arrive as a delimited list: "w", "w,shift", "w,a,shift".
 ##
@@ -1270,6 +2775,7 @@ func _try_take() -> bool:
 		return false
 	relic_taken = true
 	inventory.add(Inventory.LOCKET)
+	_play_pickup()
 	events.log_event("relic_taken", {"x": snappedf(player.position.x, 0.01), "z": snappedf(player.position.z, 0.01)})
 	relic.visible = false
 	relic_light.light_energy = 0.0
@@ -1295,6 +2801,92 @@ func _rain_exposed() -> bool:
 				and absf(z - float(h["z"])) < float(h["hz"]) + 0.2:
 			return true
 	return false
+
+## The sprite is drawn through a material override, so setting `sprite.texture` alone changed
+## nothing on screen: the material kept the sheet it was built with. Every swap goes through
+## here so the atlas and the albedo texture can never disagree.
+func _set_sheet(packed: bool) -> void:
+	var path := PLAYER_SHEET
+	if not packed:
+		path = PLAYER_SHEET_NOPACK if ResourceLoader.exists(PLAYER_SHEET_NOPACK) else PLAYER_SHEET
+	if not ResourceLoader.exists(path):
+		return
+	var tex = load(path)
+	if sprite:
+		sprite.texture = tex
+	if _sprite_front:
+		_sprite_front.albedo_texture = tex
+
+
+## One sound per pickup. Restarting the stream rather than mixing two, so a fast double
+## take does not stack into a clipped burst.
+func _play_pickup() -> void:
+	if pickup_player != null and pickup_player.stream != null:
+		pickup_player.play()
+
+
+## What is on the table, listed above it while she is close enough to take it.
+##
+## The row F would pick is lit, so the strip doubles as the prompt: there is no separate
+## "press F" hint for these four, the highlighted row is the hint.
+const LOOT_NAMES := {
+	"water": "Water Bottle",
+	"food": "Canned Beef",
+	"coat": "Raincoat",
+	"backpack": "Backpack",
+}
+const LOOT_ICONS := {
+	"water": "res://assets/icon_water.png",
+	"food": "res://assets/icon_food.png",
+	"coat": "res://assets/icon_coat.png",
+	"backpack": "res://assets/icon_backpack.png",
+}
+const LOOT_REACH := 3.4
+
+func _update_loot_list() -> void:
+	if loot_list == null or player == null:
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var near := _table_pos != Vector3.ZERO and not _sleeping \
+		and Vector2(player.position.x - _table_pos.x, player.position.z - _table_pos.z).length() < LOOT_REACH
+	if not near or overlay_open or (bag_screen != null and bag_screen.is_open):
+		loot_list.hide_items()
+		return
+	# Listed in a fixed order rather than by distance, so rows do not jump around as she
+	# shifts her feet. The lit row is whatever F would take, which is distance-based.
+	var take := _nearest_use()
+	var items: Array = []
+	var picked := -1
+	for kind in ["water", "food", "coat", "backpack"]:
+		var entry: Dictionary = {}
+		for u in _use:
+			# The alley keeps its own water, food and coat in the same list. Without this
+			# guard a taken table row fell through to the alley's copy of the same kind and
+			# never left the strip.
+			if not u.get("table", false) or String(u["kind"]) != kind or u.get("used", false):
+				continue
+			var node = u.get("node", null)
+			if node != null and not node.visible:
+				continue
+			entry = u
+			break
+		if entry.is_empty():
+			continue
+		if kind == take:
+			picked = items.size()
+		items.append({
+			"name": LOOT_NAMES[kind],
+			"icon": load(LOOT_ICONS[kind]),
+			"count": 1,
+		})
+	if items.is_empty():
+		loot_list.hide_items()
+		return
+	var screen := cam.unproject_position(_table_pos + Vector3(0, 1.02, 0))
+	loot_list.show_items(screen, items, picked)
+
 
 ## What F would use from where she is standing, so the HUD can prompt and a test can ask.
 func _nearest_use() -> String:
@@ -1335,16 +2927,28 @@ func _try_use() -> bool:
 			inventory.add(Inventory.WATER)
 			best["used"] = true
 			best["node"].visible = false
+			_play_pickup()
 			events.log_event("picked_up", {"item": "water"})
 		"food":
 			inventory.add(Inventory.FOOD)
 			best["used"] = true
 			best["node"].visible = false
+			_play_pickup()
 			events.log_event("picked_up", {"item": "food"})
+		"backpack":
+			best["used"] = true
+			best["node"].visible = false
+			has_pack = true
+			_set_sheet(true)
+			_play_pickup()
+			events.log_event("picked_up", {"item": "backpack"})
+			if guidance:
+				guidance.flash_hint("Your pack. Put it on.")
 		"coat":
 			inventory.add(Inventory.RAINCOAT)
 			best["used"] = true
 			best["node"].visible = false
+			_play_pickup()
 			events.log_event("picked_up", {"item": "raincoat"})
 		"fire":
 			resting = not resting
@@ -1444,7 +3048,39 @@ func _publish_state(force := false) -> void:
 	var s := {
 		"v": 1,
 		"build": "godot",
+		# A1: which spawn the page asked for, and the height, so a test can tell the deck
+		# (8.2+0.9) from the second floor (4.2+0.9) from the alley (0.9) without guessing
+		"start": start_mode,
+		"py": snappedf(player.position.y, 0.01) if player else 0.0,
+		"px": snappedf(player.position.x, 0.01) if player else 0.0,
+		"pz": snappedf(player.position.z, 0.01) if player else 0.0,
+		"cy": snappedf(camera.position.y, 0.01) if camera else 0.0,
+		"cz": snappedf(camera.position.z, 0.01) if camera else 0.0,
+		"parts": _dump_parts(),
+		"fading": _dump_fade(),
+		"fade_hits": _fade_hits,
+		"fade": snappedf(_fade_p, 0.01),
+		"transition": _fade_phase,
+		"dim": snappedf(_dim, 0.01),
+		"blinks": _blink_count,
+		"has_pack": has_pack,
+		"falls": _fall_hits,
+		"floor1": _floor1_shown,
+		"floor1_total": _floor1.size(),
+		"last_drop": snappedf(_last_drop, 0.1),
+		"children": get_child_count(),
+		"dups": _count_dups(),
+		"occluders": _dump_occluders(),
+		"ray_hits": _dump_ray_hits(),
+		"mm_count": find_children("*", "MultiMeshInstance3D", true, false).size(),
+		"custom": _dump_custom(),
+		"sprite_front": sprite != null and sprite.material_override != null,
+		"sprite_y": snappedf(sprite.global_position.y, 0.01) if sprite else 0.0,
+		"fade_n": _fade.size(),
+		"deck": has_node("RoofDeckSouth"),
+		"roofkids": get_node_or_null("RoofDeckSouth") != null,
 		"stamp": BUILD_STAMP,
+		"query": _web_query(),
 		# survival, published as it is measured: the HUD draws these numbers and the
 		# suite asserts them, so there is one source rather than two that can drift
 		"health": snappedf(stats.health, 0.01) if stats else 0.0,
@@ -1464,6 +3100,8 @@ func _publish_state(force := false) -> void:
 		"spriteFrame": sprite.frame if sprite else -1,
 		"spriteVisible": sprite.visible if sprite else false,
 		"camZ": snappedf(camera.position.z, 0.01) if camera else 0.0,
+		"camY": snappedf(camera.position.y, 0.01) if camera else 0.0,
+		"camPitch": snappedf(camera.rotation_degrees.x, 0.1) if camera else 0.0,
 		"camX": snappedf(camera.position.x, 0.01) if camera else 0.0,
 		"screenX": snappedf(camera.unproject_position(player.position + Vector3(0, 0.9, 0)).x, 1.0) if camera and player else -1.0,
 		"screenY": snappedf(camera.unproject_position(player.position + Vector3(0, 0.9, 0)).y, 1.0) if camera and player else -1.0,
