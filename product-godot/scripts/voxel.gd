@@ -37,10 +37,12 @@ const HOLES := [
 # A fixed palette. Voxel art carries its identity in a small set of colours; picking hex
 # per object is what made the old street look like a 3D render with a night grade.
 const P := {
-	"a": "3d5f58", "b": "3a5c55", "c": "385a52", "d": "40645c",
-	"trim": "52746b", "dark": "1b2724", "glass": "16262b", "lit": "d8b06a",
+	"a": "57322a", "b": "4f2d26", "c": "60382e", "d": "472a24",
+	"trim": "6d4c3c", "dark": "1b2724", "glass": "16262b", "lit": "d8b06a",
 	"rust": "5e4030", "rust_d": "4a3226", "stone": "43564f", "metal": "4a4c48",
-	"road_a": "33363a", "road_b": "313437", "road_c": "363940", "road_d": "2f3235",
+	# wet asphalt, not a black hole. The road is the one surface that covers the whole alley, so
+	# at the old values it swallowed the frame and every lamp pool sat on nothing.
+	"road_a": "6f7783", "road_b": "6a727e", "road_c": "74808c", "road_d": "646c78",
 	"weed": "4a6636", "weed_d": "33472a", "moss": "2f4530", "moss_d": "24362a", "wood": "6b5334", "wood_d": "4e3d27",
 	"shut": "6b6e70", "shut_d": "585c5f", "shut_l": "82868a",
 }
@@ -101,19 +103,25 @@ func _flush() -> void:
 			mm.set_instance_transform(i, xf[i])
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
-		mi.material_override = _mat(P[key], key == "lit")
+		mi.material_override = _mat(P[key], key == "lit", key.begins_with("road"))
 		mi.name = "Voxels_" + key
 		root.add_child(mi)
 
-func _mat(col: String, glow := false) -> StandardMaterial3D:
+func _mat(col: String, glow := false, road := false) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(col)
-	m.roughness = 1.0
-	m.metallic_specular = 0.0
+	m.roughness = 1.0 if not road else 0.72
+	m.metallic_specular = 0.0 if not road else 0.18
 	if glow:
 		m.emission_enabled = true
 		m.emission = Color(col)
 		m.emission_energy_multiplier = 0.55
+	elif road:
+		# Wet asphalt keeps a little of what it was given. Without this the road is pure black
+		# wherever no lamp reaches it, and the alley reads as a walkway over a void.
+		m.emission_enabled = true
+		m.emission = Color(col)
+		m.emission_energy_multiplier = 0.12
 	return m
 
 # ── the road ─────────────────────────────────────────────────────────────────

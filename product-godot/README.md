@@ -15,6 +15,51 @@ nothing under `product/`, and **Pages keeps serving the Three.js build until `v0
 tagged**. Switching the deployment earlier would hand a 38 MB wasm page to someone
 mid-session.
 
+## Opening sequence
+
+The web build opens on a title menu and a 30-second intro film, then the game. Both
+live in the **HTML shell**, not in Godot: `web/shell.html`, a copy of the 4.7.2 shell
+with the menu and film spliced in and one change to the boot — `engine.startGame()`
+is chained behind `window.__neoIntroGate`, which the menu resolves when the film ends
+or is skipped.
+
+That gate is the whole design. The soundtrack starts on load, so anything that lets
+the engine boot early also lets the music play under the film. Two gentler approaches
+were tried and abandoned, because **the shell and the engine do not share a `window`
+in this build**: a flag written by the page read as `undefined` from inside the engine,
+and the JS-to-Godot callback registered but never fired. Gating the boot removes the
+question — during the film the engine does not exist.
+
+```
+web/shell.html    title menu + film + the gate   (exported as index.html)
+web/intro.mp4      H.264, 3.1 MB, for Safari
+web/intro.webm     VP9,   3.3 MB, tried first
+```
+
+VP9 is tried first on purpose: a Chromium built without H.264 accepts a `video/mp4`
+source and then sits at `0:00` forever, so the fallback is driven by the `error`
+event, not by `canPlayType`, which says "maybe" for codecs it cannot decode. A film
+that fails to load, or whose unmuted playback is refused, finishes itself rather than
+stranding the player on a black screen — refused audio retries muted first.
+
+`scripts/attach_intro.sh` copies the two encodes next to `index.html`; the exporter
+cannot see them, and CI runs the script after the export. The menu is inside the shell
+file, so it needs no copy.
+
+## Audio
+
+| sound | when |
+| --- | --- |
+| `evening-telecast.mp3` | from load, loops; **M** mutes and unmutes |
+| `walk.mp3`, `run.mp3` | while she moves on the ground, swapped by gait |
+| `pickup.mp3` | every committed pickup, one-shots on their own player |
+| `retro-dreamscape.mp3` | removed; still in history if the old track is wanted |
+
+The music pauses rather than stops on mute, so unmuting resumes at the same point.
+Footsteps have separate players from the music, so muting the track does not silence
+them, and they switch only on a state change — restarting a loop every frame
+machine-guns its first sample.
+
 ## Build
 
 ```bash
@@ -22,6 +67,12 @@ mid-session.
 /Applications/Godot.app/Contents/MacOS/Godot --headless --import --path .
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . \
   --export-release "Web" build/web/index.html
+```
+
+Then attach the intro film, or the exported page has no menu and no film:
+
+```bash
+./scripts/attach_intro.sh build/web
 ```
 
 Requires the 4.7.2 export templates at
@@ -46,16 +97,49 @@ things keep it out, and both are needed:
 Do not put a `.gdignore` at the project root: it tells Godot to ignore the entire game.
 
 
+## Art pipeline
+
+The character atlases are generated, never hand-edited. Each script reads a sheet from
+`~/Desktop/Neo16/` and writes an asset in the layout the game expects — 8 headings ×
+23 rows of 48×64, figure height 53 px, feet on the cell floor:
+
+```bash
+python3 scripts/build_sheets.py            # both atlases
+python3 scripts/build_sheets.py haspack    # one
+python3 scripts/build_sleep_sprite.py      # the seated opening pose
+python3 scripts/build_dream_bubble.py      # the "Mama… I missed you…" cloud
+```
+
+`build_sheets.py` knows which block of each sheet is which animation, because that is
+not discoverable: rows 8–11 are the walk (nine frames), the dedicated run sheet is
+eight direction columns by four frame rows on a **96 × 128** pitch, and the idle is a
+supplied pose strip. It keys white backdrops and the run sheet's drop shadow — flat
+mid-grey, distinct from her jeans and her skin — and despeckles the fringe the key
+leaves behind.
+
+`build_sleep_sprite.py` transplants only the **face** onto the seated pose. Replacing
+the whole head was tried repeatedly and failed three ways: the pose's own face showed
+under the new one, its ponytail stood beside the new hair like a second head, or the
+neck came away with the old head and she read as beheaded.
+
+`build_dream_bubble.py` bakes the text into the cloud, because Godot renders Label3D
+text with antialiasing and an antialiased sentence inside a pixel cloud reads as a
+sticker. Glyphs are rasterised with Menlo Bold, thresholded to ink-or-nothing, then
+doubled by whole pixels; the outline is a dilate-minus-erode band so it stays centred
+on the silhouette.
+
 ## Size
 
 ```
-wasm   38.6 MB  →  9.6 MB gzipped
-js      274 KB
-pck     78 KB
+wasm   37.7 MB  →  9.6 MB gzipped
+js      0.3 MB
+pck     8.7 MB          textures, audio, level
+film    3.1 MB          intro.mp4 (one encode is fetched, not both)
 ```
 
 Against 1 MB for the Three.js build. That is the honest cost of the engine and belongs
-in the report.
+in the report. The pck carries two MP3 tracks and every texture; the 7.8 MB track it
+used to carry was removed when the soundtrack changed.
 
 ## CI
 
@@ -65,6 +149,13 @@ artifact.
 It is a separate workflow from `ci.yml`, and path-filtered to `product-godot/**`, so a
 change to the frozen Three.js build does not pay for a 1.3 GB template download and a
 second browser suite.
+
+**The suite runs in three shards.** On the runner each test costs 45 s to 3.5 minutes
+(software rendering), and at commit `b7542e1` the single job was 22 tests in when its
+60-minute cap cancelled it — a green local run could never have finished. Playwright
+shards by test, not by file, so every assertion still runs; each shard carries its own
+browser and its own export. Only shard 1 uploads the build artifact, and the report
+artifact is named per shard, or three jobs race to write one name.
 
 The engine and the export templates are cached under `.godot-ci` and keyed on the Godot
 version. On a cache miss the job downloads ~1.4 GB and takes a few minutes longer; on a
@@ -114,6 +205,11 @@ booting.
 | `music` | bool | the track is audible |
 | `musicPos` | float | playback position in seconds |
 | `musicVol` | float | volume in dB, `-80` when never started |
+| `usable` | string | what **F** would take from here, `""` when nothing is in reach |
+| `steps` | string | `""`, `"walk"` or `"run"` — which footstep loop is playing |
+| `has_pack` | bool | she has picked up the backpack, so the atlas has changed |
+| `blinks` | int | fade-out-and-back blinks fired |
+| `falls` | int | times she has left a platform and dropped |
 | `events` | int | event-log entries so far |
 | `session` | string | the `?p=` label, uppercased |
 

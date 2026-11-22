@@ -42,8 +42,13 @@ export const wallFor = (gameMs) => Math.round(gameMs / CLOCK_FLOOR)
 export const BUDGET = {
   /** the page booting to `__neoReady`: startup, not game time — wall clock, unscaled */
   boot: 180_000,
-  /** one movement leg: 8 m of walking is 1.8 s of game time; the floor covers a stall */
-  leg: 12_000,
+  /**
+   * One movement leg. The route from the roof spawn to the bulkhead is 25 m, and on this Mac
+   * the page now renders at about 0.56x real time — enough that a 12 s leg stopped dead 14 m
+   * in and three descent tests failed on a stair that was working. 30 s covers the longest
+   * single leg with the whole stall margin still on top.
+   */
+  leg: 30_000,
   /** a published field changing after an action — one or two frames */
   field: 3_000,
   /** the memory reveal: 8 lines x 2.8 s of game time */

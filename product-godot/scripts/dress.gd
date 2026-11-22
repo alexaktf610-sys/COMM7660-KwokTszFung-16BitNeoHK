@@ -85,14 +85,58 @@ func build(parent: Node3D) -> void:
 	_far_glow()
 
 # ── helpers ──────────────────────────────────────────────────────────────────
-## Flat and matte. Specular is zeroed on purpose: concrete and brick in a dry alley
-## have no sheen, and Godot's default 0.5 specular puts a pale grazing highlight on
-## every large surface — visible as a wash across the floor.
+## Textured, tinted by the level's own colour. The facades are built here, not in main, so the
+## texture pass had to be repeated in this file or half the alley stayed flat colour.
+##
+## Specular stays near zero: concrete and brick in a dry alley have no sheen, and Godot's
+## default 0.5 puts a pale grazing highlight on every large surface.
+const HI_ATLAS := preload("res://assets/atlas_hi.png")
+static var _hi_tiles := {}
+static var _dress_cache := {}
+
+func _hi_tile(name: String) -> ImageTexture:
+	if _hi_tiles.has(name):
+		return _hi_tiles[name]
+	var img: Image = HI_ATLAS.get_image()
+	var half := Vector2i(img.get_width() / 2, img.get_height() / 2)
+	var at := Vector2i.ZERO
+	match name:
+		"brick": at = Vector2i.ZERO
+		"concrete": at = Vector2i(half.x, 0)
+		"metal": at = Vector2i(0, half.y)
+		"asphalt": at = Vector2i(half.x, half.y)
+	var tex := ImageTexture.create_from_image(img.get_region(Rect2i(at, half)))
+	_hi_tiles[name] = tex
+	return tex
+
+
+func _hi_tile_for(c: Color) -> String:
+	var mx: float = maxf(c.r, maxf(c.g, c.b))
+	var mn: float = minf(c.r, minf(c.g, c.b))
+	if mx < 0.18:
+		return "asphalt"
+	if c.r > c.g + 0.06 and c.r > c.b + 0.06:
+		return "brick"
+	if c.b > c.r + 0.04:
+		return "metal"
+	if mx - mn < 0.05 and mx > 0.35 and mx < 0.62:
+		return "metal"
+	return "concrete"
+
+
 func _mat(col: String, rough := 0.95, emit := 0.0) -> StandardMaterial3D:
+	var ck := "%s|%.2f|%.2f" % [col, rough, emit]
+	if _dress_cache.has(ck):
+		return _dress_cache[ck]
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(col)
+	var c := Color(col)
+	m.albedo_texture = _hi_tile(_hi_tile_for(c))
+	m.albedo_color = c.lerp(Color(1, 1, 1, 1), 0.32)
+	m.uv1_scale = Vector3(2.5, 2.5, 2.5)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	m.roughness = rough
-	m.metallic_specular = 0.0
+	m.metallic_specular = 0.05
+	_dress_cache[ck] = m
 	if emit > 0.0:
 		m.emission_enabled = true
 		m.emission = Color(col)

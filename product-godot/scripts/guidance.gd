@@ -35,12 +35,21 @@ var _hide_at := 0.0
 var _clock := 0.0
 
 ## The four survival bars, bottom-left: label, fill, and the width the fill started at.
-const BAR_W := 132.0
+const BAR_W := 168.0      # four of these plus gaps still fit the 960-wide frame
+## preloaded rather than reached through class_name: the global class cache is written by the
+## editor, and the CI export runs headless before it has ever been opened here
+const StatBarScript := preload("res://scripts/stat_bar.gd")
 const BARS := {
-	"health": Color("b8543f"),
-	"thirst": Color("4f9ec4"),
-	"stamina": Color("7fae63"),
-	"energy": Color("c9a24a"),
+	"health": Color("8cc06a"),
+	"thirst": Color("f0c04a"),
+	"stamina": Color("e0553f"),
+	"energy": Color("8cc06a"),
+}
+const BAR_NAMES := {
+	"health": "HEALTH",
+	"thirst": "THIRST",
+	"stamina": "STAMINA",
+	"energy": "ENERGY",
 }
 var _bars: Dictionary = {}
 var _warning: Label
@@ -49,7 +58,7 @@ var _death_label: Label
 
 func _ready() -> void:
 	layer = 5
-	_build_controls()
+	# the key list used to sit in the bottom-right corner; it is an opening card now
 	_build_objective()
 	_build_stats()
 	_build_death()
@@ -144,60 +153,64 @@ func _build_objective() -> void:
 ## Four thin bars, bottom-left, out of the way of the objective and the control list.
 func _build_stats() -> void:
 	var col := VBoxContainer.new()
-	col.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	col.offset_left = 18
-	col.offset_top = -104
-	col.offset_right = 18 + BAR_W + 54
-	col.offset_bottom = -16
-	col.add_theme_constant_override("separation", 5)
+	# centred along the bottom, directly above the build stamp: anchors on the horizontal centre
+	# with symmetric offsets, so the row stays centred whatever the frame width is
+	# Full width along the bottom, with the row told to centre itself inside it. Offsets worked
+	# out by hand were always going to be one padding constant away from off-centre, and the
+	# container's own margins shifted the result again.
+	col.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	col.offset_left = 0
+	col.offset_right = 0
+	col.offset_top = -92
+	col.offset_bottom = -30
+	col.alignment = BoxContainer.ALIGNMENT_END
+	col.add_theme_constant_override("separation", 4)
 	add_child(col)
 
+	# one row, four bars: the reference is a column, but a column of four capsules at this size
+	# stacked to 200 px and crossed the build stamp. Side by side they read as a HUD strip.
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER      # the actual centring
+	row.size_flags_horizontal = Control.SIZE_FILL
+	col.add_child(row)
+
+	# name above each bar, as in the reference
 	for key in ["health", "thirst", "stamina", "energy"]:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 6)
-		col.add_child(row)
+		var group := VBoxContainer.new()
+		group.add_theme_constant_override("separation", 2)
+		row.add_child(group)
 
 		var lab := Label.new()
-		lab.text = key.substr(0, 3).to_upper()
-		lab.custom_minimum_size = Vector2(34, 0)
-		lab.add_theme_font_size_override("font_size", 8)
+		lab.text = BAR_NAMES[key]
+		lab.add_theme_font_size_override("font_size", 11)
 		lab.add_theme_color_override("font_color", W_LABEL)
-		row.add_child(lab)
+		group.add_child(lab)
 
-		var well := Control.new()
-		well.custom_minimum_size = Vector2(BAR_W, 7)
-		row.add_child(well)
-
-		var bg := ColorRect.new()
-		bg.color = Color(1, 1, 1, 0.07)
-		bg.size = Vector2(BAR_W, 7)
-		well.add_child(bg)
-
-		var fill := ColorRect.new()
-		fill.color = BARS[key]
-		fill.size = Vector2(BAR_W, 7)
-		well.add_child(fill)
-
-		_bars[key] = fill
+		var bar: Control = StatBarScript.new()
+		bar.set("tint", BARS[key])
+		bar.custom_minimum_size = Vector2(BAR_W, 14)
+		group.add_child(bar)
+		_bars[key] = bar
 
 	# a tell for the one hazard that has no other sign: the rain is invisible until the bar
 	# moves, and a bar moving for no visible reason reads as a bug
 	_warning = Label.new()
 	_warning.text = ""
-	_warning.add_theme_font_size_override("font_size", 10)
+	_warning.add_theme_font_size_override("font_size", 11)
 	_warning.add_theme_color_override("font_color", Color("d9624a"))
 	_warning.visible = false
+	_warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_warning.size_flags_horizontal = Control.SIZE_FILL
 	col.add_child(_warning)
+
 
 ## Called every published tick by main. Values are percent, 0..100.
 func set_stats(d: Dictionary) -> void:
 	for key in _bars.keys():
 		var v: float = clampf(float(d.get(key, 0.0)), 0.0, 100.0)
-		var fill: ColorRect = _bars[key]
-		fill.size.x = maxf(0.0, BAR_W * v / 100.0)
-		# a bar under a fifth is doing something urgent; say so in the bar itself
-		var base: Color = BARS[key]
-		fill.color = base if v > 20.0 else base.lerp(Color("e0573f"), 0.65)
+		# the bar does its own urgency colouring: see StatBar._draw
+		(_bars[key] as Control).call("set_value", v)
 
 	# acid rain: only worth saying when it is actually reaching the body
 	var exposed := bool(d.get("raining", false)) and bool(d.get("exposed", false))
@@ -271,17 +284,15 @@ func hide_death() -> void:
 func death_visible() -> bool:
 	return _death != null and _death.visible
 
+## Kept as the flag the rest of the level asks about, but there is no list to fade any more —
+## the instruction is the opening card, drawn by main.gd while she is asleep.
 func show_controls(seconds := 22.0) -> void:
 	controls_visible = true
 	_hide_at = _clock + seconds
-	var tw := create_tween()
-	tw.tween_property(_controls, "modulate:a", 1.0, 0.8)
 
 func hide_controls() -> void:
 	controls_visible = false
 	_hide_at = 0.0
-	var tw := create_tween()
-	tw.tween_property(_controls, "modulate:a", 0.0, 0.6)
 
 ## Returns false when the key is unknown or nothing changed, so callers can tell a
 ## real transition from a no-op. The flash marks the moment the objective moves.

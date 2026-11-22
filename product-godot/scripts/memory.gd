@@ -27,7 +27,7 @@ signal closed
 const Text := preload("res://scripts/relic_memory.gd")
 
 const FADE_IN := 0.25
-const TYPE_TIME := 0.55
+const TYPE_TIME := 0.30      # was 0.55: the reveal read as slow at 1 char per 18 frames
 const CLOSING_FADE := 1.6
 const HINT_DELAY := 2.2
 
@@ -47,6 +47,7 @@ var _body: VBoxContainer
 var _labels: Array[Label] = []
 var _closing: Label
 var _engraving: TextureRect
+var _photo: TextureRect
 var _hint: Label
 
 func _ready() -> void:
@@ -102,6 +103,18 @@ func _build() -> void:
 	_closing = _label(Text.CLOSING, 17, WARM, false)
 	_body.add_child(_closing)
 
+	# the print of the family, revealed here rather than on the prop: this is the beat where
+	# the player is reading about it, so this is where it belongs
+	_photo = TextureRect.new()
+	_photo.texture = load("res://assets/locket_open.png")
+	_photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE     # natural size overflowed the frame
+	_photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_photo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_photo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_photo.custom_minimum_size = Vector2(156, 196)   # both axes: with IGNORE_SIZE a zero width collapses
+	_photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_body.add_child(_photo)
+
 	_engraving = TextureRect.new()
 	_engraving.texture = load("res://assets/engraving.png")
 	# natural size, nearest sampling, no scaling at all.
@@ -156,6 +169,7 @@ func open() -> void:
 		l.modulate.a = 0.0
 	_closing.modulate.a = 0.0
 	_engraving.modulate.a = 0.0
+	_photo.modulate.a = 0.0
 	_hint.modulate.a = 0.0
 	_veil.color.a = 1.0
 
@@ -197,6 +211,8 @@ func tick(delta: float) -> void:
 		_closing.modulate.a = a
 		_engraving.modulate.a = a
 
+	# in early and stays: the print is the thing being described
+	_photo.modulate.a = clamp(_t / 0.5, 0.0, 1.0)
 	_hint.modulate.a = clamp((_t - HINT_DELAY) / 1.2, 0.0, 1.0) * 0.8
 
 ## Seconds into the memory, and how many lines were actually revealed — the two

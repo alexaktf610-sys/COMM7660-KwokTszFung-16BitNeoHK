@@ -13,9 +13,13 @@ import { boot, state, walkToXZ } from './helpers.js'
 
 /** Deck -> down the bulkhead stair -> standing on the second floor. */
 async function downToSecondFloor(page) {
-  // Round the south side of the bulkhead first: the stairwell opens at z -2.7 and its north
-  // wall at z -9.1 is solid, so walking at her from the far end hits a wall, not a stair.
-  await walkToXZ(page, 2.8, -2.2)
+  // Round the bulkhead, don't walk at it. The cabin's walls are solid at x 1.0 and x 4.6 and
+  // the stair mouth carries a 0.55 m kerb, so a straight line from the spawn at x -3.1 to the
+  // mouth ends against the south wall at z -9.6 and reads as a broken stair — which is exactly
+  // what three runs reported. Route: north along the open west side, east in front of the
+  // opening at z -2.7, then south into the shaft.
+  await walkToXZ(page, 0.4, -2.4)
+  await walkToXZ(page, 2.8, -2.4)
   await walkToXZ(page, 2.8, -8.8)
   let s = await state(page)
   // the walk stops on a z coordinate, so she can be left short of the bottom of the ramp
@@ -33,6 +37,8 @@ test.describe('A1 rooftop', () => {
     expect(s.start).toBe('roof')
     expect(s.py).toBeGreaterThan(9.5)
     expect(s.py).toBeLessThan(11.5)
+    // asleep, so the opening card is up — that is where the keys are explained now
+    expect(s.controls).toBe(true)
   })
 
   test('the bulkhead stair carries her down to the second floor', async ({ page }) => {

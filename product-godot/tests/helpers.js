@@ -128,6 +128,23 @@ export async function held(page, fn) {
  * two physics ticks per ten seconds, so a test that skips this reads a frozen world
  * and concludes the build is broken.
  */
+/**
+ * Walk through the opening sequence: title menu, then the intro film, then the engine.
+ *
+ * The game does not exist until the film ends — that is what keeps the soundtrack off the
+ * menu — so anything that waits on __neoReady has to get past this first. Dismissed the way
+ * a player does (START, then SKIP), and skipped entirely when the build has no shell: an
+ * older export, or the smoke job's artifact.
+ */
+export async function dismissIntro(page) {
+  if (!(await page.evaluate(() => !!document.getElementById('neo-intro')))) return
+  await page.click('#neo-start')
+  await page.waitForTimeout(400)
+  if (await page.evaluate(() => !!document.getElementById('neo-skip'))) {
+    await page.click('#neo-skip')
+  }
+}
+
 export async function boot(page, label = 'T', extra = '') {
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true })
@@ -140,11 +157,21 @@ export async function boot(page, label = 'T', extra = '') {
   // webServer, the CI artifact server) and a silent 404 when it does not — the published
   // build lives at /v1stats/, so the smoke job fetched /index.html and waited three minutes
   // for a page that had never loaded.
-  await page.goto(`index.html?p=${label}&pixel=0&aa=0${extra}`)
+  // pace=3: the harness walks three times faster than a player. Not a gameplay change and not
+  // a weakened assertion — every check is about where she ends up. Under software WebGL the
+  // page renders at ~20 fps while physics advances 1/60 per frame, so she covers ~0.85 m per
+  // second of wall clock; the 25 m route from the roof spawn to the bulkhead took longer than
+  // any sane leg budget and three descent tests failed on a stair that was working.
+  const paced = /pace=/.test(extra) ? extra : `${extra}&pace=3`
+  // start=alley unless a test asks for somewhere else: the game itself now opens on the roof,
+  // asleep, and the walking tests were written against the ground floor
+  const placed = /start=/.test(paced) ? paced : `${paced}&start=alley`
+  await page.goto(`index.html?p=${label}&pixel=0&aa=0${placed}`)
   // Three minutes, not one. A clean boot is 1.4 s here and ~30 s on the runner, but this
   // is a backstop, not an assertion: a Mac at load 10 took a boot past 60 s and three
   // boot tests failed on a build that was healthy. A timeout that fires on a busy machine
   // is a false negative, and false negatives cost more than slow ones.
+  await dismissIntro(page)
   await page.waitForFunction(() => window.__neoReady === true, null, { timeout: BUDGET.boot })
   await page.waitForTimeout(250)
 

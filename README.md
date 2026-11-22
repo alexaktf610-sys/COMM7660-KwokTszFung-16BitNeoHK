@@ -90,6 +90,10 @@ private.
 - **Restoration:** production rolled back to `4f3463c` for eight minutes and returned, verified against the live URL rather than by inspection
 - **Phase 2 route:** [working prototype](product/) → [build narrative](evidence/build-log.md) → [tests](product/tests/) → [CI runs](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/actions) → user-pilot findings → revision → **`v0.2`** → final recommendation
 - **`v0.2`:** not yet cut. Built from what the pilot shows, between 14 and 16 November.
+- **Godot port:** [`product-godot/`](product-godot/) — the Phase 2 prototype in **Godot 4.7.2**, the
+  engine the instructor specified on 7 November. It is additive: `product/` is untouched, Pages keeps
+  serving the Three.js build, and the port's own README covers the build, the art pipeline, the
+  opening sequence and why its CI runs the suite in three shards. It is not deployed yet.
 
 **The tag is frozen.** Participants play `v0.1`, not `main`. A defect found in the pilot is recorded as
 a finding and fixed in `v0.2` — otherwise the build that was tested and the build that ships are

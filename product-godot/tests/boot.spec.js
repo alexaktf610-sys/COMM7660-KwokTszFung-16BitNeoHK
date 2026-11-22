@@ -1,4 +1,4 @@
-import { test, expect, boot, state, SPAWN_Z } from './helpers.js'
+import { test, expect, boot, state, SPAWN_Z, dismissIntro } from './helpers.js'
 import { BUDGET, measuredClockRate } from './budget.js'
 
 const REQUIRED = [
@@ -36,19 +36,25 @@ test.describe('the Godot build boots', () => {
     const cdp = await page.context().newCDPSession(page)
     await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true })
     await page.goto('/index.html?p=B3')
+    // this test navigates itself rather than calling boot(), so it has to open the door too
+    await dismissIntro(page)
     await page.waitForFunction(() => window.__neoReady === true, null, { timeout: 60_000 })
     const s = await state(page)
     expect(s).toBeTruthy()
     expect(s.build).toBe('godot')
   })
 
-  test('starts silent, with the objective and the key list showing', async ({ page }) => {
+  test('starts with the track already playing, and the objective and key list showing', async ({ page }) => {
     await boot(page, 'B4')
+    // The soundtrack is no longer opt-in: it runs from load and the film is what keeps it off
+    // the menu. A "starts silent" assertion here would now be asserting the old design.
+    await page.waitForFunction(() => window.__neo.music === true, null, { timeout: 45_000 })
     const s = await state(page)
-    expect(s.music).toBe(false)
-    expect(s.musicVol).toBeLessThan(-40)
+    expect(s.music).toBe(true)
     expect(s.objective).toBe('search')
-    expect(s.controls).toBe(true)
+    // `controls` is the opening instruction card now, and it only exists while she is asleep at
+    // the fire; the alley spawn is awake, so there is nothing to show. roof.spec covers the card.
+    expect(s.controls).toBe(false)
     expect(s.bag).toEqual([])
   })
 

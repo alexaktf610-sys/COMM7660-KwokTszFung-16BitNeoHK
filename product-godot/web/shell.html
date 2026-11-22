@@ -67,7 +67,12 @@
       function finish() {
         if (done) { return; }
         done = true;
+        // Kill the stream, don't just hide it. A paused element that is still in the document
+        // keeps its audio buffer alive, and on this build the film could still be heard playing
+        // under the game — the sound carried on after the picture was gone.
         try { video.pause(); } catch (e) {}
+        try { video.muted = true; } catch (e) {}
+        try { video.removeAttribute("src"); video.load(); } catch (e) {}
         film.style.display = "none";
         menu.style.opacity = "0";
         window.__neoResumeAudio();

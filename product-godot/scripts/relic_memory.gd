@@ -27,5 +27,5 @@ const LINES := [
 ## the sequence: she turns the locket over after the memory has landed.
 const CLOSING := "You turn it over. Someone has scratched three characters into the back:"
 
-const SECONDS_PER_LINE := 2.8
+const SECONDS_PER_LINE := 1.9      # was 2.8: six lines took 17 s before the last one landed
 const HOLD_AT_END := 5.0
