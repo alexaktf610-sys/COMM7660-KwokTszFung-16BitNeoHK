@@ -8,8 +8,10 @@ extends Node3D
 ## Local origin is the centre of the block; main.gd positions this node so the whole area lands
 ## where the garden leaves off.
 
-const FLOOR_Y := 0.9                 # top of the slab this area stands on
-const BLOCK := Vector4(6.3, 70.0, -76.0, -42.0)   # x0, x1, z0, z1 in local terms
+## The passage floor is authored with its top at y 0.0. Everything here sits on that same
+## plane. It used to be 0.9, which put a 90 cm invisible step at the end of the corridor.
+const FLOOR_Y := 0.0
+const BLOCK := Vector4(2.0, 74.0, -80.0, -34.0)   # x0, x1, z0, z1 in local terms
 
 const WALL := "4c443b"
 const TRIM := "2b251f"
@@ -350,23 +352,44 @@ func _item(rel: String, pos: Vector3, yaw := 0.0) -> void:
 
 
 ## ── paving ───────────────────────────────────────────────────────────────────
+## Solid floor slabs, not a texture. The isometric tile sheet in the pack is authored as a
+## diamond sprite with transparency; tiling it across a 60 m plane produced a magenta
+## checkerboard instead of stones. Flat stone colours read correctly at night and cannot go
+## wrong; a proper tile atlas can replace this once it is authored as a seamless square.
 func _paving() -> void:
-	var mi := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
 	var w: float = BLOCK.y - BLOCK.x + 8.0
 	var d: float = BLOCK.w - BLOCK.z + 6.0
-	pm.size = Vector2(w, d)
-	mi.mesh = pm
+	var cx: float = (BLOCK.x + BLOCK.y) * 0.5
+	var cz: float = (BLOCK.z + BLOCK.w) * 0.5
+	# the whole block
+	var whole := box(Vector3(w, 0.04, d), Vector3(cx, FLOOR_Y + 0.02, cz), "5d5a52", true)
+	_pave(whole, Vector2(w, d), Color(0.94, 0.94, 0.92))
+	# the walkable corridor, a shade lighter so the route reads at a glance
+	var corr := box(Vector3(w - 6.0, 0.03, 10.0), Vector3(cx, FLOOR_Y + 0.05, -55.5), "7a7164")
+	_pave(corr, Vector2(w - 6.0, 9.0), Color(1.0, 0.98, 0.94))
+	# and the two spur stubs running to the shops
+	box(Vector3(3.2, 0.03, 17.0), Vector3(58.1, FLOOR_Y + 0.05, -56.0), "736a5e")
+	box(Vector3(3.2, 0.03, 8.0), Vector3(50.4, FLOOR_Y + 0.05, -46.5), "736a5e")
+	# a centre line of worn paving down the corridor
+	box(Vector3(w - 8.0, 0.02, 0.5), Vector3(cx, FLOOR_Y + 0.07, -55.5), "8e8676")
+	# lamps down the walkable route: with no light the paving reads as a void at night
+	for lx in [10.0, 16.0, 22.0, 28.0, 34.0, 40.0, 46.0]:
+		_light(Vector3(lx, FLOOR_Y + 3.6, -55.5), "cfd4c4", 2.6, 11.0)
+	_light(Vector3(52.0, FLOOR_Y + 3.4, -55.5), "cfd4c4", 3.0, 13.0)
+
+
+## Cover a slab with the paving texture at one tile per 1.6 m.
+func _pave(mi: MeshInstance3D, size: Vector2, tint: Color) -> void:
+	if mi == null:
+		return
 	var m := StandardMaterial3D.new()
-	var tex: Texture2D = load("res://assets/floor_stones.png")
+	var tex: Texture2D = load("res://assets/floor_paving.png")
 	if tex != null:
 		m.albedo_texture = tex
-	m.albedo_color = Color(0.82, 0.82, 0.80)
-	m.roughness = 0.95
-	m.uv1_scale = Vector3(w / 2.0, d / 1.0, 1.0)
+	m.albedo_color = tint
+	m.roughness = 0.96
+	m.uv1_scale = Vector3(size.x / 1.6, size.y / 1.6, 1.0)
 	mi.material_override = m
-	mi.position = Vector3((BLOCK.x + BLOCK.y) * 0.5, FLOOR_Y + 0.014, (BLOCK.z + BLOCK.w) * 0.5)
-	add_child(mi)
 
 
 ## ── a shop ───────────────────────────────────────────────────────────────────
@@ -383,7 +406,7 @@ func store(x0: float, x1: float, front_z: float, back_z: float, facing: float,
 	var y0 := FLOOR_Y
 
 	# shell
-	box(Vector3(w, 0.10, d), Vector3(cx, y0 + 0.05, zc), "5f5749")
+	box(Vector3(w, 0.04, d), Vector3(cx, y0 + 0.02, zc), "5f5749")
 	box(Vector3(w, h, 0.35), Vector3(cx, y0 + h * 0.5, back_z), WALL, true)
 	box(Vector3(0.35, h, d), Vector3(x0, y0 + h * 0.5, zc), WALL, true)
 	box(Vector3(0.35, h, d), Vector3(x1, y0 + h * 0.5, zc), WALL, true)
@@ -428,18 +451,17 @@ func store(x0: float, x1: float, front_z: float, back_z: float, facing: float,
 	box(Vector3(ow + 0.4, 0.34, 0.05), Vector3(cx, y0 + 0.30, front_z + facing * 0.06), DARKW)
 
 	# interior
-	box(Vector3(w - 0.6, 2.90, 0.06), Vector3(cx, y0 + 1.45, back_z - facing * 0.21), PLASTER)
-	_light(Vector3(cx, y0 + 2.90, zc), "ffe3b8", 30.0, 15.0)
-	_light(Vector3(cx, y0 + 1.70, front_z + facing * 1.4), "ffeccd", 12.0, 9.0)
+	box(Vector3(w - 0.6, 2.90, 0.06), Vector3(cx, y0 + 1.45, back_z + facing * 0.21), PLASTER)
+	_light(Vector3(cx, y0 + 2.90, zc), "ffe3b8", 3.4, 8.0)
+	_light(Vector3(cx, y0 + 1.70, front_z + facing * 1.4), "ffeccd", 1.6, 5.0)
 	var strip := box(Vector3(w - 1.0, 0.07, 0.10),
-		Vector3(cx, y0 + 2.16, back_z - facing * 1.45), "ffe6b8")
+		Vector3(cx, y0 + 2.16, back_z + facing * 1.45), "ffe6b8")
 	if strip != null:
 		var sm := StandardMaterial3D.new()
 		sm.albedo_color = Color(1.0, 0.92, 0.78)
-		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		strip.material_override = sm
 
-	var zback: float = back_z - facing * 1.45
+	var zback: float = back_z + facing * 1.45
 	for u in 3:
 		var ux: float = cx + (float(u) - 1.0) * 2.25
 		box(Vector3(1.90, 0.08, 0.44), Vector3(ux, y0 + 1.90, zback), WOOD, true)
@@ -461,11 +483,11 @@ func store(x0: float, x1: float, front_z: float, back_z: float, facing: float,
 			box(Vector3(0.05, 0.55, 0.85),
 				Vector3(cx + sd * (w * 0.5 - 0.22), y0 + 0.60 + float(i) * 0.62,
 					zc + (float(i) - 1.5) * 1.1), RUST1 if i % 2 == 0 else RUST2)
-	box(Vector3(w * 0.55, 0.52, 0.04), Vector3(cx, y0 + 2.40, back_z - facing * 0.28), "6e4630")
+	box(Vector3(w * 0.55, 0.52, 0.04), Vector3(cx, y0 + 2.40, back_z + facing * 0.28), "6e4630")
 	for i in 6:
 		box(Vector3(0.24, 0.11, 0.12),
 			Vector3(cx - 1.6 + float(i % 3) * 0.26, y0 + 0.06 + float(int(i) / 3) * 0.12,
-				back_z - facing * 0.50), BRICK)
+				back_z + facing * 0.50), BRICK)
 	for i in 14:
 		box(Vector3(0.16, 0.08, 0.12),
 			Vector3(x0 + 0.6 + fmod(float(i) * 0.37, w - 1.2), y0 + 0.05,
@@ -533,9 +555,6 @@ func facility(cx: float, cz: float) -> void:
 ## ── entry point ──────────────────────────────────────────────────────────────
 func build() -> int:
 	_paving()
-	# a warmer paving strip down the walkable corridor, over the stone
-	box(Vector3(BLOCK.y - BLOCK.x - 4.0, 0.06, 7.0),
-		Vector3((BLOCK.x + BLOCK.y) * 0.5, FLOOR_Y + 0.02, -55.5), "8a7250")
 	store(54.6, 61.6, -60.5, -66.0, 1.0, "food", true)
 	store(46.8, 54.0, -49.4, -44.0, -1.0, "tools", true)
 	facility(54.3, -55.5)

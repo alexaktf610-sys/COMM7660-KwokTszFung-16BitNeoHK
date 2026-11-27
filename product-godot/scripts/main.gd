@@ -19,7 +19,7 @@ extends Node3D
 # walk swing is applied: opposite signs, because the two arms hang from opposite sides
 # measured in Blender for this rig: 90 degrees about -X puts the arms down from the T-pose
 const ARM_DOWN_Q := Quaternion(0.707107, -0.707107, 0.0, 0.0)
-const BUILD_STAMP := "29 Nov 14:10 a1"
+const BUILD_STAMP := "29 Nov 21:10 a1"
 const STREET_HALF := 5.5
 const Z_SOUTH := 2.0
 const Z_DOOR := -33.0
@@ -2266,10 +2266,18 @@ func _ensure_garden() -> void:
 	garden_built = true
 	_build_garden()
 	if open_area == null:
-		open_area = OpenAreaScript.new()
-		open_area.name = "OpenArea"
-		add_child(open_area)
-		area_nodes = open_area.call("build")
+		# Prefer the baked, hand-editable scene. Falling back to the generator keeps the area
+		# working if scenes/open_area.tscn is ever missing.
+		if ResourceLoader.exists("res://scenes/open_area.tscn"):
+			open_area = (load("res://scenes/open_area.tscn") as PackedScene).instantiate()
+			open_area.name = "OpenArea"
+			add_child(open_area)
+			area_nodes = open_area.get_child_count()
+		else:
+			open_area = OpenAreaScript.new()
+			open_area.name = "OpenArea"
+			add_child(open_area)
+			area_nodes = open_area.call("build")
 
 
 ## A flat shop sign, as a texture rather than geometry: the characters are baked pixel art
@@ -2313,7 +2321,11 @@ func _build_garden() -> void:
 	var depth := 6.0
 
 	# ── ground: wet asphalt, broken up, with standing water ─────────────────
-	solid_box(Vector3(street * 2.0 + 0.2, 0.5, half_d * 2.0), Vector3(0, floor_y - 0.25, gz), "3a4040", true)
+	var gw: float = street * 2.0 + 0.2
+	var gd: float = half_d * 2.0
+	var garden_floor := solid_box(Vector3(gw, 0.5, gd), Vector3(0, floor_y - 0.25, gz),
+		"3a4040", true)
+	_texture_floor(garden_floor, Vector2(gw, gd), 1.6, Color(0.92, 0.94, 0.9))
 	for i in 18:
 		var px: float = -street + 0.7 + fposmod(float(i) * 3.7, 1.0) * (street * 2.0 - 1.4)
 		var pz: float = gz - half_d + 1.0 + fposmod(float(i) * 7.9, 1.0) * (half_d * 2.0 - 2.0)
@@ -4996,10 +5008,28 @@ func _fac_mat(hex_in: String) -> StandardMaterial3D:
 	return m
 
 
+## Give a floor slab the paving texture, tiled at `tile` metres per repeat. A plain colour on a
+## 70 m corridor reads as an untextured void under the passage lamps.
+func _texture_floor(mi: MeshInstance3D, size: Vector2, tile: float, tint := Color(1, 1, 1)) -> void:
+	if mi == null or mi.mesh == null:
+		return
+	var m := StandardMaterial3D.new()
+	var tex: Texture2D = load("res://assets/floor_paving.png")
+	if tex != null:
+		m.albedo_texture = tex
+	m.albedo_color = tint
+	m.roughness = 0.96
+	m.uv1_scale = Vector3(size.x / tile, 1.0, size.y / tile)
+	mi.material_override = m
+
+
 func _build_passage() -> void:
 	var cz: float = (CR_N + CR_S) * 0.5
-	solid_box(Vector3(PS_X1 - PS_X0, 0.4, CR_S - CR_N),
+	var pas_w: float = PS_X1 - PS_X0
+	var pas_d: float = CR_S - CR_N
+	var floor_mi := solid_box(Vector3(pas_w, 0.4, pas_d),
 		Vector3((PS_X0 + PS_X1) * 0.5, -0.2, cz), "4c524c", true)
+	_texture_floor(floor_mi, Vector2(pas_w, pas_d), 1.6)
 	for zz in [CR_N, CR_S]:
 		solid_box(Vector3(PS_X1 - PS_X0, 7.0, 0.4), Vector3((PS_X0 + PS_X1) * 0.5, 3.5, zz),
 			"4d534c", true)

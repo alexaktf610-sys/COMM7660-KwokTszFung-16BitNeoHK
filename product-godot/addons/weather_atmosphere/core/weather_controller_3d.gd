@@ -1,4 +1,4 @@
-class_name WeatherController3D
+wwwwwwclass_name WeatherController3D
 extends Node3D
 
 ## Central runtime API for weather state, transitions, quality, and zones.
