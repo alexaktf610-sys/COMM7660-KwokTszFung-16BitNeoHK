@@ -5,7 +5,7 @@ extends RefCounted
 ## reads this store, and the bag screen reads this store. v0.1's comment says why: two
 ## sources of truth is how a gate and a HUD end up disagreeing.
 
-const SLOTS := 12
+const SLOTS := 24
 
 ## The description stops at the colon on purpose. The engraved characters are an
 ## image (assets/engraving.png), for the same reason as in the memory overlay: a CJK

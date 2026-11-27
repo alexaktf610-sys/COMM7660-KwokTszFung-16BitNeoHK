@@ -1,8 +1,8 @@
 extends CanvasLayer
 ## The bag screen — task 4.
 ##
-## Two panes: twelve slots on the left, the selected item's picture and description on
-## the right. Same numbers and same palette as v0.1's bagscreen.js — 12 slots, 4 wide,
+## Two panes: twenty-four slots on the left (six across, four rows), the selected item's picture and description on
+## the right. Same palette as v0.1's bagscreen.js, expanded from 12 slots to 24 — 6 wide,
 ## 60 px cells, the brown card with the gold rule.
 ##
 ## Opened with I, closed with I or Esc. Selection moves with the arrow keys and the
@@ -118,7 +118,7 @@ func _build() -> void:
 	head.add_child(title)
 
 	_count = Label.new()
-	_count.text = "0 / 12"
+	_count.text = "0 / 24"
 	_count.add_theme_font_size_override("font_size", 11)
 	_count.add_theme_color_override("font_color", Color("9a8055"))
 	_count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -138,7 +138,7 @@ func _build() -> void:
 	col.add_child(body)
 
 	_grid = GridContainer.new()
-	_grid.columns = 4
+	_grid.columns = 6
 	_grid.add_theme_constant_override("h_separation", 7)
 	_grid.add_theme_constant_override("v_separation", 7)
 	_grid.size_flags_vertical = Control.SIZE_SHRINK_BEGIN

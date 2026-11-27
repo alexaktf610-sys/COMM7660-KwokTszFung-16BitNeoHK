@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/repro.gd" id="1"]
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 1
+background_color = Color(0.101961, 0.133333, 0.188235, 1)
+
+[node name="Repro" type="Node3D"]
+script = ExtResource("1")

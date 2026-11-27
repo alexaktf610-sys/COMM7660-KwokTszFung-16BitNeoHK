@@ -15,7 +15,11 @@ extends Node3D
 ## in the corner of the screen, because a served build is a file on disk and a tab will
 ## happily keep running the pack it loaded an hour ago: a 13 s recording was made against a
 ## build from before the fix it was reporting, and only the dev server's own log showed it.
-const BUILD_STAMP := "25 Nov 12:20 a1"
+# the glTF rest pose is a T-pose, so the arms are brought down about world forward before the
+# walk swing is applied: opposite signs, because the two arms hang from opposite sides
+# measured in Blender for this rig: 90 degrees about -X puts the arms down from the T-pose
+const ARM_DOWN_Q := Quaternion(0.707107, -0.707107, 0.0, 0.0)
+const BUILD_STAMP := "29 Nov 14:10 a1"
 const STREET_HALF := 5.5
 const Z_SOUTH := 2.0
 const Z_DOOR := -33.0
@@ -80,6 +84,9 @@ const VOX := preload("res://scripts/voxel.gd")
 var player: CharacterBody3D
 var sprite: Sprite3D
 var camera: Camera3D
+const OpenAreaScript := preload("res://scripts/open_area.gd")
+var open_area: Node3D = null
+var area_nodes := 0
 var relic: Node3D
 var relic_light: OmniLight3D
 var relic_glow: Sprite3D
@@ -100,6 +107,56 @@ var stats
 var running := false
 var resting := false
 var raincoat := false
+# weather system, lazily built: the addon manages its own particles and audio, and the scene is
+# put together in code, so it is instantiated once the camera and environment exist
+var _world_env: WorldEnvironment
+var _sun: DirectionalLight3D
+var _weather_sys = null
+var _rain_timer: Timer = null
+var _rain_started := false
+var _rain_flag := false
+# The 3D character: the rigged glTF dropped in as the player's visual, replacing the sprite
+# billboard. A billboard cannot show her side, which is the whole problem when the route turns
+# a corner, and its walk cycle is a baked sheet rather than a rig.
+var _char_model: Node3D = null
+var _char_skel: Skeleton3D = null
+var _char_bones := {}
+var _char_phase := 0.0
+var _char_coat := ""          # which variant is currently built: "" none, "off", "coat"
+var _char_anim: AnimationPlayer = null
+# The opening beat: she is asleep, a key starts the authored wake-up, and only when she is on her
+# feet does the 3D model take over and control unlock.
+var _waking := false
+var _wake_t := 0.0
+var _wake_slow := 1.0   # debug: slow the get-up so its keys can be photographed
+var _sleep_align_t := 0.0
+var _bg: Sprite3D = null
+var _barrels: Array = []
+var _hint_off := false
+# The street runs east, but movement is world-axis: D was "forward" in there. Crossing the
+# junction rotates the input basis 90 degrees so W is forward again, the same key as the
+# alley, and a fade covers the swing.
+var _move_yaw := 0.0
+var _street_axis := false   # debug: hide the instruction card so the opening can be photographed
+# The side passage runs along +X between two walls, which a rear follow camera cannot use: it
+# either sits in the roof or under the floor. It gets a fixed side-on rig instead, and the near
+# wall plus the facades on it are hidden while she is in there so the camera can see through.
+var _passage_near: Array[Node3D] = []
+var _pose_off := false
+var _flat_off := true        # original materials by default; ?flat=1 re-enables the flat pass
+# The collapse: a storey of the ruin comes down across the road as she walks into it, and the
+# way on is the passage that opens on the right. Pieces are built standing, then tweened into
+# their fallen pose; the collider arrives when the fall ends, so nothing blocks before it lands.
+var _collapse_pieces: Array[Node3D] = []
+var _collapse_to: Array[Transform3D] = []
+var _collapse_started := false
+var _collapse_done := false
+# The toolkit's precipitation is instanced and its state machine runs, but its rain emitters do
+# not draw in this Web export — the weather can be "acid_rain" with nothing on screen. So the
+# visible rain is a MultiMesh of thin quads moved by hand: no particles, no shader, nothing the
+# renderer can quietly decline.
+var _rain_mm: MultiMeshInstance3D = null
+var _rain_seeds: Array[Vector3] = []
 var has_pack := false
 var exposed_now := false
 ## Weather, one word. "clear" for now: the acid-rain rule and the raincoat stay in the build
@@ -142,6 +199,8 @@ var _fire_light: OmniLight3D
 ## Roof lamps, each with the energy it was built at and a phase so they breathe apart.
 var _roof_lamps: Array[Dictionary] = []
 const PLAYER_SHEET := "res://assets/player.png"
+# the authored wake-up: 26 frames of 264x336, lying to standing, plus the sleeping still
+const WAKE_TIME := 2.2          # length of the authored Wake clip
 const PLAYER_SHEET_NOPACK := "res://assets/player_nopack.png"
 
 const FADE_OUT := 0.5
@@ -177,6 +236,33 @@ var overlay_open := false
 var inventory
 var bag_screen
 var frozen := false
+## ── the minimap ──────────────────────────────────────────────────────────
+## A 2D plan of the level in the top-right corner, drawn from the same coordinates the level is
+## built with, with a yellow square for the player. It covers x -16..68, z -80..6: the alley,
+## the garden, the street and the open area.
+const MM_SIZE := 150.0
+const MM_PAD := 14.0
+const MM_X0 := -16.0
+const MM_X1 := 72.0
+const MM_Z0 := -78.0
+const MM_Z1 := 4.0
+var _mm_dot: ColorRect
+var _mm_halo: ColorRect
+var _mm_canvas: Control
+var _mm_root: Control
+
+var _nofreeze := false
+## Fixed debug views. These are re-applied every tick: computing them once in _ready lost them
+## the moment the follow rig ran, which is why ?cam= shots kept coming back as the alley.
+var _cam_fixed := false
+var _camdbg := "never ran"
+var _rig_off := false
+var _spawn_at := Vector3(NAN, NAN, NAN)
+var _spawn_yaw := NAN
+var _spawn_done := false
+var _cam_fixed_tf := Transform3D()
+var _cam_fixed_fov := 70.0
+   # debug: ?nofreeze=1, so a teleport past the door is not held by its transition
 var events
 var guidance
 var audio
@@ -225,10 +311,14 @@ func _stage_from_query() -> int:
 			break
 	return int(digits) if digits != "" else 6
 var _shut_logged := false
+# She has stepped out of the door and into the garden. This used to set `ended`, which froze her
+# on the doorstep — `_input` returns early while `ended` — so the door of the first scene was an
+# invisible wall at the entrance to the second.
+var _left_block := false
 
 # ─────────────────────────────────────────────────────────────────────────────
 func _ready() -> void:
-	for spec in [[WALK_SOUND, -9.0], [RUN_SOUND, -9.0]]:
+	for spec in [[WALK_SOUND, -5.0], [RUN_SOUND, -4.0]]:
 		var sp := AudioStreamPlayer.new()
 		if ResourceLoader.exists(spec[0]):
 			var stream = load(spec[0])
@@ -245,24 +335,49 @@ func _ready() -> void:
 	pickup_player = AudioStreamPlayer.new()
 	if ResourceLoader.exists(PICKUP_SOUND):
 		pickup_player.stream = load(PICKUP_SOUND)
-		pickup_player.volume_db = -6.0
+		pickup_player.volume_db = -2.0
 	add_child(pickup_player)
 
 	# the opening is the roof, so "alley" has to be askable for — the harness starts there for
 	# the walking tests, which were written against the ground floor
+	# harness hook: start with the raincoat on, so the coat variant can be seen without playing
+	# through to the pickup
+	if _web_query().contains("coat=1"):
+		raincoat = true
+	if _web_query().contains("rain=1"):
+		_rain_flag = true
+	if _web_query().contains("pose=0"):
+		_pose_off = true
+	if _web_query().contains("flat=1"):
+		_flat_off = false
 	if _web_query().contains("start=alley"):
 		start_mode = "alley"
 	if _web_query().contains("start=roof"):
 		start_mode = "roof"
 	if _web_query().contains("start=2f"):
 		start_mode = "2f"
+
 	if _web_query().contains("cam=garden"):
 		_ensure_garden()      # the debug view looks at it before she has walked anywhere
 
 	debug_top = _web_query().contains("cam=top") or _web_query().contains("cam=junction") \
-		or _web_query().contains("cam=garden")
+		or _web_query().contains("cam=garden") or _web_query().contains("cam=plaza") \
+		or _web_query().contains("cam=plaza2") or _web_query().contains("cam=mouth") \
+		or _web_query().contains("cam=plan") or _web_query().contains("cam=store") \
+		or _web_query().contains("cam=play") or _web_query().contains("cam=shop") \
+		or _web_query().contains("cam=shopn") or _web_query().contains("cam=shops")
 	# ?build=N bisects the level build, to find which stage produces the surface that cuts
 	# the character off. 0 (or absent) builds everything.
+	var sq := _web_query()
+	var sp := sq.find("spawn=")
+	if sp >= 0:
+		var bits := sq.substr(sp + 6).split("&")[0].split(",")
+		if bits.size() >= 2:
+			var floor_y: float = OA_FLOOR + 0.9
+			_spawn_at = Vector3(float(bits[0]), floor_y, float(bits[1]))
+	var yq := sq.find("yaw=")
+	if yq >= 0:
+		_spawn_yaw = float(sq.substr(yq + 4).split("&")[0])
 	_stage = _stage_from_query()
 	_roof_stage = _num_from_query("roof=", 9)
 	if _stage >= 1:
@@ -290,6 +405,8 @@ func _ready() -> void:
 	# the garden is built on arrival, not at boot: see _ensure_garden()
 	_build_fade()
 	_build_gate_veil()
+	_build_backdrop()
+	_place_barrel_fires()
 	_collect_floor1()
 	# open from black: the first breath of the game is a fade in, the way the old ones did it
 	_fade_p = 1.0
@@ -298,6 +415,14 @@ func _ready() -> void:
 	# ── debug switches, applied after the level exists ──────────────────────────
 	if _web_query().contains("nosky") and sky_dome:
 		sky_dome.visible = false
+	if _web_query().contains("wakeslow="):
+		_wake_slow = float(_web_query().split("wakeslow=")[1].split("&")[0])
+	if _web_query().contains("hint=0"):
+		_hint_off = true
+		if controls_hint != null:
+			controls_hint.visible = false
+	if _web_query().contains("nofreeze=1"):
+		_nofreeze = true
 	if _web_query().contains("awake"):
 		_wake()
 	if _web_query().contains("door=1"):
@@ -338,6 +463,7 @@ func _ready() -> void:
 	add_child(preload("res://scripts/pixel_pass.gd").new())
 	_build_camera()
 	_build_memory()
+	_build_minimap()
 	_build_inventory()
 	_build_events()
 	_build_guidance()
@@ -377,7 +503,7 @@ func _build_environment() -> void:
 
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("16263c")
-	env.ambient_light_energy = 0.18
+	env.ambient_light_energy = 0.34
 
 	# the cinematic part — this is what the mock-up was imitating
 	# Glow, but only for things that are actually emitting.
@@ -412,9 +538,11 @@ func _build_environment() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
+	_world_env = we
 
 	# low warm sun raking down the alley
 	var sun := DirectionalLight3D.new()
+	_sun = sun
 	sun.light_color = Color("8ea9cf")
 	sun.light_energy = 0.10
 	# shadows off on the key: inside a roofed alley they only produced seams — a hard
@@ -1011,6 +1139,13 @@ func _build_alley_detail() -> void:
 			var za: float = b[0]
 			var zb: float = b[1]
 			var mid: float = (za + zb) * 0.5
+			# The west stairs come down from the second floor into the alley at x -5.3..-3.7,
+			# z -17.2..-9.2. The middle block's shopfront, fascia and awning on that side cut
+			# straight through the flight, so that store is dropped rather than moved: the
+			# stairs are the route the chapter is built around.
+			if side < 0.0 and absf(mid + 15.0) < 0.6:
+				bi += 1
+				continue
 			var span: float = absf(zb - za)
 			var tone: String = ["6a6a60", "5e5e56", "726c60"][bi % 3]
 			var xf: float = side * xw
@@ -1668,6 +1803,7 @@ func _build_player() -> void:
 	if start_mode == "2f":
 		player.position = Vector3(4.4, FLOOR2_Y + 0.9, -20.0)
 		_checkpoint = player.position
+
 	elif start_mode == "roof":
 		# wakes on the deck beside the fire ring; ?start=alley keeps the alley spawn the
 		# existing twenty-eight tests were written against
@@ -1733,7 +1869,7 @@ func _build_player() -> void:
 	if start_mode == "roof":
 		_sleeping = true
 		sprite.visible = false
-		sleep_sprite.visible = true
+		sleep_sprite.visible = false   # second 2D character, retired with the sheet
 		if sleep_words:
 			sleep_words.visible = true
 		if sleep_bubble:
@@ -1755,6 +1891,7 @@ func _build_player() -> void:
 	sprite.render_priority = 100   # drawn after the voxel shell, not interleaved with it
 	sprite.material_override = _sprite_front
 	_set_sheet(has_pack)
+	_build_character_model()
 	sprite.position = Vector3(0, 0.15, 0)
 	player.add_child(sprite)
 
@@ -2128,6 +2265,11 @@ func _ensure_garden() -> void:
 		return
 	garden_built = true
 	_build_garden()
+	if open_area == null:
+		open_area = OpenAreaScript.new()
+		open_area.name = "OpenArea"
+		add_child(open_area)
+		area_nodes = open_area.call("build")
 
 
 ## A flat shop sign, as a texture rather than geometry: the characters are baked pixel art
@@ -2155,6 +2297,12 @@ func _sign_sprite(path: String, pos: Vector3, width_m: float, yaw: float) -> voi
 ## What makes it Hong Kong and not generic ruin: the density. Blocks 16-26 m tall, touching,
 ## with a balcony band every storey, air-conditioners bolted beside every window, laundry
 ## poles, and signs hanging out over the street in Chinese.
+## Give the garden's walls collision. The ruined plots were built as scenery — columns, stubs
+## of wall, tenement faces — so every one of them could be walked through. The test here is
+## shape, not a list: anything at least 1.5 m tall with a footprint of 0.45 m in both
+## directions is a wall the player should hit. Beams (0.36 m deep) and kerbs (0.7 m tall) stay
+## scenery, which is what keeps the detour walkable.
+
 func _build_garden() -> void:
 	var gz := -50.0
 	var street := 6.4          # half-width of the walkable street
@@ -2165,7 +2313,7 @@ func _build_garden() -> void:
 	var depth := 6.0
 
 	# ── ground: wet asphalt, broken up, with standing water ─────────────────
-	solid_box(Vector3(street * 2.0 + 0.2, 0.5, half_d * 2.0), Vector3(0, floor_y - 0.25, gz), "282c2c", true)
+	solid_box(Vector3(street * 2.0 + 0.2, 0.5, half_d * 2.0), Vector3(0, floor_y - 0.25, gz), "3a4040", true)
 	for i in 18:
 		var px: float = -street + 0.7 + fposmod(float(i) * 3.7, 1.0) * (street * 2.0 - 1.4)
 		var pz: float = gz - half_d + 1.0 + fposmod(float(i) * 7.9, 1.0) * (half_d * 2.0 - 2.0)
@@ -2192,100 +2340,96 @@ func _build_garden() -> void:
 			["4a4a44", "3d3f3a", "56534a", "6b5f4c"][i % 4], false)
 		chip.rotation.y = float(i) * 0.7
 
-	# ── the tenement canyon ────────────────────────────────────────────────
-	var blocks := 4
+	# ── ground out to the horizon ──────────────────────────────────────────
+	# The backdrop city has its own burnt earth, but between that and the garden's street there
+	# was nothing: a black band at the horizon that read as a void, with towers appearing to
+	# float over it. One apron at y -0.15 joins the two without z-fighting the street.
+	solid_box(Vector3(190.0, 0.3, 150.0), Vector3(0, -0.30, gz - 55.0), "171310", false)
+
+	# ── the collapsed span that closes the road ────────────────────────────
+	# Two falls, offset. The first leaves only the left side open, the second only the right, so
+	# the way through is left, forward, right — the detour this beat is about. Straight ahead
+	# from the door is blocked, and by looking at it the player can see why.
+	# (the collapse roadblock was removed with the passage)
+	_build_passage()
+	_garden_clear()
+	_strip_area_textures()
+	# Clear the garden's ruined plots BEFORE anything measures them for collision: the sweep
+	# used to collide the walls, then this deleted the meshes and left the colliders standing,
+	# which boxed the player in with invisible walls.
+
+	# a cold key over the span and the passage mouth: the collapse is the beat, and it was
+	# invisible at the ambient this scene had been pulled back to
+	_light(Vector3(-1.5, 6.8, -50.0), "a8bccd", 3.0, 15.0)
+	_light(Vector3(5.6, 3.6, -55.5), "9fb2c0", 1.8, 10.0)
+
+	# ── the far end: closed ────────────────────────────────────────────────
+	solid_box(Vector3(14.0, 4.0, 0.5), Vector3(0, 2.0, -67.0), "454b45", true)
+
+	# ── the ruined plots either side ───────────────────────────────────────
+	# This was a tenement canyon: four storeys of balconies, air-conditioners, laundry and
+	# shuttered shopfronts on both sides. The garden is outdoors and outside the block, so what
+	# is left of the buildings is the frame only — columns snapped off at first-floor level,
+	# the beams they carried, rebar standing out of the stumps, and the odd surviving slab.
+	# No shopfronts, no awnings, and nothing overhead: the sky is the point of the scene.
+	var bays := 4
 	for side in [-1.0, 1.0]:
-		for b in blocks:
+		var face: float = side * (street + 0.02)
+		var bx: float = side * (street + depth * 0.5)
+		# a kerb wall, low enough to read over, so the street still holds her in — split on the
+		# right where the side passage opens, or the detour would be walled off
+		if side > 0.0:
+			var zt: float = gz + half_d
+			var zb: float = gz - half_d
+			var g0: float = -51.0
+			var g1: float = -60.0
+			solid_box(Vector3(0.24, 0.7, absf(zt - g0)), Vector3(face, floor_y + 0.35, (zt + g0) * 0.5), "565c55", true)
+			solid_box(Vector3(0.24, 0.7, absf(g1 - zb)), Vector3(face, floor_y + 0.35, (g1 + zb) * 0.5), "565c55", true)
+		else:
+			solid_box(Vector3(0.24, 0.7, half_d * 2.0), Vector3(face, floor_y + 0.35, gz), "565c55", true)
+		for b in bays:
+			# The ruined plots were removed at the user's request: the bay columns, the beams
+			# across them, the leaning corrugated sheets and the crates stood in the garden as
+			# things she walked through and into. The garden is now the open ground, its kerb
+			# walls and the fire; the layout of the level is unchanged.
+			continue
+			if side > 0.0 and (b == 2 or b == 3):
+				continue
 			var fz: float = gz + 13.0 - float(b) * 8.6
 			var wide: float = 8.2
-			var h: float = [22.0, 18.5, 25.0, 16.0][(b + (0 if side < 0.0 else 1)) % 4]
-			var bx: float = side * (street + depth * 0.5)
-			var face: float = side * (street + 0.02)      # the plane the street sees
+			var h: float = 3.2
 			var concrete: String = ["5c625c", "555b55", "636862", "4e544e"][(b * 2 + (0 if side < 0.0 else 1)) % 4]
-			solid_box(Vector3(depth, h, wide), Vector3(bx, floor_y + h * 0.5, fz), concrete, true)
-			# rain-stained base and a roof parapet
-			solid_box(Vector3(0.16, 1.6, wide), Vector3(face - side * 0.08, floor_y + 0.8, fz), "40463f", false)
-			solid_box(Vector3(depth + 0.5, 0.5, wide + 0.4), Vector3(bx, floor_y + h + 0.2, fz), "4a504a", false)
-			# rooftop clutter: water tanks and aerials, read from above
-			solid_box(Vector3(1.6, 1.2, 1.6), Vector3(bx, floor_y + h + 1.0, fz - 2.0), "6d6a5c", false)
-			solid_box(Vector3(0.12, 2.4, 0.12), Vector3(bx + side * 1.4, floor_y + h + 1.6, fz + 2.2), "3a3d38", false)
+			# columns on the grid of the building that used to stand here
+			for cx in [face + side * 0.2, bx]:
+				for cz in [fz - wide * 0.5 + 0.3, fz + wide * 0.5 - 0.3]:
+					solid_box(Vector3(0.42, h, 0.42), Vector3(cx, floor_y + h * 0.5, cz), concrete, false)
+					# snapped top, with the reinforcement standing out of it
+					solid_box(Vector3(0.34, 0.12, 0.34), Vector3(cx, floor_y + h + 0.06, cz), "4a5049", false)
+					for r in 3:
+						solid_box(Vector3(0.05, 0.5, 0.05),
+							Vector3(cx + (float(r) - 1.0) * 0.1, floor_y + h + 0.25, cz + (float(r) - 1.0) * 0.09),
+							"7a4a2e", false)
+			# the beams that carried the first floor, still spanning the bay
+			solid_box(Vector3(depth, 0.36, 0.34), Vector3(bx, floor_y + h - 0.18, fz - wide * 0.5 + 0.3), concrete, false)
+			solid_box(Vector3(depth, 0.36, 0.34), Vector3(bx, floor_y + h - 0.18, fz + wide * 0.5 - 0.3), concrete, false)
+			solid_box(Vector3(0.34, 0.36, wide - 0.6), Vector3(face + side * 0.2, floor_y + h - 0.18, fz), concrete, false)
+			# no slabs: nothing is left above the beams to hold one up, and a suspended square
+			# of concrete over empty ground reads as a floating block, not as a ruin
+			# a stub of wall where the shopfront used to be — no shutter, no awning
+			if b % 3 == 1:
+				solid_box(Vector3(0.18, 1.4, 2.0), Vector3(face, floor_y + 0.7, fz + 1.8), "4c524b", false)
 
-			# storeys: a window pair, a balcony slab, an air-conditioner, a laundry pole
-			var rows := int(floorf((h - 3.4) / 2.8))
-			for r in rows:
-				var wy: float = floor_y + 3.0 + float(r) * 2.8
-				# balcony slab sticking out over the street
-				solid_box(Vector3(0.9, 0.16, wide - 1.0), Vector3(face - side * 0.45, wy - 0.5, fz), "6a6f66", false)
-				solid_box(Vector3(0.9, 0.5, 0.1), Vector3(face - side * 0.45, wy - 0.25, fz - (wide - 1.0) * 0.5), "6a6f66", false)
-				for c in 2:
-					var wz: float = fz - 1.7 + float(c) * 3.2
-					solid_box(Vector3(0.2, 1.5, 1.5), Vector3(face, wy, wz), "151b1d", false)
-					solid_box(Vector3(0.14, 1.7, 0.12), Vector3(face - side * 0.03, wy, wz - 0.85), "7c8177", false)
-					# the window frame's cross bars
-					solid_box(Vector3(0.16, 0.08, 1.5), Vector3(face - side * 0.02, wy, wz), "6e736a", false)
-					# air-conditioner, the single most Hong Kong object there is
-					if (r + c) % 2 == 0:
-						solid_box(Vector3(0.55, 0.5, 0.8),
-							Vector3(face - side * 0.28, wy - 1.1, wz + 0.9), "8d8f86", false)
-						solid_box(Vector3(0.5, 0.06, 0.72),
-							Vector3(face - side * 0.28, wy - 0.82, wz + 0.9), "5a5f57", false)
-				# laundry pole and a bit of washing still hanging
-				if r % 3 == 1:
-					solid_box(Vector3(0.9, 0.05, 0.05), Vector3(face - side * 0.5, wy - 0.15, fz + 1.4), "9a9a90", false)
-					solid_box(Vector3(0.36, 0.5, 0.04), Vector3(face - side * 0.6, wy - 0.45, fz + 1.2),
-						["5b6a7d", "7d6a58", "6b7d63"][r % 3], false)
+	# ── the far end: a broken wall, not another block ──────────────────────
+	# The old canyon was sealed by a thirty-metre block at the vanishing point, which is right
+	# for a street and wrong for open ground: it walled the sky back in.
+	# ...and nothing at all: five uneven stubs of wall across the far end read as square blocks
+	# hovering over dark ground from the player's height. The garden ends in open ground and the
+	# skyline beyond it, which is what "outdoors" is supposed to look like.
+	# the window grid went with it. Eight rows of dark panels at three to twenty-two metres
+	# were the facade of the thirty-metre block, and with the block gone they hung in the sky
+	# as the floating square blocks you can see from the player's height.
 
-			# ── ground floor: shuttered shopfronts ─────────────────────────
-			solid_box(Vector3(0.2, 3.0, wide - 1.2), Vector3(face, floor_y + 1.5, fz), "2a2f30", false)
-			for k in 3:
-				# roll-shutter ribs
-				solid_box(Vector3(0.1, 0.06, wide - 1.4), Vector3(face - side * 0.06, floor_y + 0.6 + float(k) * 0.9, fz),
-					"3c4242", false)
-			# an awning over the pavement, sagging
-			var aw := solid_box(Vector3(1.5, 0.1, wide - 2.0),
-				Vector3(face - side * 0.85, floor_y + 2.9, fz), ["2c4a63", "3a3f36", "5a3a33"][b % 3], false)
-			aw.rotation.z = side * 0.22
-			# graffiti panel
-			solid_box(Vector3(0.08, 1.3, 2.2), Vector3(face - side * 0.05, floor_y + 1.1, fz + 2.6), "6a5b46", false)
-
-			# ivy climbing the whole face
-			for k in 8:
-				var iy: float = floor_y + 1.4 + float(k) * (h / 9.0)
-				var iw: float = 1.1 + 1.4 * fposmod(float(k * 5 + b + (0.0 if side < 0.0 else 2.0)), 3.0)
-				var ih: float = 1.2 + 1.0 * fposmod(float(k * 3 + b), 2.0)
-				solid_box(Vector3(0.1, ih, iw),
-					Vector3(face - side * 0.04, iy, fz + 2.2 - float(k % 4) * 1.5),
-					["2c4526", "35522c", "24391d"][k % 3], false)
-
-	# ── the far end: the street does not end in sky ────────────────────────
-	# The reference's canyon is sealed by another block at the vanishing point. Without it the
-	# gap between the two rows opens onto flat sky and reads as a hole in the level.
-	var endz: float = gz - half_d - 7.0
-	solid_box(Vector3(street * 2.0 + 22.0, 30.0, 8.0), Vector3(0, floor_y + 15.0, endz), "4b524c", true)
-	for r in 8:
-		for c in 6:
-			if (r * 3 + c * 5) % 7 < 2:
-				continue
-			var wy2: float = floor_y + 3.0 + float(r) * 2.7
-			var wx2: float = -6.0 + float(c) * 2.4
-			solid_box(Vector3(1.3, 1.4, 0.2), Vector3(wx2, wy2, endz + 3.02),
-				["151b1d", "1b2326", "20282a"][(r + c) % 3], false)
-
-	# ── signs hanging out over the street ──────────────────────────────────
-	# perpendicular blades: the ones you read walking down the canyon
-	var blades := [
-		["res://assets/sign_restaurant.png", Vector3(-street + 0.7, floor_y + 5.4, gz + 7.0), 3.6],
-		["res://assets/sign_store.png", Vector3(street - 0.7, floor_y + 6.6, gz + 1.0), 3.2],
-		["res://assets/sign_noodle.png", Vector3(-street + 0.7, floor_y + 7.4, gz - 6.0), 3.0],
-		["res://assets/sign_pharmacy.png", Vector3(street - 0.7, floor_y + 5.0, gz - 11.0), 2.2],
-	]
-	for spec in blades:
-		var pos: Vector3 = spec[1]
-		_sign_sprite(spec[0], pos, spec[2], PI * 0.5)
-		# the bracket it hangs from
-		solid_box(Vector3(0.9, 0.08, 0.08), pos + Vector3(-signf(pos.x) * 0.45, 0.62, 0), "3d423d", false)
-	# one flat sign on a facade, facing down the street
-	_sign_sprite("res://assets/sign_store.png", Vector3(-street + 0.05, floor_y + 4.2, gz - 2.6), 2.8, PI * 0.5 + 0.1)
+	# (the shop signs went with the shops: brackets bolted to facades that no longer exist)
 
 	# ── market stalls, tarps and crates ────────────────────────────────────
 	var stalls := [Vector3(-4.4, floor_y, gz + 4.0), Vector3(4.3, floor_y, gz - 4.5)]
@@ -2369,13 +2513,13 @@ func _build_garden() -> void:
 	# the haze belongs to this street; leaving it on for the whole level recompiles every
 	# shader on the roof as well and costs the frame rate the stair walk needs
 	# ── light: dim, cool and hazy, the canyon in shade ─────────────────────
-	_light(Vector3(0.0, floor_y + 12.0, gz + 6.0), "9fb0b4", 4.4, 50.0)
-	_light(Vector3(0.0, floor_y + 5.0, gz + 2.0), "a8b8b6", 2.4, 26.0)
-	_light(Vector3(0.0, floor_y + 9.0, gz - 9.0), "8d9fa0", 2.6, 34.0)
-	_light(Vector3(-3.0, floor_y + 3.2, gz + 10.5), "d8c8a8", 1.8, 14.0)
-	_light(Vector3(2.0, floor_y + 3.6, gz + 1.0), "b9c6c4", 1.8, 16.0)
-	_light(Vector3(0.0, floor_y + 5.0, gz - 7.0), "a6b6b4", 2.2, 22.0)
-	_light(Vector3(0.0, floor_y + 4.0, gz - 14.0), "9aabaa", 2.0, 20.0)
+	_light(Vector3(0.0, floor_y + 12.0, gz + 6.0), "9fb0b4", 1.2, 30.0)
+	_light(Vector3(0.0, floor_y + 5.0, gz + 2.0), "a8b8b6", 0.5, 14.0)
+	_light(Vector3(0.0, floor_y + 9.0, gz - 9.0), "8d9fa0", 0.9, 24.0)
+	_light(Vector3(-3.0, floor_y + 5.6, gz + 10.5), "d8c8a8", 1.5, 9.0)
+	_light(Vector3(2.0, floor_y + 3.6, gz + 1.0), "b9c6c4", 0.7, 14.0)
+	_light(Vector3(0.0, floor_y + 5.0, gz - 7.0), "a6b6b4", 0.8, 18.0)
+	_light(Vector3(0.0, floor_y + 4.0, gz - 14.0), "9aabaa", 0.6, 16.0)
 	_tick_lights()
 
 
@@ -2566,6 +2710,35 @@ func _build_camera() -> void:
 			# eye level in the canyon, looking down it at the far blocks
 			camera.position = Vector3(0.0, 3.1, -38.0)
 			camera.rotation_degrees = Vector3(-3, 0, 0)
+		elif _web_query().contains("cam=plaza"):
+			# the district's north row, which now carries the Simple Buildings Pack. The garden
+			# (and with it the district) only exists once someone walks there, so build it here.
+			_ensure_garden()
+			camera.position = Vector3(48.0, 11.0, -64.0)
+			camera.rotation_degrees = Vector3(-8, 0, 0)
+			camera.fov = 66.0
+		elif _web_query().contains("cam=plaza2"):
+			# down the street from the west end, north row on the left
+			_ensure_garden()
+			camera.position = Vector3(36.5, 5.5, -48.0)
+			camera.rotation_degrees = Vector3(-6, -74, 0)
+			camera.fov = 70.0
+		elif _web_query().contains("cam=plan"):
+			_ensure_garden()
+			camera.position = Vector3(49.0, 96.0, -59.0)
+			camera.rotation_degrees = Vector3(-90, 0, 0)
+			camera.fov = 58.0
+		elif _web_query().contains("cam=store"):
+			_ensure_garden()
+			camera.position = Vector3(57.0, 1.9, -61.5)
+			camera.rotation_degrees = Vector3(-2, 180, 0)
+			camera.fov = 66.0
+		elif _web_query().contains("cam=mouth"):
+			# the narrowest point of the route: the garden's east face meeting the passage
+			_ensure_garden()
+			camera.position = Vector3(20.0, 34.0, -55.0)
+			camera.rotation_degrees = Vector3(-90, 0, 0)
+			camera.fov = 62.0
 		elif _web_query().contains("cam=junction"):
 			# looking straight at the east stairwell mouth from the corridor
 			camera.position = Vector3(4.6, 7.2, -17.4)
@@ -2577,9 +2750,9 @@ func _build_camera() -> void:
 # ─────────────────────────────────────────────────────────────────────────────
 ## The first key press ends the opening: back to the walk sheet, standing.
 func _wake() -> void:
-	if not _sleeping:
+	if not _sleeping or _waking:
 		return
-	_sleeping = false
+	_start_wake()
 	if sleep_sprite:
 		sleep_sprite.visible = false
 	# the bubble stays up for as long as she is asleep, and goes the moment she wakes
@@ -2588,7 +2761,7 @@ func _wake() -> void:
 	if sleep_bubble:
 		sleep_bubble.visible = false
 	if sprite:
-		sprite.visible = true
+		sprite.visible = false   # the 2D sheet is retired: she is the 3D model now
 		_set_sheet(has_pack)
 		sprite.hframes = 8
 		sprite.vframes = 23
@@ -2635,6 +2808,588 @@ func _tick_relic_glow(delta: float) -> void:
 	relic_glow.scale = Vector3.ONE * (0.85 + 0.10 * k)
 
 
+## The 2D character is gone from the game, not merely hidden. Hiding was not enough: the dream
+## bubble is switched on inside the tick, and a hidden node still costs a draw call. Each legacy
+## billboard is freed outright once, on the first tick, and the references are cleared so nothing
+## can switch them back on. Only the single 3D model may remain on the player.
+## Barrel fires: the joined mesh plus an omni at flame height. The light is what the user asked
+## for — the barrel is just what makes it believable — and the flicker is two sines rather than a
+## tween per lamp, so five of them cost nothing.
+const BARREL_GLB := "res://assets/barrel_fire.glb"
+const BARREL_SCALE := 0.80
+
+func _add_barrel_fire(x: float, floor_y: float, z: float, energy: float = 3.4, light_range: float = 10.0) -> void:
+	if not ResourceLoader.exists(BARREL_GLB):
+		return
+	var ps := load(BARREL_GLB)
+	if ps == null:
+		return
+	var n: Node3D = ps.instantiate()
+	n.scale = Vector3.ONE * BARREL_SCALE
+	# the mesh's lowest point is 0.13 below its origin, so lift it to stand the feet on the floor
+	n.position = Vector3(x, floor_y + 0.13 * BARREL_SCALE, z)
+	n.rotation.y = fmod(x * 1.7 + z * 0.6, TAU)      # nothing reads as a copy-paste row
+	add_child(n)
+
+	# the flame and smoke are keyed in Blender as a one-second loop: nine flame layers and three
+	# smoke puffs, each scaling about its own base. Every barrel starts at a different point in
+	# the clip and runs at a slightly different speed, or six fires pulse in unison.
+	var ap := _find_anim(n)
+	if ap != null:
+		var names := ap.get_animation_list()
+		if names.size() > 0:
+			var clip_name: String = names[0]
+			var a: Animation = ap.get_animation(clip_name)
+			if a != null:
+				a.loop_mode = Animation.LOOP_LINEAR
+			var idx := float(_barrels.size())
+			ap.speed_scale = 0.82 + 0.11 * float(int(idx) % 3)
+			ap.play(clip_name)
+			ap.seek(fmod(0.37 * idx, a.length if a != null else 1.0), true)
+
+	var l := OmniLight3D.new()
+	l.position = Vector3(x, floor_y + 1.05, z)
+	l.light_color = Color(1.0, 0.56, 0.24)
+	l.light_energy = energy
+	l.omni_range = light_range
+	l.shadow_enabled = false
+	add_child(l)
+	_barrels.append({"light": l, "node": n, "base": energy, "phase": float(_barrels.size()) * 1.7})
+
+func _rain_dbg() -> String:
+	if _rain_mm == null:
+		return "no-mm"
+	var p0 := Vector3.ZERO
+	if _rain_seeds.size() > 0:
+		p0 = _rain_mm.multimesh.get_instance_transform(0).origin
+	return "vis=%s inst0=%.1f,%.1f,%.1f cam=%.1f,%.1f,%.1f n=%d" % [
+		str(_rain_mm.is_visible_in_tree()), p0.x, p0.y, p0.z,
+		camera.global_position.x if camera != null else 0.0,
+		camera.global_position.y if camera != null else 0.0,
+		camera.global_position.z if camera != null else 0.0,
+		_rain_seeds.size()]
+
+## Last line of defence for the camera. The lane rig eases its boom and the chase rig raycasts,
+## but both EASE — so a sudden target can carry the eye through a wall, and the frame comes back
+## as a full-screen texture (or black) with the player invisible. This clamps hard, every frame,
+## with no smoothing: if anything is between her chest and the eye, the eye sits in front of it.
+func _camera_guard() -> void:
+	if camera == null or player == null:
+		return
+	var pivot: Vector3 = player.global_position + Vector3(0, 1.15, 0)
+	var eye: Vector3 = camera.global_position
+	var q := PhysicsRayQueryParameters3D.create(pivot, eye)
+	q.collision_mask = 1
+	q.exclude = [player.get_rid()]
+	q.hit_from_inside = true
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		# Nothing between her chest and the eye — but the eye can still be INSIDE a wall, which
+		# renders as a black or texture-filled frame with only the rain on top. Probe outward.
+		for d in [Vector3(0, 0, 1), Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(-1, 0, 0),
+				Vector3(0, 1, 0), Vector3(0, -1, 0)]:
+			var q2 := PhysicsRayQueryParameters3D.create(eye, eye + (d as Vector3) * 1.6)
+			q2.collision_mask = 1
+			q2.hit_from_inside = true
+			var h2 := get_world_3d().direct_space_state.intersect_ray(q2)
+			if not h2.is_empty() and eye.distance_to(h2.position) < 1.0:
+				camera.global_position = eye + (pivot - eye).normalized() \
+					* (1.05 - eye.distance_to(h2.position))
+				break
+		return
+	var clear: float = pivot.distance_to(hit.position) - 0.40
+	if clear < 0.55:
+		clear = 0.55
+	if clear < pivot.distance_to(eye):
+		camera.global_position = pivot + (eye - pivot).normalized() * clear
+
+## ?probe=1 casts three rays east down the street from the garden and reports the first thing
+## that stops each one, by node name. Reading the geometry out of the physics state beats
+## guessing from screenshots, which have been misleading all session.
+func _probe_route() -> String:
+	if not _web_query().contains("probe=1"):
+		return "-"
+	var out := PackedStringArray()
+	for z in [-52.0, -55.5, -59.0]:
+		var from := Vector3(2.0, 1.0, z)
+		var to := Vector3(36.0, 1.0, z)
+		var q := PhysicsRayQueryParameters3D.create(from, to)
+		q.collision_mask = 1
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		if hit.is_empty():
+			out.append("z%.0f clear" % z)
+		else:
+			var col = hit.get("collider")
+			var nm: String = String(col.name) if col != null else "?"
+			out.append("z%.0f hit@%.1f:%s" % [z, hit.position.x, nm])
+	# and the open area: from each spot, four 7 m rays. Anything that reports no hit in any
+	# direction has no collision there, which is the "I can walk through it" case.
+	for spot in [Vector3(38, 1.2, -46), Vector3(48, 1.2, -58), Vector3(58, 1.2, -57),
+			Vector3(45, 1.2, -55), Vector3(41, 1.2, -68), Vector3(34.5, 1.2, -60)]:
+		var dirs := {"N": Vector3(0, 0, -7), "S": Vector3(0, 0, 7),
+			"E": Vector3(7, 0, 0), "W": Vector3(-7, 0, 0)}
+		var hits := PackedStringArray()
+		for k in dirs.keys():
+			var q2 := PhysicsRayQueryParameters3D.create(spot, spot + (dirs[k] as Vector3))
+			q2.collision_mask = 1
+			var h2 := get_world_3d().direct_space_state.intersect_ray(q2)
+			hits.append("%s%s" % [k, "" if not h2.is_empty() else "!"])
+		out.append("(%.0f,%.0f) %s" % [spot.x, spot.z, ",".join(hits)])
+	return " | ".join(out)
+
+## One place for every fixed view. Applied after the camera update, so nothing can overwrite it.
+## World (x, z) to minimap pixels. North (-z) is up, which is what a map of this level means:
+## the alley runs away from the camera at the top of the screen, so it should run up the map.
+func _mm_px(wx: float, wz: float) -> Vector2:
+	var sx: float = MM_SIZE / (MM_X1 - MM_X0)
+	var sz: float = MM_SIZE / (MM_Z1 - MM_Z0)
+	return Vector2((wx - MM_X0) * sx, (MM_Z1 - wz) * sz)
+
+
+func _mm_box(x0: float, x1: float, z0: float, z1: float, col: Color) -> void:
+	var a: Vector2 = _mm_px(x0, z1)
+	var b: Vector2 = _mm_px(x1, z0)
+	var r := ColorRect.new()
+	r.color = col
+	r.position = a
+	r.size = b - a
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mm_canvas.add_child(r)
+
+
+func _build_minimap() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 5            # over the fades, under nothing
+	add_child(layer)
+	_mm_root = Control.new()
+	_mm_root.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_mm_root.offset_left = -(MM_SIZE + MM_PAD)
+	_mm_root.offset_right = -MM_PAD
+	_mm_root.offset_top = MM_PAD
+	_mm_root.offset_bottom = MM_PAD + MM_SIZE
+	_mm_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_mm_root)
+
+	# border, then the panel inset inside it
+	var edge := ColorRect.new()
+	edge.color = Color(0.74, 0.78, 0.62, 1.0)
+	edge.set_anchors_preset(Control.PRESET_FULL_RECT)
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mm_root.add_child(edge)
+	var inner := Control.new()
+	inner.set_anchors_preset(Control.PRESET_FULL_RECT)
+	inner.offset_left = 2.0
+	inner.offset_top = 2.0
+	inner.offset_right = -2.0
+	inner.offset_bottom = -2.0
+	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.clip_contents = true
+	_mm_root.add_child(inner)
+	var bg := ColorRect.new()
+	bg.color = Color(0.04, 0.05, 0.05, 0.94)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.add_child(bg)
+	_mm_canvas = inner
+
+	# the ground, then the walkable areas over it
+	_mm_box(MM_X0, MM_X1, MM_Z0, MM_Z1, Color(0.08, 0.09, 0.09, 1.0))
+	_mm_box(-6.0, 6.0, -34.0, 2.0, Color(0.34, 0.36, 0.30))          # the alley
+	_mm_box(-12.0, 12.0, -66.0, -34.0, Color(0.26, 0.31, 0.26))      # the garden
+	# the passage and the open area: corridor, two spurs, playground, stores
+	_mm_box(6.3, 36.0, -60.0, -51.0, Color(0.26, 0.28, 0.25))         # the passage
+	_mm_box(36.0, 70.0, -60.0, -51.0, Color(0.55, 0.40, 0.16))        # corridor and exit
+	_mm_box(47.0, 61.6, -64.0, -60.0, Color(0.55, 0.40, 0.16))        # north spur
+	_mm_box(47.0, 61.6, -51.0, -47.5, Color(0.55, 0.40, 0.16))        # south spur
+	_mm_box(54.6, 61.6, -66.0, -60.5, Color(0.52, 0.30, 0.24))        # store N
+	_mm_box(46.8, 54.0, -49.4, -44.0, Color(0.52, 0.30, 0.24))        # store S
+	var dia2 := ColorRect.new()
+	dia2.color = Color(0.32, 0.46, 0.60)
+	dia2.size = Vector2(7.0, 7.0)
+	dia2.pivot_offset = Vector2(3.5, 3.5)
+	dia2.position = _mm_px(54.0, -55.5) - Vector2(3.5, 3.5)
+	dia2.rotation = PI * 0.25
+	dia2.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mm_canvas.add_child(dia2)
+
+	# the player: a yellow square, moved every tick
+	var halo := ColorRect.new()
+	halo.color = Color(0.05, 0.05, 0.04)
+	halo.size = Vector2(11.0, 11.0)
+	halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.add_child(halo)
+	_mm_halo = halo
+	_mm_dot = ColorRect.new()
+	_mm_dot.color = Color(1.0, 0.86, 0.16)
+	_mm_dot.size = Vector2(7.0, 7.0)
+	_mm_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.add_child(_mm_dot)
+
+
+func _tick_minimap() -> void:
+	if _mm_dot == null or player == null:
+		return
+	var p: Vector2 = _mm_px(player.position.x, player.position.z)
+	_mm_dot.position = p - _mm_dot.size * 0.5
+	if _mm_halo != null:
+		_mm_halo.position = p - _mm_halo.size * 0.5
+
+
+func _hold_debug_camera() -> void:
+	var qy := _web_query()
+	if qy.contains("cam=play"):
+		# eye level in the crossing, looking down the equipment
+		_cam_fixed = true
+		_cam_fixed_tf = Transform3D(Basis(Vector3.UP, PI), Vector3(54.3, 2.3, -46.5))
+		_cam_fixed_fov = 74.0
+	elif qy.contains("cam=shopn"):
+		# the north-spur store, from five metres out in the spur
+		_cam_fixed = true
+		_cam_fixed_tf = Transform3D(Basis(Vector3.UP, 0.0), Vector3(58.1, 1.90, -58.4))
+		_cam_fixed_fov = 62.0
+	elif qy.contains("cam=shops"):
+		# the south-spur store, seen from its entrance
+		_cam_fixed = true
+		_cam_fixed_tf = Transform3D(Basis(Vector3.UP, PI), Vector3(50.4, 1.75, -51.4))
+		_cam_fixed_fov = 74.0
+	elif qy.contains("cam=shop"):
+		# legacy name for the north store view
+		_cam_fixed = true
+		_cam_fixed_tf = Transform3D(Basis(Vector3.UP, 0.0), Vector3(58.1, 1.75, -58.2))
+		_cam_fixed_fov = 74.0
+	var vcam := get_viewport().get_camera_3d()
+	if vcam == null:
+		return
+	if _cam_fixed:
+		if vcam.get_parent() != self:
+			vcam.reparent(self, true)
+			vcam.top_level = true
+		vcam.global_transform = _cam_fixed_tf
+		vcam.fov = _cam_fixed_fov
+		return
+	var q := _web_query()
+	if not q.contains("cam="):
+		return
+	var pos := Vector3.ZERO
+	var rot := Vector3.ZERO
+	var fov := 70.0
+	if q.contains("cam=plan"):
+		pos = Vector3(49.0, 46.0, -59.0)
+		rot = Vector3(-90, 0, 0)
+		fov = 62.0
+	elif q.contains("cam=store2"):
+		pos = Vector3(51.0, 1.9, -60.0)
+		rot = Vector3(-2, 0, 0)
+		fov = 70.0
+	elif q.contains("cam=store"):
+		pos = Vector3(47.0, 1.9, -58.5)
+		rot = Vector3(-2, 180, 0)
+		fov = 70.0
+	elif q.contains("cam=entry"):
+		pos = Vector3(34.2, 3.0, -59.0)
+		rot = Vector3(-3, -90, 0)
+		fov = 74.0
+	elif q.contains("cam=street"):
+		pos = Vector3(36.0, 4.0, -59.0)
+		rot = Vector3(-5, -90, 0)
+		fov = 72.0
+	else:
+		return
+	_ensure_garden()
+	camera.global_position = pos
+	camera.rotation_degrees = rot
+	camera.fov = fov
+	# Fixed views are for looking at the level, and the level is night-lit: from 90 m up
+	# everything reads black. One tall flood light, only while a debug view is active.
+	_light(Vector3(49.0, 40.0, -59.0), "ffffff", 700.0, 90.0)
+	_cam_fixed_tf = camera.global_transform
+	_cam_fixed_fov = fov
+	_cam_fixed = true
+
+func _cam_x() -> float:
+	return camera.global_position.x if camera != null else 0.0
+
+func _cam_z() -> float:
+	return camera.global_position.z if camera != null else 0.0
+
+func _barrel_positions() -> String:
+	var out := PackedStringArray()
+	for b in _barrels:
+		var n: Node3D = b.get("node")
+		if n != null and is_instance_valid(n):
+			out.append("%.1f,%.2f,%.1f" % [n.global_position.x, n.global_position.y, n.global_position.z])
+	return " | ".join(out)
+
+func _tick_barrels() -> void:
+	for b in _barrels:
+		var l: OmniLight3D = b["light"]
+		if l == null or not is_instance_valid(l):
+			continue
+		var ph: float = b["phase"]
+		l.light_energy = float(b["base"]) * (1.0 + 0.06 * sin(_t * 8.5 + ph) + 0.04 * sin(_t * 23.0 + ph * 2.3))
+
+## Two in the alley against the shop walls, three around the open square — clear of the tested
+## route down the middle and clear of the roadblock detour.
+func _place_barrel_fires() -> void:
+	# No barrel in the alley: the only spot that fitted sat inside the stair stringer and its
+	# barrel was clipping through the newel. It is deleted rather than moved — the lamp row
+	# already lights that lane.
+
+	# ONE in the open garden, clear of the faces at +-5.5 and the stall at (4.3, -54.5).
+	_add_barrel_fire(3.4, 0.0, -49.0, 5.0, 13.0)
+
+	# The street past the collapse: the corridor between the garden and the plaza (x 6..36,
+	# z -50..-61) had no light at all. These line both walls and leave the middle to walk down.
+
+	# (the open area's fires went with the open area)
+
+## The night skyline sits 130 m behind whatever the camera is looking at, so it reads as a
+## distant city rather than a poster: billboarded, unshaded, depth-tested (so walls still hide
+## it), and its bottom edge parked just below eye level so the silhouette lands on the horizon.
+const BG_NIGHT := "res://assets/bg_night.png"
+const BG_DIST := 130.0
+const BG_PIXEL := 0.44          # 600x300 source -> a 264x132 m canvas at 130 m
+
+func _build_backdrop() -> void:
+	if _bg != null or not ResourceLoader.exists(BG_NIGHT):
+		return
+	var tex := load(BG_NIGHT)
+	if tex == null:
+		return
+	var sp := Sprite3D.new()
+	sp.name = "backdrop"
+	sp.texture = tex
+	sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sp.shaded = false
+	sp.no_depth_test = false
+	sp.render_priority = -8
+	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sp.pixel_size = BG_PIXEL
+	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+	# the scene's night tonemapping and fog pull the source down to near-black; lift it so the
+	# skyline reads as a city rather than a shadow
+	sp.modulate = Color(1.85, 1.85, 1.85)
+	add_child(sp)
+	_bg = sp
+	# the dome is a solid shell at the same distance: it would hide the skyline entirely
+	if sky_dome != null:
+		sky_dome.visible = false
+
+func _tick_backdrop() -> void:
+	if _bg == null or camera == null:
+		return
+	var basis := camera.global_transform.basis
+	var base := camera.global_position + (-basis.z) * BG_DIST
+	var h: float = float(_bg.texture.get_height()) * BG_PIXEL
+	# centred, so shifting up by half its height minus a few metres puts the silhouette
+	# baseline just under the horizon line
+	_bg.global_position = base + basis.y * (h * 0.5)
+
+## Third-person chase for the open district. Every term is damped with a delta-corrected rate —
+## `1 - exp(-k * delta)` — rather than a fixed per-frame fraction, so the camera feels the same
+## at 24 fps and at 144 fps instead of faster when the frame rate climbs. Level geometry between
+## her and the lens pulls the boom in fast and it eases back out slowly, which is what stops a
+## pillar from punching the camera through a wall and back.
+const CHASE_DIST := 7.2
+const CHASE_HEIGHT := 2.30
+const CHASE_YAW_RATE := 4.2       # how fast the boom swings to sit behind her facing
+const CHASE_MOVE_RATE := 8.0      # how fast the lens travels to its target
+const CHASE_IN_RATE := 16.0       # snap in before a wall
+const CHASE_OUT_RATE := 2.2       # drift back out
+const CHASE_MIN_DIST := 1.9
+const CHASE_LOOK_RATE := 10.0
+## The boom points along a walkway, not along her body: it holds its heading while she walks
+## or turns *within* one street, and only swings when she commits to a different axis — which
+## is what makes the open area read as streets with corners rather than as a camera glued to
+## her spine. `CHASE_AXIS_DWELL` is how long she has to travel the new axis before it counts.
+const CHASE_AXIS_DWELL := 0.40
+const CHASE_AXIS_SPEED := 0.9
+var _chase_axis := 0.0
+var _axis_cand := 0.0
+var _axis_hold := 0.0
+var _chase_yaw := 0.0
+var _chase_dist := CHASE_DIST
+var _chase_look := Vector3.ZERO
+
+func _tick_chase(delta: float) -> bool:
+	if player == null or camera == null or delta <= 0.0:
+		return false
+	# from the moment she turns right out of the collapse: the passage, the street and the plaza
+	# all use this rig now. The old fixed side-on camera existed because the corridor is walled
+	# either side — but it is open to the sky, so a boom behind her fits and reads far better.
+	if player.position.x <= 6.0:
+		return false
+	# ── which way the boom points ──────────────────────────────────────
+	# 0 = a north/south street, 1 = an east/west one. Her velocity picks the candidate; nothing
+	# happens until she has actually travelled the new axis for CHASE_AXIS_DWELL, so a sidestep,
+	# a wobble or turning on the spot never moves the camera.
+	var v := Vector2(player.velocity.x, player.velocity.z)
+	var cur_type: int = 1 if absf(sin(_chase_axis)) > 0.7 else 0
+	var tgt: float = _chase_axis
+	if v.length() > CHASE_AXIS_SPEED:
+		var want_type: int = 1 if absf(v.x) >= absf(v.y) else 0
+		if want_type != cur_type:
+			if want_type == 1:
+				tgt = PI * 0.5 if v.x > 0.0 else -PI * 0.5      # boom trails behind her travel
+			else:
+				tgt = PI if v.y < 0.0 else 0.0
+	if absf(angle_difference(tgt, _chase_axis)) < 0.05:
+		_axis_hold = 0.0
+	else:
+		if absf(angle_difference(tgt, _axis_cand)) < 0.05:
+			_axis_hold += delta
+		else:
+			_axis_cand = tgt
+			_axis_hold = delta
+		if _axis_hold >= CHASE_AXIS_DWELL:
+			_chase_axis = tgt
+			_axis_hold = 0.0
+	_chase_yaw = lerp_angle(_chase_yaw, _chase_axis, 1.0 - exp(-CHASE_YAW_RATE * delta))
+	var back := Vector3(-sin(_chase_yaw), 0.0, -cos(_chase_yaw))
+	var pivot := player.position + Vector3(0, 1.50, 0)
+	var lens := player.position + back * CHASE_DIST + Vector3(0, CHASE_HEIGHT, 0)
+	var q := PhysicsRayQueryParameters3D.create(pivot, lens)
+	q.collision_mask = 1
+	q.exclude = [player.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	var allowed := CHASE_DIST
+	if not hit.is_empty():
+		allowed = clampf(pivot.distance_to(hit.position) - 0.5, CHASE_MIN_DIST, CHASE_DIST)
+	var rate := CHASE_IN_RATE if allowed < _chase_dist else CHASE_OUT_RATE
+	_chase_dist = lerpf(_chase_dist, allowed, 1.0 - exp(-rate * delta))
+	# the closer the boom is pulled in, the lower it sits, so a tight gap does not look down on
+	# her from above like a security camera
+	var height: float = CHASE_HEIGHT * (0.55 + 0.45 * (_chase_dist / CHASE_DIST))
+	var pos := player.position + back * _chase_dist + Vector3(0, height, 0)
+	pos.y = maxf(pos.y, player.position.y + 1.05)
+	camera.position = camera.position.lerp(pos, 1.0 - exp(-CHASE_MOVE_RATE * delta))
+	var want_look := player.position + Vector3(0, 1.20, 0)
+	if _chase_look == Vector3.ZERO:
+		_chase_look = want_look
+	_chase_look = _chase_look.lerp(want_look, 1.0 - exp(-CHASE_LOOK_RATE * delta))
+	camera.look_at(_chase_look, Vector3.UP)
+	return true
+
+## Godot's MeshInstance3D AABB is the rest pose, which is a standing figure — so aligning against
+## it leaves a curled body floating a metre above the deck. This walks the bones instead and
+## drops the model until the lowest one is on the floor.
+func _ground_posed_model(pad: float = 0.10) -> void:
+	if _char_model == null or _char_skel == null or player == null:
+		return
+	var xf := _char_skel.global_transform
+	var lo := INF
+	for i in _char_skel.get_bone_count():
+		var y: float = (xf * _char_skel.get_bone_global_pose(i).origin).y
+		lo = minf(lo, y)
+	if lo == INF or lo <= -1000.0:
+		return
+	var deck: float = player.global_position.y - 0.85
+	# a body on its side rests a little above the plank, not on its centre line
+	_char_model.position.y += (deck + pad) - lo
+
+## While she sleeps the main tick is frozen, and the imported AnimationPlayer has not populated
+## its clip list at the moment the model is built — so Sleep has to be started from a live frame
+## and the lying pose then aligned to the deck, or she stands there asleep.
+func _tick_sleep_clip(delta: float) -> void:
+	if not _sleeping or _waking:
+		return
+	if _char_anim == null:
+		_char_anim = _find_anim(_char_model)
+	if _char_anim == null:
+		return
+	if _char_anim.current_animation == "Sleep":
+		if _sleep_align_t > 0.0:
+			_sleep_align_t -= delta
+			if _sleep_align_t <= 0.0:
+				_ground_posed_model()
+		return
+	# play it by name the way _tick_character does: has_animation() reports false here even
+	# though the clip is present, and that guard is what left her standing asleep
+	_char_anim.play("Sleep")
+	_sleep_align_t = 0.2
+
+## She is asleep in the 3D rig's own Sleep clip. A click starts a cross-fade into standing,
+## and control unlocks when the blend has had time to run.
+func _tick_wake(delta: float) -> void:
+	if not _waking:
+		return
+	_wake_t += minf(delta, 0.05) * _wake_slow
+	# the clip rolls her around the model origin, so she has to be re-grounded every frame;
+	# the pad eases to zero by the time she is upright and _align_feet takes over
+	_ground_posed_model(lerpf(0.10, 0.0, clampf(_wake_t / WAKE_TIME, 0.0, 1.0)))
+	if _wake_t >= WAKE_TIME:
+		_finish_wake()
+
+func _start_wake() -> void:
+	if _waking:
+		return
+	_waking = true
+	if controls_hint != null:
+		controls_hint.visible = false
+	_wake_t = 0.0
+	# The Wake clip is authored in Blender: still down, up on one hand, crouched, standing. A
+	# cross-fade straight from Sleep to Idle slid her upright without ever touching the floor.
+	# play() is called unconditionally, the way _tick_character does — has_animation() reports
+	# false on this player even when the clip is present.
+	if _char_anim != null:
+		_char_anim.play("Wake", 0.15)
+		_char_anim.speed_scale = _wake_slow   # 1.0 in play; only a debug value slows the clip
+
+func _finish_wake() -> void:
+	_waking = false
+	_sleeping = false
+	if _char_model != null:
+		_char_model.visible = true
+	# the feet were aligned against a lying pose, so realign now that she stands
+	_align_feet()
+	if _char_anim != null:
+		_char_anim.speed_scale = 1.0
+		_char_anim.play("Idle")
+
+func _keep_only_3d() -> void:
+	if sprite != null:
+		sprite.queue_free()
+		sprite = null
+	if sleep_sprite != null:
+		sleep_sprite.queue_free()
+		sleep_sprite = null
+	if sleep_bubble != null:
+		sleep_bubble.queue_free()
+		sleep_bubble = null
+	if sleep_words != null:
+		sleep_words.queue_free()
+		sleep_words = null
+	if player == null or _char_model == null:
+		return
+	# asleep or mid-wake: the billboards carry her, the 3D model stays hidden
+	var show_3d: bool = true   # sleeping and waking are 3D clips now, not billboards
+	_char_model.visible = show_3d
+	if _char_model.visible == false:
+		return
+	for c in player.get_children():
+		if c == _char_model:
+			continue
+		if c is Skeleton3D or (c is Node3D and _first_skeleton(c) != null):
+			c.queue_free()
+
+func _find_anim(n: Node) -> AnimationPlayer:
+	if n is AnimationPlayer:
+		return n
+	for c in n.get_children():
+		var a := _find_anim(c)
+		if a != null:
+			return a
+	return null
+
+func _first_skeleton(n: Node) -> Skeleton3D:
+	if n is Skeleton3D:
+		return n
+	for c in n.get_children():
+		var s := _first_skeleton(c)
+		if s != null:
+			return s
+	return null
+
 func _physics_process(delta: float) -> void:
 	_tick_hint(delta)
 	_tick_relic_glow(delta)
@@ -2643,7 +3398,10 @@ func _physics_process(delta: float) -> void:
 	# game second is simulated twice.
 	if _clock_manual or _clock_hold > 0:
 		return
+	_tick_wake(delta)
 	_tick_once(delta)
+	_camera_guard()
+	_keep_only_3d()
 
 ## One step of the game, at whatever delta the caller hands it.
 ##
@@ -2652,6 +3410,22 @@ func _physics_process(delta: float) -> void:
 ## game that slowly drifts from the first one — the exact failure mode the bridge exists to
 ## remove.
 func _tick_once(delta: float) -> void:
+	# ── the junction: W walks the street from here ──────────────────────
+	if player != null:
+		var in_street: bool = player.position.x > 6.0
+		if in_street != _street_axis:
+			_street_axis = in_street
+			_move_yaw = -PI * 0.5 if in_street else 0.0
+			if in_street:
+				# a short fade carries the 90 degree swing rather than snapping the camera
+				_blink(0.18, 0.30)
+				if guidance:
+					guidance.flash_hint("W walks the street.")
+	_tick_sleep_clip(delta)
+	if _nofreeze and frozen:
+		frozen = false        # debug only: the door transition must not own the player
+	_tick_backdrop()
+	_tick_barrels()
 	_drain_actions()
 
 	# `t` advances before the ending is handled: a clock that stops is indistinguishable
@@ -2721,6 +3495,14 @@ func _tick_once(delta: float) -> void:
 		input.x -= 1.0
 	if _key_held("d") or Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
 		input.x += 1.0
+	# The opening: WASD wakes her but must not also walk her. Movement reads the engine's
+	# physical-key state, not the pushed key string, so the gate has to be here.
+	if _sleeping or _waking:
+		input = Vector2.ZERO
+	# rotate the input basis when the level turns: in the street W has to mean "east"
+	if absf(_move_yaw) > 0.001:
+		var world := Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, _move_yaw)
+		input = Vector2(world.x, world.z)
 	var wants_move := input != Vector2.ZERO
 	input = input.normalized()
 	if frozen:
@@ -2772,7 +3554,7 @@ func _tick_once(delta: float) -> void:
 
 	# asleep at the fire: no movement, and the first key wakes her
 	if controls_hint:
-		controls_hint.visible = _sleeping
+		controls_hint.visible = _sleeping and not _waking and not _hint_off
 	if _sleeping:
 		input = Vector2.ZERO
 		player.velocity.x = 0.0
@@ -2866,6 +3648,64 @@ func _tick_once(delta: float) -> void:
 	# running, is she under a hole in the roof, is she sitting at the fire.
 	if stats and not stats.dead:
 		exposed_now = _rain_exposed()
+		var want_variant := "coat" if raincoat else "off"
+		if _char_model != null and _char_coat != want_variant:
+			_build_character_model()
+		var cq := _web_query()
+		if cq.contains("cam=planS") or cq.contains("cam=planN"):
+			var vc2 := get_viewport().get_camera_3d()
+			if vc2 != null:
+				vc2.current = true
+				_rig_off = true
+				vc2.top_level = true
+				var southv: bool = cq.contains("cam=planS")
+				vc2.global_transform = Transform3D(
+					Basis.from_euler(Vector3(deg_to_rad(-52.0), 0.0, 0.0)),
+					Vector3(50.4 if southv else 58.1, 14.0, -50.0 if southv else -59.0))
+				vc2.fov = 78.0
+				_camdbg = "plan"
+		if cq.contains("cam=shopn") or cq.contains("cam=shops"):
+			var south: bool = cq.contains("cam=shops")
+			var vc := get_viewport().get_camera_3d()
+			if vc == null:
+				_camdbg = "no viewport camera"
+			else:
+				vc.current = true
+				_rig_off = true
+				if vc.get_parent() != self:
+					vc.reparent(self, true)
+				vc.top_level = true
+				if south:
+					# south shopfront faces -z, so stand in the corridor and look back at it
+					vc.global_transform = Transform3D(Basis(Vector3.UP, PI),
+						Vector3(50.4, 2.0, -51.6))
+					vc.fov = 86.0
+				else:
+					vc.global_transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(-34.0), 0.0, 0.0)),
+						Vector3(58.1, 7.6, -55.4))
+					vc.fov = 74.0
+				_camdbg = "applied %.1f,%.1f,%.1f -> viewport sees %.1f,%.1f" % [
+					vc.global_position.x, vc.global_position.y, vc.global_position.z,
+					get_viewport().get_camera_3d().global_position.x,
+					get_viewport().get_camera_3d().global_position.z]
+		# ?spawn=x,z&yaw=deg: placed once, after the level exists, so the follow camera can
+		# be photographed from a known spot. Mid-run teleports are overwritten next tick.
+		if not _spawn_done and player != null and not is_nan(_spawn_at.x):
+			_spawn_done = true
+			player.position = _spawn_at
+			player.velocity = Vector3.ZERO
+			if not is_nan(_spawn_yaw):
+				player.rotation.y = deg_to_rad(_spawn_yaw)
+			_checkpoint = _spawn_at
+		_tick_character(delta)
+		_hold_debug_camera()
+		_tick_minimap()
+		_tick_audio()
+		_tick_audit()
+		if _rain_flag and not _rain_started:
+			_start_acid_rain()
+		if _rain_started:
+			_tick_rain(delta)
 		stats.update(delta, {"running": running and not frozen, "exposed": exposed_now,
 			"raincoat": raincoat, "resting": resting})
 		if guidance:
@@ -2887,7 +3727,7 @@ func _tick_once(delta: float) -> void:
 	# leaving the ground.
 	if sprite and not _sleeping:
 		var moving := input != Vector2.ZERO
-		_tick_footsteps(moving and player.is_on_floor() and not frozen, running)
+		_tick_footsteps(moving and not frozen, running)
 		# heading -> sheet column, identity because the builder writes columns in heading
 		# order (N NE E SE S SW W NW).
 		var col: int = heading
@@ -2958,7 +3798,7 @@ func _tick_once(delta: float) -> void:
 	if not garden_built and player and player.position.z < Z_DOOR + 2.0 and player.position.y < 4.0:
 		_ensure_garden()
 
-	if camera and player and not debug_top:
+	if camera and player and not debug_top and not _rig_off:
 		# Height and pitch follow the level. On the deck a level camera puts the horizon across
 		# the middle of the frame and the night sky reads as a wall in front of the player;
 		# looking down 19 degrees drops the horizon into the top third, where a sky belongs.
@@ -2966,6 +3806,15 @@ func _tick_once(delta: float) -> void:
 		# the second floor, and on the stairs that meant the pitch swung while she climbed —
 		# which reads as the camera swooping for no reason she caused. Height and trail are
 		# fixed; the only thing that varies is distance, and only when a wall demands it.
+		# A fixed camera is for looking at the level, so nothing may move it: without this the
+		# tick overwrote every ?cam= placement with the lane or chase rig one frame later.
+		if debug_top:
+			return
+		# Past the corridor mouth the level is a 30 m plaza, and the lane rig below is wrong for
+		# it twice over: it follows x at 0.55 and clamps the lens to the alley's width, which
+		# left the camera parked at the origin while she walked east. Out there the boom chases.
+		if _tick_chase(delta):
+			return
 		var cam_up := 2.6
 		var pitch := -12.0
 		camera.rotation_degrees.x = lerpf(camera.rotation_degrees.x, pitch, 0.10)
@@ -3058,9 +3907,35 @@ func _tick_once(delta: float) -> void:
 			guidance.set_objective("leave")
 		if door_shape:
 			door_shape.disabled = true
+		# and anything else standing in the doorway: the leaf's own body, the frame's sill.
+		# `door_shape` alone left collision on the opening, so the door read as shut.
+		for bod in get_children():
+			if bod is StaticBody3D:
+				var bp: Vector3 = (bod as StaticBody3D).position
+				if absf(bp.x) < 3.0 and absf(bp.z - Z_DOOR) < 1.8:
+					bod.queue_free()
 		_tween_door()
 
-	if door_open and player.position.z < Z_DOOR - 1.4 and not ended:
+	if door_open and player.position.z < Z_DOOR - 1.4 and not _left_block:
+		_left_block = true
+		_start_rain_clock()
+		events.log_event("left_block", {"at": snappedf(_t, 0.1), "bag": inventory.state()})
+		if guidance:
+			guidance.set_objective("garden")
+
+	# The run ends at the far side of the garden, not on the doorstep: the door was the end of
+	# the prototype before the garden existed, and freezing there strands her in the doorway of
+	# the scene she was supposed to walk into.
+	# she walks into the fall: the trigger is a few metres short of the span, so it comes down
+	# ahead of her rather than on top of her
+	if _left_block and not _collapse_started and player.position.z < -47.0:
+		_start_collapse()
+
+	# the passage on the right is the way on now
+	if _left_block and player.position.x > 62.0 and not ended:
+		ended = true
+		events.log_event("ended", {"at": snappedf(_t, 0.1), "bag": inventory.state(), "via": "passage"})
+	elif _left_block and player.position.z < -60.0 and not ended:
 		ended = true
 		events.log_event("ended", {"at": snappedf(_t, 0.1), "bag": inventory.state()})
 
@@ -3170,6 +4045,8 @@ func _input(event: InputEvent) -> void:
 	# Any real key press ends the opening. Polling `_keys` in _physics_process misses a tap that
 	# starts and ends between two frames — which is what a nudge of a key looks like, and what
 	# the tests send — so the event wakes her directly.
+	if _sleeping and event is InputEventMouseButton and event.pressed:
+		_wake()     # the opening listens for a click
 	if _sleeping and event is InputEventKey and event.pressed and not event.echo:
 		_wake()
 	if not (event is InputEventKey):
@@ -3177,6 +4054,12 @@ func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if not key.pressed or key.echo:
 		return
+
+	# Jump. The row exists in the animation set, but there was never any input for it: the space
+	# bar now lifts her the same 0.55 m the level was designed around, so barriers still hold.
+	if key.keycode == KEY_SPACE and player != null and not _sleeping and not _waking and not frozen and not ended:
+		if player.is_on_floor():
+			player.velocity.y = JUMP_SPEED
 
 	# the log export works anywhere, including over the ending
 	if key.keycode == KEY_E and key.ctrl_pressed and events:
@@ -3341,6 +4224,10 @@ func _on_teleport(args: Array) -> void:
 ## did not move at all, and the sprint read as "does nothing" rather than "walks twice".
 ## Token matching is the only safe form once a key name is longer than one letter.
 func _key_held(k: String) -> bool:
+	# the key that wakes her must not also walk her: holding W through the opening would
+	# otherwise start the level mid-cutscene
+	if _sleeping or _waking:
+		return false
 	if _keys == "":
 		return false
 	for part in _keys.split(",", false):
@@ -3389,6 +4276,10 @@ func _install_action_bridge() -> void:
 ## the runner that was 2-5 metres of overshoot — far enough past the locket's row (a 2 m
 ## reach) that the player ended pressed against the far wall and the pickup could never
 ## happen (godot #27: three tests failed at "could not reach the locket", always at x 5.06).
+## ?audit=1 — list every mesh within 6 m of the player, with name, size and whether it carries
+## a texture. The editor shows a snapshot; the game builds at runtime, so this is the only way to
+## name what is actually standing in front of her.
+var _audit := ""
 var _stop_z := INF
 ## The x stop exists for the same reason as the z stop, and its absence cost a test file:
 ## releasing a key from the page is one round trip, which at 870 ms and 4.4 m/s is four
@@ -3577,11 +4468,1620 @@ func _try_take() -> bool:
 ## Acid rain falls on the alley, but the body only meets it through a broken roof. The six
 ## failures in voxel.gd are the exposure zone — which makes the roof a mechanic and not only
 ## a look, and gives the raincoat somewhere to matter.
+## The rain is not instant: five seconds in the open is enough for her to notice the sky and
+## still short enough that a player who walks straight through sees it start.
+func _apply_rain_flag() -> void:
+	if not _rain_flag or _rain_started:
+		return
+	_start_acid_rain()
+
+func _start_rain_clock() -> void:
+	if _rain_timer != null or _rain_started:
+		return
+	_rain_timer = Timer.new()
+	_rain_timer.wait_time = 5.0
+	_rain_timer.one_shot = true
+	add_child(_rain_timer)
+	_rain_timer.timeout.connect(_start_acid_rain)
+	_rain_timer.start()
+
+func _start_acid_rain() -> void:
+	_rain_started = true
+	weather = "acid_rain"
+	_ensure_weather()
+	_build_rain()
+	if _weather_sys != null:
+		var prof = load("res://addons/weather_atmosphere/presets/steady_rain.tres")
+		if prof != null:
+			_weather_sys.transition_to(prof, 3.0)
+	events.log_event("weather", {"state": weather})
+
+## The toolkit's system is instanced in code because the whole scene is: it needs the camera,
+## the environment and the sun, none of which exist until the level is built.
+func _ensure_weather() -> void:
+	if _weather_sys != null or _world_env == null:
+		return
+	var path := "res://addons/weather_atmosphere/weather_system_3d.tscn"
+	if not ResourceLoader.exists(path):
+		return
+	var ws = load(path).instantiate()
+	if ws == null:
+		return
+	# Everything is assigned BEFORE the node enters the tree. The controller's children build
+	# their emitters in _ready(), and the precipitation component reads `controller.camera`
+	# there: adding the node first and wiring it afterwards left `camera` null, so `_process`
+	# returned on the first line for ever and nothing was ever emitted — the rain was "on" in
+	# the state and invisible on screen.
+	ws.name = "WeatherSystem3D"
+	ws.camera = camera
+	ws.world_environment = _world_env
+	ws.sun_light = _sun
+	ws.effect_target = player
+	# the level's own fog and tonemap are load-bearing for its look; the weather only adds
+	# particles here
+	ws.manage_environment = false
+	ws.duplicate_environment_on_ready = false
+	add_child(ws)
+	_weather_sys = ws
+
+## A storey of the ruin, standing. It comes down when she walks into the trigger zone; each piece
+## has the transform it will fall into, and the tween drives them there.
+func _build_collapse() -> void:
+	var pieces := [
+		# a slab of first floor, held on two columns — the thing that comes down
+		[Vector3(5.4, 0.3, 3.2), Vector3(-2.6, 3.35, -52.0), Vector3(-2.2, 0.55, -51.4), Vector3(0.0, 0.0, -0.55)],
+		[Vector3(0.55, 3.2, 0.55), Vector3(-4.9, 1.6, -52.6), Vector3(-5.1, 0.4, -51.8), Vector3(0.3, 0.0, 1.35)],
+		[Vector3(0.55, 3.2, 0.55), Vector3(-0.4, 1.6, -52.6), Vector3(-0.1, 0.38, -52.1), Vector3(-0.2, 0.2, 1.45)],
+		# the wall panel behind it, which is what actually closes the road
+		[Vector3(4.6, 2.4, 0.35), Vector3(-2.7, 4.4, -53.1), Vector3(-2.5, 0.5, -52.6), Vector3(0.0, 0.0, 1.5)],
+		[Vector3(2.2, 1.2, 0.5), Vector3(-4.4, 4.0, -53.0), Vector3(-4.9, 0.35, -52.2), Vector3(0.4, 0.0, -1.5)],
+	]
+	for spec in pieces:
+		var size: Vector3 = spec[0]
+		var from: Vector3 = spec[1]
+		var to: Vector3 = spec[2]
+		var rot: Vector3 = spec[3]
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = size
+		mi.mesh = bm
+		mi.material_override = _mat("5b615a", 0.95)
+		mi.position = from
+		# no collider while it stands: it is scenery until it falls
+		add_child(mi)
+		_collapse_pieces.append(mi)
+		var xf := Transform3D(Basis.from_euler(rot), to)
+		_collapse_to.append(xf)
+	# dust, ready but hidden until the fall
+	var r := RandomNumberGenerator.new()
+	r.seed = 5511
+	for i in 14:
+		var puff := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.5
+		sm.height = 1.0
+		puff.mesh = sm
+		var pm := StandardMaterial3D.new()
+		pm.albedo_color = Color(0.62, 0.6, 0.55, 0.5)
+		pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		puff.material_override = pm
+		puff.position = Vector3(r.randf_range(-5.4, 0.2), r.randf_range(0.3, 2.4), r.randf_range(-53.6, -50.4))
+		puff.visible = false
+		puff.name = "Dust"
+		add_child(puff)
+
+## The passage that opens on the right of the fallen span: floor, two walls, and the way out.
+## It exists from the start; what changes is that the road becomes impassable and this does not.
+## Beyond the corridor the level opens into a district she can roam: four sides of buildings from
+## the modular pack, a few free-standing shells to walk around, and lamps. Everything solid, so it
+## reads as a place rather than scenery.
+var _roam_built := false
+
+## ── the passage and the open area ────────────────────────────────────────
+## One corridor, in the order the plan draws it: passage out of the collapse, entry, the
+## playground at the crossing, exit. Two spurs open off the crossing, one north and one south,
+## each ending at a store. Everything black in the plan is unbuildable ground and is closed off
+## with white walls, so the only floor she can reach is the orange shape.
+##
+##   corridor   x 6.3..70, z -60..-51   (the passage is x 6.3..36 of it)
+##   north spur x 47..61.6, z -64..-60  ending at store N
+##   south spur x 47..61.6, z -51..-47.5 ending at store S
+##   playground diamond at (54, -55.5)
+##   store N    x 54.6..61.6, z -66..-60.5, opens south
+##   store S    x 46.8..54.0, z -49.4..-44.0, opens north
+const PS_X0 := 6.3
+const PS_X1 := 36.0
+const OA_X1 := 70.0
+const OA_Z0 := -76.0         # block edge, north
+const OA_Z1 := -42.0         # block edge, south
+const CR_N := -60.0          # corridor, north edge
+const CR_S := -51.0          # corridor, south edge
+const SP_W := 47.0           # spur, west edge
+const SP_E := 61.6           # spur, east edge
+const SP_N := -64.0          # north spur, far end
+const SP_S := -47.5          # south spur, far end
+const FAC_X := 54.3           # the play facility: one connected set, centred in the crossing
+const FAC_Y := 0.9
+const FAC_Z := -55.5
+const WALL_H := 5.0
+
+var _oa_mats := {}
+
+func _oa_mat(col: String) -> StandardMaterial3D:
+	if _oa_mats.has(col):
+		return _oa_mats[col]
+	var m := _mat(col, 0.95)
+	_oa_mats[col] = m
+	return m
+
+
+func _oa_palette(n: Node, col: String) -> void:
+	if n is MeshInstance3D:
+		(n as MeshInstance3D).material_override = _oa_mat(col)
+	for c in n.get_children():
+		_oa_palette(c, col)
+
+
+func _oa_glb(asset: String, pos: Vector3, yaw := 0.0, scl := 1.0, solid := true,
+		col := "6a6f64") -> Node3D:
+	var path: String = "res://assets/openarea/" + asset
+	if not ResourceLoader.exists(path):
+		push_warning("open area asset missing: " + asset)
+		return null
+	var ps: PackedScene = load(path)
+	if ps == null:
+		return null
+	var inst: Node3D = ps.instantiate()
+	inst.name = asset.get_file().get_basename()
+	inst.position = pos
+	inst.rotation.y = yaw
+	inst.scale = Vector3.ONE * scl
+	add_child(inst)
+	_oa_palette(inst, col)
+	if solid:
+		var a: AABB = _model_world_aabb(inst)
+		_collider(a.size, a.position + a.size * 0.5)
+	return inst
+
+
+## The passage section: same corridor the collapse detour walks into, rebuilt so it lines up
+## with the area beyond it. Its walls carry the collider; the pack facades sit inside them.
+## Clear the garden of everything that stands up in it. The ruined plots were built in several
+## places and disabling one loop did not remove them, so this is the blunt version: any mesh
+## inside the garden footprint taller than 0.8 m is deleted. Kerbs (0.7 m), the ground slabs and
+## the fire barrels stay. Whatever the circled panels and crates were made by, they go.
+
+
+var _garden_removed := 0
+func _garden_clear() -> void:
+	var doomed: Array = []
+	_walk_meshes(self, doomed)
+	for mi in doomed:
+		var a: AABB = _model_world_aabb(mi)
+		var c := a.position + a.size * 0.5
+		if absf(c.x) > 12.5 or c.z > -33.0 or c.z < -66.0:
+			continue
+		var nm := String(mi.name).to_lower()
+		if nm.begins_with("barrel") or nm.begins_with("floor"):
+			continue
+		if a.size.y < 0.8 or a.size.x > 20.0 or a.size.z > 30.0:
+			continue
+		mi.queue_free()
+		_garden_removed += 1
+	# and their colliders: deleting a mesh never deletes its StaticBody
+	var bodies: Array = []
+	_walk_bodies(self, bodies)
+	for sb in bodies:
+		var bp: Vector3 = (sb as StaticBody3D).position
+		if absf(bp.x) > 12.5 or bp.z > -33.0 or bp.z < -66.0:
+			continue
+		var tall := 0.0
+		for ch in (sb as StaticBody3D).get_children():
+			if ch is CollisionShape3D and (ch as CollisionShape3D).shape is BoxShape3D:
+				tall = maxf(tall, ((ch as CollisionShape3D).shape as BoxShape3D).size.y)
+		if tall > 1.0:
+			(sb as StaticBody3D).queue_free()
+
+
+func _walk_meshes(node: Node, out: Array) -> void:
+	for n in node.get_children():
+		if n == player:
+			continue
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+			out.append(n)
+		_walk_meshes(n, out)
+
+
+func _walk_bodies(node: Node, out: Array) -> void:
+	for n in node.get_children():
+		if n is StaticBody3D:
+			out.append(n)
+		_walk_bodies(n, out)
+func _build_play_facility() -> void:
+	# One connected set: two towers, a plank bridge, pipe rails, cream infill panels, a
+	# pitched roof, a tube slide, an open slide and a stair run, on red rubber.
+	var o := Vector3(FAC_X, FAC_Y, FAC_Z)
+	var parts := [
+		["b", Vector3(9.000, 0.120, 7.000), Vector3(0.000, 0.060, 0.000), Vector3(0.000, 0.000, 0.000), "6e4a44"],
+		["b", Vector3(0.140, 1.450, 0.140), Vector3(-0.950, 0.725, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.140, 1.450, 0.140), Vector3(-0.950, 0.725, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.140, 1.450, 0.140), Vector3(0.950, 0.725, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.140, 1.450, 0.140), Vector3(0.950, 0.725, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(2.000, 0.100, 2.000), Vector3(0.000, 1.340, 0.000), Vector3(0.000, 0.000, 0.000), "6b5b4f"],
+		["b", Vector3(1.700, 0.720, 0.060), Vector3(0.000, 1.860, -0.950), Vector3(0.000, 0.000, 0.000), "c9bda2"],
+		["b", Vector3(0.060, 0.720, 1.700), Vector3(-0.950, 1.860, 0.000), Vector3(0.000, 0.000, 0.000), "c9bda2"],
+		["b", Vector3(0.550, 0.340, 0.040), Vector3(0.200, 1.920, -0.980), Vector3(0.000, 0.000, 0.000), "4a4d57"],
+		["b", Vector3(1.900, 0.040, 0.040), Vector3(0.000, 2.340, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(-0.950, 1.840, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(-0.633, 1.840, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(-0.317, 1.840, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(-0.000, 1.840, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(0.317, 1.840, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(0.633, 1.840, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(0.950, 1.840, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.040, 0.040, 1.900), Vector3(0.950, 2.340, 0.000), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(0.950, 1.840, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(0.950, 1.840, -0.633), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(0.950, 1.840, -0.317), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(0.950, 1.840, -0.000), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(0.950, 1.840, 0.317), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(0.950, 1.840, 0.633), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(0.950, 1.840, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(1.900, 0.040, 0.040), Vector3(0.000, 2.340, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(-0.950, 1.840, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(-0.633, 1.840, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(-0.317, 1.840, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(-0.000, 1.840, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(0.317, 1.840, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(0.633, 1.840, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(0.950, 1.840, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.040, 0.040, 1.900), Vector3(-0.950, 2.340, 0.000), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(-0.950, 1.840, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(-0.950, 1.840, -0.633), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(-0.950, 1.840, -0.317), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(-0.950, 1.840, -0.000), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(-0.950, 1.840, 0.317), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(-0.950, 1.840, 0.633), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(-0.950, 1.840, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(2.200, 0.080, 1.441), Vector3(0.000, 2.925, -0.615), Vector3(31.373, 0.000, 0.000), "7d9490"],
+		["b", Vector3(2.200, 0.080, 1.441), Vector3(0.000, 2.925, 0.615), Vector3(-31.373, 0.000, 0.000), "7d9490"],
+		["b", Vector3(0.100, 1.210, 0.100), Vector3(-1.070, 1.945, -1.070), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.100, 1.210, 0.100), Vector3(-1.070, 1.945, 1.070), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.100, 1.210, 0.100), Vector3(1.070, 1.945, -1.070), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.100, 1.210, 0.100), Vector3(1.070, 1.945, 1.070), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.140, 2.050, 0.140), Vector3(2.050, 1.025, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.140, 2.050, 0.140), Vector3(2.050, 1.025, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.140, 2.050, 0.140), Vector3(3.950, 1.025, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.140, 2.050, 0.140), Vector3(3.950, 1.025, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(2.000, 0.100, 2.000), Vector3(3.000, 1.940, 0.000), Vector3(0.000, 0.000, 0.000), "6b5b4f"],
+		["b", Vector3(1.700, 0.720, 0.060), Vector3(3.000, 2.460, -0.950), Vector3(0.000, 0.000, 0.000), "c9bda2"],
+		["b", Vector3(0.060, 0.720, 1.700), Vector3(2.050, 2.460, 0.000), Vector3(0.000, 0.000, 0.000), "c9bda2"],
+		["b", Vector3(0.550, 0.340, 0.040), Vector3(3.200, 2.520, -0.980), Vector3(0.000, 0.000, 0.000), "4a4d57"],
+		["b", Vector3(1.900, 0.040, 0.040), Vector3(3.000, 2.940, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(2.050, 2.440, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(2.367, 2.440, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(2.683, 2.440, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(3.000, 2.440, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(3.317, 2.440, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(3.633, 2.440, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(3.950, 2.440, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.040, 0.040, 1.900), Vector3(3.950, 2.940, 0.000), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(3.950, 2.440, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(3.950, 2.440, -0.633), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(3.950, 2.440, -0.317), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(3.950, 2.440, -0.000), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(3.950, 2.440, 0.317), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(3.950, 2.440, 0.633), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(3.950, 2.440, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(1.900, 0.040, 0.040), Vector3(3.000, 2.940, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(2.050, 2.440, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(2.367, 2.440, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(2.683, 2.440, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(3.000, 2.440, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(3.317, 2.440, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(3.633, 2.440, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(3.950, 2.440, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.040, 0.040, 1.900), Vector3(2.050, 2.940, 0.000), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(2.050, 2.440, -0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(2.050, 2.440, -0.633), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(2.050, 2.440, -0.317), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(2.050, 2.440, -0.000), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(2.050, 2.440, 0.317), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(2.050, 2.440, 0.633), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.046, 1.000, 0.046), Vector3(2.050, 2.440, 0.950), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(2.200, 0.080, 1.441), Vector3(3.000, 3.525, -0.615), Vector3(31.373, 0.000, 0.000), "c63a2e"],
+		["b", Vector3(2.200, 0.080, 1.441), Vector3(3.000, 3.525, 0.615), Vector3(-31.373, 0.000, 0.000), "c63a2e"],
+		["b", Vector3(0.100, 1.210, 0.100), Vector3(1.930, 2.545, -1.070), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.100, 1.210, 0.100), Vector3(1.930, 2.545, 1.070), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.100, 1.210, 0.100), Vector3(4.070, 2.545, -1.070), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.100, 1.210, 0.100), Vector3(4.070, 2.545, 1.070), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(1.100, 0.080, 1.050), Vector3(1.550, 1.520, 0.000), Vector3(0.000, 0.000, 0.000), "6b5b4f"],
+		["b", Vector3(1.100, 0.050, 0.050), Vector3(1.550, 2.470, -0.520), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.040, 0.950, 0.040), Vector3(1.100, 2.000, -0.520), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.040, 0.950, 0.040), Vector3(1.320, 2.000, -0.520), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.040, 0.950, 0.040), Vector3(1.540, 2.000, -0.520), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.040, 0.950, 0.040), Vector3(1.760, 2.000, -0.520), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.040, 0.950, 0.040), Vector3(1.980, 2.000, -0.520), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(1.100, 0.050, 0.050), Vector3(1.550, 2.470, 0.520), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.040, 0.950, 0.040), Vector3(1.100, 2.000, 0.520), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.040, 0.950, 0.040), Vector3(1.320, 2.000, 0.520), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.040, 0.950, 0.040), Vector3(1.540, 2.000, 0.520), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.040, 0.950, 0.040), Vector3(1.760, 2.000, 0.520), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.040, 0.950, 0.040), Vector3(1.980, 2.000, 0.520), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.270, 0.090, 1.050), Vector3(-1.918, 0.277, 0.000), Vector3(0.000, 0.000, 0.000), "8b8579"],
+		["b", Vector3(0.270, 0.090, 1.050), Vector3(-1.654, 0.454, 0.000), Vector3(0.000, 0.000, 0.000), "8b8579"],
+		["b", Vector3(0.270, 0.090, 1.050), Vector3(-1.389, 0.631, 0.000), Vector3(0.000, 0.000, 0.000), "8b8579"],
+		["b", Vector3(0.270, 0.090, 1.050), Vector3(-1.125, 0.809, 0.000), Vector3(0.000, 0.000, 0.000), "8b8579"],
+		["b", Vector3(0.270, 0.090, 1.050), Vector3(-0.861, 0.986, 0.000), Vector3(0.000, 0.000, 0.000), "8b8579"],
+		["b", Vector3(0.270, 0.090, 1.050), Vector3(-0.596, 1.163, 0.000), Vector3(0.000, 0.000, 0.000), "8b8579"],
+		["b", Vector3(0.270, 0.090, 1.050), Vector3(-0.332, 1.340, 0.000), Vector3(0.000, 0.000, 0.000), "8b8579"],
+		["b", Vector3(2.227, 0.050, 0.050), Vector3(-1.125, 1.670, -0.555), Vector3(0.000, 0.000, 33.833), "8f5148"],
+		["b", Vector3(0.050, 0.950, 0.050), Vector3(-2.050, 0.580, -0.555), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.050, 0.950, 0.050), Vector3(-0.200, 1.820, -0.555), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(2.227, 0.050, 0.050), Vector3(-1.125, 1.670, 0.555), Vector3(0.000, 0.000, 33.833), "8f5148"],
+		["b", Vector3(0.050, 0.950, 0.050), Vector3(-2.050, 0.580, 0.555), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.050, 0.950, 0.050), Vector3(-0.200, 1.820, 0.555), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.335, 0.090, 1.000), Vector3(-0.464, 1.163, 1.950), Vector3(0.000, 0.000, 0.000), "8b8579"],
+		["b", Vector3(0.335, 0.090, 1.000), Vector3(-0.793, 0.986, 1.950), Vector3(0.000, 0.000, 0.000), "8b8579"],
+		["b", Vector3(0.335, 0.090, 1.000), Vector3(-1.121, 0.809, 1.950), Vector3(0.000, 0.000, 0.000), "8b8579"],
+		["b", Vector3(0.335, 0.090, 1.000), Vector3(-1.450, 0.631, 1.950), Vector3(0.000, 0.000, 0.000), "8b8579"],
+		["b", Vector3(0.335, 0.090, 1.000), Vector3(-1.779, 0.454, 1.950), Vector3(0.000, 0.000, 0.000), "8b8579"],
+		["b", Vector3(0.335, 0.090, 1.000), Vector3(-2.107, 0.277, 1.950), Vector3(0.000, 0.000, 0.000), "8b8579"],
+		["b", Vector3(0.335, 0.090, 1.000), Vector3(-2.436, 0.100, 1.950), Vector3(0.000, 0.000, 0.000), "8b8579"],
+		["b", Vector3(2.613, 0.050, 0.050), Vector3(-1.450, 1.670, 1.420), Vector3(0.000, 0.000, -151.670), "8f5148"],
+		["b", Vector3(0.050, 0.950, 0.050), Vector3(-0.300, 1.820, 1.420), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.050, 0.950, 0.050), Vector3(-2.600, 0.580, 1.420), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(2.613, 0.050, 0.050), Vector3(-1.450, 1.670, 2.480), Vector3(0.000, 0.000, -151.670), "8f5148"],
+		["b", Vector3(0.050, 0.950, 0.050), Vector3(-0.300, 1.820, 2.480), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(0.050, 0.950, 0.050), Vector3(-2.600, 0.580, 2.480), Vector3(0.000, 0.000, 0.000), "8f5148"],
+		["b", Vector3(3.463, 0.060, 0.920), Vector3(5.475, 1.120, -0.550), Vector3(0.000, 0.000, -28.267), "6f7f96"],
+		["b", Vector3(3.463, 0.260, 0.050), Vector3(5.475, 1.290, -1.010), Vector3(0.000, 0.000, -28.267), "6f7f96"],
+		["b", Vector3(3.463, 0.260, 0.050), Vector3(5.475, 1.290, -0.090), Vector3(0.000, 0.000, -28.267), "6f7f96"],
+		["b", Vector3(0.100, 0.300, 0.100), Vector3(7.000, 0.150, -0.970), Vector3(0.000, 0.000, 0.000), "6b5b4f"],
+		["b", Vector3(0.100, 0.300, 0.100), Vector3(7.000, 0.150, -0.130), Vector3(0.000, 0.000, 0.000), "6b5b4f"],
+		["b", Vector3(0.424, 0.015, 0.251), Vector3(1.298, 0.128, -2.822), Vector3(0.000, 48.229, 0.000), "2a241f"],
+		["b", Vector3(0.450, 0.015, 0.207), Vector3(0.064, 0.128, -3.053), Vector3(0.000, 39.028, 0.000), "2a241f"],
+		["b", Vector3(0.264, 0.015, 0.223), Vector3(-0.649, 0.128, 2.157), Vector3(0.000, 11.142, 0.000), "2a241f"],
+		["b", Vector3(0.361, 0.015, 0.475), Vector3(3.850, 0.128, 0.509), Vector3(0.000, 35.701, 0.000), "2a241f"],
+		["b", Vector3(0.835, 0.015, 0.202), Vector3(3.083, 0.128, -1.389), Vector3(0.000, 12.983, 0.000), "2a241f"],
+		["b", Vector3(0.294, 0.015, 0.325), Vector3(2.719, 0.128, -2.107), Vector3(0.000, 52.344, 0.000), "2a241f"],
+		["b", Vector3(0.623, 0.015, 0.355), Vector3(0.411, 0.128, -2.886), Vector3(0.000, 5.364, 0.000), "2a241f"],
+		["b", Vector3(0.350, 0.015, 0.500), Vector3(-0.623, 0.128, -1.227), Vector3(0.000, 52.701, 0.000), "2a241f"],
+		["b", Vector3(0.506, 0.015, 0.321), Vector3(2.532, 0.128, 1.313), Vector3(0.000, 21.969, 0.000), "2a241f"],
+		["b", Vector3(0.582, 0.015, 0.427), Vector3(3.226, 0.128, 1.514), Vector3(0.000, 25.914, 0.000), "2a241f"],
+		["b", Vector3(0.838, 0.015, 0.235), Vector3(-0.704, 0.128, 1.697), Vector3(0.000, 13.679, 0.000), "2a241f"],
+		["b", Vector3(0.528, 0.015, 0.198), Vector3(1.447, 0.128, 1.746), Vector3(0.000, 51.572, 0.000), "2a241f"],
+		["b", Vector3(0.772, 0.015, 0.327), Vector3(1.680, 0.128, 0.623), Vector3(0.000, 52.191, 0.000), "2a241f"],
+		["b", Vector3(0.507, 0.015, 0.575), Vector3(3.824, 0.128, -0.171), Vector3(0.000, 59.774, 0.000), "2a241f"],
+		["b", Vector3(0.258, 0.015, 0.510), Vector3(1.265, 0.128, 3.254), Vector3(0.000, 73.973, 0.000), "2a241f"],
+		["b", Vector3(0.399, 0.015, 0.361), Vector3(1.450, 0.128, -3.151), Vector3(0.000, 41.553, 0.000), "2a241f"],
+		["b", Vector3(0.326, 0.015, 0.235), Vector3(-3.793, 0.128, 1.770), Vector3(0.000, 11.641, 0.000), "2a241f"],
+		["b", Vector3(0.376, 0.015, 0.364), Vector3(3.194, 0.128, -2.768), Vector3(0.000, 40.427, 0.000), "2a241f"],
+		["b", Vector3(0.566, 0.015, 0.595), Vector3(2.746, 0.128, 2.402), Vector3(0.000, 25.058, 0.000), "2a241f"],
+		["b", Vector3(0.482, 0.015, 0.349), Vector3(3.304, 0.128, 3.021), Vector3(0.000, 13.583, 0.000), "2a241f"],
+		["b", Vector3(0.331, 0.015, 0.289), Vector3(-2.293, 0.128, -0.099), Vector3(0.000, 53.021, 0.000), "2a241f"],
+		["b", Vector3(0.386, 0.015, 0.182), Vector3(-0.697, 0.128, -0.863), Vector3(0.000, 50.971, 0.000), "2a241f"],
+		["b", Vector3(0.820, 0.015, 0.505), Vector3(0.133, 0.128, 0.776), Vector3(0.000, 60.858, 0.000), "2a241f"],
+		["b", Vector3(0.254, 0.015, 0.603), Vector3(2.408, 0.128, 2.472), Vector3(0.000, 71.809, 0.000), "2a241f"],
+		["b", Vector3(0.467, 0.015, 0.368), Vector3(-3.410, 0.128, 0.886), Vector3(0.000, 5.602, 0.000), "2a241f"],
+		["b", Vector3(0.262, 0.015, 0.278), Vector3(-2.904, 0.128, -1.056), Vector3(0.000, 4.732, 0.000), "2a241f"],
+		["b", Vector3(0.220, 0.015, 0.251), Vector3(-3.427, 0.128, -0.900), Vector3(0.000, 2.295, 0.000), "2a241f"],
+		["b", Vector3(0.771, 0.015, 0.469), Vector3(-3.022, 0.128, -1.635), Vector3(0.000, 31.265, 0.000), "2a241f"],
+		["b", Vector3(0.449, 0.015, 0.238), Vector3(3.001, 0.128, 3.254), Vector3(0.000, 41.939, 0.000), "2a241f"],
+		["b", Vector3(0.525, 0.015, 0.220), Vector3(-3.421, 0.128, -1.039), Vector3(0.000, 23.828, 0.000), "2a241f"],
+		["b", Vector3(0.742, 0.015, 0.256), Vector3(-4.101, 0.128, 2.977), Vector3(0.000, 47.543, 0.000), "2a241f"],
+		["b", Vector3(0.312, 0.015, 0.435), Vector3(-4.067, 0.128, 0.186), Vector3(0.000, 88.065, 0.000), "2a241f"],
+		["b", Vector3(0.764, 0.015, 0.507), Vector3(-2.054, 0.128, -0.880), Vector3(0.000, 15.034, 0.000), "2a241f"],
+		["b", Vector3(0.706, 0.015, 0.430), Vector3(2.400, 0.128, -1.124), Vector3(0.000, 20.074, 0.000), "2a241f"],
+		["b", Vector3(0.731, 0.015, 0.643), Vector3(3.033, 0.128, 2.020), Vector3(0.000, 73.650, 0.000), "2a241f"],
+		["b", Vector3(0.686, 0.015, 0.287), Vector3(0.152, 0.128, -0.953), Vector3(0.000, 2.608, 0.000), "2a241f"],
+		["b", Vector3(0.238, 0.015, 0.311), Vector3(-2.071, 0.128, 1.271), Vector3(0.000, 86.086, 0.000), "2a241f"],
+		["b", Vector3(0.502, 0.015, 0.620), Vector3(4.197, 0.128, 3.003), Vector3(0.000, 32.817, 0.000), "2a241f"],
+		["b", Vector3(0.359, 0.015, 0.287), Vector3(-2.608, 0.128, -1.951), Vector3(0.000, 56.166, 0.000), "2a241f"],
+		["b", Vector3(0.787, 0.015, 0.575), Vector3(-0.177, 0.128, 1.010), Vector3(0.000, 71.968, 0.000), "2a241f"],
+		["b", Vector3(0.273, 0.015, 0.490), Vector3(3.524, 0.128, 1.863), Vector3(0.000, 67.513, 0.000), "2a241f"],
+		["b", Vector3(0.521, 0.015, 0.264), Vector3(2.487, 0.128, -1.105), Vector3(0.000, 72.074, 0.000), "2a241f"],
+		["b", Vector3(0.832, 0.015, 0.366), Vector3(-0.848, 0.128, 2.949), Vector3(0.000, 65.232, 0.000), "2a241f"],
+		["b", Vector3(0.327, 0.015, 0.240), Vector3(-3.000, 0.128, 2.672), Vector3(0.000, 72.585, 0.000), "2a241f"],
+		["b", Vector3(0.312, 0.015, 0.568), Vector3(4.131, 0.128, 1.038), Vector3(0.000, 31.537, 0.000), "2a241f"],
+		["b", Vector3(0.566, 0.015, 0.242), Vector3(-4.178, 0.128, 3.108), Vector3(0.000, 58.471, 0.000), "2a241f"],
+		["b", Vector3(0.349, 0.012, 0.383), Vector3(-0.113, 1.400, 0.632), Vector3(0.000, 74.354, 0.000), "2a241f"],
+		["b", Vector3(0.248, 0.012, 0.205), Vector3(-0.352, 1.400, -0.441), Vector3(0.000, 52.779, 0.000), "2a241f"],
+		["b", Vector3(0.263, 0.012, 0.249), Vector3(-0.627, 1.400, 0.697), Vector3(0.000, 31.841, 0.000), "2a241f"],
+		["b", Vector3(0.327, 0.012, 0.292), Vector3(0.687, 1.400, -0.135), Vector3(0.000, 82.595, 0.000), "2a241f"],
+		["b", Vector3(0.341, 0.012, 0.278), Vector3(0.040, 1.400, -0.818), Vector3(0.000, 39.611, 0.000), "2a241f"],
+		["b", Vector3(0.239, 0.012, 0.141), Vector3(0.509, 1.400, -0.557), Vector3(0.000, 42.614, 0.000), "2a241f"],
+		["b", Vector3(0.412, 0.012, 0.285), Vector3(-0.296, 1.400, 0.031), Vector3(0.000, 49.990, 0.000), "2a241f"],
+		["b", Vector3(0.431, 0.012, 0.168), Vector3(0.103, 1.400, -0.428), Vector3(0.000, 24.923, 0.000), "2a241f"],
+		["b", Vector3(0.427, 0.012, 0.272), Vector3(0.105, 1.400, 0.442), Vector3(0.000, 82.124, 0.000), "2a241f"],
+		["b", Vector3(0.322, 0.012, 0.299), Vector3(0.009, 1.400, 0.021), Vector3(0.000, 62.346, 0.000), "2a241f"],
+		["b", Vector3(0.325, 0.012, 0.279), Vector3(2.963, 2.000, 0.751), Vector3(0.000, 62.930, 0.000), "2a241f"],
+		["b", Vector3(0.460, 0.012, 0.385), Vector3(2.591, 2.000, 0.101), Vector3(0.000, 84.894, 0.000), "2a241f"],
+		["b", Vector3(0.449, 0.012, 0.176), Vector3(2.357, 2.000, -0.098), Vector3(0.000, 6.529, 0.000), "2a241f"],
+		["b", Vector3(0.257, 0.012, 0.159), Vector3(3.288, 2.000, 0.483), Vector3(0.000, 80.732, 0.000), "2a241f"],
+		["b", Vector3(0.229, 0.012, 0.326), Vector3(3.272, 2.000, -0.607), Vector3(0.000, 79.455, 0.000), "2a241f"],
+		["b", Vector3(0.490, 0.012, 0.197), Vector3(3.769, 2.000, -0.173), Vector3(0.000, 43.853, 0.000), "2a241f"],
+		["b", Vector3(0.497, 0.012, 0.356), Vector3(2.424, 2.000, -0.116), Vector3(0.000, 46.404, 0.000), "2a241f"],
+		["b", Vector3(0.289, 0.012, 0.191), Vector3(2.691, 2.000, 0.378), Vector3(0.000, 1.753, 0.000), "2a241f"],
+		["b", Vector3(0.247, 0.376, 0.020), Vector3(-0.771, 1.499, -0.980), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.020, 0.450, 0.238), Vector3(-0.980, 1.379, 0.776), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.301, 0.589, 0.020), Vector3(-0.632, 1.470, -0.980), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.020, 0.216, 0.299), Vector3(-0.980, 1.472, -0.593), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.217, 0.565, 0.020), Vector3(0.510, 1.466, -0.980), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.020, 0.260, 0.331), Vector3(-0.980, 1.607, 0.321), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.141, 0.223, 0.020), Vector3(0.301, 1.541, -0.980), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.020, 0.229, 0.336), Vector3(-0.980, 1.635, 0.483), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.139, 0.542, 0.020), Vector3(-0.693, 1.738, -0.980), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.020, 0.382, 0.198), Vector3(-0.980, 1.599, 0.683), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.182, 0.252, 0.020), Vector3(0.043, 1.457, -0.980), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.020, 0.244, 0.157), Vector3(-0.980, 1.373, -0.477), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.192, 0.322, 0.020), Vector3(0.415, 1.480, -0.980), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.020, 0.400, 0.161), Vector3(-0.980, 1.506, -0.771), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.178, 0.206, 0.020), Vector3(0.373, 1.598, -0.980), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.020, 0.276, 0.229), Vector3(-0.980, 1.771, -0.630), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.308, 0.373, 0.020), Vector3(-0.008, 1.726, -0.980), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.020, 0.357, 0.237), Vector3(-0.980, 1.659, 0.772), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.199, 0.533, 0.020), Vector3(0.331, 1.636, -0.980), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.020, 0.362, 0.200), Vector3(-0.980, 1.374, -0.592), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.136, 0.496, 0.020), Vector3(-0.391, 1.423, -0.980), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.020, 0.234, 0.313), Vector3(-0.980, 1.742, 0.273), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.185, 0.297, 0.020), Vector3(-0.331, 1.557, -0.980), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.020, 0.263, 0.223), Vector3(-0.980, 1.468, 0.739), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.344, 0.419, 0.020), Vector3(-0.409, 1.785, -0.980), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.020, 0.324, 0.202), Vector3(-0.980, 1.350, -0.189), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.229, 0.401, 0.020), Vector3(-0.478, 1.577, -0.980), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.020, 0.202, 0.181), Vector3(-0.980, 1.390, -0.161), Vector3(0.000, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.217, 0.010, 0.207), Vector3(-0.274, 3.050, -0.374), Vector3(5.135, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.412, 0.010, 0.425), Vector3(0.221, 3.050, 0.302), Vector3(22.745, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.356, 0.010, 0.298), Vector3(0.679, 3.050, -0.491), Vector3(13.449, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.457, 0.010, 0.213), Vector3(0.469, 3.050, 0.549), Vector3(7.640, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.494, 0.010, 0.444), Vector3(-0.505, 3.050, 0.033), Vector3(0.262, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.534, 0.010, 0.441), Vector3(0.457, 3.050, 0.118), Vector3(23.570, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.473, 0.010, 0.408), Vector3(-0.378, 3.050, -0.656), Vector3(-22.014, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.344, 0.010, 0.231), Vector3(0.470, 3.050, 0.082), Vector3(7.666, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.450, 0.010, 0.404), Vector3(-0.015, 3.050, -0.695), Vector3(17.862, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.499, 0.010, 0.351), Vector3(0.049, 3.050, 0.223), Vector3(-26.037, 0.000, 0.000), "2a241f"],
+		["b", Vector3(0.160, 0.942, 0.160), Vector3(-0.950, 1.830, -0.950), Vector3(0.000, 0.000, 0.000), "7a5a44"],
+		["b", Vector3(0.160, 0.545, 0.160), Vector3(-0.950, 1.837, 0.950), Vector3(0.000, 0.000, 0.000), "7a5a44"],
+		["b", Vector3(0.160, 0.938, 0.160), Vector3(0.950, 1.807, -0.950), Vector3(0.000, 0.000, 0.000), "7a5a44"],
+		["b", Vector3(0.160, 0.944, 0.160), Vector3(0.950, 2.198, 0.950), Vector3(0.000, 0.000, 0.000), "7a5a44"],
+		["b", Vector3(0.160, 0.796, 0.160), Vector3(2.050, 2.727, -0.950), Vector3(0.000, 0.000, 0.000), "7a5a44"],
+		["b", Vector3(0.160, 0.787, 0.160), Vector3(2.050, 2.943, 0.950), Vector3(0.000, 0.000, 0.000), "7a5a44"],
+		["b", Vector3(0.160, 0.960, 0.160), Vector3(3.950, 2.895, -0.950), Vector3(0.000, 0.000, 0.000), "7a5a44"],
+		["b", Vector3(0.160, 0.886, 0.160), Vector3(3.950, 2.508, 0.950), Vector3(0.000, 0.000, 0.000), "7a5a44"],
+	]
+	for p in parts:
+		var col := String(p[4])
+		if String(p[0]) == "b":
+			var sz: Vector3 = p[1]
+			var rt: Vector3 = p[3]
+			var mi := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = sz
+			mi.mesh = bm
+			mi.material_override = _fac_mat(col)
+			mi.position = o + (p[2] as Vector3)
+			mi.rotation_degrees = rt
+			add_child(mi)
+			var sb := StaticBody3D.new()
+			var cs := CollisionShape3D.new()
+			var shp := BoxShape3D.new()
+			shp.size = sz
+			cs.shape = shp
+			sb.position = mi.position
+			sb.rotation_degrees = rt
+			sb.add_child(cs)
+			add_child(sb)
+		else:
+			var rr: float = (p[1] as Vector3).x
+			var hh: float = (p[1] as Vector3).y
+			var cm := MeshInstance3D.new()
+			var cyl := CylinderMesh.new()
+			cyl.top_radius = rr
+			cyl.bottom_radius = rr
+			cyl.height = hh
+			cyl.radial_segments = 14
+			cm.mesh = cyl
+			cm.material_override = _fac_mat(col)
+			cm.position = o + (p[2] as Vector3)
+			cm.rotation_degrees = p[3]
+			add_child(cm)
+
+
+func _fac_mat(hex_in: String) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color.html(hex_in)
+	m.roughness = 0.85
+	return m
+
+
+func _build_passage() -> void:
+	var cz: float = (CR_N + CR_S) * 0.5
+	solid_box(Vector3(PS_X1 - PS_X0, 0.4, CR_S - CR_N),
+		Vector3((PS_X0 + PS_X1) * 0.5, -0.2, cz), "4c524c", true)
+	for zz in [CR_N, CR_S]:
+		solid_box(Vector3(PS_X1 - PS_X0, 7.0, 0.4), Vector3((PS_X0 + PS_X1) * 0.5, 3.5, zz),
+			"4d534c", true)
+	# a lamp row down each wall, and a fill in the middle so the floor is never a void
+	for lz in [10.0, 15.0, 20.0, 25.0, 30.0, 34.0]:
+		_light(Vector3(lz, 3.4, cz - 3.0), "d8d4bc", 6.5, 16.0)
+		_light(Vector3(lz, 3.4, cz + 2.6), "d8d4bc", 6.5, 16.0)
+	_light(Vector3((PS_X0 + PS_X1) * 0.5, 4.2, cz), "9fb0c0", 9.0, 26.0)
+
+
+## A shop you can look into but not walk into. `facing` is +1 when the opening looks toward +Z.
+## A plain wooden trade counter: receded body, chunky overhanging top, plank lines so it reads
+## as boards, a lower shelf, and a metal wear strip on the customer side.
+## Dirt: wall stains, a filthy counter top, scuffed floor, and rubble kicked against the
+## base. Fixed seed so the shop looks the same every run.
+## The open area stands on a slab whose top is at y 0.9; the shop geometry is authored from
+## ground zero, so every vertical inside the stores goes through this.
+const OA_FLOOR := 0.9
+
+
+func _sy(y: float) -> float:
+	return y + OA_FLOOR
+
+
+## Shelving stock, a produce table, a clothes rack, rusty sheets and broken bricks — the
+## difference between an empty shell and a shop that was trading before the collapse.
+## Real goods from the Food_Collection pack, one model per item, placed straight on the shelf
+## boards. They keep their own materials — the flat palette override is for the level, not food.
+const FOOD_ITEMS := [
+	"bread", "bread_lemonloaf", "crackers", "cereal", "cereal_001", "pasta", "rice",
+	"can", "cansmall", "can_001", "sodacan", "sodacan_001", "milk", "butter", "egg",
+	"egg_carton", "meatbox_beef", "meatbox_chicken", "meatbox_fish", "meatbox_pork",
+	"biscuit_tin", "snacks1", "snacks2", "snacks3", "snack_small", "bar_choc", "bar_choc_2",
+	"bar_granola", "watersmall", "waterbig", "wqtertall", "orange_juice", "tube1", "tube2",
+	"tube3", "potato1", "potato2", "onions", "onion_bag", "potato_bag", "meal_container",
+]
+
+
+const TOOL_ITEMS := [
+	"m_bandage", "m_bottle_of_pills_blue", "m_bottle_of_pills_yellow", "m_door",
+	"m_first_aid_1", "m_first_aid_2", "m_first_aid_3", "m_first_aid_4", "m_first_aid_5",
+	"m_pills", "m_syringe_empty", "m_syringe_green", "m_syringe_yellow",
+	"m_wall_mounted_cabinet", "t_bolt_cutters", "t_bolt_cutters_a", "t_bolt_cutters_b",
+	"t_bolt_cutters_c", "t_bolt_cutters_d", "t_bolt_cutters_e", "t_bolt_cutters_f",
+	"t_bolt_cutters_g", "t_bolt_cutters_h", "t_brush", "t_brush_a", "t_brush_b", "t_brush_c",
+	"t_hammer", "t_hammer_a", "t_hammer_b", "t_saw", "t_saw_a", "t_saw_b", "t_screwdriver",
+	"t_screwdriver_a", "t_screwdriver_b", "t_spade", "t_spade_a", "t_spade_b", "t_spade_c",
+	"t_wrench", "t_wrench_a", "t_wrench_b",
+]
+
+
+func _oa_food(rel: String, pos: Vector3, yaw := 0.0) -> void:
+	var packed: PackedScene = load("res://assets/" + rel)
+	if packed == null:
+		return
+	# Every item was exported with its origin at the base centre and scaled to shelf size, so
+	# placing it is a straight "stand here". The old runtime AABB re-centring is what put all
+	# 438 goods outside both shops.
+	var model: Node3D = packed.instantiate()
+	model.position = pos
+	model.rotation.y = yaw
+	add_child(model)
+	_tint_goods(model, rel)
+
+
+## Muted, varied tints: the packs ship flat grey metal and clinical white, which vanishes
+## against the shelves. Deterministic from the item name.
+const GOODS_TINT := [
+	"b8452f", "c8892a", "3f7a52", "2f6a8a", "8a3a52", "b06a28",
+	"5a8a3a", "2f7a72", "a04a2a", "7a5aa8", "8a7a2a", "3a5a8a",
+]
+
+
+func _tint_goods(model: Node3D, rel: String) -> void:
+	var seed := 0
+	for c in rel:
+		seed = (seed * 31 + c.unicode_at(0)) % 100003
+	var col := Color.html(GOODS_TINT[seed % GOODS_TINT.size()])
+	for m in _food_meshes(model):
+		var mi := m as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = col.lightened(0.10 if i % 2 == 0 else -0.05)
+			mat.roughness = 0.86
+			mi.set_surface_override_material(i, mat)
+
+
+func _food_meshes(node: Node) -> Array:
+	var out: Array = []
+	for n in node.get_children():
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+			out.append(n)
+		out.append_array(_food_meshes(n))
+	return out
+
+
+func _oa_store_dressing(cx: float, front_z: float, back_z: float, w: float, d: float,
+		facing: float, broken: bool, kind := "food") -> void:
+	var rnd := RandomNumberGenerator.new()
+	rnd.seed = int(absf(cx) * 613.0) + 7
+	var wood := "5b4632"
+	var back_in: float = back_z + facing * 1.45
+	var fruit := ["9e4a3a", "b08a3e", "7d7a3a", "8a5a2e"]
+	var drink := ["4a6a72", "5a6a4a", "6a5a72", "7a6a4a"]
+	var cloth := ["5e5a52", "6b5f50", "4f5458", "736a5e"]
+	# three shelf units down the back wall, four tiers each, stocked left to right
+	solid_box(Vector3(w - 0.6, 2.90, 0.06),
+		Vector3(cx, _sy(1.45), back_z + facing * 0.21), "3a332c", false)
+	# a warm strip over the shelves: without it the goods sit in the wall's shadow and the
+	# racks read as a flat brown face from the street
+	var strip := solid_box(Vector3(w - 1.0, 0.07, 0.10),
+		Vector3(cx, _sy(2.16), back_in) + Vector3(0, 0, 0), "ffe6b8", false)
+	var stm := StandardMaterial3D.new()
+	stm.albedo_color = Color(1.0, 0.92, 0.78)
+	stm.emission_enabled = true
+	stm.emission = Color(1.0, 0.90, 0.72)
+	stm.emission_energy_multiplier = 2.6
+	stm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	strip.material_override = stm
+	# Open racks, their backs to the wall and the tiers facing the street, so the goods read
+	# from outside. They used to be solid blocks with the stock on the far side.
+	for u in 3:
+		var ux: float = cx + (float(u) - 1.0) * 2.25
+		# No back panel. Three solid backs filled the opening and read as wood blocks; without
+		# them the shelves are open front and back, and the stock sits at the front edge.
+		solid_box(Vector3(1.90, 0.08, 0.44), Vector3(ux, _sy(1.90), back_in), wood, true)   # top
+		for sd in [-1.0, 1.0]:
+			solid_box(Vector3(0.07, 1.90, 0.44), Vector3(ux + sd * 0.915, _sy(0.95), back_in), wood, true)
+		for tier in 4:
+			var ty: float = 0.24 + float(tier) * 0.46
+			solid_box(Vector3(1.80, 0.05, 0.44), Vector3(ux, _sy(ty), back_in), wood, false)
+			for k in 8:
+				var it: float = ux - 0.79 + float(k) * 0.225
+				var pick: String = FOOD_ITEMS[(u * 9 + tier * 4 + k) % FOOD_ITEMS.size()]
+				_oa_food("food/%s.glb" % pick,
+					Vector3(it, _sy(ty + 0.03), back_in + facing * 0.04), rnd.randf_range(-0.5, 0.5))
+	# clothes rack against the east wall
+	var rk: float = cx + w * 0.32
+	solid_box(Vector3(0.08, 1.85, 0.08), Vector3(rk - 0.85, _sy(0.93), back_in + facing * 0.9), "4a4a44", true)
+	solid_box(Vector3(0.08, 1.85, 0.08), Vector3(rk + 0.85, _sy(0.93), back_in + facing * 0.9), "4a4a44", true)
+	solid_box(Vector3(1.80, 0.05, 0.05), Vector3(rk, _sy(1.82), back_in + facing * 0.9), "4a4a44", false)
+	for i in 7:
+		solid_box(Vector3(0.20, 0.62, 0.06), Vector3(rk - 0.78 + float(i) * 0.26, _sy(1.48),
+			back_in + facing * 0.9), cloth[i % cloth.size()], false)
+	# rusty sheet metal on the interior walls, edges curled
+	for sd in [-1.0, 1.0]:
+		var wx: float = cx + sd * (w * 0.5 - 0.22)
+		for i in 4:
+			var ry: float = 0.6 + float(i) * 0.62 + rnd.randf_range(-0.1, 0.1)
+			solid_box(Vector3(0.05, 0.55, rnd.randf_range(0.5, 1.0)),
+				Vector3(wx, _sy(ry), lerpf(front_z, back_z, rnd.randf_range(0.15, 0.85))),
+				("7a4a30" if i % 2 == 0 else "66402a"), false)
+	solid_box(Vector3(w * 0.55, 0.52, 0.04), Vector3(cx, _sy(2.4), back_in - facing * 0.30), "6e4630", false)
+	# broken bricks: a collapsed stack and loose halves along the back wall
+	for i in 6:
+		solid_box(Vector3(0.24, 0.11, 0.12), Vector3(cx - 1.6 + float(i % 3) * 0.26,
+			_sy(0.06 + float(int(i) / 3) * 0.12), back_in - facing * 0.95), "8a5a4a", false)
+	for i in 14:
+		solid_box(Vector3(rnd.randf_range(0.10, 0.22), 0.08, rnd.randf_range(0.08, 0.16)),
+			Vector3(cx + rnd.randf_range(-w * 0.42, w * 0.42), _sy(0.05),
+				lerpf(front_z, back_z, rnd.randf_range(0.1, 0.9))), "7d5142", false)
+	if broken:
+		# Painted plank. This is the arrangement the food shop already reads correctly on
+		# screen: a quad whose UVs run the right way for its shopfront, texture per shop.
+		var seg_w := (w - 2.6) * 0.5 - 0.3
+		var sig_x: float = cx - facing * (1.3 + seg_w * 0.5 + 0.15)
+		var quad := MeshInstance3D.new()
+		var pm := QuadMesh.new()
+		pm.size = Vector2(1.72, 0.57)
+		quad.mesh = pm
+		var sm := StandardMaterial3D.new()
+		var tex: Texture2D = load("res://assets/sign_tools.png" if kind == "tools" else "res://assets/sign_food.png")
+		if tex != null:
+			sm.albedo_texture = tex
+		sm.albedo_color = Color(1, 1, 1)
+		sm.roughness = 0.92
+		sm.emission_enabled = true
+		sm.emission_texture = tex
+		sm.emission_energy_multiplier = 0.4
+		sm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		quad.material_override = sm
+		quad.position = Vector3(sig_x, _sy(2.02), front_z - facing * 0.16)
+		quad.rotation_degrees = Vector3(0, 0.0 if facing > 0.0 else 180.0, 0)
+		add_child(quad)
+		for sd in [-1.0, 1.0]:
+			solid_box(Vector3(0.03, 0.03, 0.03),
+				Vector3(sig_x + sd * 0.72, _sy(2.30), front_z - facing * 0.16), "3a2f24", false)
+		# security bars across both window bays — vertical rods between the sill and the head
+		for sxw in [-1.0, 1.0]:
+			var seg_x: float = cx + sxw * (1.3 + seg_w * 0.5 + 0.15)
+			var n := 7
+			for i in n:
+				var bx: float = seg_x - seg_w * 0.5 + seg_w * (float(i) + 0.5) / float(n)
+				solid_box(Vector3(0.05, 2.35, 0.05), Vector3(bx, _sy(1.42), front_z - facing * 0.1),
+					"4e3a2c", true)
+			solid_box(Vector3(seg_w, 0.06, 0.06), Vector3(seg_x, _sy(1.70), front_z - facing * 0.1),
+				"4e3a2c", false)
+
+
+func _oa_grime(cx: float, front_z: float, back_z: float, w: float, d: float, facing: float) -> void:
+	var rnd := RandomNumberGenerator.new()
+	rnd.seed = int(absf(cx) * 977.0) + 13
+	var stain := "241f1a"
+	var dust := "4a423a"
+	for i in 9:                       # stains down the front and back walls
+		solid_box(Vector3(rnd.randf_range(0.25, 1.1), rnd.randf_range(0.3, 1.5), 0.03),
+			Vector3(cx + rnd.randf_range(-w * 0.4, w * 0.4), rnd.randf_range(0.5, 2.8),
+				front_z - facing * 0.18), stain, false)
+	for i in 6:
+		solid_box(Vector3(rnd.randf_range(0.3, 1.0), rnd.randf_range(0.3, 1.2), 0.03),
+			Vector3(cx + rnd.randf_range(-w * 0.4, w * 0.4), rnd.randf_range(0.4, 2.4),
+				back_z + facing * 0.18), stain, false)
+	for i in 10:                      # dust and scuffs on the floor
+		solid_box(Vector3(rnd.randf_range(0.25, 0.9), 0.02, rnd.randf_range(0.2, 0.8)),
+			Vector3(cx + rnd.randf_range(-w * 0.42, w * 0.42), 0.105,
+				lerpf(front_z, back_z, rnd.randf())), dust, false)
+	for i in 4:                       # on the counter top
+		solid_box(Vector3(rnd.randf_range(0.15, 0.5), 0.015, rnd.randf_range(0.12, 0.3)),
+			Vector3(cx + rnd.randf_range(-1.0, 1.0), 0.965, front_z - facing * rnd.randf_range(0.15, 0.4)),
+			stain, false)
+	for i in 5:                       # rubble against the frontage
+		solid_box(Vector3(rnd.randf_range(0.12, 0.3), rnd.randf_range(0.08, 0.22),
+				rnd.randf_range(0.12, 0.3)),
+			Vector3(cx + rnd.randf_range(-w * 0.45, w * 0.45), 0.12,
+				front_z + facing * rnd.randf_range(0.2, 0.7)), "4a443c", false).rotation_degrees.y = rnd.randf_range(0, 90)
+
+
+func _oa_wood_counter(cx: float, z: float, facing: float, width: float) -> void:
+	var wood := "6b4a30"
+	var dark := "4a3220"
+	var top := "7d5738"
+	# plain: one body, one top slab, no trim
+	solid_box(Vector3(width, _sy(0.90), 0.42), Vector3(cx, _sy(0.45), z - facing * 0.28), wood, true)
+	solid_box(Vector3(width + 0.06, _sy(0.06), 0.52), Vector3(cx, _sy(0.93), z - facing * 0.26), top, true)
+	solid_box(Vector3(width - 0.20, _sy(0.34), 0.05), Vector3(cx, _sy(0.30), z - facing * 0.06), dark, false)
+
+
+func _oa_store(x0: float, x1: float, front_z: float, back_z: float, facing: float,
+		broken := false, kind := "food") -> void:
+	var w := x1 - x0
+	var d := absf(back_z - front_z)
+	var cx := (x0 + x1) * 0.5
+	var cz := (front_z + back_z) * 0.5
+	var wall := "4c443b"
+	solid_box(Vector3(w, _sy(0.1), d), Vector3(cx, _sy(0.05), cz), "5f5749", false)
+	solid_box(Vector3(w + 0.5, _sy(0.24), d + 0.5), Vector3(cx, _sy(3.3), cz), "38312a", true)
+	solid_box(Vector3(w, _sy(3.3), 0.35), Vector3(cx, _sy(1.65), back_z), wall, true)
+	solid_box(Vector3(0.35, _sy(3.3), d), Vector3(x0, _sy(1.65), cz), wall, true)
+	solid_box(Vector3(0.35, _sy(3.3), d), Vector3(x1, _sy(1.65), cz), wall, true)
+	solid_box(Vector3(w, _sy(0.44), 0.3), Vector3(cx, _sy(3.08), front_z), "2b251f", true)
+	solid_box(Vector3(0.3, _sy(3.3), 0.32), Vector3(x0 + 0.16, _sy(1.65), front_z), "2b251f", true)
+	solid_box(Vector3(0.3, _sy(3.3), 0.32), Vector3(x1 - 0.16, _sy(1.65), front_z), "2b251f", true)
+	# Front elevation. The shopfront used to be one open span between two corner pillars,
+	# which read as a hole rather than a shop. Now: sill and head band either side of a 2.6 m
+	# opening, glass between them — snapped and hanging as shards on the north store, intact on
+	# the south — and a wooden counter across the opening. The counter plus the threshold
+	# collider keep her outside; she trades over it when the owner goes in.
+	var open_w := 2.6
+	var glass := "7f939a"
+	var frame := "3a322a"
+	# The shopfront is OPEN above a low sill. Both side panels used to be solid wall (and
+	# before that, one full-height pane), which is why the stores read as closed boxes and the
+	# stock was invisible. Now: 0.55 m sill, jambs, and clear air from there to the head band.
+	for sxw in [-1.0, 1.0]:
+		var seg_w := (w - open_w) * 0.5 - 0.3
+		var seg_x: float = cx + sxw * (open_w * 0.5 + seg_w * 0.5 + 0.15)
+		solid_box(Vector3(seg_w, _sy(0.55), 0.30), Vector3(seg_x, _sy(0.28), front_z), wall, true)
+		solid_box(Vector3(0.11, _sy(2.60), 0.34), Vector3(seg_x - seg_w * 0.5, _sy(1.30), front_z), frame, true)
+		solid_box(Vector3(0.11, _sy(2.60), 0.34), Vector3(seg_x + seg_w * 0.5, _sy(1.30), front_z), frame, true)
+		solid_box(Vector3(seg_w, _sy(0.24), 0.34), Vector3(seg_x, _sy(2.96), front_z), frame, true)
+		if broken:
+			for i in 4:                     # shards hanging in the opening
+				var sh: float = 0.34 + fmod(float(i) * 0.41, 0.52)
+				var shard := solid_box(Vector3(seg_w * 0.13, _sy(sh), 0.07),
+					Vector3(seg_x - seg_w * 0.40 + i * seg_w * 0.27, _sy(2.84 - sh * 0.5), front_z),
+					glass, false)
+				shard.rotation_degrees.z = float(i) * 8.0 - 12.0
+			for i in 3:                     # and fallen on the sill
+				solid_box(Vector3(seg_w * 0.11, _sy(0.05), 0.15),
+					Vector3(seg_x - seg_w * 0.30 + i * seg_w * 0.30, _sy(0.57), front_z + 0.06),
+					glass, false)
+	_oa_wood_counter(cx, front_z, facing, open_w + 0.6)
+	_oa_grime(cx, front_z, back_z, w, d, facing)
+	_oa_store_dressing(cx, front_z, back_z, w, d, facing, broken, kind)
+	var panel := solid_box(Vector3(w - 0.8, _sy(0.08), d - 1.2), Vector3(cx, _sy(3.06), cz), "fff0cf", false)
+	var pm := StandardMaterial3D.new()
+	pm.albedo_color = Color(1.0, 0.96, 0.87)
+	pm.emission_enabled = true
+	pm.emission = Color(1.0, 0.94, 0.82)
+	pm.emission_energy_multiplier = 2.1
+	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	panel.material_override = pm
+	_light(Vector3(cx, _sy(2.85), cz), "ffe3b8", 34.0, 16.0)
+	_light(Vector3(cx, _sy(1.7), front_z - facing * 1.4), "ffeccd", 12.0, 9.0)
+	_light(Vector3(cx, _sy(2.0), front_z + facing * 1.0), "ffe6c0", 7.0, 7.0)
+	# the threshold: solid, invisible, exactly in the opening
+	_collider(Vector3(w - 0.7, _sy(3.2), 0.3), Vector3(cx, _sy(1.6), front_z - facing * 0.3))
+
+	var back := back_z + facing * 0.6
+	var mid := cz - facing * 0.3
+	var q := PI * 0.5
+	var wood := "5a5045"
+	# Every prop inset 0.75 m from each side wall: at true scale the cooler and the checkout
+	# counter were wide enough to push through the wall panels.
+	var inset := 0.75
+	var inner_l := x0 + inset
+	var inner_r := x1 - inset
+	_oa_glb("store/SM_Glass_Drink_Cooler_Double.glb", Vector3(maxf(inner_l + 0.4, cx - 1.5), 0.0, back), q, 1.0, true, "556052")
+	_oa_glb("store/SM_Ice_Cream_Freezer_Chest.glb", Vector3(minf(inner_r - 0.4, cx + 1.5), 0.0, back), q, 1.0, true, "6d6a5c")
+	_oa_glb("store/SM_Open_Snack_Gondola_Rack.glb", Vector3(cx, _sy(0.0), mid), q, 1.0, true, wood)
+	_oa_glb("store/SM_Checkout_Counter_L.glb", Vector3(minf(inner_r - 0.9, x1 - 2.0), 0.0, front_z + facing * 1.7), PI, 1.0, true, wood)
+	_oa_glb("store/SM_Magazine_Newspaper_Stand.glb", Vector3(maxf(inner_l + 0.5, x0 + 2.0), 0.0, front_z + facing * 1.2), 0.0, 1.0, true, wood)
+	_oa_glb("store/SM_Shopping_Basket_Stack.glb", Vector3(minf(inner_r - 0.3, cx + 2.1), 0.0, front_z + facing * 1.3), 0.0, 1.0, false, "5e5a4e")
+	_oa_glb("store/SM_Neon_Open_Sign_Box.glb", Vector3(cx, _sy(2.55), front_z - facing * 0.25), 0.0 if facing > 0.0 else PI, 1.0, false, "c05a4a")
+	_oa_glb("store/SM_Open_Snack_Gondola_Rack.glb", Vector3(cx - 1.9, _sy(0.0), mid + facing * 0.5), q, 1.0, true, "554a3c")
+
+
+## The open area: corridor continuing from the passage, two spurs, the playground at the
+## crossing, and the black ground closed off with white walls.
+## Stone paving across the whole open area. The floor east of the door had no material at all,
+## which is why it read as a void once she was out of the garden.
+func _oa_ground_texture() -> void:
+	var mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(OA_X1 - PS_X0 + 6.0, OA_Z1 - OA_Z0 + 4.0)
+	mi.mesh = pm
+	var m := StandardMaterial3D.new()
+	var tex: Texture2D = load("res://assets/floor_stones.png")
+	if tex != null:
+		m.albedo_texture = tex
+	m.albedo_color = Color(0.86, 0.86, 0.84)
+	m.roughness = 0.95
+	m.uv1_scale = Vector3(pm.size.x / 2.0, pm.size.y / 1.0, 1.0)
+	mi.material_override = m
+	mi.position = Vector3((PS_X0 + OA_X1) * 0.5, OA_FLOOR + 0.012, (OA_Z0 + OA_Z1) * 0.5)
+	add_child(mi)
+
+
+## ── the open area, rebuilt ───────────────────────────────────────────────────
+## Stone paving, two shops you can look into but not enter, and the composite play facility.
+## Everything here is built from the numbers used in the Blender proofs, and nothing is shared
+## with the older builders that were still running.
+func _v2_box(size: Vector3, pos: Vector3, col: String, solid := false,
+		yaw := 0.0) -> MeshInstance3D:
+	var mi := solid_box(size, pos, col, solid)
+	if mi != null and yaw != 0.0:
+		mi.rotation_degrees.y = yaw
+	return mi
+
+
+func _v2_ground() -> void:
+	var mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(OA_X1 - PS_X0 + 8.0, OA_Z1 - OA_Z0 + 6.0)
+	mi.mesh = pm
+	var m := StandardMaterial3D.new()
+	var tex: Texture2D = load("res://assets/floor_stones.png")
+	if tex != null:
+		m.albedo_texture = tex
+	m.albedo_color = Color(0.80, 0.80, 0.78)
+	m.roughness = 0.95
+	m.uv1_scale = Vector3(pm.size.x / 2.0, pm.size.y / 1.0, 1.0)
+	mi.material_override = m
+	mi.position = Vector3((PS_X0 + OA_X1) * 0.5, OA_FLOOR + 0.014, (OA_Z0 + OA_Z1) * 0.5)
+	add_child(mi)
+
+
+## One shop. `kind` picks the goods and the board; `broken` adds snapped glass.
+func _v2_store(x0: float, x1: float, front_z: float, back_z: float, facing: float,
+		kind: String, broken := true) -> void:
+	var w := x1 - x0
+	var d := absf(back_z - front_z)
+	var cx := (x0 + x1) * 0.5
+	var zc := (front_z + back_z) * 0.5
+	var h := 3.3
+	var ow := 2.6
+	var wall := "4c443b"
+	var trim := "2b251f"
+	var wood := "6b4a30"
+	var topc := "7d5738"
+	var frame := "3a322a"
+	var glass := "7f939a"
+
+	# shell
+	_v2_box(Vector3(w, 0.10, d), Vector3(cx, _sy(0.05), zc), "5f5749", false)
+	_v2_box(Vector3(w, h, 0.35), Vector3(cx, _sy(h * 0.5), back_z), wall, true)
+	_v2_box(Vector3(0.35, h, d), Vector3(x0, _sy(h * 0.5), zc), wall, true)
+	_v2_box(Vector3(0.35, h, d), Vector3(x1, _sy(h * 0.5), zc), wall, true)
+	_v2_box(Vector3(w + 0.5, 0.24, d + 0.5), Vector3(cx, _sy(h + 0.05), zc), trim, true)
+	_v2_box(Vector3(w, 0.44, 0.30), Vector3(cx, _sy(3.08), front_z), trim, true)
+	_v2_box(Vector3(0.30, h, 0.32), Vector3(x0 + 0.16, _sy(h * 0.5), front_z), trim, true)
+	_v2_box(Vector3(0.30, h, 0.32), Vector3(x1 - 0.16, _sy(h * 0.5), front_z), trim, true)
+
+	# front elevation: low sill, jambs, head band, bars and glass either side of the opening
+	var seg_w := (w - ow) * 0.5 - 0.3
+	for sxw in [-1.0, 1.0]:
+		var seg_x: float = cx + sxw * (ow * 0.5 + seg_w * 0.5 + 0.15)
+		_v2_box(Vector3(seg_w, 0.55, 0.30), Vector3(seg_x, _sy(0.28), front_z), wall, true)
+		_v2_box(Vector3(0.11, 2.60, 0.34), Vector3(seg_x - seg_w * 0.5, _sy(1.30), front_z),
+			frame, true)
+		_v2_box(Vector3(0.11, 2.60, 0.34), Vector3(seg_x + seg_w * 0.5, _sy(1.30), front_z),
+			frame, true)
+		_v2_box(Vector3(seg_w, 0.24, 0.34), Vector3(seg_x, _sy(2.96), front_z), frame, true)
+		if broken:
+			for i in 4:
+				var sh: float = 0.34 + fmod(float(i) * 0.41, 0.52)
+				var shard := _v2_box(Vector3(seg_w * 0.09, sh, 0.07),
+					Vector3(seg_x - seg_w * 0.40 + i * seg_w * 0.27, _sy(2.80 - sh * 0.4),
+						front_z - facing * 0.02), glass, false)
+				shard.rotation_degrees.z = float(i) * 8.0 - 12.0
+			for i in 3:
+				_v2_box(Vector3(seg_w * 0.11, 0.05, 0.15),
+					Vector3(seg_x - seg_w * 0.30 + i * seg_w * 0.30, _sy(0.57),
+						front_z - facing * 0.06), glass, false)
+		for i in 7:
+			_v2_box(Vector3(0.05, 2.35, 0.05),
+				Vector3(seg_x - seg_w * 0.5 + seg_w * (float(i) + 0.5) / 7.0, _sy(1.42),
+					front_z - facing * 0.10), "4e3a2c", true)
+		_v2_box(Vector3(seg_w, 0.06, 0.06), Vector3(seg_x, _sy(1.70), front_z - facing * 0.10),
+			"4e3a2c", false)
+
+	# the counter across the opening: her barrier, the owner's trading point
+	_v2_box(Vector3(ow + 0.6, 0.90, 0.42), Vector3(cx, _sy(0.45), front_z + facing * 0.28),
+		wood, true)
+	_v2_box(Vector3(ow + 0.66, 0.06, 0.52), Vector3(cx, _sy(0.93), front_z + facing * 0.26),
+		topc, true)
+	_v2_box(Vector3(ow + 0.4, 0.34, 0.05), Vector3(cx, _sy(0.30), front_z + facing * 0.06),
+		"4a3220", false)
+
+	# interior: plaster back, lit strip, three open racks facing the street
+	_v2_box(Vector3(w - 0.6, 2.90, 0.06), Vector3(cx, _sy(1.45), back_z - facing * 0.21),
+		"3a332c", false)
+	_light(Vector3(cx, _sy(2.9), zc), "ffe3b8", 30.0, 15.0)
+	_light(Vector3(cx, _sy(1.7), front_z + facing * 1.4), "ffeccd", 12.0, 9.0)
+	var strip := _v2_box(Vector3(w - 1.0, 0.07, 0.10),
+		Vector3(cx, _sy(2.16), back_z - facing * 1.45), "ffe6b8", false)
+	var stm := StandardMaterial3D.new()
+	stm.albedo_color = Color(1.0, 0.92, 0.78)
+	stm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	strip.material_override = stm
+
+	var zback: float = back_z - facing * 1.45
+	var pool: Array = TOOL_ITEMS if kind == "tools" else FOOD_ITEMS
+	var folder: String = "tools" if kind == "tools" else "food"
+	for u in 3:
+		var ux: float = cx + (float(u) - 1.0) * 2.25
+		_v2_box(Vector3(1.90, 0.08, 0.44), Vector3(ux, _sy(1.90), zback), wood, true)
+		for sd in [-1.0, 1.0]:
+			_v2_box(Vector3(0.07, 1.90, 0.44), Vector3(ux + sd * 0.915, _sy(0.95), zback),
+				wood, true)
+		for tier in 4:
+			var ty: float = 0.24 + float(tier) * 0.46
+			_v2_box(Vector3(1.80, 0.05, 0.44), Vector3(ux, _sy(ty), zback), wood, false)
+			for k in 8:
+				var it: float = ux - 0.79 + float(k) * 0.225
+				var pick: String = String(pool[(u * 9 + tier * 8 + k) % pool.size()])
+				_oa_food("%s/%s.glb" % [folder, pick],
+					Vector3(it, _sy(ty + 0.03), zback + facing * 0.04), 0.0)
+
+	# rust sheets and brick rubble
+	for sd in [-1.0, 1.0]:
+		for i in 4:
+			_v2_box(Vector3(0.05, 0.55, 0.85),
+				Vector3(cx + sd * (w * 0.5 - 0.22), _sy(0.60 + float(i) * 0.62),
+					zc + (float(i) - 1.5) * 1.1),
+				"7a4a30" if i % 2 == 0 else "66402a", false)
+	_v2_box(Vector3(w * 0.55, 0.52, 0.04), Vector3(cx, _sy(2.40), back_z - facing * 0.28),
+		"6e4630", false)
+	for i in 6:
+		_v2_box(Vector3(0.24, 0.11, 0.12),
+			Vector3(cx - 1.6 + float(i % 3) * 0.26, _sy(0.06 + float(int(i) / 3) * 0.12),
+				back_z - facing * 0.50), "8a5a4a", false)
+	for i in 14:
+		_v2_box(Vector3(0.16, 0.08, 0.12),
+			Vector3(x0 + 0.6 + fmod(float(i) * 0.37, w - 1.2), _sy(0.05),
+				zc + (float(i % 5) - 2.0) * 0.6), "7d5142", false)
+
+	# the board, right-hand bay from the street
+	if kind == "tools":
+		return
+	var sig_x: float = cx - facing * (ow * 0.5 + seg_w * 0.5 + 0.15)
+	var quad := MeshInstance3D.new()
+	var pm2 := QuadMesh.new()
+	pm2.size = Vector2(1.72, 0.57)
+	quad.mesh = pm2
+	var sm := StandardMaterial3D.new()
+	var tex2: Texture2D = load("res://assets/sign_food.png")
+	if tex2 != null:
+		sm.albedo_texture = tex2
+	sm.emission_enabled = true
+	sm.emission_texture = tex2
+	sm.emission_energy_multiplier = 0.4
+	sm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	quad.material_override = sm
+	quad.position = Vector3(sig_x, _sy(2.02), front_z - facing * 0.16)
+	quad.rotation_degrees = Vector3(0, 0.0 if facing > 0.0 else 180.0, 0)
+	add_child(quad)
+	for sd in [-1.0, 1.0]:
+		_v2_box(Vector3(0.03, 0.03, 0.03),
+			Vector3(sig_x + sd * 0.72, _sy(2.30), front_z - facing * 0.16), "3a2f24", false)
+
+
+func _build_open_area_v2() -> void:
+	_v2_ground()
+	# walkable paving colour over the block, so the stone reads warm rather than grey
+	_v2_box(Vector3(OA_X1 - PS_X0 - 4.0, 0.06, CR_S - CR_N - 2.0),
+		Vector3((PS_X0 + OA_X1) * 0.5, OA_FLOOR + 0.02, (CR_N + CR_S) * 0.5), "8a7250", false)
+	_v2_store(54.6, 61.6, -60.5, -66.0, 1.0, "food", true)
+	_v2_store(46.8, 54.0, -49.4, -44.0, -1.0, "tools", true)
+	_build_play_facility()
+
+
+func _build_open_area() -> void:
+	var cx: float = (PS_X1 + OA_X1) * 0.5
+	var cz: float = (OA_Z0 + OA_Z1) * 0.5
+	var ccz: float = (CR_N + CR_S) * 0.5
+
+	# floor for the whole block, then the walkable orange shape laid over it
+	solid_box(Vector3(OA_X1 - PS_X1 + 8.0, 0.4, OA_Z1 - OA_Z0 + 8.0), Vector3(cx, -0.2, cz), "555b52", true)
+	solid_box(Vector3(OA_X1 - PS_X1, 0.07, CR_S - CR_N), Vector3(cx, 0.035, ccz), "c9963f", false)
+	solid_box(Vector3(SP_E - SP_W, 0.07, CR_N - SP_N), Vector3((SP_W + SP_E) * 0.5, 0.035, (SP_N + CR_N) * 0.5), "c9963f", false)
+	solid_box(Vector3(SP_E - SP_W, 0.07, SP_S - CR_S), Vector3((SP_W + SP_E) * 0.5, 0.035, (CR_S + SP_S) * 0.5), "c9963f", false)
+
+	# ── white walls over every black quadrant ──
+	# Four corner masses plus the strips beyond each spur end, so every surface she can reach
+	# is the orange shape and nothing else.
+	var wc := "e2e2dc"
+	var wh := WALL_H
+	solid_box(Vector3(SP_W - PS_X1, wh, CR_N - OA_Z0), Vector3((PS_X1 + SP_W) * 0.5, wh * 0.5, (OA_Z0 + CR_N) * 0.5), wc, true)
+	solid_box(Vector3(OA_X1 - SP_E, wh, CR_N - OA_Z0), Vector3((SP_E + OA_X1) * 0.5, wh * 0.5, (OA_Z0 + CR_N) * 0.5), wc, true)
+	solid_box(Vector3(SP_W - PS_X1, wh, CR_S - OA_Z1), Vector3((PS_X1 + SP_W) * 0.5, wh * 0.5, (CR_S + OA_Z1) * 0.5), wc, true)
+	solid_box(Vector3(OA_X1 - SP_E, wh, CR_S - OA_Z1), Vector3((SP_E + OA_X1) * 0.5, wh * 0.5, (CR_S + OA_Z1) * 0.5), wc, true)
+	# beyond the far end of the north spur, and beyond the south spur
+	solid_box(Vector3(SP_E - SP_W, wh, SP_N - OA_Z0), Vector3((SP_W + SP_E) * 0.5, wh * 0.5, (OA_Z0 + SP_N) * 0.5), wc, true)
+	solid_box(Vector3(SP_E - SP_W, wh, OA_Z1 - SP_S), Vector3((SP_W + SP_E) * 0.5, wh * 0.5, (SP_S + OA_Z1) * 0.5), wc, true)
+
+	_oa_ground_texture()
+
+	# ── the two shops, at the ends of the spurs ──
+	_oa_store(54.6, 61.6, -60.5, -66.0, 1.0, true, "food")     # north spur, opens south
+	_oa_store(46.8, 54.0, -49.4, -44.0, -1.0, true, "tools")    # south spur, opens north
+
+	# ── the playground: one connected set in the crossing ──
+	_build_play_facility()
+
+	# ── lighting: the crossing, the entry, the exit ──
+	_light(Vector3(FAC_X, 6.5, FAC_Z), "a8bccd", 6.0, 26.0)
+	_light(Vector3(PS_X1 + 6.0, 5.5, ccz), "9fb2c0", 3.4, 16.0)
+	_light(Vector3(OA_X1 - 3.0, 5.5, ccz), "9fb2c0", 3.4, 16.0)
+	_light(Vector3((SP_W + SP_E) * 0.5, 5.0, SP_N + 1.5), "9fb2c0", 2.8, 14.0)
+	_light(Vector3((SP_W + SP_E) * 0.5, 5.0, SP_S - 1.5), "9fb2c0", 2.8, 14.0)
+
+
+func _place_building(part: String, pos: Vector3, yaw: float, width_m: float, solid := false,
+		fill := true) -> Node3D:
+	var path := "res://assets/buildings/" + part
+	if not ResourceLoader.exists(path):
+		return null
+	var mesh = load(path)
+	if not (mesh is Mesh):
+		return null
+	var a: AABB = (mesh as Mesh).get_aabb()
+	if a.size.x <= 0.0:
+		return null
+	var k: float = width_m / a.size.x
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.scale = Vector3(k, k, k)
+	mi.material_override = _mat("5c625c", 0.95)
+	mi.position = Vector3(pos.x - (a.position.x + a.size.x * 0.5) * k,
+		pos.y - a.position.y * k, pos.z)
+	mi.rotation.y = yaw
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	# the OBJ geometry has no collision of its own, so a box matching its footprint stands in for
+	# it. Without this the district looks solid and is walked straight through.
+	if solid and fill:
+		# The modular pack's pieces are open shells — a shopfront face with no back and no sides — so from
+		# inside the plaza you could see straight through them into the void. A filler box of
+		# the same footprint closes each one. No collision: the StaticBody below already has it.
+		solid_box(Vector3(absf(a.size.x * k) - 0.25, absf(a.size.y * k) - 0.1,
+			absf(a.size.z * k) - 0.25),
+			pos + Vector3(0.0, a.size.y * k * 0.5, 0.0), "3d423a", false)
+		var body := StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		# A pack part scaled to a 5.4 m frontage can end up thinner than the 0.15 m trim, which
+		# made BoxShape3D reject the size and left that building with NO collision at all — the
+		# "I can walk through it" parts. Clamped, never negative.
+		box.size = Vector3(maxf(absf(a.size.x * k) - 0.15, 0.12), maxf(absf(a.size.y * k), 0.12),
+			maxf(absf(a.size.z * k) - 0.15, 0.12))
+		shape.shape = box
+		body.add_child(shape)
+		body.position = pos + Vector3(0.0, a.size.y * k * 0.5, 0.0)
+		body.rotation.y = yaw
+		add_child(body)
+	return mi
+
+## The fall itself: pieces go over together, the front one first, and the collider lands with the
+## rubble at the end so the player is never pushed through a wall that has not arrived yet.
+func _start_collapse() -> void:
+	if _collapse_started or _collapse_pieces.is_empty():
+		return
+	_collapse_started = true
+	# (no cutscene wall: it sealed the garden)
+	var longest := 0.0
+	for i in _collapse_pieces.size():
+		var piece: Node3D = _collapse_pieces[i]
+		var tw := create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(piece, "transform", _collapse_to[i], 1.1).set_delay(float(i) * 0.07) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		longest = maxf(longest, float(i) * 0.07 + 1.1)
+	# dust on landing, not on take-off
+	for child in get_children():
+		if child.name.begins_with("Dust") and child is MeshInstance3D:
+			var puff := child as MeshInstance3D
+			puff.visible = true
+			puff.scale = Vector3(0.4, 0.4, 0.4)
+			var dt := create_tween()
+			dt.set_parallel(true)
+			dt.tween_property(puff, "scale", Vector3(2.2, 1.6, 2.2), 1.6).set_delay(0.5)
+			dt.tween_property(puff, "position:y", puff.position.y + 0.9, 1.6).set_delay(0.5)
+			dt.tween_property(puff.material_override, "albedo_color:a", 0.0, 1.8).set_delay(0.7)
+	var land := create_tween()
+	land.tween_interval(longest)
+	land.tween_callback(_collapse_landed)
+
+func _collapse_landed() -> void:
+	if _collapse_done:
+		return
+	_collapse_done = true
+	# the collider arrives with the rubble
+	_add_roadblock(-52.4, -6.4, 2.2)
+	events.log_event("collapse", {"at": snappedf(_t, 0.1)})
+
+## A fall of building across the street: a mound of snapped slabs and concrete with a real
+## collider, so it is a detour rather than scenery the player walks through. Two of these, offset
+## across the road, make the dog-leg the scene is built around — left round the first, forward,
+## right round the second.
+func _add_roadblock(z: float, x0: float, x1: float) -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = int(absf(z) * 131.0) + int(absf(x0) * 17.0)
+	var span: float = x1 - x0
+	var n := int(maxf(4.0, span / 0.85))
+	# the blocking mass: axis-aligned boxes only, so the collider matches what is drawn
+	for i in n:
+		var x: float = lerpf(x0, x1, (float(i) + 0.5) / float(n))
+		var h: float = r.randf_range(1.7, 3.3)
+		solid_box(Vector3(span / float(n) * 1.1, h, r.randf_range(1.3, 2.6)),
+			Vector3(x, h * 0.5, z + r.randf_range(-0.35, 0.35)),
+			["5c625c", "555b55", "4e544e", "636862"][i % 4], true)
+		# rebar standing out of the broken top
+		for k in 2:
+			solid_box(Vector3(0.05, 0.55, 0.05),
+				Vector3(x + r.randf_range(-0.35, 0.35), h + 0.22, z + r.randf_range(-0.5, 0.5)),
+				"7a4a2e", false)
+	# loose slabs leaning on the pile, decorative only: a rotated box cannot be trusted to carry
+	# its collider with it
+	for k in 3:
+		var lean := solid_box(Vector3(1.6, 0.26, 1.0),
+			Vector3(lerpf(x0, x1, r.randf()), r.randf_range(0.8, 2.0), z + r.randf_range(1.2, 2.4)),
+			"5a605a", false)
+		lean.rotation.z = r.randf_range(-0.5, 0.5)
+	# dust and chips at the foot of it
+	for i in 14:
+		var s2: float = r.randf_range(0.14, 0.38)
+		solid_box(Vector3(s2 * 2.0, s2, s2 * 1.5),
+			Vector3(lerpf(x0, x1, r.randf()), s2 * 0.5, z + r.randf_range(0.9, 3.2)),
+			["4a4a44", "3d3f3a", "56534a"][i % 3], false)
+
+## 420 quads is enough to read as rain at this camera distance and cheap enough that moving them
+## by hand each tick stays under the suite's budget. Each drop is a billboard, so the streaks face
+## the camera whatever direction she walks.
+func _build_rain() -> void:
+	if _rain_mm != null:
+		return
+	var q := QuadMesh.new()
+	q.size = Vector2(0.036, 0.68)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = q
+	mm.instance_count = 420
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	# the drops are lit only by their own emission: at the old 50% alpha and 0.5 energy they
+	# vanished wherever the level was dark, which read as "the rain stopped" in the open area
+	m.albedo_color = Color(0.74, 0.84, 0.96, 0.74)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.emission_enabled = true
+	# Depth-test off: in the open garden something opaque writes depth in front of the drops and
+	# they disappear completely — the instances are there, the node is visible, and nothing
+	# draws. Drawing them last, without a depth test, puts the rain back in view everywhere.
+	m.no_depth_test = true
+	m.emission = Color(0.52, 0.66, 0.85)
+	m.emission_energy_multiplier = 1.35
+	# A MultiMesh's AABB is derived once from where its instances were when it was built, so as
+	# soon as the drops follow her 40 m down the street the whole node sits outside its own
+	# bounds and the renderer culls it — which is why the rain stopped the moment she reached
+	# the open area. An explicit world-sized AABB keeps it drawn everywhere.
+	mm.custom_aabb = AABB(Vector3(-200.0, -40.0, -300.0), Vector3(460.0, 120.0, 480.0))
+	_rain_mm = MultiMeshInstance3D.new()
+	_rain_mm.name = "AcidRain"
+	_rain_mm.multimesh = mm
+	_rain_mm.material_override = m
+	_rain_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_rain_mm.render_priority = 2
+	add_child(_rain_mm)
+	var r := RandomNumberGenerator.new()
+	r.seed = 8117
+	for i in 420:
+		_rain_seeds.append(Vector3(r.randf_range(-15.0, 15.0), r.randf_range(0.0, 17.0), r.randf_range(-15.0, 15.0)))
+	# place them once so the first frame is not a wall of quads at the origin
+	_tick_rain(0.0)
+
+## Drops fall and the volume follows her: the seeds are relative to her, the height is absolute,
+## so walking forward brings fresh air into the volume instead of dragging the same curtain.
+func _tick_rain(delta: float) -> void:
+	if _rain_mm == null or player == null:
+		return
+	var o: Vector3 = player.position
+	var fall := 16.0 * delta
+	for i in _rain_seeds.size():
+		var s3: Vector3 = _rain_seeds[i]
+		s3.y -= fall
+		if s3.y < -0.6:
+			s3.y += 17.6
+		_rain_seeds[i] = s3
+		_rain_mm.multimesh.set_instance_transform(i, Transform3D(Basis(), Vector3(o.x + s3.x, s3.y, o.z + s3.z)))
+
+## What the sprite is actually drawing: the bound texture's path and size, the material's
+## tint, and the colour of the pixel at the top of the current cell. Written because the head
+## renders pale in game while the atlas file is brown, and guessing at that cost several passes.
+const CHAR_GLB := "res://assets/character.glb"
+const CHAR_GLB_COAT := "res://assets/character_coat.glb"
+const CHAR_GLB_NOPACK := "res://assets/character_nopack.glb"   # the opening: she has not found her pack yet
+const CHAR_HEIGHT := 3.824          # the model's own height in Blender units
+
+## Loads the rigged glTF and takes over from the billboard. Returns silently if the asset is
+## missing, so a build without it still plays with the sheet.
+## The two variants share a rig and bone names, so everything downstream is identical: only the
+## mesh differs. pick_coat decides which blend was exported.
+func _build_character_model() -> void:
+	var want := "coat" if raincoat else ("pack" if has_pack else "nopack")
+	if _char_model != null and _char_coat == want:
+		return
+	var path := CHAR_GLB_NOPACK
+	if want == "coat":
+		path = CHAR_GLB_COAT
+	elif want == "pack":
+		path = CHAR_GLB
+	if not ResourceLoader.exists(path):
+		path = CHAR_GLB
+	if not ResourceLoader.exists(path):
+		return
+	if _char_model != null:
+		_char_model.queue_free()
+		_char_model = null
+		_char_skel = null
+		_char_bones.clear()
+	_char_coat = want
+	var ps = load(path)
+	if ps == null:
+		return
+	_char_model = ps.instantiate()
+	if _char_model == null:
+		return
+	# no scaling here: the GLB is exported at 1.75 m with its transforms applied, because scaling
+	# the parent of a Skeleton3D collapses a skinned mesh's limbs into its torso in Godot
+	_char_model.scale = Vector3.ONE
+	# the player's origin is the capsule's centre, so drop the model to put her feet on the ground
+	_char_model.position = Vector3(0, -0.85, 0)
+	player.add_child(_char_model)
+	_char_anim = _find_anim(_char_model)
+	if _char_anim != null:
+		for n in _char_anim.get_animation_list():
+			var a: Animation = _char_anim.get_animation(n)
+			if a == null:
+				continue
+			# only the cycles loop; Idle, Jump and Sleep are held or played once
+			a.loop_mode = Animation.LOOP_LINEAR if n in ["Walk", "Run"] else Animation.LOOP_NONE
+		# while she is asleep the tick is frozen, so the clip has to be right at build time
+		if _sleeping and _char_anim.has_animation("Sleep"):
+			_char_anim.play("Sleep")
+		elif _char_anim.has_animation("Idle"):
+			_char_anim.play("Idle")
+	_char_skel = _find_skeleton(_char_model)
+	if _char_skel == null:
+		return
+	for i in _char_skel.get_bone_count():
+		_char_bones[_char_skel.get_bone_name(i)] = i
+	# the sheet is what this replaces
+	if sprite != null:
+		sprite.visible = false
+	if not _flat_off:
+		_flat_shade_character()
+	_align_feet()
+	if player.get_node_or_null("char_light") == null:
+		var cl := OmniLight3D.new()
+		cl.name = "char_light"
+		cl.position = Vector3(0, 1.9, 0.6)
+		cl.light_energy = 2.6
+		cl.omni_range = 7.0
+		cl.light_color = Color(1.0, 0.94, 0.86)
+		cl.shadow_enabled = false
+		player.add_child(cl)
+	for b in ["thigh_L", "thigh_R", "shin_L", "shin_R", "arm_L", "arm_R", "fore_L", "fore_R"]:
+		if not _char_bones.has(b):
+			push_warning("character rig is missing bone " + b)
+
+## Put her boots on the ground. The imported model's origin is not her feet — measuring the
+## world-space AABB is the only reliable way, and without it she stands with her legs inside the
+## floor, which also hides the leg animation entirely.
+## The model ships with smooth, lit materials, which is what makes her read as a smooth 3D figure
+## pasted into a pixel-art street — and which also means she goes nearly invisible in the unlit
+## stretches, where "feet missing" was really "nothing lit down there". Every surface is replaced
+## with an unshaded, palette-quantised version of its own colour: flat fills, hard edges, always
+## legible, and it matches the level's flat look instead of fighting it.
+func _flat_shade_character() -> void:
+	if _char_model == null:
+		return
+	var quant := 12.0    # steps per channel: enough to keep her colours, few enough to read flat
+	for mi in _all_meshes(_char_model):
+		var count: int = mi.mesh.get_surface_count() if mi.mesh != null else 0
+		for surf in count:
+			var src := mi.get_active_material(surf)
+			var col := Color(0.7, 0.7, 0.7)
+			if src is BaseMaterial3D:
+				col = (src as BaseMaterial3D).albedo_color
+				if (src as BaseMaterial3D).albedo_texture != null:
+					col = (src as BaseMaterial3D).albedo_texture.get_image().get_pixel(
+						int((src as BaseMaterial3D).albedo_texture.get_width() * 0.5),
+						int((src as BaseMaterial3D).albedo_texture.get_height() * 0.5))
+			var q := Color(
+				roundf(col.r * quant) / quant,
+				roundf(col.g * quant) / quant,
+				roundf(col.b * quant) / quant, 1.0)
+			var m := StandardMaterial3D.new()
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			m.albedo_color = q
+			m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			mi.set_surface_override_material(surf, m)
+
+func _all_meshes(n: Node) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	if n is MeshInstance3D:
+		out.append(n as MeshInstance3D)
+	for c in n.get_children():
+		out.append_array(_all_meshes(c))
+	return out
+
+func _align_feet() -> void:
+	if _char_model == null or player == null:
+		return
+	var box := _model_world_aabb(_char_model)
+	if box.size.y <= 0.0:
+		return
+	var ground: float = player.global_position.y - 0.85
+	_char_model.position.y -= box.position.y - ground
+
+func _model_world_aabb(n: Node) -> AABB:
+	var out := AABB()
+	var first := true
+	if n is MeshInstance3D:
+		var mi := n as MeshInstance3D
+		var b: AABB = mi.global_transform * mi.get_aabb()
+		out = b
+		first = false
+	for c in n.get_children():
+		var cb := _model_world_aabb(c)
+		if cb.size.y <= 0.0:
+			continue
+		if first:
+			out = cb
+			first = false
+		else:
+			out = out.merge(cb)
+	return out
+
+func _find_skeleton(n: Node) -> Skeleton3D:
+	if n is Skeleton3D:
+		return n as Skeleton3D
+	for c in n.get_children():
+		var found := _find_skeleton(c)
+		if found != null:
+			return found
+	return null
+
+## Point a bone at a direction in WORLD space. Rather than guessing which local axis is the swing
+## axis — which produced arms out at head height and legs folded into the torso — this computes the
+## rotation from the bone's rest direction to the wanted one, so it holds for any roll and any
+## heading. Godot bones point along their local +Y.
+## Set a bone's pose rotation directly in its own space. No conversion, no target direction:
+## the rotation values come from Blender, where they were measured against this exact rig.
+func _pose_local(name: String, q: Quaternion) -> void:
+	if not _char_bones.has(name):
+		return
+	_char_skel.set_bone_pose_rotation(_char_bones[name], q)
+
+func _pose_dir(name: String, target_world: Vector3) -> void:
+	if not _char_bones.has(name):
+		return
+	_pose_dir_on(_char_skel, _char_bones, name, target_world)
+
+## set_bone_pose_rotation works in the PARENT's space, applied on top of the bone's rest. So the
+## target has to be brought into the parent's space, and compared against the bone's rest direction
+## in that same space. Mixing skeleton space with the local rest basis rotated limbs the wrong way:
+## a thigh asked to point down ended up pointing up, which is the folded lower body.
+static func _pose_dir_on(skel: Skeleton3D, bones: Dictionary, name: String, target_world: Vector3) -> void:
+	if skel == null or not bones.has(name):
+		return
+	var idx: int = bones[name]
+	var parent_g := Basis()
+	var parent: int = skel.get_bone_parent(idx)
+	if parent >= 0:
+		parent_g = skel.get_bone_global_pose(parent).basis
+	var to_parent: Basis = (parent_g.inverse() * skel.global_transform.basis).inverse()
+	var target: Vector3 = (to_parent * target_world).normalized()
+	var rest_dir: Vector3 = (skel.get_bone_rest(idx).basis * Vector3.UP).normalized()
+	if rest_dir.dot(target) > 0.9999:
+		skel.set_bone_pose_rotation(idx, Quaternion())
+		return
+	var axis: Vector3 = rest_dir.cross(target)
+	if axis.length() < 0.0001:
+		skel.set_bone_pose_rotation(idx, Quaternion())
+		return
+	skel.set_bone_pose_rotation(idx, Quaternion(axis.normalized(), rest_dir.angle_to(target)))
+
+## Pose a bone by a rotation expressed in WORLD axes, converted into the bone's own space.
+## Local axes were the bug behind the lower body folding into the torso: a glTF bone's local X is
+## not the swing axis, so a thigh rotated about it lifts the leg up against the chest instead of
+## swinging it forward. rest⁻¹ · R · rest is the similarity transform that makes an intended
+## world rotation land correctly whatever the bone's roll is.
+func _pose_world(name: String, axis: Vector3, deg: float) -> void:
+	if not _char_bones.has(name):
+		return
+	var idx: int = _char_bones[name]
+	# LOCAL rest, not global: set_bone_pose_rotation takes a rotation relative to the parent's
+	# pose, so converting with the global rest basis scaled her badly — which is what turned her
+	# into a mushroom in game while the same GLB rendered correctly on its own
+	var rest: Basis = _char_skel.get_bone_rest(idx).basis
+	var q := Quaternion(axis, deg_to_rad(deg))
+	var local := rest.inverse() * Basis(q) * rest
+	var cur: Quaternion = _char_skel.get_bone_pose_rotation(idx)
+	_char_skel.set_bone_pose_rotation(idx, (local.get_rotation_quaternion() * cur).normalized())
+
+## Both bones of a pair get the same world rotation with opposite signs, which is what makes a
+## walk read as a walk: left leg forward while the right goes back.
+## Every bone back to its rest rotation before the cycle is applied: compositions would otherwise
+## accumulate frame after frame and the pose would drift into nonsense.
+func _reset_pose() -> void:
+	if _char_skel == null:
+		return
+	for idx in _char_bones.values():
+		_char_skel.set_bone_pose_rotation(int(idx), Quaternion())
+
+func _pose_pair(a: String, b: String, axis: Vector3, deg: float) -> void:
+	_pose_world(a, axis, deg)
+	_pose_world(b, axis, -deg)
+
+## Turn her body to the direction of travel and run the cycle. Counter-phase by construction:
+## the left arm swings opposite the left leg, and the right arm opposite the right leg.
+func _tick_character(delta: float) -> void:
+	if _char_skel == null or _char_model == null or player == null:
+		return
+	var spd := Vector2(player.velocity.x, player.velocity.z).length()
+	var moving := spd > 0.35
+	if moving:
+		# the model faces +Z, so the yaw is the plain direction of travel
+		var want := atan2(player.velocity.x, player.velocity.z)
+		_char_model.rotation.y = lerp_angle(_char_model.rotation.y, want, clampf(delta * 10.0, 0.0, 1.0))
+		_char_phase += delta * (8.4 if running else 5.4)
+	else:
+		_char_phase = lerpf(_char_phase, round(_char_phase / PI) * PI, clampf(delta * 6.0, 0.0, 1.0))
+	# keep her boots on the ground: the one-shot alignment at build time ran before the player's
+	# transform had settled, and she stood a capsule-radius into the floor with her feet and the
+	# whole leg cycle out of sight
+	# while she is asleep or getting up the AABB describes the standing rest pose, and applying
+	# it here undid _ground_posed_model every frame — which is why she rose through the air
+	if not (_sleeping or _waking):
+		var box := _model_world_aabb(_char_model)
+		var ground_now: float = player.global_position.y - 0.85
+		var off: float = box.position.y - ground_now
+		if absf(off) > 0.004:
+			_char_model.position.y -= off
+
+	var amp := 1.0 if moving else 0.0
+	if not player.is_on_floor():
+		amp = 0.35
+	# The standing pose is baked into the GLB's REST pose in Blender (arms down, legs straight),
+	# so nothing here rotates a bone. Every attempt to pose the rig arithmetically folded a limb:
+	# rotating a bone by a guessed axis folded the legs into the torso, and converting world axes
+	# through the wrong space sent the thighs upwards. A baked rest pose cannot do either.
+	# The walk and the standing pose are baked animation clips inside the GLB (authored in Blender
+	# and exported), so the engine plays them instead of rotating bones itself. Hand-posing the rig
+	# is what folded her legs into her torso and lifted her arms to head height.
+	# while the get-up is running the clip belongs to _start_wake: without this guard the tick
+	# re-selects "Sleep" every frame (she is still _sleeping) and the Wake clip never shows,
+	# which is what made the wake look instant
+	if _char_anim != null and not _waking:
+		var clip := "Idle"
+		if _sleeping:
+			clip = "Sleep"
+		elif not player.is_on_floor():
+			clip = "Jump"
+		elif moving:
+			clip = "Run" if running else "Walk"
+		if _char_anim.current_animation != clip:
+			_char_anim.play(clip)
+			if clip == "Jump":
+				_char_anim.seek(0.0, true)
+
+## The 3D character's state: whether the rig was found, where the model sits, and what the thigh
+## bone is doing right now — the difference between "animation is off" and "animation is playing
+## where you cannot see it" is not visible in a screenshot.
+func _bones_for_dbg() -> int:
+	return _char_bones.size()
+
+func _char_dbg() -> String:
+	if _char_model == null:
+		return "no-model"
+	var box := _model_world_aabb(_char_model)
+	var ground: float = (player.global_position.y - 0.85) if player else 0.0
+	var thigh := "-"
+	if _char_skel != null and _char_bones.has("thigh_L"):
+		var q := _char_skel.get_bone_pose_rotation(_char_bones["thigh_L"])
+		thigh = "%.2f" % q.get_euler().x
+	# count the meshes and name them: "too many arms and legs" is either a duplicate instance or
+	# a model with duplicated limb meshes, and only the names tell them apart
+	var meshes: int = _all_meshes(_char_model).size()
+	var names: Array[String] = []
+	for mi in _all_meshes(_char_model):
+		names.append(mi.name)
+	var kids: int = 0
+	if player != null:
+		for c in player.get_children():
+			if c is Node3D and not (c is CollisionShape3D):
+				kids += 1
+	var chars: int = 0
+	if player != null:
+		for c in player.get_children():
+			if c is Skeleton3D or (c is Node3D and _first_skeleton(c) != null):
+				chars += 1
+	return "clip=%s chars=%d sprite=%s sleep=%s bones=%d meshes=%d kids=%d feet=%.2f ground=%.2f top=%.2f thigh=%s names=%s" % [
+		_char_anim.current_animation if _char_anim != null else "-",
+		chars, str(sprite != null and sprite.visible), str(sleep_sprite != null and sleep_sprite.visible),
+		_bones_for_dbg(), meshes, kids, box.position.y, ground, box.position.y + box.size.y,
+		thigh, ",".join(names).substr(0, 160)]
+	return "bones=%d meshes=%d kids=%d feet=%.2f ground=%.2f top=%.2f thigh=%s names=%s" % [
+		_char_bones.size(), meshes, kids, box.position.y, ground, box.position.y + box.size.y,
+		thigh, ",".join(names).substr(0, 160)]
+
+func _sprite_dbg() -> String:
+	if sprite == null or sprite.texture == null:
+		return "no-texture"
+	var tex: Texture2D = sprite.texture
+	var tint := "-"
+	if _sprite_front != null:
+		var c := _sprite_front.albedo_color
+		tint = "%.2f,%.2f,%.2f,%.2f" % [c.r, c.g, c.b, c.a]
+	var px := "-"
+	var img := tex.get_image()
+	if img != null and not img.is_empty():
+		var col: int = sprite.frame % 8
+		var row: int = int(sprite.frame / 8)
+		var x: int = col * 48 + 24
+		var y: int = row * 64 + 14
+		if x < img.get_width() and y < img.get_height():
+			var c2 := img.get_pixel(x, y)
+			px = "%.2f,%.2f,%.2f,%.2f" % [c2.r, c2.g, c2.b, c2.a]
+	return "%s %s tint=%s px=%s" % [tex.resource_path, str(tex.get_size()), tint, px]
+
 func _rain_exposed() -> bool:
 	if player == null or weather != "acid_rain":
 		return false
 	var x: float = player.position.x
 	var z: float = player.position.z
+	# out in the garden there is nothing overhead at all, so every drop reaches her
+	if z < Z_DOOR:
+		return true
 	for h in VOX.HOLES:
 		if x > float(h["x0"]) - 0.2 and x < float(h["x1"]) + 0.2 \
 				and absf(z - float(h["z"])) < float(h["hz"]) + 0.2:
@@ -3636,6 +6136,109 @@ func _tick_lights() -> void:
 
 ## One sound per pickup. Restarting the stream rather than mixing two, so a fast double
 ## take does not stack into a clipped burst.
+## Every collider body within 8 m of the alley's south end, with its size. This is how the
+## blocker gets named instead of guessed at.
+
+## Delete every textured mesh in the garden, the passage and the open area. Those are the
+## imported leftovers — the corrugated sheet, the crates, the poles — and they are the things
+## that read as walls but carry no collision. The game's own geometry is palette-only, so this
+## cannot touch it; her model and the sky are exempt.
+var _tex_removed := 0
+
+func _strip_area_textures() -> void:
+	var meshes: Array = []
+	_walk_all_meshes(self, meshes)
+	for m in meshes:
+		var mi := m as MeshInstance3D
+		if String(mi.name).begins_with("Sky"):
+			continue
+		var a: AABB = _model_world_aabb(mi)
+		var c := a.position + a.size * 0.5
+		if c.z > -33.0:
+			continue                      # the alley keeps its dressing
+		if not _has_texture(mi):
+			continue
+		mi.queue_free()
+		_tex_removed += 1
+
+
+func _tick_audit() -> void:
+	if not _web_query().contains("audit=1") or player == null:
+		return
+	var out := PackedStringArray()
+	var meshes: Array = []
+	_walk_all_meshes(self, meshes)
+	for m in meshes:
+		var mi := m as MeshInstance3D
+		var a: AABB = _model_world_aabb(mi)
+		var c := a.position + a.size * 0.5
+		if Vector2(c.x - player.position.x, c.z - player.position.z).length() > 6.0:
+			continue
+		var tex := "tex" if _has_texture(mi) else "pal"
+		out.append("%s %s %.1fx%.1fx%.1f @%.1f,%.1f" % [String(mi.name).substr(0, 18), tex,
+			a.size.x, a.size.y, a.size.z, c.x, c.z])
+	_audit = " | ".join(out)
+
+
+func _walk_all_meshes(node: Node, out: Array) -> void:
+	for n in node.get_children():
+		if n == player:
+			continue
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+			out.append(n)
+		_walk_all_meshes(n, out)
+
+
+func _has_texture(mi: MeshInstance3D) -> bool:
+	if mi.material_override is StandardMaterial3D:
+		return (mi.material_override as StandardMaterial3D).albedo_texture != null
+	for i in mi.mesh.get_surface_count():
+		var m = mi.mesh.surface_get_material(i)
+		if m is StandardMaterial3D and (m as StandardMaterial3D).albedo_texture != null:
+			return true
+	return false
+
+
+func _aud_tag(p: AudioStreamPlayer) -> String:
+	if p == null:
+		return "none"
+	if p.stream == null:
+		return "nostream"
+	return "on" if p.playing else "off"
+
+## Footsteps, driven from the player's own velocity rather than from the movement flags: the
+## old call site never ran, which is why the walk and run loops were silent while everything else
+## in the audio set worked.
+func _tick_audio() -> void:
+	if player == null:
+		return
+	var speed := Vector2(player.velocity.x, player.velocity.z).length()
+	var want := ""
+	# Which loop to play is the SHIFT key, not a speed threshold: the speed varies with the
+	# pacing multiplier, so a threshold picked the run loop at walking pace.
+	if not (_sleeping or _waking or frozen or ended) and speed > 0.35:
+		want = "run" if running else "walk"
+	if want == _step_state:
+		return
+	_step_state = want
+	if walk_player and walk_player.playing:
+		walk_player.stop()
+	if run_player and run_player.playing:
+		run_player.stop()
+	if want == "walk" and walk_player and walk_player.stream:
+		walk_player.play()
+	elif want == "run" and run_player and run_player.stream:
+		run_player.play()
+
+
+## Delete every textured mesh in the level. The game's own geometry is built from palette
+## materials only, so a textured surface is always a leftover import — the corrugated sheets,
+## the crates, the door slabs. Those were the things that read as walls you could walk through,
+## because they were scenery standing in the open. The player's model is exempt: it is a baked
+## atlas and is the one thing here that is meant to be textured.
+
+
+
 func _play_pickup() -> void:
 	if pickup_player != null and pickup_player.stream != null:
 		pickup_player.play()
@@ -3796,6 +6399,9 @@ func _try_use() -> bool:
 			best_d = d
 	if best.is_empty():
 		return false
+	# Take it out of the list BEFORE acting. The "used" flag alone left a window: a second
+	# press in the same frame read the same entry and added a second bottle to the bag.
+	_use.erase(best)
 
 	# F picks things up; the bag is where they are used. One grammar for every item, which
 	# is the point of the click-to-use rule: F never consumes, clicks never pick up.
@@ -3817,6 +6423,8 @@ func _try_use() -> bool:
 			best["node"].visible = false
 			has_pack = true
 			_set_sheet(true)
+			# the pack is part of the mesh, so she is swapped for the variant that wears it
+			_build_character_model()
 			_play_pickup()
 			events.log_event("picked_up", {"item": "backpack"})
 			if guidance:
@@ -4018,6 +6626,7 @@ func _publish_state(force := false) -> void:
 		"deck": has_node("RoofDeckSouth"),
 		"roofkids": get_node_or_null("RoofDeckSouth") != null,
 		"stamp": BUILD_STAMP,
+		"area": area_nodes,
 		"query": _web_query(),
 		# survival, published as it is measured: the HUD draws these numbers and the
 		# suite asserts them, so there is one source rather than two that can drift
@@ -4052,6 +6661,26 @@ func _publish_state(force := false) -> void:
 		# the drawn sprite frame, so the heading -> sheet-column table can be asserted
 		"frame": sprite.frame if sprite else -1,
 		"sheetCol": (sprite.frame % 8) if sprite else -1,
+		"sprite_dbg": _sprite_dbg(),
+		"char_dbg": _char_dbg(),
+		"roam": _roam_built,
+		"barrels": _barrels.size(),
+		"barrel_pos": _barrel_positions(),
+		"cam_pos": "%.1f,%.1f" % [_cam_x(), _cam_z()],
+		"rain_dbg": _rain_dbg(),
+		"move_yaw": "%.0f" % rad_to_deg(_move_yaw),
+		"chase_yaw": "%.0f" % rad_to_deg(_chase_yaw),
+		"probe": _probe_route(),
+		"cleared": _garden_removed,
+		"audit": _audit,
+		"camdbg": _camdbg,
+		"tex": _tex_removed,
+		"aud": "%s/%s/%s" % [_aud_tag(walk_player), _aud_tag(run_player), _aud_tag(pickup_player)],
+		"mm": "%d,%d" % [int(_mm_dot.position.x), int(_mm_dot.position.y)] if _mm_dot != null else "-",
+		"asleep": _sleeping,
+		"table": str(_table_pos),
+		"waking": _waking,
+		"wake_t": _wake_t,
 
 		# where she is
 		"x": snappedf(player.position.x, 0.01),

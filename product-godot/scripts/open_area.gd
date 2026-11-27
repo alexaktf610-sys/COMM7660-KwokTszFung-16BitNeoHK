@@ -1,0 +1,542 @@
+extends Node3D
+## The open area east of the door: stone paving, two shops and the composite play facility.
+##
+## Self-contained on purpose. It owns its meshes, its materials and its colliders, exposes one
+## `build()` entry point, and knows nothing about main.gd — so it can be instantiated and
+## measured on its own, which the previous in-main.gd version never could be.
+##
+## Local origin is the centre of the block; main.gd positions this node so the whole area lands
+## where the garden leaves off.
+
+const FLOOR_Y := 0.9                 # top of the slab this area stands on
+const BLOCK := Vector4(6.3, 70.0, -76.0, -42.0)   # x0, x1, z0, z1 in local terms
+
+const WALL := "4c443b"
+const TRIM := "2b251f"
+const WOOD := "6b4a30"
+const TOPC := "7d5738"
+const DARKW := "4a3220"
+const FRAME := "3a322a"
+const GLASS := "7f939a"
+const PLASTER := "3a332c"
+const BAR := "4e3a2c"
+const RUST1 := "7a4a30"
+const RUST2 := "66402a"
+const BRICK := "8a5a4a"
+const RUBBLE := "7d5142"
+
+const FOOD := [
+	"bar_choc", "bar_choc_2", "bar_granola", "biscuit_tin", "body_lores_geo", "bread",
+	"bread_lemonloaf", "burger_cooked", "burger_raw", "butter", "can", "can_001", "can_002",
+	"cansmall", "cereal", "cereal_001", "chicken_cooked", "chicken_raw", "crackers", "egg",
+	"egg_carton", "fish_cooked", "fish_raw", "meal_container", "meatbox_beef", "meatbox_chicken",
+	"meatbox_fish", "meatbox_pork", "milk", "onion_bag", "onions", "orange_juice", "pasta",
+	"pork_raw", "porkcooked", "potato1", "potato2", "potato_bag", "rice", "snack_small",
+	"snacks1", "snacks2", "snacks3", "sodacan", "sodacan_001", "sodacan_002", "steak_cooked",
+	"steak_raw", "tube1", "tube2", "tube3", "waterbig", "waterfancy", "watersmall", "wqtertall",
+]
+
+const TOOLS := [
+	"m_bandage", "m_bottle_of_pills_blue", "m_bottle_of_pills_yellow",
+	"m_bottle_of_the_pills_yellow", "m_door", "m_first_aid_1", "m_first_aid_2", "m_first_aid_3",
+	"m_first_aid_4", "m_first_aid_5", "m_pills", "m_syringe_empty", "m_syringe_green",
+	"m_syringe_yellow", "m_wall_mounted_cabinet", "t_bolt_cutters", "t_bolt_cutters_a",
+	"t_bolt_cutters_b", "t_bolt_cutters_c", "t_bolt_cutters_d", "t_bolt_cutters_e",
+	"t_bolt_cutters_f", "t_bolt_cutters_g", "t_bolt_cutters_h", "t_brush", "t_brush_a",
+	"t_brush_b", "t_brush_c", "t_hammer", "t_hammer_a", "t_hammer_b", "t_saw", "t_saw_a",
+	"t_saw_b", "t_screwdriver", "t_screwdriver_a", "t_screwdriver_b", "t_spade", "t_spade_a",
+	"t_spade_b", "t_spade_c", "t_wrench", "t_wrench_a", "t_wrench_b",
+]
+
+const FACILITY := [
+	"box|9.000|0.120|7.000|0.000|0.060|0.000|6e4a44",
+	"box|0.140|1.450|0.140|-0.950|0.725|-0.950|8f5148",
+	"box|0.140|1.450|0.140|-0.950|0.725|0.950|8f5148",
+	"box|0.140|1.450|0.140|0.950|0.725|-0.950|8f5148",
+	"box|0.140|1.450|0.140|0.950|0.725|0.950|8f5148",
+	"box|2.000|0.100|2.000|0.000|1.340|0.000|6b5b4f",
+	"box|1.700|0.720|0.060|0.000|1.860|-0.950|c9bda2",
+	"box|0.060|0.720|1.700|-0.950|1.860|0.000|c9bda2",
+	"box|0.550|0.340|0.040|0.200|1.920|-0.980|4a4d57",
+	"box|1.900|0.040|0.040|0.000|2.340|-0.950|8f5148",
+	"box|0.046|1.000|0.046|-0.950|1.840|-0.950|8f5148",
+	"box|0.046|1.000|0.046|-0.633|1.840|-0.950|8f5148",
+	"box|0.046|1.000|0.046|-0.317|1.840|-0.950|8f5148",
+	"box|0.046|1.000|0.046|-0.000|1.840|-0.950|8f5148",
+	"box|0.046|1.000|0.046|0.317|1.840|-0.950|8f5148",
+	"box|0.046|1.000|0.046|0.633|1.840|-0.950|8f5148",
+	"box|0.046|1.000|0.046|0.950|1.840|-0.950|8f5148",
+	"box|0.040|0.040|1.900|0.950|2.340|0.000|8f5148",
+	"box|0.046|1.000|0.046|0.950|1.840|-0.950|8f5148",
+	"box|0.046|1.000|0.046|0.950|1.840|-0.633|8f5148",
+	"box|0.046|1.000|0.046|0.950|1.840|-0.317|8f5148",
+	"box|0.046|1.000|0.046|0.950|1.840|-0.000|8f5148",
+	"box|0.046|1.000|0.046|0.950|1.840|0.317|8f5148",
+	"box|0.046|1.000|0.046|0.950|1.840|0.633|8f5148",
+	"box|0.046|1.000|0.046|0.950|1.840|0.950|8f5148",
+	"box|1.900|0.040|0.040|0.000|2.340|0.950|8f5148",
+	"box|0.046|1.000|0.046|-0.950|1.840|0.950|8f5148",
+	"box|0.046|1.000|0.046|-0.633|1.840|0.950|8f5148",
+	"box|0.046|1.000|0.046|-0.317|1.840|0.950|8f5148",
+	"box|0.046|1.000|0.046|-0.000|1.840|0.950|8f5148",
+	"box|0.046|1.000|0.046|0.317|1.840|0.950|8f5148",
+	"box|0.046|1.000|0.046|0.633|1.840|0.950|8f5148",
+	"box|0.046|1.000|0.046|0.950|1.840|0.950|8f5148",
+	"box|0.040|0.040|1.900|-0.950|2.340|0.000|8f5148",
+	"box|0.046|1.000|0.046|-0.950|1.840|-0.950|8f5148",
+	"box|0.046|1.000|0.046|-0.950|1.840|-0.633|8f5148",
+	"box|0.046|1.000|0.046|-0.950|1.840|-0.317|8f5148",
+	"box|0.046|1.000|0.046|-0.950|1.840|-0.000|8f5148",
+	"box|0.046|1.000|0.046|-0.950|1.840|0.317|8f5148",
+	"box|0.046|1.000|0.046|-0.950|1.840|0.633|8f5148",
+	"box|0.046|1.000|0.046|-0.950|1.840|0.950|8f5148",
+	"box|2.200|0.080|1.441|0.000|2.925|-0.615|7d9490",
+	"box|2.200|0.080|1.441|0.000|2.925|0.615|7d9490",
+	"box|0.100|1.210|0.100|-1.070|1.945|-1.070|8f5148",
+	"box|0.100|1.210|0.100|-1.070|1.945|1.070|8f5148",
+	"box|0.100|1.210|0.100|1.070|1.945|-1.070|8f5148",
+	"box|0.100|1.210|0.100|1.070|1.945|1.070|8f5148",
+	"box|0.140|2.050|0.140|2.050|1.025|-0.950|8f5148",
+	"box|0.140|2.050|0.140|2.050|1.025|0.950|8f5148",
+	"box|0.140|2.050|0.140|3.950|1.025|-0.950|8f5148",
+	"box|0.140|2.050|0.140|3.950|1.025|0.950|8f5148",
+	"box|2.000|0.100|2.000|3.000|1.940|0.000|6b5b4f",
+	"box|1.700|0.720|0.060|3.000|2.460|-0.950|c9bda2",
+	"box|0.060|0.720|1.700|2.050|2.460|0.000|c9bda2",
+	"box|0.550|0.340|0.040|3.200|2.520|-0.980|4a4d57",
+	"box|1.900|0.040|0.040|3.000|2.940|-0.950|8f5148",
+	"box|0.046|1.000|0.046|2.050|2.440|-0.950|8f5148",
+	"box|0.046|1.000|0.046|2.367|2.440|-0.950|8f5148",
+	"box|0.046|1.000|0.046|2.683|2.440|-0.950|8f5148",
+	"box|0.046|1.000|0.046|3.000|2.440|-0.950|8f5148",
+	"box|0.046|1.000|0.046|3.317|2.440|-0.950|8f5148",
+	"box|0.046|1.000|0.046|3.633|2.440|-0.950|8f5148",
+	"box|0.046|1.000|0.046|3.950|2.440|-0.950|8f5148",
+	"box|0.040|0.040|1.900|3.950|2.940|0.000|8f5148",
+	"box|0.046|1.000|0.046|3.950|2.440|-0.950|8f5148",
+	"box|0.046|1.000|0.046|3.950|2.440|-0.633|8f5148",
+	"box|0.046|1.000|0.046|3.950|2.440|-0.317|8f5148",
+	"box|0.046|1.000|0.046|3.950|2.440|-0.000|8f5148",
+	"box|0.046|1.000|0.046|3.950|2.440|0.317|8f5148",
+	"box|0.046|1.000|0.046|3.950|2.440|0.633|8f5148",
+	"box|0.046|1.000|0.046|3.950|2.440|0.950|8f5148",
+	"box|1.900|0.040|0.040|3.000|2.940|0.950|8f5148",
+	"box|0.046|1.000|0.046|2.050|2.440|0.950|8f5148",
+	"box|0.046|1.000|0.046|2.367|2.440|0.950|8f5148",
+	"box|0.046|1.000|0.046|2.683|2.440|0.950|8f5148",
+	"box|0.046|1.000|0.046|3.000|2.440|0.950|8f5148",
+	"box|0.046|1.000|0.046|3.317|2.440|0.950|8f5148",
+	"box|0.046|1.000|0.046|3.633|2.440|0.950|8f5148",
+	"box|0.046|1.000|0.046|3.950|2.440|0.950|8f5148",
+	"box|0.040|0.040|1.900|2.050|2.940|0.000|8f5148",
+	"box|0.046|1.000|0.046|2.050|2.440|-0.950|8f5148",
+	"box|0.046|1.000|0.046|2.050|2.440|-0.633|8f5148",
+	"box|0.046|1.000|0.046|2.050|2.440|-0.317|8f5148",
+	"box|0.046|1.000|0.046|2.050|2.440|-0.000|8f5148",
+	"box|0.046|1.000|0.046|2.050|2.440|0.317|8f5148",
+	"box|0.046|1.000|0.046|2.050|2.440|0.633|8f5148",
+	"box|0.046|1.000|0.046|2.050|2.440|0.950|8f5148",
+	"box|2.200|0.080|1.441|3.000|3.525|-0.615|c63a2e",
+	"box|2.200|0.080|1.441|3.000|3.525|0.615|c63a2e",
+	"box|0.100|1.210|0.100|1.930|2.545|-1.070|8f5148",
+	"box|0.100|1.210|0.100|1.930|2.545|1.070|8f5148",
+	"box|0.100|1.210|0.100|4.070|2.545|-1.070|8f5148",
+	"box|0.100|1.210|0.100|4.070|2.545|1.070|8f5148",
+	"box|1.100|0.080|1.050|1.550|1.520|0.000|6b5b4f",
+	"box|1.100|0.050|0.050|1.550|2.470|-0.520|8f5148",
+	"box|0.040|0.950|0.040|1.100|2.000|-0.520|8f5148",
+	"box|0.040|0.950|0.040|1.320|2.000|-0.520|8f5148",
+	"box|0.040|0.950|0.040|1.540|2.000|-0.520|8f5148",
+	"box|0.040|0.950|0.040|1.760|2.000|-0.520|8f5148",
+	"box|0.040|0.950|0.040|1.980|2.000|-0.520|8f5148",
+	"box|1.100|0.050|0.050|1.550|2.470|0.520|8f5148",
+	"box|0.040|0.950|0.040|1.100|2.000|0.520|8f5148",
+	"box|0.040|0.950|0.040|1.320|2.000|0.520|8f5148",
+	"box|0.040|0.950|0.040|1.540|2.000|0.520|8f5148",
+	"box|0.040|0.950|0.040|1.760|2.000|0.520|8f5148",
+	"box|0.040|0.950|0.040|1.980|2.000|0.520|8f5148",
+	"box|0.270|0.090|1.050|-1.918|0.277|0.000|8b8579",
+	"box|0.270|0.090|1.050|-1.654|0.454|0.000|8b8579",
+	"box|0.270|0.090|1.050|-1.389|0.631|0.000|8b8579",
+	"box|0.270|0.090|1.050|-1.125|0.809|0.000|8b8579",
+	"box|0.270|0.090|1.050|-0.861|0.986|0.000|8b8579",
+	"box|0.270|0.090|1.050|-0.596|1.163|0.000|8b8579",
+	"box|0.270|0.090|1.050|-0.332|1.340|0.000|8b8579",
+	"box|2.227|0.050|0.050|-1.125|1.670|-0.555|8f5148",
+	"box|0.050|0.950|0.050|-2.050|0.580|-0.555|8f5148",
+	"box|0.050|0.950|0.050|-0.200|1.820|-0.555|8f5148",
+	"box|2.227|0.050|0.050|-1.125|1.670|0.555|8f5148",
+	"box|0.050|0.950|0.050|-2.050|0.580|0.555|8f5148",
+	"box|0.050|0.950|0.050|-0.200|1.820|0.555|8f5148",
+	"box|0.335|0.090|1.000|-0.464|1.163|1.950|8b8579",
+	"box|0.335|0.090|1.000|-0.793|0.986|1.950|8b8579",
+	"box|0.335|0.090|1.000|-1.121|0.809|1.950|8b8579",
+	"box|0.335|0.090|1.000|-1.450|0.631|1.950|8b8579",
+	"box|0.335|0.090|1.000|-1.779|0.454|1.950|8b8579",
+	"box|0.335|0.090|1.000|-2.107|0.277|1.950|8b8579",
+	"box|0.335|0.090|1.000|-2.436|0.100|1.950|8b8579",
+	"box|2.613|0.050|0.050|-1.450|1.670|1.420|8f5148",
+	"box|0.050|0.950|0.050|-0.300|1.820|1.420|8f5148",
+	"box|0.050|0.950|0.050|-2.600|0.580|1.420|8f5148",
+	"box|2.613|0.050|0.050|-1.450|1.670|2.480|8f5148",
+	"box|0.050|0.950|0.050|-0.300|1.820|2.480|8f5148",
+	"box|0.050|0.950|0.050|-2.600|0.580|2.480|8f5148",
+	"box|3.463|0.060|0.920|5.475|1.120|-0.550|6f7f96",
+	"box|3.463|0.260|0.050|5.475|1.290|-1.010|6f7f96",
+	"box|3.463|0.260|0.050|5.475|1.290|-0.090|6f7f96",
+	"box|0.100|0.300|0.100|7.000|0.150|-0.970|6b5b4f",
+	"box|0.100|0.300|0.100|7.000|0.150|-0.130|6b5b4f",
+	"box|0.424|0.015|0.251|1.298|0.128|-2.822|2a241f",
+	"box|0.450|0.015|0.207|0.064|0.128|-3.053|2a241f",
+	"box|0.264|0.015|0.223|-0.649|0.128|2.157|2a241f",
+	"box|0.361|0.015|0.475|3.850|0.128|0.509|2a241f",
+	"box|0.835|0.015|0.202|3.083|0.128|-1.389|2a241f",
+	"box|0.294|0.015|0.325|2.719|0.128|-2.107|2a241f",
+	"box|0.623|0.015|0.355|0.411|0.128|-2.886|2a241f",
+	"box|0.350|0.015|0.500|-0.623|0.128|-1.227|2a241f",
+	"box|0.506|0.015|0.321|2.532|0.128|1.313|2a241f",
+	"box|0.582|0.015|0.427|3.226|0.128|1.514|2a241f",
+	"box|0.838|0.015|0.235|-0.704|0.128|1.697|2a241f",
+	"box|0.528|0.015|0.198|1.447|0.128|1.746|2a241f",
+	"box|0.772|0.015|0.327|1.680|0.128|0.623|2a241f",
+	"box|0.507|0.015|0.575|3.824|0.128|-0.171|2a241f",
+	"box|0.258|0.015|0.510|1.265|0.128|3.254|2a241f",
+	"box|0.399|0.015|0.361|1.450|0.128|-3.151|2a241f",
+	"box|0.326|0.015|0.235|-3.793|0.128|1.770|2a241f",
+	"box|0.376|0.015|0.364|3.194|0.128|-2.768|2a241f",
+	"box|0.566|0.015|0.595|2.746|0.128|2.402|2a241f",
+	"box|0.482|0.015|0.349|3.304|0.128|3.021|2a241f",
+	"box|0.331|0.015|0.289|-2.293|0.128|-0.099|2a241f",
+	"box|0.386|0.015|0.182|-0.697|0.128|-0.863|2a241f",
+	"box|0.820|0.015|0.505|0.133|0.128|0.776|2a241f",
+	"box|0.254|0.015|0.603|2.408|0.128|2.472|2a241f",
+	"box|0.467|0.015|0.368|-3.410|0.128|0.886|2a241f",
+	"box|0.262|0.015|0.278|-2.904|0.128|-1.056|2a241f",
+	"box|0.220|0.015|0.251|-3.427|0.128|-0.900|2a241f",
+	"box|0.771|0.015|0.469|-3.022|0.128|-1.635|2a241f",
+	"box|0.449|0.015|0.238|3.001|0.128|3.254|2a241f",
+	"box|0.525|0.015|0.220|-3.421|0.128|-1.039|2a241f",
+	"box|0.742|0.015|0.256|-4.101|0.128|2.977|2a241f",
+	"box|0.312|0.015|0.435|-4.067|0.128|0.186|2a241f",
+	"box|0.764|0.015|0.507|-2.054|0.128|-0.880|2a241f",
+	"box|0.706|0.015|0.430|2.400|0.128|-1.124|2a241f",
+	"box|0.731|0.015|0.643|3.033|0.128|2.020|2a241f",
+	"box|0.686|0.015|0.287|0.152|0.128|-0.953|2a241f",
+	"box|0.238|0.015|0.311|-2.071|0.128|1.271|2a241f",
+	"box|0.502|0.015|0.620|4.197|0.128|3.003|2a241f",
+	"box|0.359|0.015|0.287|-2.608|0.128|-1.951|2a241f",
+	"box|0.787|0.015|0.575|-0.177|0.128|1.010|2a241f",
+	"box|0.273|0.015|0.490|3.524|0.128|1.863|2a241f",
+	"box|0.521|0.015|0.264|2.487|0.128|-1.105|2a241f",
+	"box|0.832|0.015|0.366|-0.848|0.128|2.949|2a241f",
+	"box|0.327|0.015|0.240|-3.000|0.128|2.672|2a241f",
+	"box|0.312|0.015|0.568|4.131|0.128|1.038|2a241f",
+	"box|0.566|0.015|0.242|-4.178|0.128|3.108|2a241f",
+	"box|0.349|0.012|0.383|-0.113|1.400|0.632|2a241f",
+	"box|0.248|0.012|0.205|-0.352|1.400|-0.441|2a241f",
+	"box|0.263|0.012|0.249|-0.627|1.400|0.697|2a241f",
+	"box|0.327|0.012|0.292|0.687|1.400|-0.135|2a241f",
+	"box|0.341|0.012|0.278|0.040|1.400|-0.818|2a241f",
+	"box|0.239|0.012|0.141|0.509|1.400|-0.557|2a241f",
+	"box|0.412|0.012|0.285|-0.296|1.400|0.031|2a241f",
+	"box|0.431|0.012|0.168|0.103|1.400|-0.428|2a241f",
+	"box|0.427|0.012|0.272|0.105|1.400|0.442|2a241f",
+	"box|0.322|0.012|0.299|0.009|1.400|0.021|2a241f",
+	"box|0.325|0.012|0.279|2.963|2.000|0.751|2a241f",
+	"box|0.460|0.012|0.385|2.591|2.000|0.101|2a241f",
+	"box|0.449|0.012|0.176|2.357|2.000|-0.098|2a241f",
+	"box|0.257|0.012|0.159|3.288|2.000|0.483|2a241f",
+	"box|0.229|0.012|0.326|3.272|2.000|-0.607|2a241f",
+	"box|0.490|0.012|0.197|3.769|2.000|-0.173|2a241f",
+	"box|0.497|0.012|0.356|2.424|2.000|-0.116|2a241f",
+	"box|0.289|0.012|0.191|2.691|2.000|0.378|2a241f",
+	"box|0.247|0.376|0.020|-0.771|1.499|-0.980|2a241f",
+	"box|0.020|0.450|0.238|-0.980|1.379|0.776|2a241f",
+	"box|0.301|0.589|0.020|-0.632|1.470|-0.980|2a241f",
+	"box|0.020|0.216|0.299|-0.980|1.472|-0.593|2a241f",
+	"box|0.217|0.565|0.020|0.510|1.466|-0.980|2a241f",
+	"box|0.020|0.260|0.331|-0.980|1.607|0.321|2a241f",
+	"box|0.141|0.223|0.020|0.301|1.541|-0.980|2a241f",
+	"box|0.020|0.229|0.336|-0.980|1.635|0.483|2a241f",
+	"box|0.139|0.542|0.020|-0.693|1.738|-0.980|2a241f",
+	"box|0.020|0.382|0.198|-0.980|1.599|0.683|2a241f",
+	"box|0.182|0.252|0.020|0.043|1.457|-0.980|2a241f",
+	"box|0.020|0.244|0.157|-0.980|1.373|-0.477|2a241f",
+	"box|0.192|0.322|0.020|0.415|1.480|-0.980|2a241f",
+	"box|0.020|0.400|0.161|-0.980|1.506|-0.771|2a241f",
+	"box|0.178|0.206|0.020|0.373|1.598|-0.980|2a241f",
+	"box|0.020|0.276|0.229|-0.980|1.771|-0.630|2a241f",
+	"box|0.308|0.373|0.020|-0.008|1.726|-0.980|2a241f",
+	"box|0.020|0.357|0.237|-0.980|1.659|0.772|2a241f",
+	"box|0.199|0.533|0.020|0.331|1.636|-0.980|2a241f",
+	"box|0.020|0.362|0.200|-0.980|1.374|-0.592|2a241f",
+	"box|0.136|0.496|0.020|-0.391|1.423|-0.980|2a241f",
+	"box|0.020|0.234|0.313|-0.980|1.742|0.273|2a241f",
+	"box|0.185|0.297|0.020|-0.331|1.557|-0.980|2a241f",
+	"box|0.020|0.263|0.223|-0.980|1.468|0.739|2a241f",
+	"box|0.344|0.419|0.020|-0.409|1.785|-0.980|2a241f",
+	"box|0.020|0.324|0.202|-0.980|1.350|-0.189|2a241f",
+	"box|0.229|0.401|0.020|-0.478|1.577|-0.980|2a241f",
+	"box|0.020|0.202|0.181|-0.980|1.390|-0.161|2a241f",
+	"box|0.217|0.010|0.207|-0.274|3.050|-0.374|2a241f",
+	"box|0.412|0.010|0.425|0.221|3.050|0.302|2a241f",
+	"box|0.356|0.010|0.298|0.679|3.050|-0.491|2a241f",
+	"box|0.457|0.010|0.213|0.469|3.050|0.549|2a241f",
+	"box|0.494|0.010|0.444|-0.505|3.050|0.033|2a241f",
+	"box|0.534|0.010|0.441|0.457|3.050|0.118|2a241f",
+	"box|0.473|0.010|0.408|-0.378|3.050|-0.656|2a241f",
+	"box|0.344|0.010|0.231|0.470|3.050|0.082|2a241f",
+	"box|0.450|0.010|0.404|-0.015|3.050|-0.695|2a241f",
+	"box|0.499|0.010|0.351|0.049|3.050|0.223|2a241f",
+	"box|0.160|0.942|0.160|-0.950|1.830|-0.950|7a5a44",
+	"box|0.160|0.545|0.160|-0.950|1.837|0.950|7a5a44",
+	"box|0.160|0.938|0.160|0.950|1.807|-0.950|7a5a44",
+	"box|0.160|0.944|0.160|0.950|2.198|0.950|7a5a44",
+	"box|0.160|0.796|0.160|2.050|2.727|-0.950|7a5a44",
+	"box|0.160|0.787|0.160|2.050|2.943|0.950|7a5a44",
+	"box|0.160|0.960|0.160|3.950|2.895|-0.950|7a5a44",
+	"box|0.160|0.886|0.160|3.950|2.508|0.950|7a5a44",
+]
+
+
+func _mat(hex_in: String) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color.html(hex_in)
+	m.roughness = 0.92
+	return m
+
+
+## One box: mesh plus, optionally, a collider. Returns the mesh so callers can tweak it.
+func box(size: Vector3, pos: Vector3, col: String, solid := false,
+		rot := Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = _mat(col)
+	mi.position = pos
+	mi.rotation_degrees = rot
+	add_child(mi)
+	if solid:
+		var sb := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		var shp := BoxShape3D.new()
+		shp.size = size
+		cs.shape = shp
+		sb.add_child(cs)
+		sb.position = pos
+		sb.rotation_degrees = rot
+		add_child(sb)
+	return mi
+
+
+func _light(pos: Vector3, col: String, energy: float, rng: float) -> void:
+	var l := OmniLight3D.new()
+	l.position = pos
+	l.light_color = Color.html(col)
+	l.light_energy = energy
+	l.omni_range = rng
+	add_child(l)
+
+
+func _item(rel: String, pos: Vector3, yaw := 0.0) -> void:
+	var packed: PackedScene = load("res://assets/" + rel)
+	if packed == null:
+		return
+	var n: Node3D = packed.instantiate()
+	n.position = pos
+	n.rotation.y = yaw
+	add_child(n)
+
+
+## ── paving ───────────────────────────────────────────────────────────────────
+func _paving() -> void:
+	var mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	var w: float = BLOCK.y - BLOCK.x + 8.0
+	var d: float = BLOCK.w - BLOCK.z + 6.0
+	pm.size = Vector2(w, d)
+	mi.mesh = pm
+	var m := StandardMaterial3D.new()
+	var tex: Texture2D = load("res://assets/floor_stones.png")
+	if tex != null:
+		m.albedo_texture = tex
+	m.albedo_color = Color(0.82, 0.82, 0.80)
+	m.roughness = 0.95
+	m.uv1_scale = Vector3(w / 2.0, d / 1.0, 1.0)
+	mi.material_override = m
+	mi.position = Vector3((BLOCK.x + BLOCK.y) * 0.5, FLOOR_Y + 0.014, (BLOCK.z + BLOCK.w) * 0.5)
+	add_child(mi)
+
+
+## ── a shop ───────────────────────────────────────────────────────────────────
+## `facing` is +1 when the opening looks toward +Z. Nothing solid is placed inside: the counter
+## plus a threshold collider keep her on the street side.
+func store(x0: float, x1: float, front_z: float, back_z: float, facing: float,
+		kind: String, broken := true) -> void:
+	var w: float = x1 - x0
+	var d: float = absf(back_z - front_z)
+	var cx: float = (x0 + x1) * 0.5
+	var zc: float = (front_z + back_z) * 0.5
+	var h := 3.3
+	var ow := 2.6
+	var y0 := FLOOR_Y
+
+	# shell
+	box(Vector3(w, 0.10, d), Vector3(cx, y0 + 0.05, zc), "5f5749")
+	box(Vector3(w, h, 0.35), Vector3(cx, y0 + h * 0.5, back_z), WALL, true)
+	box(Vector3(0.35, h, d), Vector3(x0, y0 + h * 0.5, zc), WALL, true)
+	box(Vector3(0.35, h, d), Vector3(x1, y0 + h * 0.5, zc), WALL, true)
+	box(Vector3(w + 0.5, 0.24, d + 0.5), Vector3(cx, y0 + h + 0.05, zc), TRIM, true)
+	box(Vector3(w, 0.44, 0.30), Vector3(cx, y0 + 3.08, front_z), TRIM, true)
+	box(Vector3(0.30, h, 0.32), Vector3(x0 + 0.16, y0 + h * 0.5, front_z), TRIM, true)
+	box(Vector3(0.30, h, 0.32), Vector3(x1 - 0.16, y0 + h * 0.5, front_z), TRIM, true)
+
+	# shopfront: sill, jambs, head band, bars, glass — the top two thirds stay open
+	var seg_w: float = (w - ow) * 0.5 - 0.3
+	for sxw in [-1.0, 1.0]:
+		var seg_x: float = cx + sxw * (ow * 0.5 + seg_w * 0.5 + 0.15)
+		box(Vector3(seg_w, 0.55, 0.30), Vector3(seg_x, y0 + 0.28, front_z), WALL, true)
+		box(Vector3(0.11, 2.60, 0.34), Vector3(seg_x - seg_w * 0.5, y0 + 1.30, front_z),
+			FRAME, true)
+		box(Vector3(0.11, 2.60, 0.34), Vector3(seg_x + seg_w * 0.5, y0 + 1.30, front_z),
+			FRAME, true)
+		box(Vector3(seg_w, 0.24, 0.34), Vector3(seg_x, y0 + 2.96, front_z), FRAME, true)
+		for i in 7:
+			box(Vector3(0.05, 2.35, 0.05),
+				Vector3(seg_x - seg_w * 0.5 + seg_w * (float(i) + 0.5) / 7.0, y0 + 1.42,
+					front_z - facing * 0.10), BAR, true)
+		box(Vector3(seg_w, 0.06, 0.06), Vector3(seg_x, y0 + 1.70, front_z - facing * 0.10),
+			BAR)
+		if broken:
+			for i in 4:
+				var sh: float = 0.34 + fmod(float(i) * 0.41, 0.52)
+				var shard := box(Vector3(seg_w * 0.09, sh, 0.07),
+					Vector3(seg_x - seg_w * 0.40 + i * seg_w * 0.27, y0 + 2.80 - sh * 0.4,
+						front_z - facing * 0.02), GLASS)
+				shard.rotation_degrees.z = float(i) * 8.0 - 12.0
+			for i in 3:
+				box(Vector3(seg_w * 0.11, 0.05, 0.15),
+					Vector3(seg_x - seg_w * 0.30 + i * seg_w * 0.30, y0 + 0.57,
+						front_z - facing * 0.06), GLASS)
+
+	# counter across the opening — her barrier and the owner's trading line
+	box(Vector3(ow + 0.6, 0.90, 0.42), Vector3(cx, y0 + 0.45, front_z + facing * 0.28),
+		WOOD, true)
+	box(Vector3(ow + 0.66, 0.06, 0.52), Vector3(cx, y0 + 0.93, front_z + facing * 0.26), TOPC,
+		true)
+	box(Vector3(ow + 0.4, 0.34, 0.05), Vector3(cx, y0 + 0.30, front_z + facing * 0.06), DARKW)
+
+	# interior
+	box(Vector3(w - 0.6, 2.90, 0.06), Vector3(cx, y0 + 1.45, back_z - facing * 0.21), PLASTER)
+	_light(Vector3(cx, y0 + 2.90, zc), "ffe3b8", 30.0, 15.0)
+	_light(Vector3(cx, y0 + 1.70, front_z + facing * 1.4), "ffeccd", 12.0, 9.0)
+	var strip := box(Vector3(w - 1.0, 0.07, 0.10),
+		Vector3(cx, y0 + 2.16, back_z - facing * 1.45), "ffe6b8")
+	if strip != null:
+		var sm := StandardMaterial3D.new()
+		sm.albedo_color = Color(1.0, 0.92, 0.78)
+		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		strip.material_override = sm
+
+	var zback: float = back_z - facing * 1.45
+	for u in 3:
+		var ux: float = cx + (float(u) - 1.0) * 2.25
+		box(Vector3(1.90, 0.08, 0.44), Vector3(ux, y0 + 1.90, zback), WOOD, true)
+		for sd in [-1.0, 1.0]:
+			box(Vector3(0.07, 1.90, 0.44), Vector3(ux + sd * 0.915, y0 + 0.95, zback), WOOD,
+				true)
+		for tier in 4:
+			var ty: float = 0.24 + float(tier) * 0.46
+			box(Vector3(1.80, 0.05, 0.44), Vector3(ux, y0 + ty, zback), WOOD)
+			for k in 8:
+				var it: float = ux - 0.79 + float(k) * 0.225
+				var pick: String = String(_pool(kind, u * 9 + tier * 8 + k))
+				_item("%s/%s.glb" % ["tools" if kind == "tools" else "food", pick],
+					Vector3(it, y0 + ty + 0.03, zback + facing * 0.04), 0.0)
+
+	# rust and rubble
+	for sd in [-1.0, 1.0]:
+		for i in 4:
+			box(Vector3(0.05, 0.55, 0.85),
+				Vector3(cx + sd * (w * 0.5 - 0.22), y0 + 0.60 + float(i) * 0.62,
+					zc + (float(i) - 1.5) * 1.1), RUST1 if i % 2 == 0 else RUST2)
+	box(Vector3(w * 0.55, 0.52, 0.04), Vector3(cx, y0 + 2.40, back_z - facing * 0.28), "6e4630")
+	for i in 6:
+		box(Vector3(0.24, 0.11, 0.12),
+			Vector3(cx - 1.6 + float(i % 3) * 0.26, y0 + 0.06 + float(int(i) / 3) * 0.12,
+				back_z - facing * 0.50), BRICK)
+	for i in 14:
+		box(Vector3(0.16, 0.08, 0.12),
+			Vector3(x0 + 0.6 + fmod(float(i) * 0.37, w - 1.2), y0 + 0.05,
+				zc + (float(i % 5) - 2.0) * 0.6), RUBBLE)
+
+	# the painted board, right-hand bay from the street (tools shop has none)
+	if kind == "tools":
+		return
+	var sig_x: float = cx - facing * (ow * 0.5 + seg_w * 0.5 + 0.15)
+	var quad := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(1.72, 0.57)
+	quad.mesh = qm
+	var qmat := StandardMaterial3D.new()
+	var stex: Texture2D = load("res://assets/sign_food.png")
+	if stex != null:
+		qmat.albedo_texture = stex
+	qmat.emission_enabled = true
+	qmat.emission_texture = stex
+	qmat.emission_energy_multiplier = 0.4
+	qmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	quad.material_override = qmat
+	quad.position = Vector3(sig_x, y0 + 2.02, front_z - facing * 0.16)
+	quad.rotation_degrees = Vector3(0, 0.0 if facing > 0.0 else 180.0, 0)
+	add_child(quad)
+	for sd in [-1.0, 1.0]:
+		box(Vector3(0.03, 0.03, 0.03),
+			Vector3(sig_x + sd * 0.72, y0 + 2.30, front_z - facing * 0.16), "3a2f24")
+
+
+func _pool(kind: String, i: int) -> String:
+	var p: Array = TOOLS if kind == "tools" else FOOD
+	if p.is_empty():
+		return "can"
+	return String(p[i % p.size()])
+
+
+## ── the play facility ────────────────────────────────────────────────────────
+func facility(cx: float, cz: float) -> void:
+	for row in FACILITY:
+		var bits: PackedStringArray = String(row).split("|")
+		if bits.size() < 8:
+			continue
+		var kind := bits[0]
+		var a := float(bits[1])
+		var b := float(bits[2])
+		var c := float(bits[3])
+		var pos := Vector3(cx + float(bits[4]), FLOOR_Y + float(bits[5]), cz + float(bits[6]))
+		var col := bits[7]
+		if kind == "box":
+			box(Vector3(a, b, c), pos, col, true)
+		else:
+			var mi := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = a
+			cm.bottom_radius = a
+			cm.height = b
+			cm.radial_segments = 14
+			mi.mesh = cm
+			mi.material_override = _mat(col)
+			mi.position = pos
+			add_child(mi)
+
+
+## ── entry point ──────────────────────────────────────────────────────────────
+func build() -> int:
+	_paving()
+	# a warmer paving strip down the walkable corridor, over the stone
+	box(Vector3(BLOCK.y - BLOCK.x - 4.0, 0.06, 7.0),
+		Vector3((BLOCK.x + BLOCK.y) * 0.5, FLOOR_Y + 0.02, -55.5), "8a7250")
+	store(54.6, 61.6, -60.5, -66.0, 1.0, "food", true)
+	store(46.8, 54.0, -49.4, -44.0, -1.0, "tools", true)
+	facility(54.3, -55.5)
+	return get_child_count()

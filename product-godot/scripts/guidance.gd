@@ -23,6 +23,9 @@ const OBJECTIVES := {
 	"search": "Search the block",
 	"remember": "Remember",
 	"leave": "Leave",
+	# the garden is its own beat: once she is out of the block the old "Leave" is done, and a
+	# stale objective sitting there reads as a bug rather than a goal
+	"garden": "Cross the garden",
 }
 
 var objective := ""
@@ -189,6 +192,9 @@ func _build_stats() -> void:
 
 		var bar: Control = StatBarScript.new()
 		bar.set("tint", BARS[key])
+		# only health shows the loss: thirst and stamina drain continuously as part of play, and
+		# a red ghost on them would be permanent noise
+		bar.set("show_damage", key == "health")
 		bar.custom_minimum_size = Vector2(BAR_W, 14)
 		group.add_child(bar)
 		_bars[key] = bar

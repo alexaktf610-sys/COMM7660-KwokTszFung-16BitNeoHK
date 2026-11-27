@@ -10,6 +10,9 @@ name: godot
 # the deploy job is added here and the pages workflow in ci.yml is retired.
 
 on:
+  # Manual runs only cost minutes when someone asks for them: with billing out, a push could
+  # otherwise start three shards of Godot export plus Playwright unattended.
+  workflow_dispatch:
   push:
     branches: [main]
     paths:

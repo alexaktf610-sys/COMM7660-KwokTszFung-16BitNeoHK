@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dom14y8wxnhdk"
+path="res://.godot/imported/building_dock_apartments.obj-c5b5ad25f749e7e38b8d732e9d7bb128.mesh"
+
+[deps]
+
+files=["res://.godot/imported/building_dock_apartments.obj-c5b5ad25f749e7e38b8d732e9d7bb128.mesh"]
+
+source_file="res://assets/buildings/building_dock_apartments.obj"
+dest_files=["res://.godot/imported/building_dock_apartments.obj-c5b5ad25f749e7e38b8d732e9d7bb128.mesh", "res://.godot/imported/building_dock_apartments.obj-c5b5ad25f749e7e38b8d732e9d7bb128.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

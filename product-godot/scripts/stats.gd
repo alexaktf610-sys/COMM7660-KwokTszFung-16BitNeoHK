@@ -30,7 +30,7 @@ const START_ENERGY := 100.0
 const THIRST_IDLE := 1.0 / 60.0          # per second
 const THIRST_RUN := 2.0 / 60.0
 const ENERGY_IDLE := 1.0 / 60.0
-const RAIN_DAMAGE := 1.0 / 30.0          # 1% per 30 s, exposed and without a coat
+const RAIN_DAMAGE := 5.0                 # 5 points (i.e. 5%) per second, exposed and uncoated
 const ZERO_DAMAGE := 10.0 / 15.0         # 10% per 15 s, for each stat sitting at zero
 
 const STAMINA_RUN := 14.0                # per second while running
