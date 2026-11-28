@@ -19,7 +19,7 @@ extends Node3D
 # walk swing is applied: opposite signs, because the two arms hang from opposite sides
 # measured in Blender for this rig: 90 degrees about -X puts the arms down from the T-pose
 const ARM_DOWN_Q := Quaternion(0.707107, -0.707107, 0.0, 0.0)
-const BUILD_STAMP := "29 Nov 21:10 a1"
+const BUILD_STAMP := "28 Nov 15:30 a1"
 const STREET_HALF := 5.5
 const Z_SOUTH := 2.0
 const Z_DOOR := -33.0
@@ -258,6 +258,9 @@ var _cam_fixed := false
 var _camdbg := "never ran"
 var _rig_off := false
 var _spawn_at := Vector3(NAN, NAN, NAN)
+## ?god=1 freezes health, thirst, stamina and energy at full: nothing can drain her. Used to
+## walk the level and inspect geometry without the survival sim killing the walkthrough.
+var _god := false
 var _spawn_yaw := NAN
 var _spawn_done := false
 var _cam_fixed_tf := Transform3D()
@@ -356,6 +359,11 @@ func _ready() -> void:
 		start_mode = "roof"
 	if _web_query().contains("start=2f"):
 		start_mode = "2f"
+	if _web_query().contains("god=1"):
+		_god = true
+	# just outside the door, facing into the open area
+	if _web_query().contains("at=door"):
+		_spawn_at = Vector3(0.0, 0.35, Z_DOOR - 2.5)
 
 	if _web_query().contains("cam=garden"):
 		_ensure_garden()      # the debug view looks at it before she has walked anywhere
@@ -503,7 +511,7 @@ func _build_environment() -> void:
 
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("16263c")
-	env.ambient_light_energy = 0.34
+	env.ambient_light_energy = 0.40
 
 	# the cinematic part — this is what the mock-up was imitating
 	# Glow, but only for things that are actually emitting.
@@ -515,8 +523,8 @@ func _build_environment() -> void:
 	# geometry or aliasing; it is a threshold sitting inside the wall's own brightness.
 	# Signage, the fire and the lamp heads sit far above 1.0, so they keep their halo.
 	env.glow_enabled = true
-	env.glow_intensity = 1.05
-	env.glow_bloom = 0.34
+	env.glow_intensity = 0.95
+	env.glow_bloom = 0.28
 	env.glow_hdr_threshold = 0.92
 	# One wide mip only: stacked levels are what give the halo its blocky stair-stepping.
 	# One wide mip only: stacked levels are what give the halo its blocky stair-stepping.
@@ -533,6 +541,10 @@ func _build_environment() -> void:
 	env.fog_sky_affect = 0.15
 
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	# ACES at exposure 1.0 clipped every lit surface in the open area to white. This is the
+	# single global knob that fixes it; the lamps below are only trimmed to stop them
+	# overlapping, not to compensate for over-exposure.
+	env.tonemap_exposure = 1.0
 	env.adjustment_enabled = false
 
 	var we := WorldEnvironment.new()
@@ -2325,7 +2337,7 @@ func _build_garden() -> void:
 	var gd: float = half_d * 2.0
 	var garden_floor := solid_box(Vector3(gw, 0.5, gd), Vector3(0, floor_y - 0.25, gz),
 		"3a4040", true)
-	_texture_floor(garden_floor, Vector2(gw, gd), 1.6, Color(0.92, 0.94, 0.9))
+	_texture_floor(garden_floor, Vector2(gw, gd), 1.6, Color(0.85, 0.87, 0.83))
 	for i in 18:
 		var px: float = -street + 0.7 + fposmod(float(i) * 3.7, 1.0) * (street * 2.0 - 1.4)
 		var pz: float = gz - half_d + 1.0 + fposmod(float(i) * 7.9, 1.0) * (half_d * 2.0 - 2.0)
@@ -2444,7 +2456,7 @@ func _build_garden() -> void:
 	# (the shop signs went with the shops: brackets bolted to facades that no longer exist)
 
 	# ── market stalls, tarps and crates ────────────────────────────────────
-	var stalls := [Vector3(-4.4, floor_y, gz + 4.0), Vector3(4.3, floor_y, gz - 4.5)]
+	var stalls := [Vector3(-4.7, floor_y, gz + 4.0), Vector3(4.3, floor_y, gz - 4.5)]
 	for st in stalls:
 		var post_h := 2.1
 		for dx in [-1.0, 1.0]:
@@ -2488,8 +2500,9 @@ func _build_garden() -> void:
 	for b in barriers:
 		var pos: Vector3 = b[0]
 		var yaw: float = b[1]
-		solid_box(Vector3(2.4, 0.4, 0.64), pos + Vector3(0, 0.2, 0), "75736a", true).rotation.y = yaw
-		solid_box(Vector3(2.2, 0.56, 0.4), pos + Vector3(0, 0.68, 0), "807d72", false).rotation.y = yaw
+		# 1.9x: at 2.4 m these read as kerbstones next to her, not as containers
+		solid_box(Vector3(4.56, 0.76, 1.22), pos + Vector3(0, 0.38, 0), "75736a", true).rotation.y = yaw
+		solid_box(Vector3(4.18, 1.06, 0.76), pos + Vector3(0, 1.29, 0), "807d72", false).rotation.y = yaw
 
 	# ── overhead cables, sagging between the blocks ────────────────────────
 	for k in 3:
@@ -3718,8 +3731,11 @@ func _tick_once(delta: float) -> void:
 			_start_acid_rain()
 		if _rain_started:
 			_tick_rain(delta)
-		stats.update(delta, {"running": running and not frozen, "exposed": exposed_now,
-			"raincoat": raincoat, "resting": resting})
+		if _god:
+			stats.reset()   # full every tick: no thirst, no damage, no death
+		else:
+			stats.update(delta, {"running": running and not frozen, "exposed": exposed_now,
+				"raincoat": raincoat, "resting": resting})
 		if guidance:
 			var sd: Dictionary = stats.as_dict()
 			sd["exposed"] = exposed_now
@@ -5020,6 +5036,10 @@ func _texture_floor(mi: MeshInstance3D, size: Vector2, tile: float, tint := Colo
 	m.albedo_color = tint
 	m.roughness = 0.96
 	m.uv1_scale = Vector3(size.x / tile, 1.0, size.y / tile)
+	# align the tile grid to the world, so neighbouring slabs do not restart the pattern at
+	# their own corner and double up where they meet
+	var wp: Vector3 = mi.global_position if mi.is_inside_tree() else mi.position
+	m.uv1_offset = Vector3(fposmod(wp.x / tile, 1.0), fposmod(wp.z / tile, 1.0), 0.0)
 	mi.material_override = m
 
 
@@ -5029,15 +5049,15 @@ func _build_passage() -> void:
 	var pas_d: float = CR_S - CR_N
 	var floor_mi := solid_box(Vector3(pas_w, 0.4, pas_d),
 		Vector3((PS_X0 + PS_X1) * 0.5, -0.2, cz), "4c524c", true)
-	_texture_floor(floor_mi, Vector2(pas_w, pas_d), 1.6)
+	_texture_floor(floor_mi, Vector2(pas_w, pas_d), 1.6, Color(0.85, 0.85, 0.82))
 	for zz in [CR_N, CR_S]:
 		solid_box(Vector3(PS_X1 - PS_X0, 7.0, 0.4), Vector3((PS_X0 + PS_X1) * 0.5, 3.5, zz),
 			"4d534c", true)
 	# a lamp row down each wall, and a fill in the middle so the floor is never a void
-	for lz in [10.0, 15.0, 20.0, 25.0, 30.0, 34.0]:
-		_light(Vector3(lz, 3.4, cz - 3.0), "d8d4bc", 6.5, 16.0)
-		_light(Vector3(lz, 3.4, cz + 2.6), "d8d4bc", 6.5, 16.0)
-	_light(Vector3((PS_X0 + PS_X1) * 0.5, 4.2, cz), "9fb0c0", 9.0, 26.0)
+	for lz in [8.0, 14.0, 20.0, 26.0, 32.0]:
+		_light(Vector3(lz, 3.4, cz - 3.0), "d8d4bc", 4.5, 16.0)
+		_light(Vector3(lz, 3.4, cz + 2.6), "d8d4bc", 4.5, 16.0)
+	_light(Vector3((PS_X0 + PS_X1) * 0.5, 4.2, cz), "9fb0c0", 5.0, 24.0)
 
 
 ## A shop you can look into but not walk into. `facing` is +1 when the opening looks toward +Z.
