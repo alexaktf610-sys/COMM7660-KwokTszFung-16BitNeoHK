@@ -27,6 +27,11 @@ Vector3(96.30, -0.01, -55.09),
 	Vector3(125.79, 5.89, -45.13),
 ]
 
+const T_SMALL := ["Bush_Plain_A", "Plant_Leafy_A", "Sapling_A"]
+const T_TALL := ["Tree_Medium_A", "Tree_Pine_B"]
+const UNDER := ["Fern_A", "Grass_Patch_A", "Grass_Tuft_A"]
+const ROCKS := ["Rock_Boulder_A", "Rock_Medium_A", "Rock_Flat_A"]
+const WOOD := ["Log_A", "Stump_A", "Branch_A"]
 const SOIL := "35362a"
 ## Temporarily off so the trail, terraces and lighting can be inspected without 687 white
 ## models in the way. Flip to true to bring the vegetation back.
