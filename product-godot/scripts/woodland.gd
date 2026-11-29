@@ -34,8 +34,6 @@ const SHOW_PROPS := false   # no FBX props at all: no trees, no FBX rocks
 
 const STONE := "4b4a41"
 
-const T_SMALL := ["Bush_Plain_A", "Plant_Leafy_A", "Sapling_A"]
-const T_TALL := ["Tree_Medium_A", "Tree_Pine_B"]
 const UNDER := ["Fern_A", "Grass_Patch_A", "Grass_Tuft_A", "Clover_Patch_A",
 	"Flower_Daisy_A", "Flower_Tulip_Red", "Mushroom_Red_A"]
 const ROCKS := ["Rock_Boulder_A", "Rock_Medium_A", "Rock_Flat_A"]
