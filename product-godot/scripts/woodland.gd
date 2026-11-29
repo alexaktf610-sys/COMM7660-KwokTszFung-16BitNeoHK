@@ -27,19 +27,19 @@ Vector3(96.30, -0.01, -55.09),
 	Vector3(125.79, 5.89, -45.13),
 ]
 
-const T_SMALL := ["Bush_Plain_A", "Plant_Leafy_A", "Sapling_A"]
-const T_TALL := ["Tree_Medium_A", "Tree_Pine_B"]
-const UNDER := ["Fern_A", "Grass_Patch_A", "Grass_Tuft_A"]
-const ROCKS := ["Rock_Boulder_A", "Rock_Medium_A", "Rock_Flat_A"]
-const WOOD := ["Log_A", "Stump_A", "Branch_A"]
 const SOIL := "35362a"
 ## Temporarily off so the trail, terraces and lighting can be inspected without 687 white
 ## models in the way. Flip to true to bring the vegetation back.
-const SHOW_PROPS := false   # no FBX props at all: no trees, no FBX rocks
+const SHOW_PROPS := false
 
 const STONE := "4b4a41"
 
+const T_SMALL := ["Bush_Plain_A", "Plant_Leafy_A", "Sapling_A"]
+const T_TALL := ["Tree_Medium_A", "Tree_Pine_B"]
+const UNDER := ["Fern_A", "Grass_Patch_A", "Grass_Tuft_A", "Clover_Patch_A",
 	"Flower_Daisy_A", "Flower_Tulip_Red", "Mushroom_Red_A"]
+const ROCKS := ["Rock_Boulder_A", "Rock_Medium_A", "Rock_Flat_A"]
+const WOOD := ["Log_A", "Stump_A", "Branch_A"]
 
 
 func _mat(hex_in: String, rough := 0.95) -> StandardMaterial3D:
