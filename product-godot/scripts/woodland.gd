@@ -39,10 +39,7 @@ const SHOW_PROPS := false   # no FBX props at all: no trees, no FBX rocks
 
 const STONE := "4b4a41"
 
-const UNDER := ["Fern_A", "Grass_Patch_A", "Grass_Tuft_A", "Clover_Patch_A",
 	"Flower_Daisy_A", "Flower_Tulip_Red", "Mushroom_Red_A"]
-const ROCKS := ["Rock_Boulder_A", "Rock_Medium_A", "Rock_Flat_A"]
-const WOOD := ["Log_A", "Stump_A", "Branch_A"]
 
 
 func _mat(hex_in: String, rough := 0.95) -> StandardMaterial3D:
