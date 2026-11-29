@@ -8,6 +8,13 @@ var _treads: Array = []
 
 
 func _initialize() -> void:
+	# GUARD: the rock layout is hand-tuned and saved in scenes/woodland.tscn. Re-running this
+	# would rewrite the whole scene and throw those counts away. --force only if you mean it.
+	if FileAccess.file_exists("res://scenes/woodland.tscn") and not "--force" in OS.get_cmdline_args():
+		print("REFUSING: rock layout is hand-tuned in scenes/woodland.tscn. Pass --force to")
+		print("discard it and re-scatter from this script.")
+		quit(1)
+		return
 	_root = (load("res://scenes/woodland.tscn") as PackedScene).instantiate() as Node3D
 	root.add_child(_root)
 	# terrain = largest mesh; its vertices are in mesh space, its node carries the offset
