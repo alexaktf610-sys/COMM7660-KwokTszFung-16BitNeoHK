@@ -12,19 +12,25 @@ const FLOOR_W := 26.0
 const EDGE := 12.0
 
 const PTS := [
-	Vector3(96.2, 0.00, -55.5),
-	Vector3(102.0, 0.50, -58.0),
-	Vector3(108.0, 1.35, -50.5),
-	Vector3(113.0, 2.55, -43.5),
-	Vector3(118.0, 3.80, -47.0),
-	Vector3(123.5, 5.05, -56.0),
-	Vector3(128.0, 6.20, -63.5),
+Vector3(96.30, -0.01, -55.09),
+	Vector3(99.29, 0.19, -55.32),
+	Vector3(102.32, 0.47, -54.43),
+	Vector3(103.42, 0.82, -50.61),
+	Vector3(103.78, 1.25, -45.62),
+	Vector3(103.99, 1.77, -41.05),
+	Vector3(104.33, 2.36, -37.06),
+	Vector3(106.21, 2.94, -35.67),
+	Vector3(109.26, 3.53, -36.31),
+	Vector3(113.06, 4.11, -37.91),
+	Vector3(117.61, 4.70, -40.52),
+	Vector3(121.82, 5.29, -42.91),
+	Vector3(125.79, 5.89, -45.13),
 ]
 
 const SOIL := "35362a"
 ## Temporarily off so the trail, terraces and lighting can be inspected without 687 white
 ## models in the way. Flip to true to bring the vegetation back.
-const SHOW_PROPS := false
+const SHOW_PROPS := true
 
 const STONE := "4b4a41"
 

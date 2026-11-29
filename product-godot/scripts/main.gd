@@ -19,7 +19,7 @@ extends Node3D
 # walk swing is applied: opposite signs, because the two arms hang from opposite sides
 # measured in Blender for this rig: 90 degrees about -X puts the arms down from the T-pose
 const ARM_DOWN_Q := Quaternion(0.707107, -0.707107, 0.0, 0.0)
-const BUILD_STAMP := "30 Nov 00:15 a1"
+const BUILD_STAMP := "30 Nov 03:30 a1"
 const STREET_HALF := 5.5
 const Z_SOUTH := 2.0
 const Z_DOOR := -33.0
