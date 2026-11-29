@@ -30,7 +30,7 @@ Vector3(96.30, -0.01, -55.09),
 const SOIL := "35362a"
 ## Temporarily off so the trail, terraces and lighting can be inspected without 687 white
 ## models in the way. Flip to true to bring the vegetation back.
-const SHOW_PROPS := true
+const SHOW_PROPS := false   # no FBX props at all: no trees, no FBX rocks
 
 const STONE := "4b4a41"
 
