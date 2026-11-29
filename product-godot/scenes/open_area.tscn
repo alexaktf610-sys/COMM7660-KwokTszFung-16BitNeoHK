@@ -1,134 +1,127 @@
-[gd_scene format=4 uid="uid://de2h85xj364ut"]
+[gd_scene format=4]
 
-[ext_resource type="Script" uid="uid://d0n4fvitcveko" path="res://scripts/open_area.gd" id="1_6yebn"]
-[ext_resource type="Texture2D" uid="uid://d4fyfhr5v7uw2" path="res://assets/floor_paving.png" id="2_01067"]
-[ext_resource type="PackedScene" uid="uid://drqvx36xwwu0v" path="res://assets/food/bar_choc.glb" id="3_iyrfo"]
-[ext_resource type="PackedScene" uid="uid://bca30h3i6l2v" path="res://assets/food/bar_choc_2.glb" id="4_nupj0"]
-[ext_resource type="PackedScene" uid="uid://def8snaubm2y0" path="res://assets/food/bar_granola.glb" id="5_s0ym4"]
-[ext_resource type="PackedScene" uid="uid://dsekl8tdo70u3" path="res://assets/food/biscuit_tin.glb" id="6_loxt7"]
-[ext_resource type="PackedScene" uid="uid://1cs6ukn8wguh" path="res://assets/food/body_lores_geo.glb" id="7_ohbgf"]
-[ext_resource type="PackedScene" uid="uid://bujokpcmod8mh" path="res://assets/food/bread.glb" id="8_d5tqc"]
-[ext_resource type="PackedScene" uid="uid://dqhkd8t70biub" path="res://assets/food/bread_lemonloaf.glb" id="9_ye83g"]
-[ext_resource type="PackedScene" uid="uid://cdgmh8p3cejou" path="res://assets/food/burger_cooked.glb" id="10_sd833"]
-[ext_resource type="PackedScene" uid="uid://cns27fo14ythr" path="res://assets/food/burger_raw.glb" id="11_c2qdp"]
-[ext_resource type="PackedScene" uid="uid://caqpidfadx2ya" path="res://assets/food/butter.glb" id="12_01rk8"]
-[ext_resource type="PackedScene" uid="uid://daxcnjtbpyoo3" path="res://assets/food/can.glb" id="13_won8s"]
-[ext_resource type="PackedScene" uid="uid://l7glh5x6fv24" path="res://assets/food/can_001.glb" id="14_bjdmf"]
-[ext_resource type="PackedScene" uid="uid://cuk1ddmqxaych" path="res://assets/food/can_002.glb" id="15_lltuw"]
-[ext_resource type="PackedScene" uid="uid://bmoncxdoebxpc" path="res://assets/food/cansmall.glb" id="16_1ju5c"]
-[ext_resource type="PackedScene" uid="uid://furj11ltc45c" path="res://assets/food/cereal.glb" id="17_105i4"]
-[ext_resource type="PackedScene" uid="uid://ckgyfp5bu02tb" path="res://assets/food/cereal_001.glb" id="18_01d6j"]
-[ext_resource type="PackedScene" uid="uid://dahojo50tevwy" path="res://assets/food/chicken_cooked.glb" id="19_i4r62"]
-[ext_resource type="PackedScene" uid="uid://cxcfxqeax20ak" path="res://assets/food/chicken_raw.glb" id="20_kcd5k"]
-[ext_resource type="PackedScene" uid="uid://b8njqv1ni5456" path="res://assets/food/crackers.glb" id="21_8mqix"]
-[ext_resource type="PackedScene" uid="uid://dpgx23i677rbo" path="res://assets/food/egg.glb" id="22_4adl0"]
-[ext_resource type="PackedScene" uid="uid://cgc02clsh78ke" path="res://assets/food/egg_carton.glb" id="23_6obst"]
-[ext_resource type="PackedScene" uid="uid://cgv8ofb6vahjy" path="res://assets/food/fish_cooked.glb" id="24_uyw8w"]
-[ext_resource type="PackedScene" uid="uid://dstvfpeh2h0f5" path="res://assets/food/fish_raw.glb" id="25_6mtw6"]
-[ext_resource type="PackedScene" uid="uid://7v2lnx106pgh" path="res://assets/food/meal_container.glb" id="26_2ynpl"]
-[ext_resource type="PackedScene" uid="uid://bnerd42l7x42g" path="res://assets/food/meatbox_beef.glb" id="27_23f65"]
-[ext_resource type="PackedScene" uid="uid://cr0vct1k5pst3" path="res://assets/food/meatbox_chicken.glb" id="28_f3xup"]
-[ext_resource type="PackedScene" uid="uid://tftf2bfwu5sl" path="res://assets/food/meatbox_fish.glb" id="29_jj24v"]
-[ext_resource type="PackedScene" uid="uid://dtj3sfabukstk" path="res://assets/food/meatbox_pork.glb" id="30_lsuby"]
-[ext_resource type="PackedScene" uid="uid://r8verkfpldmo" path="res://assets/food/milk.glb" id="31_j7nie"]
-[ext_resource type="PackedScene" uid="uid://dx0ukmqf44r2c" path="res://assets/food/onion_bag.glb" id="32_nbarf"]
-[ext_resource type="PackedScene" uid="uid://dhddbqeler6yp" path="res://assets/food/onions.glb" id="33_tcscc"]
-[ext_resource type="PackedScene" uid="uid://dbap2ujiigdrj" path="res://assets/food/orange_juice.glb" id="34_6muah"]
-[ext_resource type="PackedScene" uid="uid://bkwdrlh6q0cjx" path="res://assets/food/pasta.glb" id="35_ffkpe"]
-[ext_resource type="PackedScene" uid="uid://c37kph6xto6e5" path="res://assets/food/pork_raw.glb" id="36_sehtj"]
-[ext_resource type="PackedScene" uid="uid://cwgxn2a3qaggd" path="res://assets/food/porkcooked.glb" id="37_8l5bl"]
-[ext_resource type="PackedScene" uid="uid://d3ivogjff56w" path="res://assets/food/potato1.glb" id="38_nshqt"]
-[ext_resource type="PackedScene" uid="uid://sscexfr8l37t" path="res://assets/food/potato2.glb" id="39_i7gln"]
-[ext_resource type="PackedScene" uid="uid://bdu5hxa0jqyg5" path="res://assets/food/potato_bag.glb" id="40_wonat"]
-[ext_resource type="PackedScene" uid="uid://bpnssp56s4ts3" path="res://assets/food/rice.glb" id="41_amvwo"]
-[ext_resource type="PackedScene" uid="uid://deiau54h8spl4" path="res://assets/food/snack_small.glb" id="42_nskcp"]
-[ext_resource type="PackedScene" uid="uid://vpx0vlgdquwa" path="res://assets/food/snacks1.glb" id="43_sc4ye"]
-[ext_resource type="PackedScene" uid="uid://cinlmcvtudf5x" path="res://assets/food/snacks2.glb" id="44_vci8x"]
-[ext_resource type="PackedScene" uid="uid://b3n011babjeqk" path="res://assets/food/snacks3.glb" id="45_wswne"]
-[ext_resource type="PackedScene" uid="uid://c4hako6fx1hao" path="res://assets/food/sodacan.glb" id="46_ncgpp"]
-[ext_resource type="PackedScene" uid="uid://clg1gvhqla0kc" path="res://assets/food/sodacan_001.glb" id="47_nk2ad"]
-[ext_resource type="PackedScene" uid="uid://b2b368gcjd668" path="res://assets/food/sodacan_002.glb" id="48_lx5bi"]
-[ext_resource type="PackedScene" uid="uid://bwtvjxvvhkoac" path="res://assets/food/steak_cooked.glb" id="49_wnjr4"]
-[ext_resource type="PackedScene" uid="uid://bsp1alnmh7036" path="res://assets/food/steak_raw.glb" id="50_wiieo"]
-[ext_resource type="PackedScene" uid="uid://b65jppd760mad" path="res://assets/food/tube1.glb" id="51_sj53j"]
-[ext_resource type="PackedScene" uid="uid://cmo0ymu2ihee4" path="res://assets/food/tube2.glb" id="52_03eql"]
-[ext_resource type="Texture2D" uid="uid://djwcrhhxwt84w" path="res://assets/sign_food.png" id="53_os08a"]
-[ext_resource type="PackedScene" uid="uid://yuvpidhjdlvn" path="res://assets/tools/m_bandage.glb" id="54_ttcnc"]
-[ext_resource type="Texture2D" uid="uid://4b8bj8i4vhw8" path="res://assets/tools/m_bandage_ImphenziaPixPal_BaseColor.png" id="55_2iql4"]
-[ext_resource type="PackedScene" uid="uid://bkgaglqgjpl0i" path="res://assets/tools/m_bottle_of_pills_blue.glb" id="56_68aai"]
-[ext_resource type="Texture2D" uid="uid://ckr2jd0rdt13v" path="res://assets/tools/m_bottle_of_pills_blue_ImphenziaPixPal_BaseColor.png" id="57_ewxn1"]
-[ext_resource type="PackedScene" uid="uid://bvm43hn3glvsw" path="res://assets/tools/m_bottle_of_pills_yellow.glb" id="58_xsltg"]
-[ext_resource type="Texture2D" uid="uid://0s3fmrcr7627" path="res://assets/tools/m_bottle_of_pills_yellow_ImphenziaPixPal_BaseColor.png" id="59_6o6al"]
-[ext_resource type="PackedScene" uid="uid://dhn3vre75gk5w" path="res://assets/tools/m_bottle_of_the_pills_yellow.glb" id="60_lac70"]
-[ext_resource type="Texture2D" uid="uid://3duv1jqqrmlh" path="res://assets/tools/m_bottle_of_the_pills_yellow_ImphenziaPixPal_BaseColor.png" id="61_hps1v"]
-[ext_resource type="PackedScene" uid="uid://drf0jgve3svij" path="res://assets/tools/m_door.glb" id="62_n1pvw"]
-[ext_resource type="Texture2D" uid="uid://d00qbh2nmvaqd" path="res://assets/tools/m_door_ImphenziaPixPal_BaseColor.png" id="63_tg1ku"]
-[ext_resource type="PackedScene" uid="uid://dsh3uaarpsvju" path="res://assets/tools/m_first_aid_1.glb" id="64_s6k0i"]
-[ext_resource type="Texture2D" uid="uid://ciyoup31y0vnh" path="res://assets/tools/m_first_aid_1_ImphenziaPixPal_BaseColor.png" id="65_2xvjk"]
-[ext_resource type="PackedScene" uid="uid://b4rt3ndgn02xl" path="res://assets/tools/m_first_aid_2.glb" id="66_wouht"]
-[ext_resource type="Texture2D" uid="uid://boiv0aqq8jmjk" path="res://assets/tools/m_first_aid_2_ImphenziaPixPal_BaseColor.png" id="67_0y1q6"]
-[ext_resource type="PackedScene" uid="uid://dtbek7ont6l8f" path="res://assets/tools/m_first_aid_3.glb" id="68_gn35d"]
-[ext_resource type="Texture2D" uid="uid://ymtn3fphc35g" path="res://assets/tools/m_first_aid_3_ImphenziaPixPal_BaseColor.png" id="69_7njff"]
-[ext_resource type="PackedScene" uid="uid://emn27cvd0162" path="res://assets/tools/m_first_aid_4.glb" id="70_pok3g"]
-[ext_resource type="Texture2D" uid="uid://1kylwwhd5xik" path="res://assets/tools/m_first_aid_4_ImphenziaPixPal_BaseColor.png" id="71_ilt72"]
-[ext_resource type="PackedScene" uid="uid://cb3viqdua23y" path="res://assets/tools/m_first_aid_5.glb" id="72_2c3xe"]
-[ext_resource type="Texture2D" uid="uid://tobcow87ifqd" path="res://assets/tools/m_first_aid_5_ImphenziaPixPal_BaseColor.png" id="73_wk2gg"]
-[ext_resource type="PackedScene" uid="uid://b5g3y1w6mn13y" path="res://assets/tools/m_pills.glb" id="74_qjfya"]
-[ext_resource type="Texture2D" uid="uid://dvl0f0oc0u07v" path="res://assets/tools/m_pills_ImphenziaPixPal_BaseColor.png" id="75_urwoy"]
-[ext_resource type="PackedScene" uid="uid://qnobtqbn10pt" path="res://assets/tools/m_syringe_empty.glb" id="76_xrs36"]
-[ext_resource type="Texture2D" uid="uid://1f62mnfbq1ji" path="res://assets/tools/m_syringe_empty_ImphenziaPixPal_BaseColor.png" id="77_5kncg"]
-[ext_resource type="PackedScene" uid="uid://bo7vgp8cw22fp" path="res://assets/tools/m_syringe_green.glb" id="78_faoi0"]
-[ext_resource type="Texture2D" uid="uid://wpy8yxuolr6" path="res://assets/tools/m_syringe_green_ImphenziaPixPal_BaseColor.png" id="79_f46u0"]
-[ext_resource type="PackedScene" uid="uid://c5muo4hd0ts6t" path="res://assets/tools/m_syringe_yellow.glb" id="80_jqog8"]
-[ext_resource type="Texture2D" uid="uid://c2orqq166a21s" path="res://assets/tools/m_syringe_yellow_ImphenziaPixPal_BaseColor.png" id="81_tyo87"]
-[ext_resource type="PackedScene" uid="uid://7qt0bjtka2on" path="res://assets/tools/m_wall_mounted_cabinet.glb" id="82_3vqxq"]
-[ext_resource type="Texture2D" uid="uid://c61mkhubb211s" path="res://assets/tools/m_wall_mounted_cabinet_ImphenziaPixPal_BaseColor.png" id="83_nlcg2"]
-[ext_resource type="PackedScene" uid="uid://b5pqeycp4pfxj" path="res://assets/tools/t_bolt_cutters.glb" id="84_71y4p"]
-[ext_resource type="PackedScene" uid="uid://by4jhaa5rb3vf" path="res://assets/tools/t_bolt_cutters_a.glb" id="85_2yli1"]
-[ext_resource type="PackedScene" uid="uid://5n3g6bi3ybuh" path="res://assets/tools/t_bolt_cutters_b.glb" id="86_rajek"]
-[ext_resource type="PackedScene" uid="uid://bmuyqi2jgsjal" path="res://assets/tools/t_bolt_cutters_c.glb" id="87_ur8w3"]
-[ext_resource type="PackedScene" uid="uid://dvc5exvueai2" path="res://assets/tools/t_bolt_cutters_d.glb" id="88_0bhmf"]
-[ext_resource type="PackedScene" uid="uid://tx7tj6a1rlv2" path="res://assets/tools/t_bolt_cutters_e.glb" id="89_udaf6"]
-[ext_resource type="PackedScene" uid="uid://dg78hrnqok1mn" path="res://assets/tools/t_bolt_cutters_f.glb" id="90_rviog"]
-[ext_resource type="PackedScene" uid="uid://c0tygyfo1codd" path="res://assets/tools/t_bolt_cutters_g.glb" id="91_gehhp"]
-[ext_resource type="PackedScene" uid="uid://olyqvjmvfbfq" path="res://assets/tools/t_bolt_cutters_h.glb" id="92_fuba8"]
-[ext_resource type="PackedScene" uid="uid://d03qfwcy2dmhg" path="res://assets/tools/t_brush.glb" id="93_msofq"]
-[ext_resource type="PackedScene" uid="uid://dnhso2g3rge6j" path="res://assets/tools/t_brush_a.glb" id="94_82ep8"]
-[ext_resource type="PackedScene" uid="uid://5ef68g3ygdgc" path="res://assets/tools/t_brush_b.glb" id="95_s3j8m"]
-[ext_resource type="PackedScene" uid="uid://bous4ri30atdb" path="res://assets/tools/t_brush_c.glb" id="96_2uuy4"]
-[ext_resource type="PackedScene" uid="uid://bflu8a3ftyhvq" path="res://assets/tools/t_hammer.glb" id="97_y1y5l"]
-[ext_resource type="PackedScene" uid="uid://dwdhfm17pcw5w" path="res://assets/tools/t_hammer_a.glb" id="98_2meq7"]
-[ext_resource type="PackedScene" uid="uid://bqlk0j54w8va2" path="res://assets/tools/t_hammer_b.glb" id="99_6s6ya"]
-[ext_resource type="PackedScene" uid="uid://d1dx05cmlttw0" path="res://assets/tools/t_saw.glb" id="100_eddlu"]
-[ext_resource type="PackedScene" uid="uid://cfjvire0tq0dx" path="res://assets/tools/t_saw_a.glb" id="101_3gi8a"]
-[ext_resource type="PackedScene" uid="uid://q3v51mo5yvp3" path="res://assets/tools/t_saw_b.glb" id="102_671a6"]
-[ext_resource type="PackedScene" uid="uid://c66k5x2bij0ya" path="res://assets/tools/t_screwdriver.glb" id="103_08hfx"]
-[ext_resource type="PackedScene" uid="uid://dk8rupjmn8ddy" path="res://assets/tools/t_screwdriver_a.glb" id="104_hhhy3"]
-[ext_resource type="PackedScene" uid="uid://c6asu76ubic4l" path="res://assets/tools/t_screwdriver_b.glb" id="105_cug8q"]
-[ext_resource type="PackedScene" uid="uid://b3n7sno4ofbgn" path="res://assets/tools/t_spade.glb" id="106_3nqfo"]
-[ext_resource type="PackedScene" uid="uid://lwe1m4xrx5tl" path="res://assets/tools/t_spade_a.glb" id="107_yxexi"]
-[ext_resource type="PackedScene" uid="uid://divvyy5iatjs1" path="res://assets/tools/t_spade_b.glb" id="108_a86tj"]
-[ext_resource type="PackedScene" uid="uid://bj5h5jpbb4bx7" path="res://assets/tools/t_spade_c.glb" id="109_7hf7n"]
-[ext_resource type="PackedScene" uid="uid://cuwt11mxloccq" path="res://assets/tools/t_wrench.glb" id="110_mx7lf"]
-[ext_resource type="PackedScene" uid="uid://0w36c3e74b34" path="res://assets/tools/t_wrench_a.glb" id="111_ohm71"]
-[ext_resource type="PackedScene" uid="uid://coe6ieeh5sh8d" path="res://assets/tools/t_wrench_b.glb" id="112_uf85w"]
-[ext_resource type="PackedScene" uid="uid://oy1pnmmxf1ov" path="res://assets/buildings/bldg_apartment_brick.glb" id="113_nisau"]
-[ext_resource type="PackedScene" uid="uid://cx2rabi5uxiwa" path="res://assets/buildings/bldg_house.glb" id="114_br8kd"]
-[ext_resource type="PackedScene" uid="uid://d06k1v7p0s7b8" path="res://assets/buildings/bldg_shop_brick_boutique.glb" id="115_om16i"]
-[ext_resource type="PackedScene" uid="uid://do6x6kyr565r8" path="res://assets/buildings/bldg_apartment_stucco.glb" id="116_47jiy"]
-[ext_resource type="PackedScene" uid="uid://db3qkbuxo87qj" path="res://assets/buildings/bldg_store_hardware.glb" id="117_6np58"]
-[ext_resource type="PackedScene" uid="uid://c0p3vp6u54s0e" path="res://assets/buildings/bldg_diner.glb" id="118_x8ltc"]
-[ext_resource type="PackedScene" uid="uid://2wof0joreh8o" path="res://assets/buildings/bldg_store_bakery.glb" id="119_rjvle"]
-[ext_resource type="PackedScene" uid="uid://ckjd4d6436b24" path="res://assets/buildings/bldg_workshop_forge.glb" id="120_prn7s"]
-[ext_resource type="PackedScene" uid="uid://iqnqbq0efd68" path="res://assets/buildings/bldg_store_cafe_corner.glb" id="121_43ogm"]
-[ext_resource type="PackedScene" uid="uid://co1prgcroibec" path="res://assets/buildings/bldg_store_books.glb" id="122_n7lyx"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wywq1"]
-albedo_color = Color(0.8, 0.79, 0.75, 1)
-albedo_texture = ExtResource("2_01067")
-roughness = 0.96
-uv1_scale = Vector3(14, 5.875, 1)
-uv1_offset = Vector3(0.125, 0.3125, 0)
+[ext_resource type="Script" path="res://scripts/open_area.gd" id="1_6yebn"]
+[ext_resource type="Material" path="res://assets/materials/town_ground.tres" id="2_6yebn"]
+[ext_resource type="PackedScene" path="res://assets/food/bar_choc.glb" id="3_iyrfo"]
+[ext_resource type="PackedScene" path="res://assets/food/bar_choc_2.glb" id="4_nupj0"]
+[ext_resource type="PackedScene" path="res://assets/food/bar_granola.glb" id="5_s0ym4"]
+[ext_resource type="PackedScene" path="res://assets/food/biscuit_tin.glb" id="6_loxt7"]
+[ext_resource type="PackedScene" path="res://assets/food/body_lores_geo.glb" id="7_ohbgf"]
+[ext_resource type="PackedScene" path="res://assets/food/bread.glb" id="8_d5tqc"]
+[ext_resource type="PackedScene" path="res://assets/food/bread_lemonloaf.glb" id="9_ye83g"]
+[ext_resource type="PackedScene" path="res://assets/food/burger_cooked.glb" id="10_sd833"]
+[ext_resource type="PackedScene" path="res://assets/food/burger_raw.glb" id="11_c2qdp"]
+[ext_resource type="PackedScene" path="res://assets/food/butter.glb" id="12_01rk8"]
+[ext_resource type="PackedScene" path="res://assets/food/can.glb" id="13_won8s"]
+[ext_resource type="PackedScene" path="res://assets/food/can_001.glb" id="14_bjdmf"]
+[ext_resource type="PackedScene" path="res://assets/food/can_002.glb" id="15_lltuw"]
+[ext_resource type="PackedScene" path="res://assets/food/cansmall.glb" id="16_1ju5c"]
+[ext_resource type="PackedScene" path="res://assets/food/cereal.glb" id="17_105i4"]
+[ext_resource type="PackedScene" path="res://assets/food/cereal_001.glb" id="18_01d6j"]
+[ext_resource type="PackedScene" path="res://assets/food/chicken_cooked.glb" id="19_i4r62"]
+[ext_resource type="PackedScene" path="res://assets/food/chicken_raw.glb" id="20_kcd5k"]
+[ext_resource type="PackedScene" path="res://assets/food/crackers.glb" id="21_8mqix"]
+[ext_resource type="PackedScene" path="res://assets/food/egg.glb" id="22_4adl0"]
+[ext_resource type="PackedScene" path="res://assets/food/egg_carton.glb" id="23_6obst"]
+[ext_resource type="PackedScene" path="res://assets/food/fish_cooked.glb" id="24_uyw8w"]
+[ext_resource type="PackedScene" path="res://assets/food/fish_raw.glb" id="25_6mtw6"]
+[ext_resource type="PackedScene" path="res://assets/food/meal_container.glb" id="26_2ynpl"]
+[ext_resource type="PackedScene" path="res://assets/food/meatbox_beef.glb" id="27_23f65"]
+[ext_resource type="PackedScene" path="res://assets/food/meatbox_chicken.glb" id="28_f3xup"]
+[ext_resource type="PackedScene" path="res://assets/food/meatbox_fish.glb" id="29_jj24v"]
+[ext_resource type="PackedScene" path="res://assets/food/meatbox_pork.glb" id="30_lsuby"]
+[ext_resource type="PackedScene" path="res://assets/food/milk.glb" id="31_j7nie"]
+[ext_resource type="PackedScene" path="res://assets/food/onion_bag.glb" id="32_nbarf"]
+[ext_resource type="PackedScene" path="res://assets/food/onions.glb" id="33_tcscc"]
+[ext_resource type="PackedScene" path="res://assets/food/orange_juice.glb" id="34_6muah"]
+[ext_resource type="PackedScene" path="res://assets/food/pasta.glb" id="35_ffkpe"]
+[ext_resource type="PackedScene" path="res://assets/food/pork_raw.glb" id="36_sehtj"]
+[ext_resource type="PackedScene" path="res://assets/food/porkcooked.glb" id="37_8l5bl"]
+[ext_resource type="PackedScene" path="res://assets/food/potato1.glb" id="38_nshqt"]
+[ext_resource type="PackedScene" path="res://assets/food/potato2.glb" id="39_i7gln"]
+[ext_resource type="PackedScene" path="res://assets/food/potato_bag.glb" id="40_wonat"]
+[ext_resource type="PackedScene" path="res://assets/food/rice.glb" id="41_amvwo"]
+[ext_resource type="PackedScene" path="res://assets/food/snack_small.glb" id="42_nskcp"]
+[ext_resource type="PackedScene" path="res://assets/food/snacks1.glb" id="43_sc4ye"]
+[ext_resource type="PackedScene" path="res://assets/food/snacks2.glb" id="44_vci8x"]
+[ext_resource type="PackedScene" path="res://assets/food/snacks3.glb" id="45_wswne"]
+[ext_resource type="PackedScene" path="res://assets/food/sodacan.glb" id="46_ncgpp"]
+[ext_resource type="PackedScene" path="res://assets/food/sodacan_001.glb" id="47_nk2ad"]
+[ext_resource type="PackedScene" path="res://assets/food/sodacan_002.glb" id="48_lx5bi"]
+[ext_resource type="PackedScene" path="res://assets/food/steak_cooked.glb" id="49_wnjr4"]
+[ext_resource type="PackedScene" path="res://assets/food/steak_raw.glb" id="50_wiieo"]
+[ext_resource type="PackedScene" path="res://assets/food/tube1.glb" id="51_sj53j"]
+[ext_resource type="PackedScene" path="res://assets/food/tube2.glb" id="52_03eql"]
+[ext_resource type="Texture2D" path="res://assets/sign_food.png" id="53_os08a"]
+[ext_resource type="PackedScene" path="res://assets/tools/m_bandage.glb" id="54_ttcnc"]
+[ext_resource type="Texture2D" path="res://assets/tools/m_bandage_ImphenziaPixPal_BaseColor.png" id="55_2iql4"]
+[ext_resource type="PackedScene" path="res://assets/tools/m_bottle_of_pills_blue.glb" id="56_68aai"]
+[ext_resource type="Texture2D" path="res://assets/tools/m_bottle_of_pills_blue_ImphenziaPixPal_BaseColor.png" id="57_ewxn1"]
+[ext_resource type="PackedScene" path="res://assets/tools/m_bottle_of_pills_yellow.glb" id="58_xsltg"]
+[ext_resource type="Texture2D" path="res://assets/tools/m_bottle_of_pills_yellow_ImphenziaPixPal_BaseColor.png" id="59_6o6al"]
+[ext_resource type="PackedScene" path="res://assets/tools/m_bottle_of_the_pills_yellow.glb" id="60_lac70"]
+[ext_resource type="Texture2D" path="res://assets/tools/m_bottle_of_the_pills_yellow_ImphenziaPixPal_BaseColor.png" id="61_hps1v"]
+[ext_resource type="PackedScene" path="res://assets/tools/m_door.glb" id="62_n1pvw"]
+[ext_resource type="Texture2D" path="res://assets/tools/m_door_ImphenziaPixPal_BaseColor.png" id="63_tg1ku"]
+[ext_resource type="PackedScene" path="res://assets/tools/m_first_aid_1.glb" id="64_s6k0i"]
+[ext_resource type="Texture2D" path="res://assets/tools/m_first_aid_1_ImphenziaPixPal_BaseColor.png" id="65_2xvjk"]
+[ext_resource type="PackedScene" path="res://assets/tools/m_first_aid_2.glb" id="66_wouht"]
+[ext_resource type="Texture2D" path="res://assets/tools/m_first_aid_2_ImphenziaPixPal_BaseColor.png" id="67_0y1q6"]
+[ext_resource type="PackedScene" path="res://assets/tools/m_first_aid_3.glb" id="68_gn35d"]
+[ext_resource type="Texture2D" path="res://assets/tools/m_first_aid_3_ImphenziaPixPal_BaseColor.png" id="69_7njff"]
+[ext_resource type="PackedScene" path="res://assets/tools/m_first_aid_4.glb" id="70_pok3g"]
+[ext_resource type="Texture2D" path="res://assets/tools/m_first_aid_4_ImphenziaPixPal_BaseColor.png" id="71_ilt72"]
+[ext_resource type="PackedScene" path="res://assets/tools/m_first_aid_5.glb" id="72_2c3xe"]
+[ext_resource type="Texture2D" path="res://assets/tools/m_first_aid_5_ImphenziaPixPal_BaseColor.png" id="73_wk2gg"]
+[ext_resource type="PackedScene" path="res://assets/tools/m_pills.glb" id="74_qjfya"]
+[ext_resource type="Texture2D" path="res://assets/tools/m_pills_ImphenziaPixPal_BaseColor.png" id="75_urwoy"]
+[ext_resource type="PackedScene" path="res://assets/tools/m_syringe_empty.glb" id="76_xrs36"]
+[ext_resource type="Texture2D" path="res://assets/tools/m_syringe_empty_ImphenziaPixPal_BaseColor.png" id="77_5kncg"]
+[ext_resource type="PackedScene" path="res://assets/tools/m_syringe_green.glb" id="78_faoi0"]
+[ext_resource type="Texture2D" path="res://assets/tools/m_syringe_green_ImphenziaPixPal_BaseColor.png" id="79_f46u0"]
+[ext_resource type="PackedScene" path="res://assets/tools/m_syringe_yellow.glb" id="80_jqog8"]
+[ext_resource type="Texture2D" path="res://assets/tools/m_syringe_yellow_ImphenziaPixPal_BaseColor.png" id="81_tyo87"]
+[ext_resource type="PackedScene" path="res://assets/tools/m_wall_mounted_cabinet.glb" id="82_3vqxq"]
+[ext_resource type="Texture2D" path="res://assets/tools/m_wall_mounted_cabinet_ImphenziaPixPal_BaseColor.png" id="83_nlcg2"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_bolt_cutters.glb" id="84_71y4p"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_bolt_cutters_a.glb" id="85_2yli1"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_bolt_cutters_b.glb" id="86_rajek"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_bolt_cutters_c.glb" id="87_ur8w3"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_bolt_cutters_d.glb" id="88_0bhmf"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_bolt_cutters_e.glb" id="89_udaf6"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_bolt_cutters_f.glb" id="90_rviog"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_bolt_cutters_g.glb" id="91_gehhp"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_bolt_cutters_h.glb" id="92_fuba8"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_brush.glb" id="93_msofq"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_brush_a.glb" id="94_82ep8"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_brush_b.glb" id="95_s3j8m"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_brush_c.glb" id="96_2uuy4"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_hammer.glb" id="97_y1y5l"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_hammer_a.glb" id="98_2meq7"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_hammer_b.glb" id="99_6s6ya"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_saw.glb" id="100_eddlu"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_saw_a.glb" id="101_3gi8a"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_saw_b.glb" id="102_671a6"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_screwdriver.glb" id="103_08hfx"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_screwdriver_a.glb" id="104_hhhy3"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_screwdriver_b.glb" id="105_cug8q"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_spade.glb" id="106_3nqfo"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_spade_a.glb" id="107_yxexi"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_spade_b.glb" id="108_a86tj"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_spade_c.glb" id="109_7hf7n"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_wrench.glb" id="110_mx7lf"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_wrench_a.glb" id="111_ohm71"]
+[ext_resource type="PackedScene" path="res://assets/tools/t_wrench_b.glb" id="112_uf85w"]
+[ext_resource type="PackedScene" path="res://assets/buildings/bldg_apartment_brick.glb" id="113_nisau"]
+[ext_resource type="PackedScene" path="res://assets/buildings/bldg_house.glb" id="114_br8kd"]
+[ext_resource type="PackedScene" path="res://assets/buildings/bldg_shop_brick_boutique.glb" id="115_om16i"]
+[ext_resource type="PackedScene" path="res://assets/buildings/bldg_apartment_stucco.glb" id="116_47jiy"]
+[ext_resource type="PackedScene" path="res://assets/buildings/bldg_store_hardware.glb" id="117_6np58"]
+[ext_resource type="PackedScene" path="res://assets/buildings/bldg_diner.glb" id="118_x8ltc"]
+[ext_resource type="PackedScene" path="res://assets/buildings/bldg_store_bakery.glb" id="119_rjvle"]
+[ext_resource type="PackedScene" path="res://assets/buildings/bldg_workshop_forge.glb" id="120_prn7s"]
+[ext_resource type="PackedScene" path="res://assets/buildings/bldg_store_cafe_corner.glb" id="121_43ogm"]
+[ext_resource type="PackedScene" path="res://assets/buildings/bldg_store_books.glb" id="122_n7lyx"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_ecyvt"]
 size = Vector3(22.4, 0.06, 9.4)
@@ -163,39 +156,17 @@ roughness = 0.92
 [sub_resource type="BoxMesh" id="BoxMesh_ieolh"]
 size = Vector3(0.8, 3.4, 9.4)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glgmf"]
-albedo_color = Color(0.86, 0.86, 0.84, 1)
-albedo_texture = ExtResource("2_01067")
-roughness = 0.96
-uv1_scale = Vector3(28.875, 18.000002, 1)
-uv1_offset = Vector3(0.31250095, 0.625, 0)
-
 [sub_resource type="BoxMesh" id="BoxMesh_cpva8"]
 size = Vector3(46.2, 0.04, 28.800003)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_r2tcx"]
 size = Vector3(46.2, 0.04, 28.800003)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dmb5o"]
-albedo_color = Color(0.92, 0.9, 0.86, 1)
-albedo_texture = ExtResource("2_01067")
-roughness = 0.96
-uv1_scale = Vector3(25.125, 6.25, 1)
-uv1_offset = Vector3(0.31250095, 0.3125, 0)
-
 [sub_resource type="BoxMesh" id="BoxMesh_oj1pr"]
 size = Vector3(40.2, 0.03, 10)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qfhe1"]
-albedo_color = Color(0.4509804, 0.41568628, 0.36862746, 1)
-roughness = 0.92
-
 [sub_resource type="BoxMesh" id="BoxMesh_r3grj"]
 size = Vector3(3.2, 0.03, 17)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mxc2s"]
-albedo_color = Color(0.4509804, 0.41568628, 0.36862746, 1)
-roughness = 0.92
 
 [sub_resource type="BoxMesh" id="BoxMesh_a5mww"]
 size = Vector3(3.2, 0.03, 8)
@@ -206,10 +177,6 @@ roughness = 0.92
 
 [sub_resource type="BoxMesh" id="BoxMesh_bf50c"]
 size = Vector3(38.2, 0.02, 0.5)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3fogq"]
-albedo_color = Color(0.37254903, 0.34117648, 0.28627452, 1)
-roughness = 0.92
 
 [sub_resource type="BoxMesh" id="BoxMesh_7kew4"]
 size = Vector3(7, 0.04, 5.5)
@@ -4767,10 +4734,6 @@ roughness = 0.92
 
 [sub_resource type="BoxMesh" id="BoxMesh_7yj6o"]
 size = Vector3(0.03, 0.03, 0.03)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o73lx"]
-albedo_color = Color(0.37254903, 0.34117648, 0.28627452, 1)
-roughness = 0.92
 
 [sub_resource type="BoxMesh" id="BoxMesh_yii3i"]
 size = Vector3(7.2, 0.04, 5.4)
@@ -17116,10 +17079,6 @@ size = Vector3(2.45, 2.45, 6)
 [sub_resource type="BoxShape3D" id="BoxShape3D_d1oor"]
 size = Vector3(2.45, 2.45, 6)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5da26"]
-albedo_color = Color(0.5529412, 0.2901961, 0.20392157, 1)
-roughness = 0.92
-
 [sub_resource type="BoxMesh" id="BoxMesh_1guil"]
 size = Vector3(2.5, 0.08, 6.05)
 
@@ -17128,7 +17087,7 @@ script = ExtResource("1_6yebn")
 
 [node name="@MeshInstance3D@2" type="MeshInstance3D" parent="." unique_id=641233669]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85, 0.05, -55.5)
-material_override = SubResource("StandardMaterial3D_wywq1")
+material_override = ExtResource("2_6yebn")
 mesh = SubResource("BoxMesh_ecyvt")
 
 [node name="@StaticBody3D@4" type="StaticBody3D" parent="." unique_id=2146544712]
@@ -17166,7 +17125,7 @@ mesh = SubResource("BoxMesh_ieolh")
 
 [node name="@MeshInstance3D@12" type="MeshInstance3D" parent="." unique_id=504431349]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.9, 0.02, -55)
-material_override = SubResource("StandardMaterial3D_glgmf")
+material_override = ExtResource("2_6yebn")
 mesh = SubResource("BoxMesh_cpva8")
 
 [node name="@StaticBody3D@14" type="StaticBody3D" parent="." unique_id=1268490259]
@@ -17177,17 +17136,17 @@ shape = SubResource("BoxShape3D_r2tcx")
 
 [node name="@MeshInstance3D@15" type="MeshInstance3D" parent="." unique_id=1220577570]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.9, 0.05, -55.5)
-material_override = SubResource("StandardMaterial3D_dmb5o")
+material_override = ExtResource("2_6yebn")
 mesh = SubResource("BoxMesh_oj1pr")
 
 [node name="@MeshInstance3D@16" type="MeshInstance3D" parent="." unique_id=1710640254]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.1, 0.05, -56)
-material_override = SubResource("StandardMaterial3D_qfhe1")
+material_override = ExtResource("2_6yebn")
 mesh = SubResource("BoxMesh_r3grj")
 
 [node name="@MeshInstance3D@17" type="MeshInstance3D" parent="." unique_id=1437741943]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.4, 0.05, -46.5)
-material_override = SubResource("StandardMaterial3D_mxc2s")
+material_override = ExtResource("2_6yebn")
 mesh = SubResource("BoxMesh_a5mww")
 
 [node name="@MeshInstance3D@18" type="MeshInstance3D" parent="." unique_id=777245424]
@@ -17245,7 +17204,7 @@ omni_range = 14.0
 
 [node name="@MeshInstance3D@27" type="MeshInstance3D" parent="." unique_id=367173755]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.1, 0.02, -63.25)
-material_override = SubResource("StandardMaterial3D_3fogq")
+material_override = ExtResource("2_6yebn")
 mesh = SubResource("BoxMesh_7kew4")
 
 [node name="@MeshInstance3D@28" type="MeshInstance3D" parent="." unique_id=1882367372]
@@ -17733,46 +17692,46 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.85, 0.24, -64.55)
 material_override = SubResource("StandardMaterial3D_62u31")
 mesh = SubResource("BoxMesh_jek8d")
 
-[node name="bar_choc" parent="." unique_id=303514902 instance=ExtResource("3_iyrfo")]
+[node name="bar_choc" type="Node3D" parent="." unique_id=303514902 instance=ExtResource("3_iyrfo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.06, 0.27, -64.51)
 
 [node name="bar choc2" type="MeshInstance3D" parent="bar_choc" unique_id=614559886]
 mesh = SubResource("ArrayMesh_656y6")
 
-[node name="bar_choc_2" parent="." unique_id=1305368969 instance=ExtResource("4_nupj0")]
+[node name="bar_choc_2" type="Node3D" parent="." unique_id=1305368969 instance=ExtResource("4_nupj0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.285, 0.27, -64.51)
 
 [node name="bar choc 3" type="MeshInstance3D" parent="bar_choc_2" unique_id=764830749]
 mesh = SubResource("ArrayMesh_nc3qo")
 
-[node name="bar_granola" parent="." unique_id=1617599611 instance=ExtResource("5_s0ym4")]
+[node name="bar_granola" type="Node3D" parent="." unique_id=1617599611 instance=ExtResource("5_s0ym4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.51, 0.27, -64.51)
 
 [node name="bar granola2" type="MeshInstance3D" parent="bar_granola" unique_id=1601681092]
 mesh = SubResource("ArrayMesh_pedo6")
 
-[node name="biscuit_tin" parent="." unique_id=1521477120 instance=ExtResource("6_loxt7")]
+[node name="biscuit_tin" type="Node3D" parent="." unique_id=1521477120 instance=ExtResource("6_loxt7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.735, 0.27, -64.51)
 
 [node name="biscuit tin2" type="MeshInstance3D" parent="biscuit_tin" unique_id=990674269]
 mesh = SubResource("ArrayMesh_j7vnf")
 
-[node name="body_lores_geo" parent="." unique_id=951505668 instance=ExtResource("7_ohbgf")]
+[node name="body_lores_geo" type="Node3D" parent="." unique_id=951505668 instance=ExtResource("7_ohbgf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.96, 0.27, -64.51)
 
-[node name="bread2" parent="." unique_id=2137302853 instance=ExtResource("8_d5tqc")]
+[node name="bread2" type="Node3D" parent="." unique_id=2137302853 instance=ExtResource("8_d5tqc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.185, 0.27, -64.51)
 
 [node name="bread2" type="MeshInstance3D" parent="bread2" unique_id=783934337]
 mesh = SubResource("ArrayMesh_ogpr8")
 
-[node name="bread_lemonloaf" parent="." unique_id=554916631 instance=ExtResource("9_ye83g")]
+[node name="bread_lemonloaf" type="Node3D" parent="." unique_id=554916631 instance=ExtResource("9_ye83g")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.41, 0.27, -64.51)
 
 [node name="bread lemonloaf2" type="MeshInstance3D" parent="bread_lemonloaf" unique_id=1221027803]
 mesh = SubResource("ArrayMesh_a5xj1")
 
-[node name="burger_cooked2" parent="." unique_id=1296569365 instance=ExtResource("10_sd833")]
+[node name="burger_cooked2" type="Node3D" parent="." unique_id=1296569365 instance=ExtResource("10_sd833")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.635, 0.27, -64.51)
 
 [node name="burger_cooked2" type="MeshInstance3D" parent="burger_cooked2" unique_id=448870127]
@@ -17783,49 +17742,49 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.85, 0.7, -64.55)
 material_override = SubResource("StandardMaterial3D_wwkll")
 mesh = SubResource("BoxMesh_iy6xa")
 
-[node name="burger_raw2" parent="." unique_id=241799870 instance=ExtResource("11_c2qdp")]
+[node name="burger_raw2" type="Node3D" parent="." unique_id=241799870 instance=ExtResource("11_c2qdp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.06, 0.73, -64.51)
 
 [node name="burger_raw2" type="MeshInstance3D" parent="burger_raw2" unique_id=1542655817]
 mesh = SubResource("ArrayMesh_d58wy")
 
-[node name="butter" parent="." unique_id=1743644358 instance=ExtResource("12_01rk8")]
+[node name="butter" type="Node3D" parent="." unique_id=1743644358 instance=ExtResource("12_01rk8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.285, 0.73, -64.51)
 
 [node name="Butter2" type="MeshInstance3D" parent="butter" unique_id=1203587449]
 mesh = SubResource("ArrayMesh_ktscc")
 
-[node name="can2" parent="." unique_id=1975116496 instance=ExtResource("13_won8s")]
+[node name="can2" type="Node3D" parent="." unique_id=1975116496 instance=ExtResource("13_won8s")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.51, 0.73, -64.51)
 
 [node name="can2" type="MeshInstance3D" parent="can2" unique_id=437127704]
 mesh = SubResource("ArrayMesh_wcwih")
 
-[node name="can_0012" parent="." unique_id=823437925 instance=ExtResource("14_bjdmf")]
+[node name="can_0012" type="Node3D" parent="." unique_id=823437925 instance=ExtResource("14_bjdmf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.735, 0.73, -64.51)
 
 [node name="can_002" type="MeshInstance3D" parent="can_0012" unique_id=809464595]
 mesh = SubResource("ArrayMesh_mnr8f")
 
-[node name="can_0022" parent="." unique_id=1576208629 instance=ExtResource("15_lltuw")]
+[node name="can_0022" type="Node3D" parent="." unique_id=1576208629 instance=ExtResource("15_lltuw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.96, 0.73, -64.51)
 
 [node name="can_003" type="MeshInstance3D" parent="can_0022" unique_id=361537163]
 mesh = SubResource("ArrayMesh_5dst5")
 
-[node name="cansmall2" parent="." unique_id=2099560815 instance=ExtResource("16_1ju5c")]
+[node name="cansmall2" type="Node3D" parent="." unique_id=2099560815 instance=ExtResource("16_1ju5c")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.185, 0.73, -64.51)
 
 [node name="cansmall2" type="MeshInstance3D" parent="cansmall2" unique_id=1200395719]
 mesh = SubResource("ArrayMesh_gwrq6")
 
-[node name="cereal2" parent="." unique_id=241277659 instance=ExtResource("17_105i4")]
+[node name="cereal2" type="Node3D" parent="." unique_id=241277659 instance=ExtResource("17_105i4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.41, 0.73, -64.51)
 
 [node name="cereal2" type="MeshInstance3D" parent="cereal2" unique_id=624675599]
 mesh = SubResource("ArrayMesh_dy1r2")
 
-[node name="cereal_0012" parent="." unique_id=1604503959 instance=ExtResource("18_01d6j")]
+[node name="cereal_0012" type="Node3D" parent="." unique_id=1604503959 instance=ExtResource("18_01d6j")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.635, 0.73, -64.51)
 
 [node name="cereal_002" type="MeshInstance3D" parent="cereal_0012" unique_id=1268565507]
@@ -17836,49 +17795,49 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.85, 1.16, -64.55)
 material_override = SubResource("StandardMaterial3D_mcc0r")
 mesh = SubResource("BoxMesh_6in08")
 
-[node name="chicken_cooked" parent="." unique_id=1726176818 instance=ExtResource("19_i4r62")]
+[node name="chicken_cooked" type="Node3D" parent="." unique_id=1726176818 instance=ExtResource("19_i4r62")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.06, 1.19, -64.51)
 
 [node name=" chicken_cooked2" type="MeshInstance3D" parent="chicken_cooked" unique_id=835944005]
 mesh = SubResource("ArrayMesh_6w4ec")
 
-[node name="chicken_raw" parent="." unique_id=249767486 instance=ExtResource("20_kcd5k")]
+[node name="chicken_raw" type="Node3D" parent="." unique_id=249767486 instance=ExtResource("20_kcd5k")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.285, 1.19, -64.51)
 
 [node name=" chicken_raw2" type="MeshInstance3D" parent="chicken_raw" unique_id=1454011933]
 mesh = SubResource("ArrayMesh_orc4c")
 
-[node name="crackers2" parent="." unique_id=1715178900 instance=ExtResource("21_8mqix")]
+[node name="crackers2" type="Node3D" parent="." unique_id=1715178900 instance=ExtResource("21_8mqix")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.51, 1.19, -64.51)
 
 [node name="crackers2" type="MeshInstance3D" parent="crackers2" unique_id=1960828784]
 mesh = SubResource("ArrayMesh_dnlgt")
 
-[node name="egg2" parent="." unique_id=1345025096 instance=ExtResource("22_4adl0")]
+[node name="egg2" type="Node3D" parent="." unique_id=1345025096 instance=ExtResource("22_4adl0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.735, 1.19, -64.51)
 
 [node name="egg2" type="MeshInstance3D" parent="egg2" unique_id=274697781]
 mesh = SubResource("ArrayMesh_teexr")
 
-[node name="egg_carton2" parent="." unique_id=1925381374 instance=ExtResource("23_6obst")]
+[node name="egg_carton2" type="Node3D" parent="." unique_id=1925381374 instance=ExtResource("23_6obst")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.96, 1.19, -64.51)
 
 [node name="egg_carton2" type="MeshInstance3D" parent="egg_carton2" unique_id=666679428]
 mesh = SubResource("ArrayMesh_xsdfy")
 
-[node name="fish_cooked2" parent="." unique_id=1436398569 instance=ExtResource("24_uyw8w")]
+[node name="fish_cooked2" type="Node3D" parent="." unique_id=1436398569 instance=ExtResource("24_uyw8w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.185, 1.19, -64.51)
 
 [node name="fish_cooked2" type="MeshInstance3D" parent="fish_cooked2" unique_id=1266656550]
 mesh = SubResource("ArrayMesh_vbj62")
 
-[node name="fish_raw2" parent="." unique_id=902643759 instance=ExtResource("25_6mtw6")]
+[node name="fish_raw2" type="Node3D" parent="." unique_id=902643759 instance=ExtResource("25_6mtw6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.41, 1.19, -64.51)
 
 [node name="fish_raw2" type="MeshInstance3D" parent="fish_raw2" unique_id=1840743320]
 mesh = SubResource("ArrayMesh_dxaif")
 
-[node name="meal_container" parent="." unique_id=2027186249 instance=ExtResource("26_2ynpl")]
+[node name="meal_container" type="Node3D" parent="." unique_id=2027186249 instance=ExtResource("26_2ynpl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.635, 1.19, -64.51)
 
 [node name="meal container2" type="MeshInstance3D" parent="meal_container" unique_id=1574223512]
@@ -17889,49 +17848,49 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.85, 1.62, -64.55)
 material_override = SubResource("StandardMaterial3D_jopef")
 mesh = SubResource("BoxMesh_fdjsm")
 
-[node name="meatbox_beef" parent="." unique_id=793102979 instance=ExtResource("27_23f65")]
+[node name="meatbox_beef" type="Node3D" parent="." unique_id=793102979 instance=ExtResource("27_23f65")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.06, 1.65, -64.51)
 
 [node name="meatbox beef2" type="MeshInstance3D" parent="meatbox_beef" unique_id=1536187508]
 mesh = SubResource("ArrayMesh_qiig0")
 
-[node name="meatbox_chicken" parent="." unique_id=430969761 instance=ExtResource("28_f3xup")]
+[node name="meatbox_chicken" type="Node3D" parent="." unique_id=430969761 instance=ExtResource("28_f3xup")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.285, 1.65, -64.51)
 
 [node name="meatbox  chicken2" type="MeshInstance3D" parent="meatbox_chicken" unique_id=35300547]
 mesh = SubResource("ArrayMesh_cjplj")
 
-[node name="meatbox_fish" parent="." unique_id=534423520 instance=ExtResource("29_jj24v")]
+[node name="meatbox_fish" type="Node3D" parent="." unique_id=534423520 instance=ExtResource("29_jj24v")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.51, 1.65, -64.51)
 
 [node name="meatbox fish2" type="MeshInstance3D" parent="meatbox_fish" unique_id=123731837]
 mesh = SubResource("ArrayMesh_u2jbt")
 
-[node name="meatbox_pork" parent="." unique_id=2033425666 instance=ExtResource("30_lsuby")]
+[node name="meatbox_pork" type="Node3D" parent="." unique_id=2033425666 instance=ExtResource("30_lsuby")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.735, 1.65, -64.51)
 
 [node name="meatbox pork2" type="MeshInstance3D" parent="meatbox_pork" unique_id=1112262866]
 mesh = SubResource("ArrayMesh_jyvbb")
 
-[node name="milk2" parent="." unique_id=1762740966 instance=ExtResource("31_j7nie")]
+[node name="milk2" type="Node3D" parent="." unique_id=1762740966 instance=ExtResource("31_j7nie")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.96, 1.65, -64.51)
 
 [node name="milk2" type="MeshInstance3D" parent="milk2" unique_id=1290653332]
 mesh = SubResource("ArrayMesh_0osj2")
 
-[node name="onion_bag" parent="." unique_id=163048643 instance=ExtResource("32_nbarf")]
+[node name="onion_bag" type="Node3D" parent="." unique_id=163048643 instance=ExtResource("32_nbarf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.185, 1.65, -64.51)
 
 [node name="Onion_Bag2" type="MeshInstance3D" parent="onion_bag" unique_id=2016713663]
 mesh = SubResource("ArrayMesh_w8iqn")
 
-[node name="onions2" parent="." unique_id=688166955 instance=ExtResource("33_tcscc")]
+[node name="onions2" type="Node3D" parent="." unique_id=688166955 instance=ExtResource("33_tcscc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.41, 1.65, -64.51)
 
 [node name="onions2" type="MeshInstance3D" parent="onions2" unique_id=670240828]
 mesh = SubResource("ArrayMesh_tilmj")
 
-[node name="orange_juice" parent="." unique_id=223252137 instance=ExtResource("34_6muah")]
+[node name="orange_juice" type="Node3D" parent="." unique_id=223252137 instance=ExtResource("34_6muah")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.635, 1.65, -64.51)
 
 [node name="orange juice2" type="MeshInstance3D" parent="orange_juice" unique_id=1926295536]
@@ -17975,49 +17934,49 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.1, 0.24, -64.55)
 material_override = SubResource("StandardMaterial3D_wlxr5")
 mesh = SubResource("BoxMesh_caqiv")
 
-[node name="@Node3D@165" parent="." unique_id=519207171 instance=ExtResource("12_01rk8")]
+[node name="@Node3D@165" type="Node3D" parent="." unique_id=519207171 instance=ExtResource("12_01rk8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.31, 0.27, -64.51)
 
 [node name="Butter2" type="MeshInstance3D" parent="@Node3D@165" unique_id=1329525839]
 mesh = SubResource("ArrayMesh_ktscc")
 
-[node name="@Node3D@166" parent="." unique_id=1992651309 instance=ExtResource("13_won8s")]
+[node name="@Node3D@166" type="Node3D" parent="." unique_id=1992651309 instance=ExtResource("13_won8s")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.535, 0.27, -64.51)
 
 [node name="can2" type="MeshInstance3D" parent="@Node3D@166" unique_id=1448208559]
 mesh = SubResource("ArrayMesh_wcwih")
 
-[node name="@Node3D@167" parent="." unique_id=807829004 instance=ExtResource("14_bjdmf")]
+[node name="@Node3D@167" type="Node3D" parent="." unique_id=807829004 instance=ExtResource("14_bjdmf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.76, 0.27, -64.51)
 
 [node name="can_002" type="MeshInstance3D" parent="@Node3D@167" unique_id=198293179]
 mesh = SubResource("ArrayMesh_mnr8f")
 
-[node name="@Node3D@168" parent="." unique_id=1530662118 instance=ExtResource("15_lltuw")]
+[node name="@Node3D@168" type="Node3D" parent="." unique_id=1530662118 instance=ExtResource("15_lltuw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.985, 0.27, -64.51)
 
 [node name="can_003" type="MeshInstance3D" parent="@Node3D@168" unique_id=154943029]
 mesh = SubResource("ArrayMesh_5dst5")
 
-[node name="@Node3D@169" parent="." unique_id=739545109 instance=ExtResource("16_1ju5c")]
+[node name="@Node3D@169" type="Node3D" parent="." unique_id=739545109 instance=ExtResource("16_1ju5c")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.21, 0.27, -64.51)
 
 [node name="cansmall2" type="MeshInstance3D" parent="@Node3D@169" unique_id=496988794]
 mesh = SubResource("ArrayMesh_gwrq6")
 
-[node name="@Node3D@170" parent="." unique_id=230572729 instance=ExtResource("17_105i4")]
+[node name="@Node3D@170" type="Node3D" parent="." unique_id=230572729 instance=ExtResource("17_105i4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.435, 0.27, -64.51)
 
 [node name="cereal2" type="MeshInstance3D" parent="@Node3D@170" unique_id=616650294]
 mesh = SubResource("ArrayMesh_dy1r2")
 
-[node name="@Node3D@171" parent="." unique_id=1272247305 instance=ExtResource("18_01d6j")]
+[node name="@Node3D@171" type="Node3D" parent="." unique_id=1272247305 instance=ExtResource("18_01d6j")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.66, 0.27, -64.51)
 
 [node name="cereal_002" type="MeshInstance3D" parent="@Node3D@171" unique_id=1271021921]
 mesh = SubResource("ArrayMesh_swtmf")
 
-[node name="@Node3D@172" parent="." unique_id=1629649022 instance=ExtResource("19_i4r62")]
+[node name="@Node3D@172" type="Node3D" parent="." unique_id=1629649022 instance=ExtResource("19_i4r62")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.885, 0.27, -64.51)
 
 [node name=" chicken_cooked2" type="MeshInstance3D" parent="@Node3D@172" unique_id=1158281756]
@@ -18028,49 +17987,49 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.1, 0.7, -64.55)
 material_override = SubResource("StandardMaterial3D_ltne1")
 mesh = SubResource("BoxMesh_s1m2d")
 
-[node name="@Node3D@174" parent="." unique_id=790515522 instance=ExtResource("20_kcd5k")]
+[node name="@Node3D@174" type="Node3D" parent="." unique_id=790515522 instance=ExtResource("20_kcd5k")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.31, 0.73, -64.51)
 
 [node name=" chicken_raw2" type="MeshInstance3D" parent="@Node3D@174" unique_id=1324476150]
 mesh = SubResource("ArrayMesh_orc4c")
 
-[node name="@Node3D@175" parent="." unique_id=1919419318 instance=ExtResource("21_8mqix")]
+[node name="@Node3D@175" type="Node3D" parent="." unique_id=1919419318 instance=ExtResource("21_8mqix")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.535, 0.73, -64.51)
 
 [node name="crackers2" type="MeshInstance3D" parent="@Node3D@175" unique_id=1489886643]
 mesh = SubResource("ArrayMesh_dnlgt")
 
-[node name="@Node3D@176" parent="." unique_id=806801332 instance=ExtResource("22_4adl0")]
+[node name="@Node3D@176" type="Node3D" parent="." unique_id=806801332 instance=ExtResource("22_4adl0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.76, 0.73, -64.51)
 
 [node name="egg2" type="MeshInstance3D" parent="@Node3D@176" unique_id=1270690737]
 mesh = SubResource("ArrayMesh_teexr")
 
-[node name="@Node3D@177" parent="." unique_id=350926659 instance=ExtResource("23_6obst")]
+[node name="@Node3D@177" type="Node3D" parent="." unique_id=350926659 instance=ExtResource("23_6obst")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.985, 0.73, -64.51)
 
 [node name="egg_carton2" type="MeshInstance3D" parent="@Node3D@177" unique_id=1279769222]
 mesh = SubResource("ArrayMesh_xsdfy")
 
-[node name="@Node3D@178" parent="." unique_id=1644339990 instance=ExtResource("24_uyw8w")]
+[node name="@Node3D@178" type="Node3D" parent="." unique_id=1644339990 instance=ExtResource("24_uyw8w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.21, 0.73, -64.51)
 
 [node name="fish_cooked2" type="MeshInstance3D" parent="@Node3D@178" unique_id=1597685516]
 mesh = SubResource("ArrayMesh_vbj62")
 
-[node name="@Node3D@179" parent="." unique_id=228350894 instance=ExtResource("25_6mtw6")]
+[node name="@Node3D@179" type="Node3D" parent="." unique_id=228350894 instance=ExtResource("25_6mtw6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.435, 0.73, -64.51)
 
 [node name="fish_raw2" type="MeshInstance3D" parent="@Node3D@179" unique_id=1294542468]
 mesh = SubResource("ArrayMesh_dxaif")
 
-[node name="@Node3D@180" parent="." unique_id=1563402943 instance=ExtResource("26_2ynpl")]
+[node name="@Node3D@180" type="Node3D" parent="." unique_id=1563402943 instance=ExtResource("26_2ynpl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.66, 0.73, -64.51)
 
 [node name="meal container2" type="MeshInstance3D" parent="@Node3D@180" unique_id=990561845]
 mesh = SubResource("ArrayMesh_tffey")
 
-[node name="@Node3D@181" parent="." unique_id=1450203932 instance=ExtResource("27_23f65")]
+[node name="@Node3D@181" type="Node3D" parent="." unique_id=1450203932 instance=ExtResource("27_23f65")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.885, 0.73, -64.51)
 
 [node name="meatbox beef2" type="MeshInstance3D" parent="@Node3D@181" unique_id=1929875246]
@@ -18081,49 +18040,49 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.1, 1.16, -64.55)
 material_override = SubResource("StandardMaterial3D_oc5c8")
 mesh = SubResource("BoxMesh_ovae4")
 
-[node name="@Node3D@183" parent="." unique_id=864145635 instance=ExtResource("28_f3xup")]
+[node name="@Node3D@183" type="Node3D" parent="." unique_id=864145635 instance=ExtResource("28_f3xup")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.31, 1.19, -64.51)
 
 [node name="meatbox  chicken2" type="MeshInstance3D" parent="@Node3D@183" unique_id=149536460]
 mesh = SubResource("ArrayMesh_cjplj")
 
-[node name="@Node3D@184" parent="." unique_id=1057848215 instance=ExtResource("29_jj24v")]
+[node name="@Node3D@184" type="Node3D" parent="." unique_id=1057848215 instance=ExtResource("29_jj24v")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.535, 1.19, -64.51)
 
 [node name="meatbox fish2" type="MeshInstance3D" parent="@Node3D@184" unique_id=801864963]
 mesh = SubResource("ArrayMesh_u2jbt")
 
-[node name="@Node3D@185" parent="." unique_id=1316912282 instance=ExtResource("30_lsuby")]
+[node name="@Node3D@185" type="Node3D" parent="." unique_id=1316912282 instance=ExtResource("30_lsuby")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.76, 1.19, -64.51)
 
 [node name="meatbox pork2" type="MeshInstance3D" parent="@Node3D@185" unique_id=1274637418]
 mesh = SubResource("ArrayMesh_jyvbb")
 
-[node name="@Node3D@186" parent="." unique_id=844193524 instance=ExtResource("31_j7nie")]
+[node name="@Node3D@186" type="Node3D" parent="." unique_id=844193524 instance=ExtResource("31_j7nie")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.985, 1.19, -64.51)
 
 [node name="milk2" type="MeshInstance3D" parent="@Node3D@186" unique_id=1794477862]
 mesh = SubResource("ArrayMesh_0osj2")
 
-[node name="@Node3D@187" parent="." unique_id=1862127750 instance=ExtResource("32_nbarf")]
+[node name="@Node3D@187" type="Node3D" parent="." unique_id=1862127750 instance=ExtResource("32_nbarf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.21, 1.19, -64.51)
 
 [node name="Onion_Bag2" type="MeshInstance3D" parent="@Node3D@187" unique_id=317864366]
 mesh = SubResource("ArrayMesh_w8iqn")
 
-[node name="@Node3D@188" parent="." unique_id=665836657 instance=ExtResource("33_tcscc")]
+[node name="@Node3D@188" type="Node3D" parent="." unique_id=665836657 instance=ExtResource("33_tcscc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.435, 1.19, -64.51)
 
 [node name="onions2" type="MeshInstance3D" parent="@Node3D@188" unique_id=153058803]
 mesh = SubResource("ArrayMesh_tilmj")
 
-[node name="@Node3D@189" parent="." unique_id=1987197303 instance=ExtResource("34_6muah")]
+[node name="@Node3D@189" type="Node3D" parent="." unique_id=1987197303 instance=ExtResource("34_6muah")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.66, 1.19, -64.51)
 
 [node name="orange juice2" type="MeshInstance3D" parent="@Node3D@189" unique_id=726982217]
 mesh = SubResource("ArrayMesh_47mvu")
 
-[node name="pasta" parent="." unique_id=1810225600 instance=ExtResource("35_ffkpe")]
+[node name="pasta" type="Node3D" parent="." unique_id=1810225600 instance=ExtResource("35_ffkpe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.885, 1.19, -64.51)
 
 [node name="Pasta2" type="MeshInstance3D" parent="pasta" unique_id=746243294]
@@ -18134,49 +18093,49 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.1, 1.62, -64.55)
 material_override = SubResource("StandardMaterial3D_0pqsw")
 mesh = SubResource("BoxMesh_dfwvh")
 
-[node name="pork_raw2" parent="." unique_id=816453948 instance=ExtResource("36_sehtj")]
+[node name="pork_raw2" type="Node3D" parent="." unique_id=816453948 instance=ExtResource("36_sehtj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.31, 1.65, -64.51)
 
 [node name="pork_raw2" type="MeshInstance3D" parent="pork_raw2" unique_id=1564850471]
 mesh = SubResource("ArrayMesh_w5ifg")
 
-[node name="porkcooked2" parent="." unique_id=1936720879 instance=ExtResource("37_8l5bl")]
+[node name="porkcooked2" type="Node3D" parent="." unique_id=1936720879 instance=ExtResource("37_8l5bl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.535, 1.65, -64.51)
 
 [node name="porkcooked2" type="MeshInstance3D" parent="porkcooked2" unique_id=1133606525]
 mesh = SubResource("ArrayMesh_qip5r")
 
-[node name="potato12" parent="." unique_id=913220424 instance=ExtResource("38_nshqt")]
+[node name="potato12" type="Node3D" parent="." unique_id=913220424 instance=ExtResource("38_nshqt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.76, 1.65, -64.51)
 
 [node name="potato2" type="MeshInstance3D" parent="potato12" unique_id=1859214278]
 mesh = SubResource("ArrayMesh_edkbf")
 
-[node name="potato22" parent="." unique_id=1563243624 instance=ExtResource("39_i7gln")]
+[node name="potato22" type="Node3D" parent="." unique_id=1563243624 instance=ExtResource("39_i7gln")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.985, 1.65, -64.51)
 
 [node name="potato3" type="MeshInstance3D" parent="potato22" unique_id=1357122302]
 mesh = SubResource("ArrayMesh_ufpd2")
 
-[node name="potato_bag" parent="." unique_id=1225024896 instance=ExtResource("40_wonat")]
+[node name="potato_bag" type="Node3D" parent="." unique_id=1225024896 instance=ExtResource("40_wonat")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.21, 1.65, -64.51)
 
 [node name="Potato_Bag2" type="MeshInstance3D" parent="potato_bag" unique_id=1455622534]
 mesh = SubResource("ArrayMesh_f17bf")
 
-[node name="rice" parent="." unique_id=325931828 instance=ExtResource("41_amvwo")]
+[node name="rice" type="Node3D" parent="." unique_id=325931828 instance=ExtResource("41_amvwo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.435, 1.65, -64.51)
 
 [node name="Rice2" type="MeshInstance3D" parent="rice" unique_id=1438953404]
 mesh = SubResource("ArrayMesh_mi5y4")
 
-[node name="snack_small" parent="." unique_id=31858965 instance=ExtResource("42_nskcp")]
+[node name="snack_small" type="Node3D" parent="." unique_id=31858965 instance=ExtResource("42_nskcp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.66, 1.65, -64.51)
 
 [node name="Snack_small2" type="MeshInstance3D" parent="snack_small" unique_id=1136190545]
 mesh = SubResource("ArrayMesh_xa0ms")
 
-[node name="snacks1" parent="." unique_id=1086628676 instance=ExtResource("43_sc4ye")]
+[node name="snacks1" type="Node3D" parent="." unique_id=1086628676 instance=ExtResource("43_sc4ye")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.885, 1.65, -64.51)
 
 [node name="Snacks2" type="MeshInstance3D" parent="snacks1" unique_id=640489622]
@@ -18220,49 +18179,49 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.35, 0.24, -64.55)
 material_override = SubResource("StandardMaterial3D_nosat")
 mesh = SubResource("BoxMesh_3f8n1")
 
-[node name="@Node3D@201" parent="." unique_id=1243944357 instance=ExtResource("21_8mqix")]
+[node name="@Node3D@201" type="Node3D" parent="." unique_id=1243944357 instance=ExtResource("21_8mqix")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.56, 0.27, -64.51)
 
 [node name="crackers2" type="MeshInstance3D" parent="@Node3D@201" unique_id=1201366827]
 mesh = SubResource("ArrayMesh_dnlgt")
 
-[node name="@Node3D@202" parent="." unique_id=1465423899 instance=ExtResource("22_4adl0")]
+[node name="@Node3D@202" type="Node3D" parent="." unique_id=1465423899 instance=ExtResource("22_4adl0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.785, 0.27, -64.51)
 
 [node name="egg2" type="MeshInstance3D" parent="@Node3D@202" unique_id=1544218706]
 mesh = SubResource("ArrayMesh_teexr")
 
-[node name="@Node3D@203" parent="." unique_id=817861763 instance=ExtResource("23_6obst")]
+[node name="@Node3D@203" type="Node3D" parent="." unique_id=817861763 instance=ExtResource("23_6obst")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.01, 0.27, -64.51)
 
 [node name="egg_carton2" type="MeshInstance3D" parent="@Node3D@203" unique_id=864261425]
 mesh = SubResource("ArrayMesh_xsdfy")
 
-[node name="@Node3D@204" parent="." unique_id=1519477836 instance=ExtResource("24_uyw8w")]
+[node name="@Node3D@204" type="Node3D" parent="." unique_id=1519477836 instance=ExtResource("24_uyw8w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.235, 0.27, -64.51)
 
 [node name="fish_cooked2" type="MeshInstance3D" parent="@Node3D@204" unique_id=114996548]
 mesh = SubResource("ArrayMesh_vbj62")
 
-[node name="@Node3D@205" parent="." unique_id=1647284152 instance=ExtResource("25_6mtw6")]
+[node name="@Node3D@205" type="Node3D" parent="." unique_id=1647284152 instance=ExtResource("25_6mtw6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.46, 0.27, -64.51)
 
 [node name="fish_raw2" type="MeshInstance3D" parent="@Node3D@205" unique_id=1823573410]
 mesh = SubResource("ArrayMesh_dxaif")
 
-[node name="@Node3D@206" parent="." unique_id=99745175 instance=ExtResource("26_2ynpl")]
+[node name="@Node3D@206" type="Node3D" parent="." unique_id=99745175 instance=ExtResource("26_2ynpl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.685, 0.27, -64.51)
 
 [node name="meal container2" type="MeshInstance3D" parent="@Node3D@206" unique_id=1665292810]
 mesh = SubResource("ArrayMesh_tffey")
 
-[node name="@Node3D@207" parent="." unique_id=468137963 instance=ExtResource("27_23f65")]
+[node name="@Node3D@207" type="Node3D" parent="." unique_id=468137963 instance=ExtResource("27_23f65")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.91, 0.27, -64.51)
 
 [node name="meatbox beef2" type="MeshInstance3D" parent="@Node3D@207" unique_id=42327677]
 mesh = SubResource("ArrayMesh_qiig0")
 
-[node name="@Node3D@208" parent="." unique_id=1694708503 instance=ExtResource("28_f3xup")]
+[node name="@Node3D@208" type="Node3D" parent="." unique_id=1694708503 instance=ExtResource("28_f3xup")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.135, 0.27, -64.51)
 
 [node name="meatbox  chicken2" type="MeshInstance3D" parent="@Node3D@208" unique_id=1251188844]
@@ -18273,49 +18232,49 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.35, 0.7, -64.55)
 material_override = SubResource("StandardMaterial3D_utdv2")
 mesh = SubResource("BoxMesh_o04qm")
 
-[node name="@Node3D@210" parent="." unique_id=1026649601 instance=ExtResource("29_jj24v")]
+[node name="@Node3D@210" type="Node3D" parent="." unique_id=1026649601 instance=ExtResource("29_jj24v")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.56, 0.73, -64.51)
 
 [node name="meatbox fish2" type="MeshInstance3D" parent="@Node3D@210" unique_id=136688903]
 mesh = SubResource("ArrayMesh_u2jbt")
 
-[node name="@Node3D@211" parent="." unique_id=133668193 instance=ExtResource("30_lsuby")]
+[node name="@Node3D@211" type="Node3D" parent="." unique_id=133668193 instance=ExtResource("30_lsuby")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.785, 0.73, -64.51)
 
 [node name="meatbox pork2" type="MeshInstance3D" parent="@Node3D@211" unique_id=2134690451]
 mesh = SubResource("ArrayMesh_jyvbb")
 
-[node name="@Node3D@212" parent="." unique_id=426456630 instance=ExtResource("31_j7nie")]
+[node name="@Node3D@212" type="Node3D" parent="." unique_id=426456630 instance=ExtResource("31_j7nie")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.01, 0.73, -64.51)
 
 [node name="milk2" type="MeshInstance3D" parent="@Node3D@212" unique_id=1120399252]
 mesh = SubResource("ArrayMesh_0osj2")
 
-[node name="@Node3D@213" parent="." unique_id=906485607 instance=ExtResource("32_nbarf")]
+[node name="@Node3D@213" type="Node3D" parent="." unique_id=906485607 instance=ExtResource("32_nbarf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.235, 0.73, -64.51)
 
 [node name="Onion_Bag2" type="MeshInstance3D" parent="@Node3D@213" unique_id=268530069]
 mesh = SubResource("ArrayMesh_w8iqn")
 
-[node name="@Node3D@214" parent="." unique_id=2088365447 instance=ExtResource("33_tcscc")]
+[node name="@Node3D@214" type="Node3D" parent="." unique_id=2088365447 instance=ExtResource("33_tcscc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.46, 0.73, -64.51)
 
 [node name="onions2" type="MeshInstance3D" parent="@Node3D@214" unique_id=385038971]
 mesh = SubResource("ArrayMesh_tilmj")
 
-[node name="@Node3D@215" parent="." unique_id=1581944299 instance=ExtResource("34_6muah")]
+[node name="@Node3D@215" type="Node3D" parent="." unique_id=1581944299 instance=ExtResource("34_6muah")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.685, 0.73, -64.51)
 
 [node name="orange juice2" type="MeshInstance3D" parent="@Node3D@215" unique_id=1561863206]
 mesh = SubResource("ArrayMesh_47mvu")
 
-[node name="@Node3D@216" parent="." unique_id=282144796 instance=ExtResource("35_ffkpe")]
+[node name="@Node3D@216" type="Node3D" parent="." unique_id=282144796 instance=ExtResource("35_ffkpe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.91, 0.73, -64.51)
 
 [node name="Pasta2" type="MeshInstance3D" parent="@Node3D@216" unique_id=3452446]
 mesh = SubResource("ArrayMesh_ceciv")
 
-[node name="@Node3D@217" parent="." unique_id=628071694 instance=ExtResource("36_sehtj")]
+[node name="@Node3D@217" type="Node3D" parent="." unique_id=628071694 instance=ExtResource("36_sehtj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.135, 0.73, -64.51)
 
 [node name="pork_raw2" type="MeshInstance3D" parent="@Node3D@217" unique_id=1013631700]
@@ -18326,49 +18285,49 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.35, 1.16, -64.55)
 material_override = SubResource("StandardMaterial3D_spv2m")
 mesh = SubResource("BoxMesh_ejuan")
 
-[node name="@Node3D@219" parent="." unique_id=241989168 instance=ExtResource("37_8l5bl")]
+[node name="@Node3D@219" type="Node3D" parent="." unique_id=241989168 instance=ExtResource("37_8l5bl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.56, 1.19, -64.51)
 
 [node name="porkcooked2" type="MeshInstance3D" parent="@Node3D@219" unique_id=64102278]
 mesh = SubResource("ArrayMesh_qip5r")
 
-[node name="@Node3D@220" parent="." unique_id=1096636810 instance=ExtResource("38_nshqt")]
+[node name="@Node3D@220" type="Node3D" parent="." unique_id=1096636810 instance=ExtResource("38_nshqt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.785, 1.19, -64.51)
 
 [node name="potato2" type="MeshInstance3D" parent="@Node3D@220" unique_id=1865996884]
 mesh = SubResource("ArrayMesh_edkbf")
 
-[node name="@Node3D@221" parent="." unique_id=37219897 instance=ExtResource("39_i7gln")]
+[node name="@Node3D@221" type="Node3D" parent="." unique_id=37219897 instance=ExtResource("39_i7gln")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.01, 1.19, -64.51)
 
 [node name="potato3" type="MeshInstance3D" parent="@Node3D@221" unique_id=1913005605]
 mesh = SubResource("ArrayMesh_ufpd2")
 
-[node name="@Node3D@222" parent="." unique_id=618807973 instance=ExtResource("40_wonat")]
+[node name="@Node3D@222" type="Node3D" parent="." unique_id=618807973 instance=ExtResource("40_wonat")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.235, 1.19, -64.51)
 
 [node name="Potato_Bag2" type="MeshInstance3D" parent="@Node3D@222" unique_id=1818880907]
 mesh = SubResource("ArrayMesh_f17bf")
 
-[node name="@Node3D@223" parent="." unique_id=1484620902 instance=ExtResource("41_amvwo")]
+[node name="@Node3D@223" type="Node3D" parent="." unique_id=1484620902 instance=ExtResource("41_amvwo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.46, 1.19, -64.51)
 
 [node name="Rice2" type="MeshInstance3D" parent="@Node3D@223" unique_id=56284807]
 mesh = SubResource("ArrayMesh_mi5y4")
 
-[node name="@Node3D@224" parent="." unique_id=102752451 instance=ExtResource("42_nskcp")]
+[node name="@Node3D@224" type="Node3D" parent="." unique_id=102752451 instance=ExtResource("42_nskcp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.685, 1.19, -64.51)
 
 [node name="Snack_small2" type="MeshInstance3D" parent="@Node3D@224" unique_id=242090917]
 mesh = SubResource("ArrayMesh_xa0ms")
 
-[node name="@Node3D@225" parent="." unique_id=1804835767 instance=ExtResource("43_sc4ye")]
+[node name="@Node3D@225" type="Node3D" parent="." unique_id=1804835767 instance=ExtResource("43_sc4ye")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.91, 1.19, -64.51)
 
 [node name="Snacks2" type="MeshInstance3D" parent="@Node3D@225" unique_id=286669079]
 mesh = SubResource("ArrayMesh_im12i")
 
-[node name="snacks2" parent="." unique_id=1038339711 instance=ExtResource("44_vci8x")]
+[node name="snacks2" type="Node3D" parent="." unique_id=1038339711 instance=ExtResource("44_vci8x")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.135, 1.19, -64.51)
 
 [node name="Snacks3" type="MeshInstance3D" parent="snacks2" unique_id=561103430]
@@ -18379,49 +18338,49 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.35, 1.62, -64.55)
 material_override = SubResource("StandardMaterial3D_tsjb7")
 mesh = SubResource("BoxMesh_fgio0")
 
-[node name="snacks3" parent="." unique_id=1372067671 instance=ExtResource("45_wswne")]
+[node name="snacks3" type="Node3D" parent="." unique_id=1372067671 instance=ExtResource("45_wswne")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.56, 1.65, -64.51)
 
 [node name="Snacks4" type="MeshInstance3D" parent="snacks3" unique_id=393883358]
 mesh = SubResource("ArrayMesh_hj2gt")
 
-[node name="sodacan2" parent="." unique_id=428825790 instance=ExtResource("46_ncgpp")]
+[node name="sodacan2" type="Node3D" parent="." unique_id=428825790 instance=ExtResource("46_ncgpp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.785, 1.65, -64.51)
 
 [node name="sodacan2" type="MeshInstance3D" parent="sodacan2" unique_id=1520467694]
 mesh = SubResource("ArrayMesh_j38pl")
 
-[node name="sodacan_0012" parent="." unique_id=213511269 instance=ExtResource("47_nk2ad")]
+[node name="sodacan_0012" type="Node3D" parent="." unique_id=213511269 instance=ExtResource("47_nk2ad")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.01, 1.65, -64.51)
 
 [node name="sodacan_002" type="MeshInstance3D" parent="sodacan_0012" unique_id=1484461300]
 mesh = SubResource("ArrayMesh_4wiv2")
 
-[node name="sodacan_0022" parent="." unique_id=1709246182 instance=ExtResource("48_lx5bi")]
+[node name="sodacan_0022" type="Node3D" parent="." unique_id=1709246182 instance=ExtResource("48_lx5bi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.235, 1.65, -64.51)
 
 [node name="sodacan_003" type="MeshInstance3D" parent="sodacan_0022" unique_id=416517082]
 mesh = SubResource("ArrayMesh_5noac")
 
-[node name="steak_cooked2" parent="." unique_id=136528188 instance=ExtResource("49_wnjr4")]
+[node name="steak_cooked2" type="Node3D" parent="." unique_id=136528188 instance=ExtResource("49_wnjr4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.46, 1.65, -64.51)
 
 [node name="steak_cooked2" type="MeshInstance3D" parent="steak_cooked2" unique_id=1084578340]
 mesh = SubResource("ArrayMesh_0i8s6")
 
-[node name="steak_raw2" parent="." unique_id=480353651 instance=ExtResource("50_wiieo")]
+[node name="steak_raw2" type="Node3D" parent="." unique_id=480353651 instance=ExtResource("50_wiieo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.685, 1.65, -64.51)
 
 [node name="steak_raw2" type="MeshInstance3D" parent="steak_raw2" unique_id=625439787]
 mesh = SubResource("ArrayMesh_r2kno")
 
-[node name="tube1" parent="." unique_id=985857668 instance=ExtResource("51_sj53j")]
+[node name="tube1" type="Node3D" parent="." unique_id=985857668 instance=ExtResource("51_sj53j")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.91, 1.65, -64.51)
 
 [node name="Tube2" type="MeshInstance3D" parent="tube1" unique_id=877895591]
 mesh = SubResource("ArrayMesh_8fhap")
 
-[node name="tube2" parent="." unique_id=1554414746 instance=ExtResource("52_03eql")]
+[node name="tube2" type="Node3D" parent="." unique_id=1554414746 instance=ExtResource("52_03eql")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.135, 1.65, -64.51)
 
 [node name="Tube3" type="MeshInstance3D" parent="tube2" unique_id=352617104]
@@ -18589,7 +18548,7 @@ mesh = SubResource("BoxMesh_7yj6o")
 
 [node name="@MeshInstance3D@259" type="MeshInstance3D" parent="." unique_id=140252920]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.4, 0.02, -46.7)
-material_override = SubResource("StandardMaterial3D_o73lx")
+material_override = ExtResource("2_6yebn")
 mesh = SubResource("BoxMesh_yii3i")
 
 [node name="@MeshInstance3D@260" type="MeshInstance3D" parent="." unique_id=961715503]
@@ -19077,50 +19036,50 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.15, 0.24, -45.45)
 material_override = SubResource("StandardMaterial3D_voomw")
 mesh = SubResource("BoxMesh_3g56n")
 
-[node name="m_bandage" parent="." unique_id=1794423828 instance=ExtResource("54_ttcnc")]
+[node name="m_bandage" type="Node3D" parent="." unique_id=1794423828 instance=ExtResource("54_ttcnc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.36, 0.27, -45.49)
 
 [node name="Bandage2" type="MeshInstance3D" parent="m_bandage" unique_id=694985037]
 mesh = SubResource("ArrayMesh_1xjl5")
 
-[node name="m_bottle_of_pills_blue" parent="." unique_id=1653811966 instance=ExtResource("56_68aai")]
+[node name="m_bottle_of_pills_blue" type="Node3D" parent="." unique_id=1653811966 instance=ExtResource("56_68aai")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.585, 0.27, -45.49)
 
 [node name="Bottle_Of_Pills_Blue2" type="MeshInstance3D" parent="m_bottle_of_pills_blue" unique_id=748553889]
 mesh = SubResource("ArrayMesh_n2dqt")
 
-[node name="m_bottle_of_pills_yellow" parent="." unique_id=984180461 instance=ExtResource("58_xsltg")]
+[node name="m_bottle_of_pills_yellow" type="Node3D" parent="." unique_id=984180461 instance=ExtResource("58_xsltg")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.81, 0.27, -45.49)
 
 [node name="Bottle_Of_Pills_Yellow2" type="MeshInstance3D" parent="m_bottle_of_pills_yellow" unique_id=1444618699]
 mesh = SubResource("ArrayMesh_w1mra")
 
-[node name="m_bottle_of_the_pills_yellow" parent="." unique_id=1068130540 instance=ExtResource("60_lac70")]
+[node name="m_bottle_of_the_pills_yellow" type="Node3D" parent="." unique_id=1068130540 instance=ExtResource("60_lac70")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.035, 0.27, -45.49)
 
 [node name="Bottle_Of_Pills_Yellow2" type="MeshInstance3D" parent="m_bottle_of_the_pills_yellow" unique_id=916021498]
 mesh = SubResource("ArrayMesh_pycvr")
 
-[node name="m_door" parent="." unique_id=823001973 instance=ExtResource("62_n1pvw")]
+[node name="m_door" type="Node3D" parent="." unique_id=823001973 instance=ExtResource("62_n1pvw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.26, 0.27, -45.49)
 
 [node name="Door2" type="MeshInstance3D" parent="m_door" unique_id=515238220]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10766973, 0.035606567, 0.1080077)
 mesh = SubResource("ArrayMesh_ntwpf")
 
-[node name="m_first_aid_1" parent="." unique_id=590935373 instance=ExtResource("64_s6k0i")]
+[node name="m_first_aid_1" type="Node3D" parent="." unique_id=590935373 instance=ExtResource("64_s6k0i")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.485, 0.27, -45.49)
 
 [node name="First_Aid_2" type="MeshInstance3D" parent="m_first_aid_1" unique_id=429977879]
 mesh = SubResource("ArrayMesh_7bq3s")
 
-[node name="m_first_aid_2" parent="." unique_id=372553162 instance=ExtResource("66_wouht")]
+[node name="m_first_aid_2" type="Node3D" parent="." unique_id=372553162 instance=ExtResource("66_wouht")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.71, 0.27, -45.49)
 
 [node name="First_Aid_3" type="MeshInstance3D" parent="m_first_aid_2" unique_id=1629947111]
 mesh = SubResource("ArrayMesh_e2wqp")
 
-[node name="m_first_aid_3" parent="." unique_id=438581605 instance=ExtResource("68_gn35d")]
+[node name="m_first_aid_3" type="Node3D" parent="." unique_id=438581605 instance=ExtResource("68_gn35d")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.935, 0.27, -45.49)
 
 [node name="First_Aid_4" type="MeshInstance3D" parent="m_first_aid_3" unique_id=580268027]
@@ -19131,49 +19090,49 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.15, 0.7, -45.45)
 material_override = SubResource("StandardMaterial3D_5gshe")
 mesh = SubResource("BoxMesh_d6cl0")
 
-[node name="m_first_aid_4" parent="." unique_id=172648976 instance=ExtResource("70_pok3g")]
+[node name="m_first_aid_4" type="Node3D" parent="." unique_id=172648976 instance=ExtResource("70_pok3g")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.36, 0.73, -45.49)
 
 [node name="First_Aid_5" type="MeshInstance3D" parent="m_first_aid_4" unique_id=885345839]
 mesh = SubResource("ArrayMesh_jcmyf")
 
-[node name="m_first_aid_5" parent="." unique_id=18875284 instance=ExtResource("72_2c3xe")]
+[node name="m_first_aid_5" type="Node3D" parent="." unique_id=18875284 instance=ExtResource("72_2c3xe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.585, 0.73, -45.49)
 
 [node name="First_Aid_6" type="MeshInstance3D" parent="m_first_aid_5" unique_id=29982479]
 mesh = SubResource("ArrayMesh_onb0d")
 
-[node name="m_pills" parent="." unique_id=1785624373 instance=ExtResource("74_qjfya")]
+[node name="m_pills" type="Node3D" parent="." unique_id=1785624373 instance=ExtResource("74_qjfya")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.81, 0.73, -45.49)
 
 [node name="Pills2" type="MeshInstance3D" parent="m_pills" unique_id=887380533]
 mesh = SubResource("ArrayMesh_karne")
 
-[node name="m_syringe_empty" parent="." unique_id=279685533 instance=ExtResource("76_xrs36")]
+[node name="m_syringe_empty" type="Node3D" parent="." unique_id=279685533 instance=ExtResource("76_xrs36")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.035, 0.73, -45.49)
 
 [node name="Syringe_Empty2" type="MeshInstance3D" parent="m_syringe_empty" unique_id=13499118]
 mesh = SubResource("ArrayMesh_rxr03")
 
-[node name="m_syringe_green" parent="." unique_id=2051774947 instance=ExtResource("78_faoi0")]
+[node name="m_syringe_green" type="Node3D" parent="." unique_id=2051774947 instance=ExtResource("78_faoi0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.26, 0.73, -45.49)
 
 [node name="Syringe_Green2" type="MeshInstance3D" parent="m_syringe_green" unique_id=1076489268]
 mesh = SubResource("ArrayMesh_c0f3y")
 
-[node name="m_syringe_yellow" parent="." unique_id=1730521318 instance=ExtResource("80_jqog8")]
+[node name="m_syringe_yellow" type="Node3D" parent="." unique_id=1730521318 instance=ExtResource("80_jqog8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.485, 0.73, -45.49)
 
 [node name="Syringe_Yellow2" type="MeshInstance3D" parent="m_syringe_yellow" unique_id=743957152]
 mesh = SubResource("ArrayMesh_psbqj")
 
-[node name="m_wall_mounted_cabinet" parent="." unique_id=1006338142 instance=ExtResource("82_3vqxq")]
+[node name="m_wall_mounted_cabinet" type="Node3D" parent="." unique_id=1006338142 instance=ExtResource("82_3vqxq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.71, 0.73, -45.49)
 
 [node name="Door2" type="MeshInstance3D" parent="m_wall_mounted_cabinet" unique_id=2102735469]
 mesh = SubResource("ArrayMesh_tw88a")
 
-[node name="t_bolt_cutters" parent="." unique_id=922595511 instance=ExtResource("84_71y4p")]
+[node name="t_bolt_cutters" type="Node3D" parent="." unique_id=922595511 instance=ExtResource("84_71y4p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.935, 0.73, -45.49)
 
 [node name="Bolt Cutters2" type="MeshInstance3D" parent="t_bolt_cutters" unique_id=1384764031]
@@ -19185,56 +19144,56 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.15, 1.16, -45.45)
 material_override = SubResource("StandardMaterial3D_jmuqk")
 mesh = SubResource("BoxMesh_pem50")
 
-[node name="t_bolt_cutters_a" parent="." unique_id=906173655 instance=ExtResource("85_2yli1")]
+[node name="t_bolt_cutters_a" type="Node3D" parent="." unique_id=906173655 instance=ExtResource("85_2yli1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.36, 1.19, -45.49)
 
 [node name="bolt_cutters_A2" type="MeshInstance3D" parent="t_bolt_cutters_a" unique_id=1571869128]
 transform = Transform3D(0.34297925, 0, 0, 0, 0.34297925, 0, 0, 0, 0.34297925, 0, 0, 0)
 mesh = SubResource("ArrayMesh_6j6wt")
 
-[node name="t_bolt_cutters_b" parent="." unique_id=2091622586 instance=ExtResource("86_rajek")]
+[node name="t_bolt_cutters_b" type="Node3D" parent="." unique_id=2091622586 instance=ExtResource("86_rajek")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.585, 1.19, -45.49)
 
 [node name="bolt_cutters_B2" type="MeshInstance3D" parent="t_bolt_cutters_b" unique_id=48169178]
 transform = Transform3D(0.34297925, 0, 0, 0, 0.34297925, 0, 0, 0, 0.34297925, 0, 0, 0)
 mesh = SubResource("ArrayMesh_qc5or")
 
-[node name="t_bolt_cutters_c" parent="." unique_id=512113279 instance=ExtResource("87_ur8w3")]
+[node name="t_bolt_cutters_c" type="Node3D" parent="." unique_id=512113279 instance=ExtResource("87_ur8w3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.81, 1.19, -45.49)
 
 [node name="bolt_cutters_C2" type="MeshInstance3D" parent="t_bolt_cutters_c" unique_id=2145643829]
 transform = Transform3D(0.20391133, 0, 0, 0, 0.20391133, 0, 0, 0, 0.20391133, 0, 0, 0)
 mesh = SubResource("ArrayMesh_iqad0")
 
-[node name="t_bolt_cutters_d" parent="." unique_id=137289524 instance=ExtResource("88_0bhmf")]
+[node name="t_bolt_cutters_d" type="Node3D" parent="." unique_id=137289524 instance=ExtResource("88_0bhmf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.035, 1.19, -45.49)
 
 [node name="bolt_cutters_D2" type="MeshInstance3D" parent="t_bolt_cutters_d" unique_id=80904562]
 transform = Transform3D(0.64870673, 0, 0, 0, 0.64870673, 0, 0, 0, 0.64870673, 0, 0, 0)
 mesh = SubResource("ArrayMesh_elxhy")
 
-[node name="t_bolt_cutters_e" parent="." unique_id=1586530783 instance=ExtResource("89_udaf6")]
+[node name="t_bolt_cutters_e" type="Node3D" parent="." unique_id=1586530783 instance=ExtResource("89_udaf6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.26, 1.19, -45.49)
 
 [node name="bolt_cutters_E2" type="MeshInstance3D" parent="t_bolt_cutters_e" unique_id=39335912]
 transform = Transform3D(0.64870673, 0, 0, 0, 0.64870673, 0, 0, 0, 0.64870673, 0, 0, 0)
 mesh = SubResource("ArrayMesh_4mitg")
 
-[node name="t_bolt_cutters_f" parent="." unique_id=1803320627 instance=ExtResource("90_rviog")]
+[node name="t_bolt_cutters_f" type="Node3D" parent="." unique_id=1803320627 instance=ExtResource("90_rviog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.485, 1.19, -45.49)
 
 [node name="bolt_cutters_F2" type="MeshInstance3D" parent="t_bolt_cutters_f" unique_id=1119388046]
 transform = Transform3D(0.20391127, 0, 0, 0, 0.20391127, 0, 0, 0, 0.20391127, 0, 0, 0)
 mesh = SubResource("ArrayMesh_hgvrm")
 
-[node name="t_bolt_cutters_g" parent="." unique_id=1737158097 instance=ExtResource("91_gehhp")]
+[node name="t_bolt_cutters_g" type="Node3D" parent="." unique_id=1737158097 instance=ExtResource("91_gehhp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.71, 1.19, -45.49)
 
 [node name="bolt_cutters_G2" type="MeshInstance3D" parent="t_bolt_cutters_g" unique_id=361771780]
 transform = Transform3D(0.5963017, 0, 0, 0, 0.5963017, 0, 0, 0, 0.5963017, 0, 0, 0)
 mesh = SubResource("ArrayMesh_a380g")
 
-[node name="t_bolt_cutters_h" parent="." unique_id=649694928 instance=ExtResource("92_fuba8")]
+[node name="t_bolt_cutters_h" type="Node3D" parent="." unique_id=649694928 instance=ExtResource("92_fuba8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.935, 1.19, -45.49)
 
 [node name="bolt_cutters_H2" type="MeshInstance3D" parent="t_bolt_cutters_h" unique_id=966475524]
@@ -19246,56 +19205,56 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.15, 1.62, -45.45)
 material_override = SubResource("StandardMaterial3D_wuq45")
 mesh = SubResource("BoxMesh_mpkme")
 
-[node name="t_brush" parent="." unique_id=1409621408 instance=ExtResource("93_msofq")]
+[node name="t_brush" type="Node3D" parent="." unique_id=1409621408 instance=ExtResource("93_msofq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.36, 1.65, -45.49)
 
 [node name="Brush2" type="MeshInstance3D" parent="t_brush" unique_id=1942168169]
 transform = Transform3D(0.22053477, 0, 0, 0, 0.22053477, 0, 0, 0, 0.22053477, 0, 0, 0)
 mesh = SubResource("ArrayMesh_dn8b7")
 
-[node name="t_brush_a" parent="." unique_id=678949098 instance=ExtResource("94_82ep8")]
+[node name="t_brush_a" type="Node3D" parent="." unique_id=678949098 instance=ExtResource("94_82ep8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.585, 1.65, -45.49)
 
 [node name="brush_A2" type="MeshInstance3D" parent="t_brush_a" unique_id=1331917681]
 transform = Transform3D(0.5807368, 0, 0, 0, 0.5807368, 0, 0, 0, 0.5807368, 0, 0, 0)
 mesh = SubResource("ArrayMesh_i8e7h")
 
-[node name="t_brush_b" parent="." unique_id=1228333509 instance=ExtResource("95_s3j8m")]
+[node name="t_brush_b" type="Node3D" parent="." unique_id=1228333509 instance=ExtResource("95_s3j8m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.81, 1.65, -45.49)
 
 [node name="brush_B2" type="MeshInstance3D" parent="t_brush_b" unique_id=1992193534]
 transform = Transform3D(0.62851745, 0, 0, 0, 0.62851745, 0, 0, 0, 0.62851745, 0, 0, 0)
 mesh = SubResource("ArrayMesh_mtdlb")
 
-[node name="t_brush_c" parent="." unique_id=1332634759 instance=ExtResource("96_2uuy4")]
+[node name="t_brush_c" type="Node3D" parent="." unique_id=1332634759 instance=ExtResource("96_2uuy4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.035, 1.65, -45.49)
 
 [node name="brush_C2" type="MeshInstance3D" parent="t_brush_c" unique_id=1427286354]
 transform = Transform3D(0.41355324, 0, 0, 0, 0.41355324, 0, 0, 0, 0.41355324, 0, 0, 0)
 mesh = SubResource("ArrayMesh_t7cdg")
 
-[node name="t_hammer" parent="." unique_id=556840704 instance=ExtResource("97_y1y5l")]
+[node name="t_hammer" type="Node3D" parent="." unique_id=556840704 instance=ExtResource("97_y1y5l")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.26, 1.65, -45.49)
 
 [node name="Hammer2" type="MeshInstance3D" parent="t_hammer" unique_id=1950610082]
 transform = Transform3D(0.18960759, 0, 0, 0, 0.18960759, 0, 0, 0, 0.18960759, 0, 0, 0)
 mesh = SubResource("ArrayMesh_e5yk4")
 
-[node name="t_hammer_a" parent="." unique_id=27185617 instance=ExtResource("98_2meq7")]
+[node name="t_hammer_a" type="Node3D" parent="." unique_id=27185617 instance=ExtResource("98_2meq7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.485, 1.65, -45.49)
 
 [node name="hammer_A2" type="MeshInstance3D" parent="t_hammer_a" unique_id=1152603502]
 transform = Transform3D(0.21155073, 0, 0, 0, 0.21155073, 0, 0, 0, 0.21155073, 0, 0, 0)
 mesh = SubResource("ArrayMesh_d2vba")
 
-[node name="t_hammer_b" parent="." unique_id=1471432614 instance=ExtResource("99_6s6ya")]
+[node name="t_hammer_b" type="Node3D" parent="." unique_id=1471432614 instance=ExtResource("99_6s6ya")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.71, 1.65, -45.49)
 
 [node name="hammer_B2" type="MeshInstance3D" parent="t_hammer_b" unique_id=33708831]
 transform = Transform3D(0.44885308, 0, 0, 0, 0.44885308, 0, 0, 0, 0.44885308, 0, 0, 0)
 mesh = SubResource("ArrayMesh_0emgp")
 
-[node name="t_saw" parent="." unique_id=263088676 instance=ExtResource("100_eddlu")]
+[node name="t_saw" type="Node3D" parent="." unique_id=263088676 instance=ExtResource("100_eddlu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.935, 1.65, -45.49)
 
 [node name="Saw2" type="MeshInstance3D" parent="t_saw" unique_id=1359175636]
@@ -19340,50 +19299,50 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.4, 0.24, -45.45)
 material_override = SubResource("StandardMaterial3D_7gq8e")
 mesh = SubResource("BoxMesh_5nnbw")
 
-[node name="@Node3D@397" parent="." unique_id=297693923 instance=ExtResource("72_2c3xe")]
+[node name="@Node3D@397" type="Node3D" parent="." unique_id=297693923 instance=ExtResource("72_2c3xe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.61, 0.27, -45.49)
 
 [node name="First_Aid_6" type="MeshInstance3D" parent="@Node3D@397" unique_id=1112086212]
 mesh = SubResource("ArrayMesh_onb0d")
 
-[node name="@Node3D@398" parent="." unique_id=1764241169 instance=ExtResource("74_qjfya")]
+[node name="@Node3D@398" type="Node3D" parent="." unique_id=1764241169 instance=ExtResource("74_qjfya")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.835, 0.27, -45.49)
 
 [node name="Pills2" type="MeshInstance3D" parent="@Node3D@398" unique_id=1797657593]
 mesh = SubResource("ArrayMesh_karne")
 
-[node name="@Node3D@399" parent="." unique_id=505792943 instance=ExtResource("76_xrs36")]
+[node name="@Node3D@399" type="Node3D" parent="." unique_id=505792943 instance=ExtResource("76_xrs36")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.06, 0.27, -45.49)
 
 [node name="Syringe_Empty2" type="MeshInstance3D" parent="@Node3D@399" unique_id=558050747]
 mesh = SubResource("ArrayMesh_rxr03")
 
-[node name="@Node3D@400" parent="." unique_id=57027695 instance=ExtResource("78_faoi0")]
+[node name="@Node3D@400" type="Node3D" parent="." unique_id=57027695 instance=ExtResource("78_faoi0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.285, 0.27, -45.49)
 
 [node name="Syringe_Green2" type="MeshInstance3D" parent="@Node3D@400" unique_id=1927692158]
 mesh = SubResource("ArrayMesh_c0f3y")
 
-[node name="@Node3D@401" parent="." unique_id=92867488 instance=ExtResource("80_jqog8")]
+[node name="@Node3D@401" type="Node3D" parent="." unique_id=92867488 instance=ExtResource("80_jqog8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.51, 0.27, -45.49)
 
 [node name="Syringe_Yellow2" type="MeshInstance3D" parent="@Node3D@401" unique_id=1365573456]
 mesh = SubResource("ArrayMesh_psbqj")
 
-[node name="@Node3D@402" parent="." unique_id=434779404 instance=ExtResource("82_3vqxq")]
+[node name="@Node3D@402" type="Node3D" parent="." unique_id=434779404 instance=ExtResource("82_3vqxq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.735, 0.27, -45.49)
 
 [node name="Door2" type="MeshInstance3D" parent="@Node3D@402" unique_id=193756107]
 mesh = SubResource("ArrayMesh_tw88a")
 
-[node name="@Node3D@403" parent="." unique_id=814758733 instance=ExtResource("84_71y4p")]
+[node name="@Node3D@403" type="Node3D" parent="." unique_id=814758733 instance=ExtResource("84_71y4p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.96, 0.27, -45.49)
 
 [node name="Bolt Cutters2" type="MeshInstance3D" parent="@Node3D@403" unique_id=1966434708]
 transform = Transform3D(0.10890449, 0, 0, 0, 0.10890449, 0, 0, 0, 0.10890449, 0, 0, 0)
 mesh = SubResource("ArrayMesh_bc8wq")
 
-[node name="@Node3D@404" parent="." unique_id=1750287928 instance=ExtResource("85_2yli1")]
+[node name="@Node3D@404" type="Node3D" parent="." unique_id=1750287928 instance=ExtResource("85_2yli1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.185, 0.27, -45.49)
 
 [node name="bolt_cutters_A2" type="MeshInstance3D" parent="@Node3D@404" unique_id=1942356432]
@@ -19395,56 +19354,56 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.4, 0.7, -45.45)
 material_override = SubResource("StandardMaterial3D_spxof")
 mesh = SubResource("BoxMesh_alwqy")
 
-[node name="@Node3D@406" parent="." unique_id=319415023 instance=ExtResource("86_rajek")]
+[node name="@Node3D@406" type="Node3D" parent="." unique_id=319415023 instance=ExtResource("86_rajek")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.61, 0.73, -45.49)
 
 [node name="bolt_cutters_B2" type="MeshInstance3D" parent="@Node3D@406" unique_id=161642390]
 transform = Transform3D(0.34297925, 0, 0, 0, 0.34297925, 0, 0, 0, 0.34297925, 0, 0, 0)
 mesh = SubResource("ArrayMesh_qc5or")
 
-[node name="@Node3D@407" parent="." unique_id=1166753825 instance=ExtResource("87_ur8w3")]
+[node name="@Node3D@407" type="Node3D" parent="." unique_id=1166753825 instance=ExtResource("87_ur8w3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.835, 0.73, -45.49)
 
 [node name="bolt_cutters_C2" type="MeshInstance3D" parent="@Node3D@407" unique_id=1528945717]
 transform = Transform3D(0.20391133, 0, 0, 0, 0.20391133, 0, 0, 0, 0.20391133, 0, 0, 0)
 mesh = SubResource("ArrayMesh_iqad0")
 
-[node name="@Node3D@408" parent="." unique_id=72559737 instance=ExtResource("88_0bhmf")]
+[node name="@Node3D@408" type="Node3D" parent="." unique_id=72559737 instance=ExtResource("88_0bhmf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.06, 0.73, -45.49)
 
 [node name="bolt_cutters_D2" type="MeshInstance3D" parent="@Node3D@408" unique_id=1447873522]
 transform = Transform3D(0.64870673, 0, 0, 0, 0.64870673, 0, 0, 0, 0.64870673, 0, 0, 0)
 mesh = SubResource("ArrayMesh_elxhy")
 
-[node name="@Node3D@409" parent="." unique_id=1852378407 instance=ExtResource("89_udaf6")]
+[node name="@Node3D@409" type="Node3D" parent="." unique_id=1852378407 instance=ExtResource("89_udaf6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.285, 0.73, -45.49)
 
 [node name="bolt_cutters_E2" type="MeshInstance3D" parent="@Node3D@409" unique_id=1595970820]
 transform = Transform3D(0.64870673, 0, 0, 0, 0.64870673, 0, 0, 0, 0.64870673, 0, 0, 0)
 mesh = SubResource("ArrayMesh_4mitg")
 
-[node name="@Node3D@410" parent="." unique_id=212482411 instance=ExtResource("90_rviog")]
+[node name="@Node3D@410" type="Node3D" parent="." unique_id=212482411 instance=ExtResource("90_rviog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.51, 0.73, -45.49)
 
 [node name="bolt_cutters_F2" type="MeshInstance3D" parent="@Node3D@410" unique_id=1885311798]
 transform = Transform3D(0.20391127, 0, 0, 0, 0.20391127, 0, 0, 0, 0.20391127, 0, 0, 0)
 mesh = SubResource("ArrayMesh_hgvrm")
 
-[node name="@Node3D@411" parent="." unique_id=20929276 instance=ExtResource("91_gehhp")]
+[node name="@Node3D@411" type="Node3D" parent="." unique_id=20929276 instance=ExtResource("91_gehhp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.735, 0.73, -45.49)
 
 [node name="bolt_cutters_G2" type="MeshInstance3D" parent="@Node3D@411" unique_id=1291630572]
 transform = Transform3D(0.5963017, 0, 0, 0, 0.5963017, 0, 0, 0, 0.5963017, 0, 0, 0)
 mesh = SubResource("ArrayMesh_a380g")
 
-[node name="@Node3D@412" parent="." unique_id=1207768425 instance=ExtResource("92_fuba8")]
+[node name="@Node3D@412" type="Node3D" parent="." unique_id=1207768425 instance=ExtResource("92_fuba8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.96, 0.73, -45.49)
 
 [node name="bolt_cutters_H2" type="MeshInstance3D" parent="@Node3D@412" unique_id=145541332]
 transform = Transform3D(0.5963015, 0, 0, 0, 0.5963015, 0, 0, 0, 0.5963015, 0, 0, 0)
 mesh = SubResource("ArrayMesh_1vqoh")
 
-[node name="@Node3D@413" parent="." unique_id=631038443 instance=ExtResource("93_msofq")]
+[node name="@Node3D@413" type="Node3D" parent="." unique_id=631038443 instance=ExtResource("93_msofq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.185, 0.73, -45.49)
 
 [node name="Brush2" type="MeshInstance3D" parent="@Node3D@413" unique_id=1714479259]
@@ -19456,56 +19415,56 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.4, 1.16, -45.45)
 material_override = SubResource("StandardMaterial3D_m2xaq")
 mesh = SubResource("BoxMesh_ap4vw")
 
-[node name="@Node3D@415" parent="." unique_id=1580012622 instance=ExtResource("94_82ep8")]
+[node name="@Node3D@415" type="Node3D" parent="." unique_id=1580012622 instance=ExtResource("94_82ep8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.61, 1.19, -45.49)
 
 [node name="brush_A2" type="MeshInstance3D" parent="@Node3D@415" unique_id=1828782051]
 transform = Transform3D(0.5807368, 0, 0, 0, 0.5807368, 0, 0, 0, 0.5807368, 0, 0, 0)
 mesh = SubResource("ArrayMesh_i8e7h")
 
-[node name="@Node3D@416" parent="." unique_id=1665243704 instance=ExtResource("95_s3j8m")]
+[node name="@Node3D@416" type="Node3D" parent="." unique_id=1665243704 instance=ExtResource("95_s3j8m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.835, 1.19, -45.49)
 
 [node name="brush_B2" type="MeshInstance3D" parent="@Node3D@416" unique_id=1600324253]
 transform = Transform3D(0.62851745, 0, 0, 0, 0.62851745, 0, 0, 0, 0.62851745, 0, 0, 0)
 mesh = SubResource("ArrayMesh_mtdlb")
 
-[node name="@Node3D@417" parent="." unique_id=1755935730 instance=ExtResource("96_2uuy4")]
+[node name="@Node3D@417" type="Node3D" parent="." unique_id=1755935730 instance=ExtResource("96_2uuy4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.06, 1.19, -45.49)
 
 [node name="brush_C2" type="MeshInstance3D" parent="@Node3D@417" unique_id=1684716463]
 transform = Transform3D(0.41355324, 0, 0, 0, 0.41355324, 0, 0, 0, 0.41355324, 0, 0, 0)
 mesh = SubResource("ArrayMesh_t7cdg")
 
-[node name="@Node3D@418" parent="." unique_id=42382909 instance=ExtResource("97_y1y5l")]
+[node name="@Node3D@418" type="Node3D" parent="." unique_id=42382909 instance=ExtResource("97_y1y5l")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.285, 1.19, -45.49)
 
 [node name="Hammer2" type="MeshInstance3D" parent="@Node3D@418" unique_id=1326010807]
 transform = Transform3D(0.18960759, 0, 0, 0, 0.18960759, 0, 0, 0, 0.18960759, 0, 0, 0)
 mesh = SubResource("ArrayMesh_e5yk4")
 
-[node name="@Node3D@419" parent="." unique_id=717584239 instance=ExtResource("98_2meq7")]
+[node name="@Node3D@419" type="Node3D" parent="." unique_id=717584239 instance=ExtResource("98_2meq7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.51, 1.19, -45.49)
 
 [node name="hammer_A2" type="MeshInstance3D" parent="@Node3D@419" unique_id=108893414]
 transform = Transform3D(0.21155073, 0, 0, 0, 0.21155073, 0, 0, 0, 0.21155073, 0, 0, 0)
 mesh = SubResource("ArrayMesh_d2vba")
 
-[node name="@Node3D@420" parent="." unique_id=1292999319 instance=ExtResource("99_6s6ya")]
+[node name="@Node3D@420" type="Node3D" parent="." unique_id=1292999319 instance=ExtResource("99_6s6ya")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.735, 1.19, -45.49)
 
 [node name="hammer_B2" type="MeshInstance3D" parent="@Node3D@420" unique_id=2072255351]
 transform = Transform3D(0.44885308, 0, 0, 0, 0.44885308, 0, 0, 0, 0.44885308, 0, 0, 0)
 mesh = SubResource("ArrayMesh_0emgp")
 
-[node name="@Node3D@421" parent="." unique_id=1506156684 instance=ExtResource("100_eddlu")]
+[node name="@Node3D@421" type="Node3D" parent="." unique_id=1506156684 instance=ExtResource("100_eddlu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.96, 1.19, -45.49)
 
 [node name="Saw2" type="MeshInstance3D" parent="@Node3D@421" unique_id=1240709398]
 transform = Transform3D(0.068181306, 0, 0, 0, 0.068181306, 0, 0, 0, 0.068181306, 0, 0, 0)
 mesh = SubResource("ArrayMesh_8xfq7")
 
-[node name="t_saw_a" parent="." unique_id=1878250730 instance=ExtResource("101_3gi8a")]
+[node name="t_saw_a" type="Node3D" parent="." unique_id=1878250730 instance=ExtResource("101_3gi8a")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.185, 1.19, -45.49)
 
 [node name="saw_A2" type="MeshInstance3D" parent="t_saw_a" unique_id=473463330]
@@ -19517,55 +19476,55 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.4, 1.62, -45.45)
 material_override = SubResource("StandardMaterial3D_l022y")
 mesh = SubResource("BoxMesh_2j56u")
 
-[node name="t_saw_b" parent="." unique_id=1770916757 instance=ExtResource("102_671a6")]
+[node name="t_saw_b" type="Node3D" parent="." unique_id=1770916757 instance=ExtResource("102_671a6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.61, 1.65, -45.49)
 
 [node name="saw_B2" type="MeshInstance3D" parent="t_saw_b" unique_id=147233825]
 transform = Transform3D(0.24964161, 0, 0, 0, 0.24964161, 0, 0, 0, 0.24964161, 0, 0, 0)
 mesh = SubResource("ArrayMesh_wp0f2")
 
-[node name="t_screwdriver" parent="." unique_id=1107943271 instance=ExtResource("103_08hfx")]
+[node name="t_screwdriver" type="Node3D" parent="." unique_id=1107943271 instance=ExtResource("103_08hfx")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.835, 1.65, -45.49)
 
 [node name="Screwdriver2" type="MeshInstance3D" parent="t_screwdriver" unique_id=2033891606]
 transform = Transform3D(0.18634246, 0, 0, 0, 0.18634246, 0, 0, 0, 0.18634246, 0, 0, 0)
 mesh = SubResource("ArrayMesh_mhyot")
 
-[node name="t_screwdriver_a" parent="." unique_id=624535468 instance=ExtResource("104_hhhy3")]
+[node name="t_screwdriver_a" type="Node3D" parent="." unique_id=624535468 instance=ExtResource("104_hhhy3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.06, 1.65, -45.49)
 
 [node name="screwdriver_A2" type="MeshInstance3D" parent="t_screwdriver_a" unique_id=772284446]
 transform = Transform3D(0.3725084, 0, 0, 0, 0.3725084, 0, 0, 0, 0.3725084, 0, 0, 0)
 mesh = SubResource("ArrayMesh_c0yfu")
 
-[node name="t_screwdriver_b" parent="." unique_id=1686691185 instance=ExtResource("105_cug8q")]
+[node name="t_screwdriver_b" type="Node3D" parent="." unique_id=1686691185 instance=ExtResource("105_cug8q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.285, 1.65, -45.49)
 
 [node name="screwdriver_B2" type="MeshInstance3D" parent="t_screwdriver_b" unique_id=42439960]
 transform = Transform3D(0.37286183, 0, 0, 0, 0.37286183, 0, 0, 0, 0.37286183, 0, 0, 0)
 mesh = SubResource("ArrayMesh_v7jkk")
 
-[node name="t_spade" parent="." unique_id=1657033416 instance=ExtResource("106_3nqfo")]
+[node name="t_spade" type="Node3D" parent="." unique_id=1657033416 instance=ExtResource("106_3nqfo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.51, 1.65, -45.49)
 
 [node name="Spade2" type="MeshInstance3D" parent="t_spade" unique_id=346474786]
 transform = Transform3D(0.18343109, 0, 0, 0, 0.18343109, 0, 0, 0, 0.18343109, 0, 0, 0)
 mesh = SubResource("ArrayMesh_eblsf")
 
-[node name="t_spade_a" parent="." unique_id=1121615334 instance=ExtResource("107_yxexi")]
+[node name="t_spade_a" type="Node3D" parent="." unique_id=1121615334 instance=ExtResource("107_yxexi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.735, 1.65, -45.49)
 
 [node name="spade_A2" type="MeshInstance3D" parent="t_spade_a" unique_id=1114185580]
 transform = Transform3D(0.45309806, 0, 0, 0, 0.45309806, 0, 0, 0, 0.45309806, 0, 0, 0)
 mesh = SubResource("ArrayMesh_wbcvx")
 
-[node name="t_spade_b" parent="." unique_id=755045735 instance=ExtResource("108_a86tj")]
+[node name="t_spade_b" type="Node3D" parent="." unique_id=755045735 instance=ExtResource("108_a86tj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.96, 1.65, -45.49)
 
 [node name="spade_B2" type="MeshInstance3D" parent="t_spade_b" unique_id=333031]
 mesh = SubResource("ArrayMesh_xew6c")
 
-[node name="t_spade_c" parent="." unique_id=2077750870 instance=ExtResource("109_7hf7n")]
+[node name="t_spade_c" type="Node3D" parent="." unique_id=2077750870 instance=ExtResource("109_7hf7n")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.185, 1.65, -45.49)
 
 [node name="spade_C2" type="MeshInstance3D" parent="t_spade_c" unique_id=1360344511]
@@ -19610,56 +19569,56 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.65, 0.24, -45.45)
 material_override = SubResource("StandardMaterial3D_crkbr")
 mesh = SubResource("BoxMesh_bwd8h")
 
-[node name="@Node3D@433" parent="." unique_id=1052607962 instance=ExtResource("87_ur8w3")]
+[node name="@Node3D@433" type="Node3D" parent="." unique_id=1052607962 instance=ExtResource("87_ur8w3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.86, 0.27, -45.49)
 
 [node name="bolt_cutters_C2" type="MeshInstance3D" parent="@Node3D@433" unique_id=1685467538]
 transform = Transform3D(0.20391133, 0, 0, 0, 0.20391133, 0, 0, 0, 0.20391133, 0, 0, 0)
 mesh = SubResource("ArrayMesh_iqad0")
 
-[node name="@Node3D@434" parent="." unique_id=1242528977 instance=ExtResource("88_0bhmf")]
+[node name="@Node3D@434" type="Node3D" parent="." unique_id=1242528977 instance=ExtResource("88_0bhmf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.085, 0.27, -45.49)
 
 [node name="bolt_cutters_D2" type="MeshInstance3D" parent="@Node3D@434" unique_id=1508301014]
 transform = Transform3D(0.64870673, 0, 0, 0, 0.64870673, 0, 0, 0, 0.64870673, 0, 0, 0)
 mesh = SubResource("ArrayMesh_elxhy")
 
-[node name="@Node3D@435" parent="." unique_id=1830538389 instance=ExtResource("89_udaf6")]
+[node name="@Node3D@435" type="Node3D" parent="." unique_id=1830538389 instance=ExtResource("89_udaf6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.31, 0.27, -45.49)
 
 [node name="bolt_cutters_E2" type="MeshInstance3D" parent="@Node3D@435" unique_id=119331274]
 transform = Transform3D(0.64870673, 0, 0, 0, 0.64870673, 0, 0, 0, 0.64870673, 0, 0, 0)
 mesh = SubResource("ArrayMesh_4mitg")
 
-[node name="@Node3D@436" parent="." unique_id=2102242435 instance=ExtResource("90_rviog")]
+[node name="@Node3D@436" type="Node3D" parent="." unique_id=2102242435 instance=ExtResource("90_rviog")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.535, 0.27, -45.49)
 
 [node name="bolt_cutters_F2" type="MeshInstance3D" parent="@Node3D@436" unique_id=2042857964]
 transform = Transform3D(0.20391127, 0, 0, 0, 0.20391127, 0, 0, 0, 0.20391127, 0, 0, 0)
 mesh = SubResource("ArrayMesh_hgvrm")
 
-[node name="@Node3D@437" parent="." unique_id=1803829107 instance=ExtResource("91_gehhp")]
+[node name="@Node3D@437" type="Node3D" parent="." unique_id=1803829107 instance=ExtResource("91_gehhp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.76, 0.27, -45.49)
 
 [node name="bolt_cutters_G2" type="MeshInstance3D" parent="@Node3D@437" unique_id=179639632]
 transform = Transform3D(0.5963017, 0, 0, 0, 0.5963017, 0, 0, 0, 0.5963017, 0, 0, 0)
 mesh = SubResource("ArrayMesh_a380g")
 
-[node name="@Node3D@438" parent="." unique_id=1828066359 instance=ExtResource("92_fuba8")]
+[node name="@Node3D@438" type="Node3D" parent="." unique_id=1828066359 instance=ExtResource("92_fuba8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.985, 0.27, -45.49)
 
 [node name="bolt_cutters_H2" type="MeshInstance3D" parent="@Node3D@438" unique_id=421571402]
 transform = Transform3D(0.5963015, 0, 0, 0, 0.5963015, 0, 0, 0, 0.5963015, 0, 0, 0)
 mesh = SubResource("ArrayMesh_1vqoh")
 
-[node name="@Node3D@439" parent="." unique_id=2105952326 instance=ExtResource("93_msofq")]
+[node name="@Node3D@439" type="Node3D" parent="." unique_id=2105952326 instance=ExtResource("93_msofq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.21, 0.27, -45.49)
 
 [node name="Brush2" type="MeshInstance3D" parent="@Node3D@439" unique_id=380605822]
 transform = Transform3D(0.22053477, 0, 0, 0, 0.22053477, 0, 0, 0, 0.22053477, 0, 0, 0)
 mesh = SubResource("ArrayMesh_dn8b7")
 
-[node name="@Node3D@440" parent="." unique_id=203511765 instance=ExtResource("94_82ep8")]
+[node name="@Node3D@440" type="Node3D" parent="." unique_id=203511765 instance=ExtResource("94_82ep8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.435, 0.27, -45.49)
 
 [node name="brush_A2" type="MeshInstance3D" parent="@Node3D@440" unique_id=810060735]
@@ -19671,56 +19630,56 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.65, 0.7, -45.45)
 material_override = SubResource("StandardMaterial3D_lpacn")
 mesh = SubResource("BoxMesh_1vhjg")
 
-[node name="@Node3D@442" parent="." unique_id=159063303 instance=ExtResource("95_s3j8m")]
+[node name="@Node3D@442" type="Node3D" parent="." unique_id=159063303 instance=ExtResource("95_s3j8m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.86, 0.73, -45.49)
 
 [node name="brush_B2" type="MeshInstance3D" parent="@Node3D@442" unique_id=1442589406]
 transform = Transform3D(0.62851745, 0, 0, 0, 0.62851745, 0, 0, 0, 0.62851745, 0, 0, 0)
 mesh = SubResource("ArrayMesh_mtdlb")
 
-[node name="@Node3D@443" parent="." unique_id=512517526 instance=ExtResource("96_2uuy4")]
+[node name="@Node3D@443" type="Node3D" parent="." unique_id=512517526 instance=ExtResource("96_2uuy4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.085, 0.73, -45.49)
 
 [node name="brush_C2" type="MeshInstance3D" parent="@Node3D@443" unique_id=580849239]
 transform = Transform3D(0.41355324, 0, 0, 0, 0.41355324, 0, 0, 0, 0.41355324, 0, 0, 0)
 mesh = SubResource("ArrayMesh_t7cdg")
 
-[node name="@Node3D@444" parent="." unique_id=1787685600 instance=ExtResource("97_y1y5l")]
+[node name="@Node3D@444" type="Node3D" parent="." unique_id=1787685600 instance=ExtResource("97_y1y5l")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.31, 0.73, -45.49)
 
 [node name="Hammer2" type="MeshInstance3D" parent="@Node3D@444" unique_id=1531965374]
 transform = Transform3D(0.18960759, 0, 0, 0, 0.18960759, 0, 0, 0, 0.18960759, 0, 0, 0)
 mesh = SubResource("ArrayMesh_e5yk4")
 
-[node name="@Node3D@445" parent="." unique_id=754593333 instance=ExtResource("98_2meq7")]
+[node name="@Node3D@445" type="Node3D" parent="." unique_id=754593333 instance=ExtResource("98_2meq7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.535, 0.73, -45.49)
 
 [node name="hammer_A2" type="MeshInstance3D" parent="@Node3D@445" unique_id=1028256722]
 transform = Transform3D(0.21155073, 0, 0, 0, 0.21155073, 0, 0, 0, 0.21155073, 0, 0, 0)
 mesh = SubResource("ArrayMesh_d2vba")
 
-[node name="@Node3D@446" parent="." unique_id=1134052596 instance=ExtResource("99_6s6ya")]
+[node name="@Node3D@446" type="Node3D" parent="." unique_id=1134052596 instance=ExtResource("99_6s6ya")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.76, 0.73, -45.49)
 
 [node name="hammer_B2" type="MeshInstance3D" parent="@Node3D@446" unique_id=766548759]
 transform = Transform3D(0.44885308, 0, 0, 0, 0.44885308, 0, 0, 0, 0.44885308, 0, 0, 0)
 mesh = SubResource("ArrayMesh_0emgp")
 
-[node name="@Node3D@447" parent="." unique_id=1805860514 instance=ExtResource("100_eddlu")]
+[node name="@Node3D@447" type="Node3D" parent="." unique_id=1805860514 instance=ExtResource("100_eddlu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.985, 0.73, -45.49)
 
 [node name="Saw2" type="MeshInstance3D" parent="@Node3D@447" unique_id=1196548374]
 transform = Transform3D(0.068181306, 0, 0, 0, 0.068181306, 0, 0, 0, 0.068181306, 0, 0, 0)
 mesh = SubResource("ArrayMesh_8xfq7")
 
-[node name="@Node3D@448" parent="." unique_id=1990159176 instance=ExtResource("101_3gi8a")]
+[node name="@Node3D@448" type="Node3D" parent="." unique_id=1990159176 instance=ExtResource("101_3gi8a")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.21, 0.73, -45.49)
 
 [node name="saw_A2" type="MeshInstance3D" parent="@Node3D@448" unique_id=1937948536]
 transform = Transform3D(0.08725656, 0, 0, 0, 0.08725656, 0, 0, 0, 0.08725656, 0, 0, 0)
 mesh = SubResource("ArrayMesh_h8kqw")
 
-[node name="@Node3D@449" parent="." unique_id=968123212 instance=ExtResource("102_671a6")]
+[node name="@Node3D@449" type="Node3D" parent="." unique_id=968123212 instance=ExtResource("102_671a6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.435, 0.73, -45.49)
 
 [node name="saw_B2" type="MeshInstance3D" parent="@Node3D@449" unique_id=2121449280]
@@ -19732,55 +19691,55 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.65, 1.16, -45.45)
 material_override = SubResource("StandardMaterial3D_0ysrb")
 mesh = SubResource("BoxMesh_ewbb6")
 
-[node name="@Node3D@451" parent="." unique_id=995367597 instance=ExtResource("103_08hfx")]
+[node name="@Node3D@451" type="Node3D" parent="." unique_id=995367597 instance=ExtResource("103_08hfx")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.86, 1.19, -45.49)
 
 [node name="Screwdriver2" type="MeshInstance3D" parent="@Node3D@451" unique_id=838769310]
 transform = Transform3D(0.18634246, 0, 0, 0, 0.18634246, 0, 0, 0, 0.18634246, 0, 0, 0)
 mesh = SubResource("ArrayMesh_mhyot")
 
-[node name="@Node3D@452" parent="." unique_id=2071813031 instance=ExtResource("104_hhhy3")]
+[node name="@Node3D@452" type="Node3D" parent="." unique_id=2071813031 instance=ExtResource("104_hhhy3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.085, 1.19, -45.49)
 
 [node name="screwdriver_A2" type="MeshInstance3D" parent="@Node3D@452" unique_id=1219428858]
 transform = Transform3D(0.3725084, 0, 0, 0, 0.3725084, 0, 0, 0, 0.3725084, 0, 0, 0)
 mesh = SubResource("ArrayMesh_c0yfu")
 
-[node name="@Node3D@453" parent="." unique_id=313097100 instance=ExtResource("105_cug8q")]
+[node name="@Node3D@453" type="Node3D" parent="." unique_id=313097100 instance=ExtResource("105_cug8q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.31, 1.19, -45.49)
 
 [node name="screwdriver_B2" type="MeshInstance3D" parent="@Node3D@453" unique_id=1660426437]
 transform = Transform3D(0.37286183, 0, 0, 0, 0.37286183, 0, 0, 0, 0.37286183, 0, 0, 0)
 mesh = SubResource("ArrayMesh_v7jkk")
 
-[node name="@Node3D@454" parent="." unique_id=557391183 instance=ExtResource("106_3nqfo")]
+[node name="@Node3D@454" type="Node3D" parent="." unique_id=557391183 instance=ExtResource("106_3nqfo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.535, 1.19, -45.49)
 
 [node name="Spade2" type="MeshInstance3D" parent="@Node3D@454" unique_id=1473708972]
 transform = Transform3D(0.18343109, 0, 0, 0, 0.18343109, 0, 0, 0, 0.18343109, 0, 0, 0)
 mesh = SubResource("ArrayMesh_eblsf")
 
-[node name="@Node3D@455" parent="." unique_id=1763324432 instance=ExtResource("107_yxexi")]
+[node name="@Node3D@455" type="Node3D" parent="." unique_id=1763324432 instance=ExtResource("107_yxexi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.76, 1.19, -45.49)
 
 [node name="spade_A2" type="MeshInstance3D" parent="@Node3D@455" unique_id=1931740518]
 transform = Transform3D(0.45309806, 0, 0, 0, 0.45309806, 0, 0, 0, 0.45309806, 0, 0, 0)
 mesh = SubResource("ArrayMesh_wbcvx")
 
-[node name="@Node3D@456" parent="." unique_id=2045150116 instance=ExtResource("108_a86tj")]
+[node name="@Node3D@456" type="Node3D" parent="." unique_id=2045150116 instance=ExtResource("108_a86tj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.985, 1.19, -45.49)
 
 [node name="spade_B2" type="MeshInstance3D" parent="@Node3D@456" unique_id=2065808607]
 mesh = SubResource("ArrayMesh_xew6c")
 
-[node name="@Node3D@457" parent="." unique_id=614156428 instance=ExtResource("109_7hf7n")]
+[node name="@Node3D@457" type="Node3D" parent="." unique_id=614156428 instance=ExtResource("109_7hf7n")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.21, 1.19, -45.49)
 
 [node name="spade_C2" type="MeshInstance3D" parent="@Node3D@457" unique_id=1845106855]
 transform = Transform3D(0.41477558, 0, 0, 0, 0.41477558, 0, 0, 0, 0.41477558, 0, 0, 0)
 mesh = SubResource("ArrayMesh_n81kk")
 
-[node name="t_wrench" parent="." unique_id=1421714174 instance=ExtResource("110_mx7lf")]
+[node name="t_wrench" type="Node3D" parent="." unique_id=1421714174 instance=ExtResource("110_mx7lf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.435, 1.19, -45.49)
 
 [node name="Wrench2" type="MeshInstance3D" parent="t_wrench" unique_id=1226528398]
@@ -19792,51 +19751,51 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.65, 1.62, -45.45)
 material_override = SubResource("StandardMaterial3D_mb0cv")
 mesh = SubResource("BoxMesh_y2wx1")
 
-[node name="t_wrench_a" parent="." unique_id=108041692 instance=ExtResource("111_ohm71")]
+[node name="t_wrench_a" type="Node3D" parent="." unique_id=108041692 instance=ExtResource("111_ohm71")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.86, 1.65, -45.49)
 
 [node name="wrench_A2" type="MeshInstance3D" parent="t_wrench_a" unique_id=2106094031]
 transform = Transform3D(0.3694625, 0, 0, 0, 0.3694625, 0, 0, 0, 0.3694625, 0, 0, 0)
 mesh = SubResource("ArrayMesh_eno6e")
 
-[node name="t_wrench_b" parent="." unique_id=1522588799 instance=ExtResource("112_uf85w")]
+[node name="t_wrench_b" type="Node3D" parent="." unique_id=1522588799 instance=ExtResource("112_uf85w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.085, 1.65, -45.49)
 
 [node name="wrench_B2" type="MeshInstance3D" parent="t_wrench_b" unique_id=773589384]
 mesh = SubResource("ArrayMesh_ame6v")
 
-[node name="@Node3D@459" parent="." unique_id=993142437 instance=ExtResource("54_ttcnc")]
+[node name="@Node3D@459" type="Node3D" parent="." unique_id=993142437 instance=ExtResource("54_ttcnc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.31, 1.65, -45.49)
 
 [node name="Bandage2" type="MeshInstance3D" parent="@Node3D@459" unique_id=2130914627]
 mesh = SubResource("ArrayMesh_1xjl5")
 
-[node name="@Node3D@460" parent="." unique_id=2135136384 instance=ExtResource("56_68aai")]
+[node name="@Node3D@460" type="Node3D" parent="." unique_id=2135136384 instance=ExtResource("56_68aai")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.535, 1.65, -45.49)
 
 [node name="Bottle_Of_Pills_Blue2" type="MeshInstance3D" parent="@Node3D@460" unique_id=2139848069]
 mesh = SubResource("ArrayMesh_n2dqt")
 
-[node name="@Node3D@461" parent="." unique_id=143709833 instance=ExtResource("58_xsltg")]
+[node name="@Node3D@461" type="Node3D" parent="." unique_id=143709833 instance=ExtResource("58_xsltg")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.76, 1.65, -45.49)
 
 [node name="Bottle_Of_Pills_Yellow2" type="MeshInstance3D" parent="@Node3D@461" unique_id=697356755]
 mesh = SubResource("ArrayMesh_w1mra")
 
-[node name="@Node3D@462" parent="." unique_id=1051831524 instance=ExtResource("60_lac70")]
+[node name="@Node3D@462" type="Node3D" parent="." unique_id=1051831524 instance=ExtResource("60_lac70")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.985, 1.65, -45.49)
 
 [node name="Bottle_Of_Pills_Yellow2" type="MeshInstance3D" parent="@Node3D@462" unique_id=1240288911]
 mesh = SubResource("ArrayMesh_pycvr")
 
-[node name="@Node3D@463" parent="." unique_id=536823700 instance=ExtResource("62_n1pvw")]
+[node name="@Node3D@463" type="Node3D" parent="." unique_id=536823700 instance=ExtResource("62_n1pvw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.21, 1.65, -45.49)
 
 [node name="Door2" type="MeshInstance3D" parent="@Node3D@463" unique_id=504646469]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10766973, 0.035606567, 0.1080077)
 mesh = SubResource("ArrayMesh_ntwpf")
 
-[node name="@Node3D@464" parent="." unique_id=141201398 instance=ExtResource("64_s6k0i")]
+[node name="@Node3D@464" type="Node3D" parent="." unique_id=141201398 instance=ExtResource("64_s6k0i")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.435, 1.65, -45.49)
 
 [node name="First_Aid_2" type="MeshInstance3D" parent="@Node3D@464" unique_id=32803196]
@@ -22561,7 +22520,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73.6, 2.1, -63.2)
 [node name="@CollisionShape3D@1194" type="CollisionShape3D" parent="@StaticBody3D@1195" unique_id=1659793417]
 shape = SubResource("BoxShape3D_lsqxm")
 
-[node name="bldg_apartment_brick2" parent="." unique_id=282776596 instance=ExtResource("113_nisau")]
+[node name="bldg_apartment_brick2" type="Node3D" parent="." unique_id=282776596 instance=ExtResource("113_nisau")]
 transform = Transform3D(-1.5487511, -0.06220628, -1.3550458e-07, -0.06220595, 1.548743, 0.005017459, -0.00020123071, 0.005013422, -1.5499918, 38, -0.46086594, -72.9)
 
 [node name="bldg_apartment_brick2" type="MeshInstance3D" parent="bldg_apartment_brick2" unique_id=432879717]
@@ -22575,7 +22534,7 @@ metadata/extras = {
 "creator": "Greanapple Games"
 }
 
-[node name="bldg_house2" parent="." unique_id=2113473751 instance=ExtResource("114_br8kd")]
+[node name="bldg_house2" type="Node3D" parent="." unique_id=2113473751 instance=ExtResource("114_br8kd")]
 transform = Transform3D(-1.5490907, -0.053081296, -1.3549669e-07, -0.05307792, 1.5489925, -0.017466115, 0.00059828, -0.017455867, -1.5499016, 46, -0.33996224, -72.9)
 
 [node name="bldg_house2" type="MeshInstance3D" parent="bldg_house2" unique_id=187904680]
@@ -22589,7 +22548,7 @@ metadata/extras = {
 "creator": "Greanapple Games"
 }
 
-[node name="bldg_shop_brick_boutique2" parent="." unique_id=1523510520 instance=ExtResource("115_om16i")]
+[node name="bldg_shop_brick_boutique2" type="Node3D" parent="." unique_id=1523510520 instance=ExtResource("115_om16i")]
 transform = Transform3D(-1.4896263, -0.007177739, -1.404476e-07, -0.006898072, 1.5499467, 0.011046408, -4.730042e-05, 0.010657323, -1.6065333, 54, -0.01332006, -72.9)
 
 [node name="bldg_shop_brick_boutique2" type="MeshInstance3D" parent="bldg_shop_brick_boutique2" unique_id=676828744]
@@ -22603,7 +22562,7 @@ metadata/extras = {
 "creator": "Greanapple Games"
 }
 
-[node name="bldg_apartment_stucco2" parent="." unique_id=111438013 instance=ExtResource("116_47jiy")]
+[node name="bldg_apartment_stucco2" type="Node3D" parent="." unique_id=111438013 instance=ExtResource("116_47jiy")]
 transform = Transform3D(-1.7809803, 0.031653676, -1.3132428e-07, 0.03635544, 1.5487034, -0.05326363, -0.0012889238, -0.05491343, -1.5021747, 62, -0.5731594, -72.9)
 
 [node name="bldg_apartment_stucco2" type="MeshInstance3D" parent="bldg_apartment_stucco2" unique_id=1298053560]
@@ -22617,7 +22576,7 @@ metadata/extras = {
 "creator": "Greanapple Games"
 }
 
-[node name="bldg_store_hardware2" parent="." unique_id=296157421 instance=ExtResource("117_6np58")]
+[node name="bldg_store_hardware2" type="Node3D" parent="." unique_id=296157421 instance=ExtResource("117_6np58")]
 transform = Transform3D(-1.5495778, 0.036171153, -1.3542812e-07, 0.036150545, 1.5486952, 0.05230677, 0.0012207781, 0.052292522, -1.5491171, 70, -0.28036872, -72.9)
 
 [node name="bldg_store_hardware2" type="MeshInstance3D" parent="bldg_store_hardware2" unique_id=1178742393]
@@ -22631,7 +22590,7 @@ metadata/extras = {
 "creator": "Greanapple Games"
 }
 
-[node name="bldg_diner2" parent="." unique_id=1248851110 instance=ExtResource("118_x8ltc")]
+[node name="bldg_diner2" type="Node3D" parent="." unique_id=1248851110 instance=ExtResource("118_x8ltc")]
 transform = Transform3D(1.3745346, 0.024810068, 0, -0.02198941, 1.5487528, 0.057168078, 0.0008093178, -0.057001665, 1.5532743, 38, -0.29663146, -37.1)
 
 [node name="bldg_diner2" type="MeshInstance3D" parent="bldg_diner2" unique_id=152653700]
@@ -22645,7 +22604,7 @@ metadata/extras = {
 "creator": "Greanapple Games"
 }
 
-[node name="bldg_store_bakery2" parent="." unique_id=747372616 instance=ExtResource("119_rjvle")]
+[node name="bldg_store_bakery2" type="Node3D" parent="." unique_id=747372616 instance=ExtResource("119_rjvle")]
 transform = Transform3D(1.5499318, 0.0145387035, 0, -0.014538608, 1.5499216, -0.0056193746, -5.2708656e-05, 0.0056191273, 1.5499898, 46, -0.25933036, -37.1)
 
 [node name="bldg_store_bakery2" type="MeshInstance3D" parent="bldg_store_bakery2" unique_id=822414842]
@@ -22659,7 +22618,7 @@ metadata/extras = {
 "creator": "Greanapple Games"
 }
 
-[node name="bldg_workshop_forge2" parent="." unique_id=415711327 instance=ExtResource("120_prn7s")]
+[node name="bldg_workshop_forge2" type="Node3D" parent="." unique_id=415711327 instance=ExtResource("120_prn7s")]
 transform = Transform3D(1.5495917, -0.035576362, 0, 0.0355702, 1.5493231, 0.028854497, -0.00066228263, -0.028846895, 1.5497314, 54, -0.4269845, -37.1)
 
 [node name="bldg_workshop_forge2" type="MeshInstance3D" parent="bldg_workshop_forge2" unique_id=1113205196]
@@ -22673,7 +22632,7 @@ metadata/extras = {
 "creator": "Greanapple Games"
 }
 
-[node name="bldg_store_cafe_corner2" parent="." unique_id=1124383791 instance=ExtResource("121_43ogm")]
+[node name="bldg_store_cafe_corner2" type="Node3D" parent="." unique_id=1124383791 instance=ExtResource("121_43ogm")]
 transform = Transform3D(1.5499312, 0.014609472, 0, -0.0145974085, 1.5486513, -0.06297438, -0.00059356284, 0.062971584, 1.5487201, 62, -0.30575162, -37.1)
 
 [node name="bldg_store_cafe_corner2" type="MeshInstance3D" parent="bldg_store_cafe_corner2" unique_id=461353562]
@@ -22687,7 +22646,7 @@ metadata/extras = {
 "creator": "Greanapple Games"
 }
 
-[node name="bldg_store_books2" parent="." unique_id=852295132 instance=ExtResource("122_n7lyx")]
+[node name="bldg_store_books2" type="Node3D" parent="." unique_id=852295132 instance=ExtResource("122_n7lyx")]
 transform = Transform3D(1.5494146, -0.04259402, 0, 0.0425912, 1.549312, -0.017841393, 0.00049028173, 0.017834654, 1.5498973, 70, -0.0020034113, -37.1)
 
 [node name="bldg_store_books2" type="MeshInstance3D" parent="bldg_store_books2" unique_id=873000110]
@@ -23866,5 +23825,5 @@ shape = SubResource("BoxShape3D_d1oor")
 
 [node name="@MeshInstance3D@1431" type="MeshInstance3D" parent="." unique_id=77391462]
 transform = Transform3D(-4.0528494e-08, -0.92718387, 0.37460658, 1, -4.371139e-08, 0, 1.6374573e-08, 0.37460658, 0.92718387, 66.76, 1.2, -47)
-material_override = SubResource("StandardMaterial3D_5da26")
+material_override = ExtResource("2_6yebn")
 mesh = SubResource("BoxMesh_1guil")

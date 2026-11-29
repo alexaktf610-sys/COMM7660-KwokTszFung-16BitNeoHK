@@ -19,7 +19,7 @@ extends Node3D
 # walk swing is applied: opposite signs, because the two arms hang from opposite sides
 # measured in Blender for this rig: 90 degrees about -X puts the arms down from the T-pose
 const ARM_DOWN_Q := Quaternion(0.707107, -0.707107, 0.0, 0.0)
-const BUILD_STAMP := "30 Nov 05:10 a1"
+const BUILD_STAMP := "30 Nov 06:45 a1"
 const STREET_HALF := 5.5
 const Z_SOUTH := 2.0
 const Z_DOOR := -33.0
@@ -5079,12 +5079,17 @@ func _fac_mat(hex_in: String) -> StandardMaterial3D:
 func _texture_floor(mi: MeshInstance3D, size: Vector2, tile: float, tint := Color(1, 1, 1)) -> void:
 	if mi == null or mi.mesh == null:
 		return
-	var m := StandardMaterial3D.new()
-	var tex: Texture2D = load("res://assets/floor_paving.png")
-	if tex != null:
-		m.albedo_texture = tex
+	# a real resource, triplanar, so the passage and garden floors read the same as the town
+	var shared: StandardMaterial3D = load("res://assets/materials/town_ground.tres")
+	var m: StandardMaterial3D
+	if shared != null:
+		m = shared.duplicate() as StandardMaterial3D
+	else:
+		m = StandardMaterial3D.new()
+		var tex: Texture2D = load("res://assets/floor_paving.png")
+		if tex != null:
+			m.albedo_texture = tex
 	m.albedo_color = tint
-	m.roughness = 0.96
 	m.uv1_scale = Vector3(size.x / tile, 1.0, size.y / tile)
 	# align the tile grid to the world, so neighbouring slabs do not restart the pattern at
 	# their own corner and double up where they meet

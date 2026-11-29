@@ -19,6 +19,9 @@ func _initialize() -> void:
 	vmat.vertex_color_use_as_albedo = true
 	vmat.albedo_color = Color.WHITE
 	vmat.roughness = 0.97
+	# the hill's triangles are wound inward, so from outside you saw back faces only. Render
+	# both sides rather than re-authoring the winding.
+	vmat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if terrain != null:
 		for si in (terrain.mesh as ArrayMesh).get_surface_count():
 			(terrain.mesh as ArrayMesh).surface_set_material(si, vmat)
