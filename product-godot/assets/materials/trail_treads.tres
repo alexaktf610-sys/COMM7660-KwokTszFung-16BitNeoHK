@@ -3,7 +3,9 @@
 [ext_resource type="Texture2D" path="res://assets/textures/forest_real_s403_seamless.png" id="1_kohc3"]
 
 [resource]
+cull_mode = 2
 albedo_texture = ExtResource("1_kohc3")
 roughness = 0.96
-uv1_scale = Vector3(1.36, 0.68, 1)
+uv1_scale = Vector3(0.6, 0.6, 0.6)
+uv1_triplanar = true
 texture_filter = 5

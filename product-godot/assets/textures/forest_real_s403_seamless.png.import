@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgol2r8ugbvjc"
-path.s3tc="res://.godot/imported/forest_real_s403_seamless.png-d0a190fc506549dcacee06094d085f79.s3tc.ctex"
+path="res://.godot/imported/forest_real_s403_seamless.png-d0a190fc506549dcacee06094d085f79.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/textures/forest_real_s403_seamless.png"
-dest_files=["res://.godot/imported/forest_real_s403_seamless.png-d0a190fc506549dcacee06094d085f79.s3tc.ctex"]
+dest_files=["res://.godot/imported/forest_real_s403_seamless.png-d0a190fc506549dcacee06094d085f79.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

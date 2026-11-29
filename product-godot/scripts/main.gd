@@ -19,7 +19,7 @@ extends Node3D
 # walk swing is applied: opposite signs, because the two arms hang from opposite sides
 # measured in Blender for this rig: 90 degrees about -X puts the arms down from the T-pose
 const ARM_DOWN_Q := Quaternion(0.707107, -0.707107, 0.0, 0.0)
-const BUILD_STAMP := "30 Nov 06:45 a1"
+const BUILD_STAMP := "30 Nov 07:05 a1"
 const STREET_HALF := 5.5
 const Z_SOUTH := 2.0
 const Z_DOOR := -33.0
@@ -2368,18 +2368,6 @@ func _build_garden() -> void:
 		var pz: float = gz - half_d + 1.0 + fposmod(float(i) * 7.9, 1.0) * (half_d * 2.0 - 2.0)
 		var pw: float = 1.0 + 1.8 * fposmod(float(i) * 2.1, 1.0)
 		var pd: float = 0.9 + 1.5 * fposmod(float(i) * 5.3, 1.0)
-		# puddles: flat, paler, and much smoother than the asphalt round them
-		var puddle := MeshInstance3D.new()
-		var pm := PlaneMesh.new()
-		pm.size = Vector2(pw, pd)
-		puddle.mesh = pm
-		var m := StandardMaterial3D.new()
-		m.albedo_color = Color(0.16, 0.21, 0.22, 0.92)
-		m.roughness = 0.08
-		m.metallic = 0.25
-		puddle.material_override = m
-		puddle.position = Vector3(px, floor_y + 0.02, pz)
-		add_child(puddle)
 	# rubble and refuse across the street
 	for i in 24:
 		var rx: float = -street + 0.4 + fposmod(float(i) * 5.9, 1.0) * (street * 2.0 - 0.8)
@@ -5076,11 +5064,12 @@ func _fac_mat(hex_in: String) -> StandardMaterial3D:
 
 ## Give a floor slab the paving texture, tiled at `tile` metres per repeat. A plain colour on a
 ## 70 m corridor reads as an untextured void under the passage lamps.
-func _texture_floor(mi: MeshInstance3D, size: Vector2, tile: float, tint := Color(1, 1, 1)) -> void:
+func _texture_floor(mi: MeshInstance3D, size: Vector2, tile: float, tint := Color(1, 1, 1),
+		mat_path := "res://assets/materials/town_ground.tres") -> void:
 	if mi == null or mi.mesh == null:
 		return
 	# a real resource, triplanar, so the passage and garden floors read the same as the town
-	var shared: StandardMaterial3D = load("res://assets/materials/town_ground.tres")
+	var shared: StandardMaterial3D = load(mat_path)
 	var m: StandardMaterial3D
 	if shared != null:
 		m = shared.duplicate() as StandardMaterial3D
@@ -5104,7 +5093,8 @@ func _build_passage() -> void:
 	var pas_d: float = CR_S - CR_N
 	var floor_mi := solid_box(Vector3(pas_w, 0.4, pas_d),
 		Vector3((PS_X0 + PS_X1) * 0.5, -0.2, cz), "4c524c", true)
-	_texture_floor(floor_mi, Vector2(pas_w, pas_d), 1.6, Color(0.85, 0.85, 0.82))
+	_texture_floor(floor_mi, Vector2(pas_w, pas_d), 1.6, Color(0.85, 0.85, 0.82),
+		"res://assets/materials/passage_ground.tres")
 	for zz in [CR_N, CR_S]:
 		solid_box(Vector3(PS_X1 - PS_X0, 7.0, 0.4), Vector3((PS_X0 + PS_X1) * 0.5, 3.5, zz),
 			"4d534c", true)
