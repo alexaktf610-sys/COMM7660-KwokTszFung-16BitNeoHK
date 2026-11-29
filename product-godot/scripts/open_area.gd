@@ -340,6 +340,14 @@ func _paving() -> void:
 	var d: float = BLOCK.w - BLOCK.z + 6.0
 	var cx: float = (BLOCK.x + BLOCK.y) * 0.5
 	var cz: float = (BLOCK.z + BLOCK.w) * 0.5
+	# the exit corridor: town paving continues 22 m past the wall, walled on both sides, so the
+	# woodland mouth sits at its far end rather than against the town.
+	var apron := box(Vector3(22.4, 0.06, 9.4), Vector3(85.0, FLOOR_Y + 0.05, -55.5), "6e675a", true)
+	_pave(apron, Vector2(22.4, 9.4), Color(0.80, 0.79, 0.75))
+	for side_z in [-50.7, -60.3]:
+		box(Vector3(22.4, 3.4, 0.8), Vector3(85.0, FLOOR_Y + 1.7, side_z), "3b362f", true)
+	# its far end is open: that is where the trail begins
+	box(Vector3(0.8, 3.4, 9.4), Vector3(73.8, FLOOR_Y + 1.7, -55.5), "3b362f", false)
 	# the whole block
 	var whole := box(Vector3(w, 0.04, d), Vector3(cx, FLOOR_Y + 0.02, cz), "5d5a52", true)
 	_pave(whole, Vector2(w, d), Color(0.86, 0.86, 0.84))
@@ -547,17 +555,23 @@ func _walls() -> void:
 		"bldg_store_bakery", "bldg_workshop_forge", "bldg_store_cafe_corner",
 		"bldg_store_books"]
 	var n := 0
+	var north_cut := {38.0: 3.4, 62.0: 2.6}      # two of the five are roofed husks
 	for x in [38.0, 46.0, 54.0, 62.0, 70.0]:
-		_bldg(kit[n % kit.size()], Vector3(x, FLOOR_Y, NORTH_Z - 6.5), 180.0, 1.55)
+		_bldg(kit[n % kit.size()], Vector3(x, FLOOR_Y, NORTH_Z - 6.5), 180.0, 1.55,
+			north_cut.get(x, 0.0))
 		n += 1
+	var south_cut := {46.0: 4.2, 70.0: 3.0}
 	for x in [38.0, 46.0, 54.0, 62.0, 70.0]:
-		_bldg(kit[n % kit.size()], Vector3(x, FLOOR_Y, SOUTH_Z + 6.5), 0.0, 1.55)
+		_bldg(kit[n % kit.size()], Vector3(x, FLOOR_Y, SOUTH_Z + 6.5), 0.0, 1.55,
+			south_cut.get(x, 0.0))
 		n += 1
-	_bldg(kit[2], Vector3(EAST_X + 6.0, FLOOR_Y, NORTH_Z + 3.0), -90.0, 1.5)
-	_bldg(kit[6], Vector3(EAST_X + 6.0, FLOOR_Y, SOUTH_Z - 3.0), -90.0, 1.5)
+	# (the two buildings that used to cap the east end are gone: the exit corridor now runs
+	# through that space and they stood square in the middle of it.)
 
 
-func _bldg(name_in: String, pos: Vector3, yaw: float, scale_in: float) -> void:
+## `cut` > 0 strips the building above that height above its own base: a roofed husk becomes
+## a ruin, which is what tells the eye the town is dead rather than merely dirty.
+func _bldg(name_in: String, pos: Vector3, yaw: float, scale_in: float, cut := 0.0) -> void:
 	var packed: PackedScene = load("res://assets/buildings/%s.glb" % name_in)
 	if packed == null:
 		return
@@ -565,7 +579,157 @@ func _bldg(name_in: String, pos: Vector3, yaw: float, scale_in: float) -> void:
 	n.position = pos
 	n.rotation_degrees.y = yaw
 	n.scale = Vector3.ONE * scale_in
+	# lean a few degrees and let a couple settle into their own rubble
+	var r := RandomNumberGenerator.new()
+	r.seed = int(absf(pos.x) * 37.0 + absf(pos.z) * 11.0)
+	n.rotation_degrees.x = r.randf_range(-2.5, 2.5)
+	n.rotation_degrees.z = r.randf_range(-2.5, 2.5)
+	n.position.y = pos.y - r.randf_range(0.0, 0.6)
+	# uneven scale on a couple, so no two neighbours agree
+	if r.randf() < 0.35:
+		n.scale = Vector3(scale_in * r.randf_range(0.85, 1.15), scale_in,
+			scale_in * r.randf_range(0.85, 1.15))
 	add_child(n)
+	if cut > 0.0:
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			var m2 := mi as MeshInstance3D
+			var wy: float = m2.global_position.y if m2.is_inside_tree() \
+				else pos.y + m2.position.y * scale_in
+			if wy > pos.y + cut:
+				m2.queue_free()
+
+
+
+
+## ── devastation ──────────────────────────────────────────────────────────────
+## The town should read as post-collapse, not as a clean set. Everything here is geometry, no
+## new lighting: rubble against the wall bases, bent rebar, a burnt car, fallen slabs across
+## the walkable floor, and the buildings themselves leaning.
+func _devastation() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 517
+	var rubble_cols := ["6b655a", "5d574c", "746c5e", "554f45"]
+
+	# rubble banked against the walls, all the way round
+	for i in 22:
+		var along: float = rng.randf_range(WEST_X + 1.0, EAST_X - 1.0)
+		var north_side: bool = i % 2 == 0
+		var zz: float = NORTH_Z + 0.5 if north_side else SOUTH_Z - 0.5
+		box(Vector3(rng.randf_range(1.0, 2.6), rng.randf_range(0.2, 0.7), rng.randf_range(0.6, 1.4)),
+			Vector3(along, FLOOR_Y + 0.15, zz + (0.42 if north_side else -0.42)),
+			rubble_cols[i % rubble_cols.size()], false,
+			Vector3(rng.randf_range(-9, 9), rng.randf_range(0, 90), rng.randf_range(-9, 9)))
+		for k in 3:
+			box(Vector3(rng.randf_range(0.18, 0.5), rng.randf_range(0.1, 0.28),
+					rng.randf_range(0.16, 0.4)),
+				Vector3(along + rng.randf_range(-1.3, 1.3), FLOOR_Y + 0.07,
+					zz + (0.42 if north_side else -0.42) + rng.randf_range(-1.0, 1.0)),
+				rubble_cols[(i + k) % rubble_cols.size()], false,
+				Vector3(0, rng.randf_range(0, 90), 0))
+
+	# bent rebar out of the rubble
+	for i in 10:
+		var rx: float = rng.randf_range(WEST_X + 2.0, EAST_X - 2.0)
+		var rz: float = NORTH_Z + 0.6 if i % 2 == 0 else SOUTH_Z - 0.6
+		for k in 3:
+			box(Vector3(0.035, rng.randf_range(0.7, 1.5), 0.035),
+				Vector3(rx + k * 0.22, FLOOR_Y + 0.6, rz + k * 0.10), "8a5a3c", false,
+				Vector3(rng.randf_range(-22, 22), rng.randf_range(0, 60),
+					rng.randf_range(-26, 26)))
+
+	# fallen slabs and planks across the walkable floor
+	for i in 16:
+		var px: float = rng.randf_range(WEST_X + 2.0, EAST_X - 2.0)
+		var pz: float = rng.randf_range(-64.0, -46.0)
+		if absf(pz - -55.5) < 4.0 and rng.randf() < 0.6:
+			continue        # keep the middle of the route walkable
+		box(Vector3(rng.randf_range(0.9, 2.4), 0.09, rng.randf_range(0.5, 1.3)),
+			Vector3(px, FLOOR_Y + 0.09, pz), rubble_cols[i % rubble_cols.size()], false,
+			Vector3(rng.randf_range(-14, 14), rng.randf_range(0, 90), rng.randf_range(-14, 14)))
+
+	# a burnt-out car on the corridor, the only thing that size in the space
+	var car := Vector3(41.5, FLOOR_Y, -52.6)
+	box(Vector3(1.9, 0.72, 4.1), car + Vector3(0, 0.62, 0), "2b2723", true, Vector3(0, 8, -3))
+	box(Vector3(1.7, 0.62, 1.9), car + Vector3(0.05, 1.24, -0.3), "211e1b", false,
+		Vector3(0, 8, -3))
+	box(Vector3(1.72, 0.34, 0.06), car + Vector3(0.05, 1.30, -1.25), "3a332c", false,
+		Vector3(0, 8, -3))
+	for sd in [-1.0, 1.0]:
+		for dz in [-1.35, 1.35]:
+			var wmi := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = 0.36
+			cm.bottom_radius = 0.36
+			cm.height = 0.24
+			wmi.mesh = cm
+			wmi.material_override = _mat("17181a")
+			wmi.position = car + Vector3(sd * 0.98, 0.36, dz)
+			wmi.rotation = Vector3(0, 8.0, PI * 0.5)
+			add_child(wmi)
+
+	# broken wall tops: gaps knocked out of the enclosure above head height
+	for i in 8:
+		var gx: float = rng.randf_range(WEST_X + 2.0, EAST_X - 2.0)
+		var north_side2: bool = i % 2 == 0
+		box(Vector3(rng.randf_range(1.2, 2.8), rng.randf_range(0.5, 1.1), 0.9),
+			Vector3(gx, FLOOR_Y + WALL_H - rng.randf_range(0.1, 0.5),
+				(NORTH_Z - 0.4) if north_side2 else (SOUTH_Z + 0.4)),
+			"4a443b", false, Vector3(rng.randf_range(-6, 6), 0, rng.randf_range(-8, 8)))
+
+
+
+
+## Cheap, high-readability detail on the facades and the street: boards over the windows, a
+## lamp post knocked off vertical, cable drops hanging across the road, and a container that
+## fell off something.
+func _street_detail() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 971
+	# boarded windows on the south row, which faces the street
+	for wx in [38.0, 42.0, 50.0, 54.0, 58.0, 66.0, 70.0]:
+		var wy: float = rng.randf_range(1.2, 1.7)
+		for k in 3:
+			box(Vector3(rng.randf_range(0.9, 1.3), 0.13, 0.05),
+				Vector3(wx + rng.randf_range(-0.15, 0.15), wy + k * 0.2,
+					SOUTH_Z + 2.05), "4a3a28", false,
+				Vector3(0, rng.randf_range(-8, 8), rng.randf_range(-6, 6)))
+		for k in 3:
+			box(Vector3(rng.randf_range(0.9, 1.3), 0.13, 0.05),
+				Vector3(wx + rng.randf_range(-0.15, 0.15), wy + 1.6 + k * 0.2,
+					NORTH_Z - 2.05), "4a3a28", false,
+				Vector3(0, rng.randf_range(-8, 8), rng.randf_range(-6, 6)))
+
+	# a lamp post sheared off at the base and lying across the pavement
+	var lp := Vector3(44.0, FLOOR_Y + 0.32, -58.6)
+	box(Vector3(0.18, 7.0, 0.18), lp + Vector3(2.9, 0.1, 0.0), "33362f", true,
+		Vector3(0, 0, 78))
+	box(Vector3(0.9, 0.28, 0.4), lp + Vector3(5.6, 0.02, 0.0), "4a4d42", false,
+		Vector3(0, 0, 74))
+	box(Vector3(0.34, 0.5, 0.34), lp, "3c3f37", false)
+
+	# cable drops hanging into the street from the wall tops
+	for i in 5:
+		var x0: float = rng.randf_range(WEST_X + 3.0, EAST_X - 3.0)
+		var a := Vector3(x0, FLOOR_Y + WALL_H - 0.3, NORTH_Z + 0.6)
+		var b := Vector3(x0 + rng.randf_range(-3.0, 3.0), FLOOR_Y + 0.3,
+			NORTH_Z + rng.randf_range(2.0, 5.0))
+		for k in 8:
+			var t0 := float(k) / 8.0
+			var t1 := float(k + 1) / 8.0
+			var p0: Vector3 = a.lerp(b, t0) + Vector3(0, -0.8 * sin(t0 * PI), 0)
+			var p1: Vector3 = a.lerp(b, t1) + Vector3(0, -0.8 * sin(t1 * PI), 0)
+			var seg := box(Vector3(0.04, 0.04, p0.distance_to(p1)), (p0 + p1) * 0.5,
+				"1b1e1f", false)
+			var dir := (p1 - p0).normalized()
+			if dir.length() > 0.001:
+				seg.basis = Basis.looking_at(dir, Vector3.UP)
+
+	# a shipping container on its side, half in the wall
+	var ct := Vector3(68.0, FLOOR_Y, -47.0)
+	box(Vector3(2.45, 2.45, 6.0), ct + Vector3(0, 1.2, 0), "7a3f2c", true,
+		Vector3(0, 22, 90))
+	box(Vector3(2.5, 0.08, 6.05), ct + Vector3(-1.24, 1.2, 0), "8d4a34", false,
+		Vector3(0, 22, 90))
 
 
 ## ── the play facility ────────────────────────────────────────────────────────
@@ -602,4 +766,6 @@ func build() -> int:
 	store(46.8, 54.0, -49.4, -44.0, -1.0, "tools", true)
 	facility(54.3, -55.5)
 	_walls()
+	_devastation()
+	_street_detail()
 	return get_child_count()

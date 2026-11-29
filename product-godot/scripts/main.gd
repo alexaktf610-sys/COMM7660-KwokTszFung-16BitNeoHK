@@ -19,7 +19,7 @@ extends Node3D
 # walk swing is applied: opposite signs, because the two arms hang from opposite sides
 # measured in Blender for this rig: 90 degrees about -X puts the arms down from the T-pose
 const ARM_DOWN_Q := Quaternion(0.707107, -0.707107, 0.0, 0.0)
-const BUILD_STAMP := "28 Nov 15:30 a1"
+const BUILD_STAMP := "30 Nov 00:15 a1"
 const STREET_HALF := 5.5
 const Z_SOUTH := 2.0
 const Z_DOOR := -33.0
@@ -85,6 +85,9 @@ var player: CharacterBody3D
 var sprite: Sprite3D
 var camera: Camera3D
 const OpenAreaScript := preload("res://scripts/open_area.gd")
+const WoodlandScript := preload("res://scripts/woodland.gd")
+var woodland: Node3D = null
+var wood_nodes := 0
 var open_area: Node3D = null
 var area_nodes := 0
 var relic: Node3D
@@ -365,6 +368,13 @@ func _ready() -> void:
 	if _web_query().contains("at=door"):
 		_spawn_at = Vector3(0.0, 0.35, Z_DOOR - 2.5)
 
+	if _web_query().contains("keys=1"):
+		var kl := Label.new()
+		kl.text = "MOVE  WASD / arrows\nRUN   Shift\nJUMP  Space\nUSE   E (+Ctrl)\nBAG   I\nF     F\n"
+		kl.position = Vector2(20, 120)
+		kl.add_theme_font_size_override("font_size", 18)
+		kl.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
+		add_child(kl)
 	if _web_query().contains("cam=garden"):
 		_ensure_garden()      # the debug view looks at it before she has walked anywhere
 
@@ -510,8 +520,8 @@ func _build_environment() -> void:
 	env.sky = sky
 
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("16263c")
-	env.ambient_light_energy = 0.40
+	env.ambient_light_color = Color("2b2a22")
+	env.ambient_light_energy = 0.34
 
 	# the cinematic part — this is what the mock-up was imitating
 	# Glow, but only for things that are actually emitting.
@@ -536,9 +546,9 @@ func _build_environment() -> void:
 	env.set_glow_level(4, 0.6)
 
 	env.fog_enabled = true
-	env.fog_light_color = Color("0b1422")
-	env.fog_density = 0.019
-	env.fog_sky_affect = 0.15
+	env.fog_light_color = Color("171a17")
+	env.fog_density = 0.030
+	env.fog_sky_affect = 0.32
 
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	# ACES at exposure 1.0 clipped every lit surface in the open area to white. This is the
@@ -2290,6 +2300,21 @@ func _ensure_garden() -> void:
 			open_area.name = "OpenArea"
 			add_child(open_area)
 			area_nodes = open_area.call("build")
+	if woodland == null:
+		# Prefer the baked, hand-editable scene; fall back to the generator if it is missing.
+		if ResourceLoader.exists("res://scenes/woodland.tscn"):
+			woodland = (load("res://scenes/woodland.tscn") as PackedScene).instantiate()
+			woodland.name = "Woodland"
+			# the baked scene is centred on the origin for editing; this is where it lives
+			woodland.position = Vector3(111.0, 0.0, -55.0)
+			add_child(woodland)
+			wood_nodes = woodland.get_child_count()
+		else:
+			woodland = WoodlandScript.new()
+			woodland.name = "Woodland"
+			woodland.position = Vector3(111.0, 0.0, -55.0)
+			add_child(woodland)
+			wood_nodes = woodland.call("build")
 
 
 ## A flat shop sign, as a texture rather than geometry: the characters are baked pixel art
@@ -2771,6 +2796,8 @@ func _build_camera() -> void:
 		else:
 			camera.position = Vector3(0, 52, -14)
 			camera.rotation_degrees = Vector3(-89, 0, 0)
+
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 ## The first key press ends the opening: back to the walk sheet, standing.
@@ -3437,10 +3464,10 @@ func _physics_process(delta: float) -> void:
 func _tick_once(delta: float) -> void:
 	# ── the junction: W walks the street from here ──────────────────────
 	if player != null:
-		var in_street: bool = player.position.x > 6.0
+		var in_street: bool = player.position.x > 6.0 and player.position.x < 36.0
 		if in_street != _street_axis:
 			_street_axis = in_street
-			_move_yaw = -PI * 0.5 if in_street else 0.0
+			_move_yaw = 0.0
 			if in_street:
 				# a short fade carries the 90 degree swing rather than snapping the camera
 				_blink(0.18, 0.30)
@@ -3525,7 +3552,22 @@ func _tick_once(delta: float) -> void:
 	if _sleeping or _waking:
 		input = Vector2.ZERO
 	# rotate the input basis when the level turns: in the street W has to mean "east"
-	if absf(_move_yaw) > 0.001:
+	# Screen-relative movement, everywhere, always.
+	#
+	# W is "into the screen" and A/D are "left/right on screen", derived from the camera's own
+	# forward vector. That holds on the roof, down the stair, in the passage, round the
+	# passage's right-hand turn and along the woodland trail, because the camera is what
+	# defines "forward" in every one of those. _move_yaw stays at 0 and is no longer used to
+	# rewrite the input; it only remains in the state bridge as a debug readout.
+	if camera != null and is_instance_valid(camera):
+		var cam_fwd := -camera.global_transform.basis.z
+		cam_fwd.y = 0.0
+		if cam_fwd.length() > 0.001:
+			cam_fwd = cam_fwd.normalized()
+			var cam_right := Vector3(-cam_fwd.z, 0.0, cam_fwd.x)
+			var want := cam_fwd * (-input.y) + cam_right * input.x
+			input = Vector2(want.x, want.z)
+	elif absf(_move_yaw) > 0.001:
 		var world := Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, _move_yaw)
 		input = Vector2(world.x, world.z)
 	var wants_move := input != Vector2.ZERO
@@ -3718,6 +3760,7 @@ func _tick_once(delta: float) -> void:
 		if not _spawn_done and player != null and not is_nan(_spawn_at.x):
 			_spawn_done = true
 			player.position = _spawn_at
+
 			player.velocity = Vector3.ZERO
 			if not is_nan(_spawn_yaw):
 				player.rotation.y = deg_to_rad(_spawn_yaw)
@@ -3873,8 +3916,15 @@ func _tick_once(delta: float) -> void:
 		# Stay inside the lane. The trailing offset is 7.6 m, and the level starts at z +2,
 		# so at the spawn the camera sat 0.6 m *behind* the south wall — looking at the back
 		# of it, or out of the world. Five of eight walking directions captured as a wall.
-		target.z = minf(target.z, Z_SOUTH - 1.2)
-		target.x = clampf(target.x, -STREET_HALF + 0.9, STREET_HALF - 0.9)
+		# The lane clamp is for the ALLEY only.
+		#
+		# It was unconditional, so past x 6 the camera target was clamped to -4.6..4.6 —
+		# 30 m behind the player in the town and 80 m behind in the woodland, which is why
+		# every new zone looked like a wall instead of a path. Same mistake as _move_yaw:
+		# an alley rule applied to the whole level.
+		if player.position.x < 6.0:
+			target.z = minf(target.z, Z_SOUTH - 1.2)
+			target.x = clampf(target.x, -STREET_HALF + 0.9, STREET_HALF - 0.9)
 		camera.position = camera.position.lerp(target, 0.28 if not hit.is_empty() else 0.12)
 		# Never let the eye fall below the roof she is standing on: from underneath, the deck
 		# slab covers the whole screen and she disappears behind it.
@@ -6677,6 +6727,7 @@ func _publish_state(force := false) -> void:
 		"roofkids": get_node_or_null("RoofDeckSouth") != null,
 		"stamp": BUILD_STAMP,
 		"area": area_nodes,
+		"wood": wood_nodes,
 		"query": _web_query(),
 		# survival, published as it is measured: the HUD draws these numbers and the
 		# suite asserts them, so there is one source rather than two that can drift
