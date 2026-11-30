@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://vk8wgculfgmr"]
+
+[ext_resource type="Shader" uid="uid://b3x2qt6fj3obn" path="res://Sospeero-v2/addons/pixel_waterfall/shaders/pixel_waterfall_3d.gdshader" id="1_aw35k"]
+
+[resource]
+render_priority = -1
+shader = ExtResource("1_aw35k")
+shader_parameter/base_color = Color(0.43, 0.78, 0.79, 0.82)
+shader_parameter/inner_streak_color = Color(0.31, 0.67, 0.69, 0.95)
+shader_parameter/bright_streak_color = Color(0.83, 0.96, 0.97, 0.98)
+shader_parameter/flow_speed = 0.6
+shader_parameter/pixel_size = 64.0
+shader_parameter/inner_streak_amount = 0.75
+shader_parameter/bright_streak_amount = 1.0
+shader_parameter/edge_brightness = 0.28
+shader_parameter/opacity = 0.65

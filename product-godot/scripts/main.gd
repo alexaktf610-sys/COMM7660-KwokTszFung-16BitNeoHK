@@ -19,7 +19,7 @@ extends Node3D
 # walk swing is applied: opposite signs, because the two arms hang from opposite sides
 # measured in Blender for this rig: 90 degrees about -X puts the arms down from the T-pose
 const ARM_DOWN_Q := Quaternion(0.707107, -0.707107, 0.0, 0.0)
-const BUILD_STAMP := "30 Nov 07:05 a1"
+const BUILD_STAMP := "30 Nov 11:40 a1"
 const STREET_HALF := 5.5
 const Z_SOUTH := 2.0
 const Z_DOOR := -33.0
@@ -391,7 +391,12 @@ func _ready() -> void:
 	if sp >= 0:
 		var bits := sq.substr(sp + 6).split("&")[0].split(",")
 		if bits.size() >= 2:
+			# the town floor is at 1.8, but the trail sits near 6 and the far hillside higher.
+			# ?spawn=x,z&py=6.4 sets the height explicitly instead of assuming the town.
 			var floor_y: float = OA_FLOOR + 0.9
+			var pq := sq.find("py=")
+			if pq >= 0:
+				floor_y = float(sq.substr(pq + 3).split("&")[0])
 			_spawn_at = Vector3(float(bits[0]), floor_y, float(bits[1]))
 	var yq := sq.find("yaw=")
 	if yq >= 0:
@@ -400,9 +405,11 @@ func _ready() -> void:
 	_roof_stage = _num_from_query("roof=", 9)
 	if _stage >= 1:
 		_build_environment()
-	if _stage >= 2:
+	var _lvl: bool = _web_query().find("lvl=1") >= 0
+	print("LEVEL MODE: ", _lvl)
+	if _stage >= 2 and not _lvl:
 		_build_street()
-	if _stage >= 3:
+	if _stage >= 3 and not _lvl:
 		_build_roof()
 	_dedupe_fade()
 	if _stage >= 1:
@@ -411,21 +418,37 @@ func _ready() -> void:
 		_backdrop_city()
 	if _stage >= 4:
 		Dress.new().build(self)
-	_build_alley_detail()
-	_build_props()
+	if _lvl:
+		# the hand-editable bake, so edits made in the editor reach the build
+		var lp: PackedScene = load("res://scenes/level_edit.tscn")
+		if lp != null:
+			var inst: Node = lp.instantiate()
+			add_child(inst)
+			print("LEVEL SCENE LOADED nodes=", inst.get_child_count())
+		else:
+			print("LEVEL SCENE MISSING")
+	else:
+		_build_alley_detail()
+		_build_props()
 	_build_stats()
 	_build_survival()
 	_build_player()
 	_build_relic()
 	_build_floor_loot()
 	_build_door()
-	_build_gate_floor()
+	if not _lvl:
+		_build_gate_floor()
 	# the garden is built on arrival, not at boot: see _ensure_garden()
 	_build_fade()
-	_build_gate_veil()
+	if not _lvl:
+		_build_gate_veil()
 	_build_backdrop()
 	_place_barrel_fires()
 	_collect_floor1()
+	# one-line truth: report any 29 m box in the scene, with its thickness, on screen and in the log
+	_report_passage_walls.call_deferred()
+	if "--bake-level" in OS.get_cmdline_args():
+		_bake_level_scene.call_deferred()
 	# open from black: the first breath of the game is a fade in, the way the old ones did it
 	_fade_p = 1.0
 	_fade_phase = "in"
@@ -5091,18 +5114,26 @@ func _build_passage() -> void:
 	var cz: float = (CR_N + CR_S) * 0.5
 	var pas_w: float = PS_X1 - PS_X0
 	var pas_d: float = CR_S - CR_N
-	var floor_mi := solid_box(Vector3(pas_w, 0.4, pas_d),
-		Vector3((PS_X0 + PS_X1) * 0.5, -0.2, cz), "4c524c", true)
-	_texture_floor(floor_mi, Vector2(pas_w, pas_d), 1.6, Color(0.85, 0.85, 0.82),
-		"res://assets/materials/passage_ground.tres")
+	# a thin skin sitting just proud of ground level: as a 0.4 m box its top was level with
+	# whatever else owns that plane, which is why it never showed
+	var floor_mi := solid_box(Vector3(pas_w, 0.08, pas_d),
+		Vector3((PS_X0 + PS_X1) * 0.5, 0.02, cz), "4c524c", true)
+	# straight assignment of the shared resource — no duplication, nothing to fall back to
+	var pg: StandardMaterial3D = load("res://assets/materials/passage_ground.tres")
+	if pg != null:
+		floor_mi.material_override = pg
+	else:
+		print("PASSAGE MATERIAL FAILED TO LOAD")
 	for zz in [CR_N, CR_S]:
 		solid_box(Vector3(PS_X1 - PS_X0, 7.0, 0.4), Vector3((PS_X0 + PS_X1) * 0.5, 3.5, zz),
 			"4d534c", true)
-	# a lamp row down each wall, and a fill in the middle so the floor is never a void
-	for lz in [8.0, 14.0, 20.0, 26.0, 32.0]:
-		_light(Vector3(lz, 3.4, cz - 3.0), "d8d4bc", 4.5, 16.0)
-		_light(Vector3(lz, 3.4, cz + 2.6), "d8d4bc", 4.5, 16.0)
-	_light(Vector3((PS_X0 + PS_X1) * 0.5, 4.2, cz), "9fb0c0", 5.0, 24.0)
+	# a denser, brighter lamp row: five pairs could not light 35 m of corridor, so the cobble
+	# read as a dark void even though it was there
+	for lz in [8.0, 11.5, 15.0, 18.5, 22.0, 25.5, 29.0, 32.5]:
+		_light(Vector3(lz, 3.2, cz - 3.2), "e2dcc4", 9.0, 20.0)
+		_light(Vector3(lz, 3.2, cz + 2.8), "e2dcc4", 9.0, 20.0)
+	for lz2 in [9.5, 16.5, 23.5, 30.5]:
+		_light(Vector3(lz2, 4.0, cz), "b6c4d0", 6.0, 26.0)
 
 
 ## A shop you can look into but not walk into. `facing` is +1 when the opening looks toward +Z.
@@ -6846,3 +6877,77 @@ func _publish_state(force := false) -> void:
 	if not _announced:
 		_announced = true
 		JavaScriptBridge.eval("window.__neoReady = true;", true)
+
+
+## Bake from a live, fully built game: every builder has run in its real order, so the packed
+## scene has the passage walls, the garden and the props that calling builders by hand missed.
+func _bake_level_scene() -> void:
+	for i in 3:
+		await get_tree().process_frame
+	var holder := Node3D.new()
+	holder.name = "Level"
+	add_child(holder)
+	var moved := 0
+	var skipped := 0
+	for c in get_children():
+		if c == holder:
+			continue
+		var is_world: bool = c is Node3D and not (c is Camera3D) and not (c is Control) \
+			and not (c is CanvasLayer) and c != player and c != relic
+		if not is_world:
+			skipped += 1
+			continue
+		remove_child(c)
+		holder.add_child(c)
+		moved += 1
+	_own_bake(holder, holder)
+	print("BAKE moved=", moved, " skipped=", skipped)
+	var packed := PackedScene.new()
+	print("BAKE pack ", packed.pack(holder))
+	print("BAKE nodes ", packed.get_state().get_node_count())
+	print("BAKE save ", ResourceSaver.save(packed, "res://scenes/level_runtime.tscn"))
+	get_tree().quit()
+
+
+func _own_bake(n: Node, o: Node) -> void:
+	for c in n.get_children():
+		(c as Node).owner = o
+		_own_bake(c, o)
+
+
+## Prints the thickness of every 29 m box in the loaded world and puts it on screen, so the
+## question "does the running game see 0.4 or 7.508" is answerable without the console.
+func _report_passage_walls() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var lines := PackedStringArray()
+	for n in find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh is BoxMesh:
+			var bm := mi.mesh as BoxMesh
+			if bm.size.x > 25.0:
+				lines.append("%s: %.3f x %.1f x %.3f" % [mi.name, bm.size.x, bm.size.y, bm.size.z])
+	# do the new pieces exist in the running world at all?
+	var wood := get_node_or_null("Woodland")
+	var found := PackedStringArray()
+	if wood != null:
+		for nm in ["Gorge", "FarSide", "SwingingBridge", "PixelWaterfall", "Trees"]:
+			var n := wood.get_node_or_null(nm)
+			if n == null:
+				found.append(nm + "=MISSING")
+			else:
+				var p3 := (n as Node3D).position if n is Node3D else Vector3.ZERO
+				found.append("%s=%d@%.0f,%.0f" % [nm, n.get_child_count(), p3.x, p3.z])
+	else:
+		found.append("no Woodland node")
+	print("WALLPROBE world ", " ".join(found))
+	for l in lines:
+		print("WALLPROBE ", l)
+	if true:
+		var lab := Label.new()
+		lab.text = "WALLS %d | %s\n%s" % [lines.size(), lines[0], " ".join(found)]
+		lab.position = Vector2(24, 120)
+		lab.add_theme_color_override("font_color", Color(1, 1, 0))
+		var layer := CanvasLayer.new()
+		add_child(layer)
+		layer.add_child(lab)

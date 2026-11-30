@@ -1,0 +1,12 @@
+[gd_resource type="ParticleProcessMaterial" format=3 uid="uid://ctaff3txmff74"]
+
+[resource]
+emission_shape_scale = Vector3(1.1, 0, 0)
+emission_shape = 3
+emission_box_extents = Vector3(1.1, 1, 1)
+direction = Vector3(0, 1, 0)
+spread = 50.0
+initial_velocity_min = 4.5
+initial_velocity_max = 9.5
+damping_min = 8.0
+damping_max = 8.0
