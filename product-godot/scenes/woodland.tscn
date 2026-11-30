@@ -1,8 +1,8 @@
-[gd_scene format=4 uid="uid://db1ld0open8jr"]
+[gd_scene format=4]
 
-[ext_resource type="Script" uid="uid://bg6xed2g8bpok" path="res://scripts/woodland.gd" id="1_x0xjt"]
+[ext_resource type="Script" path="res://scripts/woodland.gd" id="1_x0xjt"]
 [ext_resource type="Material" path="res://assets/materials/trail_treads.tres" id="2_3fwnb"]
-[ext_resource type="Texture2D" uid="uid://dgkprya2ptn63" path="res://assets/trocks/color_atlas.png" id="3_3fwnb"]
+[ext_resource type="Texture2D" path="res://assets/trocks/color_atlas.png" id="3_3fwnb"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3fwnb"]
 cull_mode = 2
@@ -4996,587 +4996,563 @@ blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_15mui")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7345j"]
-albedo_color = Color(0.47843137, 0.3529412, 0.22745098, 1)
-roughness = 0.95
-
-[sub_resource type="BoxMesh" id="BoxMesh_ad8ug"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_8lxxj"]
-size = Vector3(0.49787235, 1, 2.7)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x47lj"]
 albedo_color = Color(0.27450982, 0.22745098, 0.17254902, 1)
 roughness = 0.99
 
-[sub_resource type="BoxMesh" id="BoxMesh_sepv8"]
-size = Vector3(0.40212765, 0.07, 0.07)
+[sub_resource type="BoxMesh" id="BoxMesh_ad8ug"]
+size = Vector3(0.5361702, 0.07, 0.07)
 
-[sub_resource type="BoxMesh" id="BoxMesh_m05np"]
-size = Vector3(0.40212765, 0.07, 0.07)
+[sub_resource type="BoxMesh" id="BoxMesh_8lxxj"]
+size = Vector3(0.5361702, 0.07, 0.07)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x47lj"]
+albedo_color = Color(0.47843137, 0.3529412, 0.22745098, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_sepv8"]
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m05np"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_rtciw"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.5361702, 0.07, 0.07)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_g0wdd"]
-size = Vector3(0.49787235, 1, 2.7)
+[sub_resource type="BoxMesh" id="BoxMesh_g0wdd"]
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_oxoau"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_55x0w"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ibffp"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_82n2l"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.5361702, 0.07, 0.07)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_2p1ni"]
-size = Vector3(0.49787235, 1, 2.7)
+[sub_resource type="BoxMesh" id="BoxMesh_2p1ni"]
+size = Vector3(0.46978724, 0.09, 3)
 
-[sub_resource type="BoxMesh" id="BoxMesh_hoogs"]
-size = Vector3(0.40212765, 0.07, 0.07)
+[sub_resource type="BoxShape3D" id="BoxShape3D_hoogs"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_6er6j"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_j0tqp"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.5361702, 0.07, 0.07)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_1ctkq"]
-size = Vector3(0.49787235, 1, 2.7)
+[sub_resource type="BoxMesh" id="BoxMesh_1ctkq"]
+size = Vector3(0.46978724, 0.09, 3)
 
-[sub_resource type="BoxMesh" id="BoxMesh_jh4v1"]
-size = Vector3(0.40212765, 0.07, 0.07)
+[sub_resource type="BoxShape3D" id="BoxShape3D_jh4v1"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_r0j7j"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_rccc4"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.5361702, 0.07, 0.07)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_oy6db"]
-size = Vector3(0.49787235, 1, 2.7)
+[sub_resource type="BoxMesh" id="BoxMesh_oy6db"]
+size = Vector3(0.46978724, 0.09, 3)
 
-[sub_resource type="BoxMesh" id="BoxMesh_1dh5p"]
-size = Vector3(0.40212765, 0.07, 0.07)
+[sub_resource type="BoxShape3D" id="BoxShape3D_1dh5p"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_pqush"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_norky"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.5361702, 0.07, 0.07)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_422gb"]
-size = Vector3(0.49787235, 1, 2.7)
+[sub_resource type="BoxMesh" id="BoxMesh_422gb"]
+size = Vector3(0.46978724, 0.09, 3)
 
-[sub_resource type="BoxMesh" id="BoxMesh_tomtq"]
-size = Vector3(0.40212765, 0.07, 0.07)
+[sub_resource type="BoxShape3D" id="BoxShape3D_tomtq"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_er8tc"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_aygeq"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.5361702, 0.07, 0.07)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_i3tvg"]
-size = Vector3(0.49787235, 1, 2.7)
+[sub_resource type="BoxMesh" id="BoxMesh_i3tvg"]
+size = Vector3(0.46978724, 0.09, 3)
 
-[sub_resource type="BoxMesh" id="BoxMesh_27elf"]
-size = Vector3(0.40212765, 0.07, 0.07)
+[sub_resource type="BoxShape3D" id="BoxShape3D_27elf"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_aasvb"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_2pte1"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.5361702, 0.07, 0.07)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_iq45t"]
-size = Vector3(0.49787235, 1, 2.7)
+[sub_resource type="BoxMesh" id="BoxMesh_iq45t"]
+size = Vector3(0.46978724, 0.09, 3)
 
-[sub_resource type="BoxMesh" id="BoxMesh_x2j4t"]
-size = Vector3(0.40212765, 0.07, 0.07)
+[sub_resource type="BoxShape3D" id="BoxShape3D_x2j4t"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_li1uq"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_6bml4"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.5361702, 0.07, 0.07)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_lqf6y"]
-size = Vector3(0.49787235, 1, 2.7)
+[sub_resource type="BoxMesh" id="BoxMesh_lqf6y"]
+size = Vector3(0.46978724, 0.09, 3)
 
-[sub_resource type="BoxMesh" id="BoxMesh_f4h2g"]
-size = Vector3(0.40212765, 0.07, 0.07)
+[sub_resource type="BoxShape3D" id="BoxShape3D_f4h2g"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_qnkmt"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_2lm6f"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_1685i"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_3no1s"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rvmp0"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_br7sg"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_fodbv"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_vx3vf"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_51lfi"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2wx7q"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wipri"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_cpiex"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_ldi1t"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_5lgmx"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_volck"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_0q6gl"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_5odic"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_s22i7"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_my543"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tjimt"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_xdfoa"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ty1ln"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_qkcn0"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_dvnvx"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ia3jl"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_08ho5"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_xmcsd"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_v4k5h"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_spb04"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wwuvy"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_53047"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_eoc64"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_hkixj"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_i671x"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_k0a5h"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_bee1a"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_5glg3"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_t8lga"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_5e81m"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f6ror"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wyd7k"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_8mweg"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_cabfg"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_bvhu6"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dh7t2"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_h3xlg"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_mdwgy"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_jq8ur"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_jyp18"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hrj5b"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_vlmic"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_mduv5"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_xo7g5"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_i6l7o"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uxdtj"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_f3rto"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_fdlcs"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_fbu8m"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_aviba"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_31jmj"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_xgkgi"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_44378"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_rbsbn"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_4wyid"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wama5"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_rssrr"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_s2c3f"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_5tgun"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_34jka"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vxbgx"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_26qhr"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_hxpsn"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_pn14l"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_vfq57"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_axpar"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_0bbsv"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_khtrh"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_qpti4"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_nolce"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6f102"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_xqq31"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_drdam"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_qi7er"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wxlc5"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2bua1"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_7yx5u"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_rvcip"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_67yck"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_4vowp"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cqob6"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_d11qd"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_5cur8"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_47r1i"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_pe7ar"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w5a11"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_v6gcf"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_5u3kj"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_738hd"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_oit2s"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ha0jr"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_11dd1"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_3gkab"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_s8akg"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_pp2yh"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.46978724, 0.09, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nrqph"]
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ud4nt"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_2qlde"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_m8odm"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_utygd"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_3pxwe"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_ol5pu"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_k6eu8"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_7mpj5"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_fejwn"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.46978724, 0.09, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_q3o4y"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_53nt2"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_x3omp"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_b3b7t"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.46978724, 0.09, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_5c28m"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_rdns2"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_lfi1q"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_15f53"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.46978724, 0.09, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_di1ek"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_j7anq"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_n0jph"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_efdwh"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.46978724, 0.09, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7jtcn"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_5deev"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_xs3ga"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_e4e27"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.46978724, 0.09, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ttmn8"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_v6g48"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_6k5qx"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_up5gk"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.46978724, 0.09, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_3ery8"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_n8am3"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ink5p"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_0qykb"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.46978724, 0.09, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_yvfjo"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_py25q"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_dsw55"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_srr1r"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.46978724, 0.09, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_fqbnk"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_dhu3x"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_rxev5"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wauor"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.46978724, 0.09, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_nxksj"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ltffh"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_amlmn"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_d5bat"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.46978724, 0.09, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_uyebl"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_0f4is"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_c6agm"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_anffy"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.46978724, 0.09, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wimk8"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_7a7js"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_gl3jr"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_vyjg7"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.46978724, 0.09, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_cxw8d"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_y3wy1"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_51vwd"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_re5dl"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.46978724, 0.09, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_begsn"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_5afpo"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ebf2m"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.5361702, 0.07, 0.07)
 
 [sub_resource type="BoxMesh" id="BoxMesh_c46gs"]
-size = Vector3(0.35234043, 0.09, 3)
+size = Vector3(0.46978724, 0.09, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_138ik"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.6638298, 1, 2.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_nich8"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.22, 2, 0.22)
 
 [sub_resource type="BoxMesh" id="BoxMesh_xy7ts"]
-size = Vector3(0.40212765, 0.07, 0.07)
+size = Vector3(0.22, 2, 0.22)
 
 [sub_resource type="BoxMesh" id="BoxMesh_a4mua"]
-size = Vector3(0.35234043, 0.09, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_wljus"]
-size = Vector3(0.49787235, 1, 2.7)
+size = Vector3(0.22, 2, 0.22)
 
 [sub_resource type="BoxMesh" id="BoxMesh_g6geb"]
-size = Vector3(0.40212765, 0.07, 0.07)
-
-[sub_resource type="BoxMesh" id="BoxMesh_aukgr"]
-size = Vector3(0.40212765, 0.07, 0.07)
-
-[sub_resource type="BoxMesh" id="BoxMesh_3n82t"]
-size = Vector3(0.22, 2, 0.22)
-
-[sub_resource type="BoxMesh" id="BoxMesh_sebk2"]
-size = Vector3(0.22, 2, 0.22)
-
-[sub_resource type="BoxMesh" id="BoxMesh_fdglc"]
-size = Vector3(0.22, 2, 0.22)
-
-[sub_resource type="BoxMesh" id="BoxMesh_xrqob"]
 size = Vector3(0.22, 2, 0.22)
 
 [node name="Woodland" type="Node3D" unique_id=1824002023]
@@ -7647,1009 +7623,965 @@ transform = Transform3D(0.09561746, 0, 0.99541813, 0, 1, 0, -0.99541813, 0, 0.09
 [node name="RopeBridge" type="Node3D" parent="." unique_id=1911500171]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.989532, 8.725688, 4.727442)
 
-[node name="@MeshInstance3D@2" type="MeshInstance3D" parent="RopeBridge" unique_id=682325058]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19148937, -0.09178097, 0)
+[node name="@MeshInstance3D@2" type="MeshInstance3D" parent="RopeBridge" unique_id=501581493]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25531915, 0.987514, -1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_ad8ug")
 
-[node name="@StaticBody3D@3" type="StaticBody3D" parent="RopeBridge" unique_id=2046371026]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19148937, -0.59678096, 0)
+[node name="@MeshInstance3D@3" type="MeshInstance3D" parent="RopeBridge" unique_id=1538296634]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25531915, 0.987514, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
+mesh = SubResource("BoxMesh_8lxxj")
 
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@3" unique_id=2071300939]
-shape = SubResource("BoxShape3D_8lxxj")
-
-[node name="@MeshInstance3D@4" type="MeshInstance3D" parent="RopeBridge" unique_id=78898577]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19148937, 1.003219, -1.45)
+[node name="@MeshInstance3D@4" type="MeshInstance3D" parent="RopeBridge" unique_id=1004963231]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25531915, -0.10748601, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_sepv8")
 
-[node name="@MeshInstance3D@5" type="MeshInstance3D" parent="RopeBridge" unique_id=293081134]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19148937, 1.003219, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
-mesh = SubResource("BoxMesh_m05np")
+[node name="@StaticBody3D@5" type="StaticBody3D" parent="RopeBridge" unique_id=486798901]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25531915, -0.612486, 0)
 
-[node name="@MeshInstance3D@6" type="MeshInstance3D" parent="RopeBridge" unique_id=1320072212]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5744681, -0.18513396, 0)
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@5" unique_id=316356794]
+shape = SubResource("BoxShape3D_m05np")
+
+[node name="@MeshInstance3D@6" type="MeshInstance3D" parent="RopeBridge" unique_id=925333792]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7659575, 0.86282104, -1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_rtciw")
 
-[node name="@StaticBody3D@7" type="StaticBody3D" parent="RopeBridge" unique_id=1299022618]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5744681, -0.690134, 0)
+[node name="@MeshInstance3D@7" type="MeshInstance3D" parent="RopeBridge" unique_id=1336687509]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7659575, 0.86282104, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
+mesh = SubResource("BoxMesh_g0wdd")
 
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@7" unique_id=561527634]
-shape = SubResource("BoxShape3D_g0wdd")
-
-[node name="@MeshInstance3D@8" type="MeshInstance3D" parent="RopeBridge" unique_id=137729954]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5744681, 0.90986603, -1.45)
+[node name="@MeshInstance3D@8" type="MeshInstance3D" parent="RopeBridge" unique_id=769296499]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7659575, -0.23217894, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_oxoau")
 
-[node name="@MeshInstance3D@9" type="MeshInstance3D" parent="RopeBridge" unique_id=75156072]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5744681, 0.90986603, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@StaticBody3D@9" type="StaticBody3D" parent="RopeBridge" unique_id=961312711]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7659575, -0.7371789, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@9" unique_id=413731172]
+shape = SubResource("BoxShape3D_55x0w")
+
+[node name="@MeshInstance3D@10" type="MeshInstance3D" parent="RopeBridge" unique_id=2105732229]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2765957, 0.7389641, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_ibffp")
 
-[node name="@MeshInstance3D@10" type="MeshInstance3D" parent="RopeBridge" unique_id=54413751]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9574468, -0.2778611, 0)
+[node name="@MeshInstance3D@11" type="MeshInstance3D" parent="RopeBridge" unique_id=2034636089]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2765957, 0.7389641, 1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_82n2l")
 
-[node name="@StaticBody3D@11" type="StaticBody3D" parent="RopeBridge" unique_id=1118587920]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9574468, -0.7828611, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@11" unique_id=1653875190]
-shape = SubResource("BoxShape3D_2p1ni")
-
-[node name="@MeshInstance3D@12" type="MeshInstance3D" parent="RopeBridge" unique_id=454109444]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9574468, 0.8171389, -1.45)
+[node name="@MeshInstance3D@12" type="MeshInstance3D" parent="RopeBridge" unique_id=140055670]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2765957, -0.3560359, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
-mesh = SubResource("BoxMesh_hoogs")
+mesh = SubResource("BoxMesh_2p1ni")
 
-[node name="@MeshInstance3D@13" type="MeshInstance3D" parent="RopeBridge" unique_id=677069435]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9574468, 0.8171389, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@StaticBody3D@13" type="StaticBody3D" parent="RopeBridge" unique_id=175535850]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2765957, -0.8610359, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@13" unique_id=1927026851]
+shape = SubResource("BoxShape3D_hoogs")
+
+[node name="@MeshInstance3D@14" type="MeshInstance3D" parent="RopeBridge" unique_id=2009880769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7872341, 0.6164963, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_6er6j")
 
-[node name="@MeshInstance3D@14" type="MeshInstance3D" parent="RopeBridge" unique_id=1106689715]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3404255, -0.3695482, 0)
+[node name="@MeshInstance3D@15" type="MeshInstance3D" parent="RopeBridge" unique_id=1731036053]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7872341, 0.6164963, 1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_j0tqp")
 
-[node name="@StaticBody3D@15" type="StaticBody3D" parent="RopeBridge" unique_id=1944477184]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3404255, -0.8745482, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@15" unique_id=1006454591]
-shape = SubResource("BoxShape3D_1ctkq")
-
-[node name="@MeshInstance3D@16" type="MeshInstance3D" parent="RopeBridge" unique_id=1279899137]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3404255, 0.72545177, -1.45)
+[node name="@MeshInstance3D@16" type="MeshInstance3D" parent="RopeBridge" unique_id=1938941968]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7872341, -0.47850367, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
-mesh = SubResource("BoxMesh_jh4v1")
+mesh = SubResource("BoxMesh_1ctkq")
 
-[node name="@MeshInstance3D@17" type="MeshInstance3D" parent="RopeBridge" unique_id=1372346342]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3404255, 0.72545177, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@StaticBody3D@17" type="StaticBody3D" parent="RopeBridge" unique_id=683291936]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7872341, -0.9835037, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@17" unique_id=546743228]
+shape = SubResource("BoxShape3D_jh4v1")
+
+[node name="@MeshInstance3D@18" type="MeshInstance3D" parent="RopeBridge" unique_id=1277783551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2978723, 0.49596468, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_r0j7j")
 
-[node name="@MeshInstance3D@18" type="MeshInstance3D" parent="RopeBridge" unique_id=31383664]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7234043, -0.45978582, 0)
+[node name="@MeshInstance3D@19" type="MeshInstance3D" parent="RopeBridge" unique_id=406809958]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2978723, 0.49596468, 1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_rccc4")
 
-[node name="@StaticBody3D@19" type="StaticBody3D" parent="RopeBridge" unique_id=1272625780]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7234043, -0.9647858, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@19" unique_id=348159441]
-shape = SubResource("BoxShape3D_oy6db")
-
-[node name="@MeshInstance3D@20" type="MeshInstance3D" parent="RopeBridge" unique_id=794226663]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7234043, 0.6352142, -1.45)
+[node name="@MeshInstance3D@20" type="MeshInstance3D" parent="RopeBridge" unique_id=1179772544]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2978723, -0.5990353, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
-mesh = SubResource("BoxMesh_1dh5p")
+mesh = SubResource("BoxMesh_oy6db")
 
-[node name="@MeshInstance3D@21" type="MeshInstance3D" parent="RopeBridge" unique_id=816270795]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7234043, 0.6352142, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@StaticBody3D@21" type="StaticBody3D" parent="RopeBridge" unique_id=655484816]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2978723, -1.1040354, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@21" unique_id=515724366]
+shape = SubResource("BoxShape3D_1dh5p")
+
+[node name="@MeshInstance3D@22" type="MeshInstance3D" parent="RopeBridge" unique_id=1429632473]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8085105, 0.37790745, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_pqush")
 
-[node name="@MeshInstance3D@22" type="MeshInstance3D" parent="RopeBridge" unique_id=1006795072]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.106383, -0.54817086, 0)
+[node name="@MeshInstance3D@23" type="MeshInstance3D" parent="RopeBridge" unique_id=1647232921]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8085105, 0.37790745, 1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_norky")
 
-[node name="@StaticBody3D@23" type="StaticBody3D" parent="RopeBridge" unique_id=1279020573]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.106383, -1.0531709, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@23" unique_id=2095447879]
-shape = SubResource("BoxShape3D_422gb")
-
-[node name="@MeshInstance3D@24" type="MeshInstance3D" parent="RopeBridge" unique_id=1346206805]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.106383, 0.5468291, -1.45)
+[node name="@MeshInstance3D@24" type="MeshInstance3D" parent="RopeBridge" unique_id=598344860]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8085105, -0.7170925, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
-mesh = SubResource("BoxMesh_tomtq")
+mesh = SubResource("BoxMesh_422gb")
 
-[node name="@MeshInstance3D@25" type="MeshInstance3D" parent="RopeBridge" unique_id=1339698661]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.106383, 0.5468291, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@StaticBody3D@25" type="StaticBody3D" parent="RopeBridge" unique_id=1650120370]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8085105, -1.2220925, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@25" unique_id=1552486358]
+shape = SubResource("BoxShape3D_tomtq")
+
+[node name="@MeshInstance3D@26" type="MeshInstance3D" parent="RopeBridge" unique_id=74023534]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.319149, 0.26285198, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_er8tc")
 
-[node name="@MeshInstance3D@26" type="MeshInstance3D" parent="RopeBridge" unique_id=1129186640]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4893618, -0.6343087, 0)
+[node name="@MeshInstance3D@27" type="MeshInstance3D" parent="RopeBridge" unique_id=1053503523]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.319149, 0.26285198, 1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_aygeq")
 
-[node name="@StaticBody3D@27" type="StaticBody3D" parent="RopeBridge" unique_id=263590398]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4893618, -1.1393087, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@27" unique_id=1789852084]
-shape = SubResource("BoxShape3D_i3tvg")
-
-[node name="@MeshInstance3D@28" type="MeshInstance3D" parent="RopeBridge" unique_id=190775718]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4893618, 0.46069133, -1.45)
+[node name="@MeshInstance3D@28" type="MeshInstance3D" parent="RopeBridge" unique_id=303309728]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.319149, -0.832148, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
-mesh = SubResource("BoxMesh_27elf")
+mesh = SubResource("BoxMesh_i3tvg")
 
-[node name="@MeshInstance3D@29" type="MeshInstance3D" parent="RopeBridge" unique_id=314356614]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4893618, 0.46069133, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@StaticBody3D@29" type="StaticBody3D" parent="RopeBridge" unique_id=1112792283]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.319149, -1.337148, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@29" unique_id=1625917992]
+shape = SubResource("BoxShape3D_27elf")
+
+[node name="@MeshInstance3D@30" type="MeshInstance3D" parent="RopeBridge" unique_id=1283880718]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8297873, 0.15131211, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_aasvb")
 
-[node name="@MeshInstance3D@30" type="MeshInstance3D" parent="RopeBridge" unique_id=1441526934]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8723404, -0.71781445, 0)
+[node name="@MeshInstance3D@31" type="MeshInstance3D" parent="RopeBridge" unique_id=667583625]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8297873, 0.15131211, 1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_2pte1")
 
-[node name="@StaticBody3D@31" type="StaticBody3D" parent="RopeBridge" unique_id=1505162491]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8723404, -1.2228144, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@31" unique_id=1323173701]
-shape = SubResource("BoxShape3D_iq45t")
-
-[node name="@MeshInstance3D@32" type="MeshInstance3D" parent="RopeBridge" unique_id=414996207]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8723404, 0.37718555, -1.45)
+[node name="@MeshInstance3D@32" type="MeshInstance3D" parent="RopeBridge" unique_id=1719469278]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8297873, -0.94368786, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
-mesh = SubResource("BoxMesh_x2j4t")
+mesh = SubResource("BoxMesh_iq45t")
 
-[node name="@MeshInstance3D@33" type="MeshInstance3D" parent="RopeBridge" unique_id=641552090]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8723404, 0.37718555, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@StaticBody3D@33" type="StaticBody3D" parent="RopeBridge" unique_id=410550648]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8297873, -1.4486879, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@33" unique_id=4880512]
+shape = SubResource("BoxShape3D_x2j4t")
+
+[node name="@MeshInstance3D@34" type="MeshInstance3D" parent="RopeBridge" unique_id=2045471135]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3404255, 0.043786, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_li1uq")
 
-[node name="@MeshInstance3D@34" type="MeshInstance3D" parent="RopeBridge" unique_id=1955514]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.255319, -0.7983153, 0)
+[node name="@MeshInstance3D@35" type="MeshInstance3D" parent="RopeBridge" unique_id=1788771373]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3404255, 0.043786, 1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_6bml4")
 
-[node name="@StaticBody3D@35" type="StaticBody3D" parent="RopeBridge" unique_id=2039709643]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.255319, -1.3033153, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@35" unique_id=1004101541]
-shape = SubResource("BoxShape3D_lqf6y")
-
-[node name="@MeshInstance3D@36" type="MeshInstance3D" parent="RopeBridge" unique_id=1701816342]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.255319, 0.2966847, -1.45)
+[node name="@MeshInstance3D@36" type="MeshInstance3D" parent="RopeBridge" unique_id=18080466]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3404255, -1.051214, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
-mesh = SubResource("BoxMesh_f4h2g")
+mesh = SubResource("BoxMesh_lqf6y")
 
-[node name="@MeshInstance3D@37" type="MeshInstance3D" parent="RopeBridge" unique_id=343076164]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.255319, 0.2966847, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@StaticBody3D@37" type="StaticBody3D" parent="RopeBridge" unique_id=1747831857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3404255, -1.556214, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@37" unique_id=861957191]
+shape = SubResource("BoxShape3D_f4h2g")
+
+[node name="@MeshInstance3D@38" type="MeshInstance3D" parent="RopeBridge" unique_id=750107842]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8510637, -0.059246123, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_qnkmt")
 
-[node name="@MeshInstance3D@38" type="MeshInstance3D" parent="RopeBridge" unique_id=1600634661]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6382978, -0.8754516, 0)
+[node name="@MeshInstance3D@39" type="MeshInstance3D" parent="RopeBridge" unique_id=1825525205]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8510637, -0.059246123, 1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_2lm6f")
 
-[node name="@StaticBody3D@39" type="StaticBody3D" parent="RopeBridge" unique_id=676030717]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6382978, -1.3804517, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@39" unique_id=1839373831]
-shape = SubResource("BoxShape3D_1685i")
-
-[node name="@MeshInstance3D@40" type="MeshInstance3D" parent="RopeBridge" unique_id=2019638274]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6382978, 0.21954836, -1.45)
+[node name="@MeshInstance3D@40" type="MeshInstance3D" parent="RopeBridge" unique_id=1919953405]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8510637, -1.1542461, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_3no1s")
 
-[node name="@MeshInstance3D@41" type="MeshInstance3D" parent="RopeBridge" unique_id=2090963697]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6382978, 0.21954836, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@StaticBody3D@41" type="StaticBody3D" parent="RopeBridge" unique_id=1508229115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8510637, -1.6592461, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@41" unique_id=1444912017]
+shape = SubResource("BoxShape3D_rvmp0")
+
+[node name="@MeshInstance3D@42" type="MeshInstance3D" parent="RopeBridge" unique_id=47566328]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.361702, -0.15732408, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_br7sg")
 
-[node name="@MeshInstance3D@42" type="MeshInstance3D" parent="RopeBridge" unique_id=1481757508]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0212765, -0.948879, 0)
+[node name="@MeshInstance3D@43" type="MeshInstance3D" parent="RopeBridge" unique_id=68830543]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.361702, -0.15732408, 1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_fodbv")
 
-[node name="@StaticBody3D@43" type="StaticBody3D" parent="RopeBridge" unique_id=2068259642]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0212765, -1.453879, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@43" unique_id=1755682690]
-shape = SubResource("BoxShape3D_vx3vf")
-
-[node name="@MeshInstance3D@44" type="MeshInstance3D" parent="RopeBridge" unique_id=1694728166]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0212765, 0.14612101, -1.45)
+[node name="@MeshInstance3D@44" type="MeshInstance3D" parent="RopeBridge" unique_id=188708026]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.361702, -1.2523241, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_51lfi")
 
-[node name="@MeshInstance3D@45" type="MeshInstance3D" parent="RopeBridge" unique_id=150195166]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0212765, 0.14612101, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@StaticBody3D@45" type="StaticBody3D" parent="RopeBridge" unique_id=2037943687]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.361702, -1.7573241, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@45" unique_id=1071575263]
+shape = SubResource("BoxShape3D_2wx7q")
+
+[node name="@MeshInstance3D@46" type="MeshInstance3D" parent="RopeBridge" unique_id=1117672579]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.87234, -0.25000983, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_wipri")
 
-[node name="@MeshInstance3D@46" type="MeshInstance3D" parent="RopeBridge" unique_id=1342544409]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4042554, -1.0182694, 0)
+[node name="@MeshInstance3D@47" type="MeshInstance3D" parent="RopeBridge" unique_id=1530185667]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.87234, -0.25000983, 1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_cpiex")
 
-[node name="@StaticBody3D@47" type="StaticBody3D" parent="RopeBridge" unique_id=1273818670]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4042554, -1.5232694, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@47" unique_id=368886627]
-shape = SubResource("BoxShape3D_ldi1t")
-
-[node name="@MeshInstance3D@48" type="MeshInstance3D" parent="RopeBridge" unique_id=879074886]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4042554, 0.0767306, -1.45)
+[node name="@MeshInstance3D@48" type="MeshInstance3D" parent="RopeBridge" unique_id=842755043]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.87234, -1.3450098, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_5lgmx")
 
-[node name="@MeshInstance3D@49" type="MeshInstance3D" parent="RopeBridge" unique_id=555030033]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4042554, 0.0767306, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@StaticBody3D@49" type="StaticBody3D" parent="RopeBridge" unique_id=587236183]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.87234, -1.8500098, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@49" unique_id=340162143]
+shape = SubResource("BoxShape3D_volck")
+
+[node name="@MeshInstance3D@50" type="MeshInstance3D" parent="RopeBridge" unique_id=1562235098]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.382979, -0.33688945, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_0q6gl")
 
-[node name="@MeshInstance3D@50" type="MeshInstance3D" parent="RopeBridge" unique_id=468683696]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.787234, -1.083313, 0)
+[node name="@MeshInstance3D@51" type="MeshInstance3D" parent="RopeBridge" unique_id=1936633243]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.382979, -0.33688945, 1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_5odic")
 
-[node name="@StaticBody3D@51" type="StaticBody3D" parent="RopeBridge" unique_id=1450794560]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.787234, -1.588313, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@51" unique_id=1625190832]
-shape = SubResource("BoxShape3D_s22i7")
-
-[node name="@MeshInstance3D@52" type="MeshInstance3D" parent="RopeBridge" unique_id=1266170097]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.787234, 0.011687052, -1.45)
+[node name="@MeshInstance3D@52" type="MeshInstance3D" parent="RopeBridge" unique_id=1631053144]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.382979, -1.4318894, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_my543")
 
-[node name="@MeshInstance3D@53" type="MeshInstance3D" parent="RopeBridge" unique_id=683596823]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.787234, 0.011687052, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@StaticBody3D@53" type="StaticBody3D" parent="RopeBridge" unique_id=354145902]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.382979, -1.9368894, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@53" unique_id=461552667]
+shape = SubResource("BoxShape3D_tjimt")
+
+[node name="@MeshInstance3D@54" type="MeshInstance3D" parent="RopeBridge" unique_id=1125820901]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.893617, -0.41757485, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_xdfoa")
 
-[node name="@MeshInstance3D@54" type="MeshInstance3D" parent="RopeBridge" unique_id=14129050]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1702127, -1.1437192, 0)
+[node name="@MeshInstance3D@55" type="MeshInstance3D" parent="RopeBridge" unique_id=772156801]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.893617, -0.41757485, 1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_ty1ln")
 
-[node name="@StaticBody3D@55" type="StaticBody3D" parent="RopeBridge" unique_id=367242286]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1702127, -1.6487192, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@55" unique_id=1861300755]
-shape = SubResource("BoxShape3D_qkcn0")
-
-[node name="@MeshInstance3D@56" type="MeshInstance3D" parent="RopeBridge" unique_id=942376909]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1702127, -0.048719138, -1.45)
+[node name="@MeshInstance3D@56" type="MeshInstance3D" parent="RopeBridge" unique_id=877431800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.893617, -1.5125748, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_dvnvx")
 
-[node name="@MeshInstance3D@57" type="MeshInstance3D" parent="RopeBridge" unique_id=1605071144]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1702127, -0.048719138, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@StaticBody3D@57" type="StaticBody3D" parent="RopeBridge" unique_id=1709379076]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.893617, -2.0175748, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@57" unique_id=1139078003]
+shape = SubResource("BoxShape3D_ia3jl")
+
+[node name="@MeshInstance3D@58" type="MeshInstance3D" parent="RopeBridge" unique_id=244602620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4042554, -0.49170572, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_08ho5")
 
-[node name="@MeshInstance3D@58" type="MeshInstance3D" parent="RopeBridge" unique_id=1415906217]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5531917, -1.1992182, 0)
+[node name="@MeshInstance3D@59" type="MeshInstance3D" parent="RopeBridge" unique_id=1679868993]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4042554, -0.49170572, 1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_xmcsd")
 
-[node name="@StaticBody3D@59" type="StaticBody3D" parent="RopeBridge" unique_id=645148382]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5531917, -1.7042181, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@59" unique_id=1319433320]
-shape = SubResource("BoxShape3D_v4k5h")
-
-[node name="@MeshInstance3D@60" type="MeshInstance3D" parent="RopeBridge" unique_id=1181959900]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5531917, -0.104218185, -1.45)
+[node name="@MeshInstance3D@60" type="MeshInstance3D" parent="RopeBridge" unique_id=841437139]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4042554, -1.5867057, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_spb04")
 
-[node name="@MeshInstance3D@61" type="MeshInstance3D" parent="RopeBridge" unique_id=736251962]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5531917, -0.104218185, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@StaticBody3D@61" type="StaticBody3D" parent="RopeBridge" unique_id=1550058790]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4042554, -2.0917058, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@61" unique_id=1521851444]
+shape = SubResource("BoxShape3D_wwuvy")
+
+[node name="@MeshInstance3D@62" type="MeshInstance3D" parent="RopeBridge" unique_id=905667696]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9148936, -0.55895096, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_53047")
 
-[node name="@MeshInstance3D@62" type="MeshInstance3D" parent="RopeBridge" unique_id=1833365328]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.93617, -1.2495623, 0)
+[node name="@MeshInstance3D@63" type="MeshInstance3D" parent="RopeBridge" unique_id=1544401760]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9148936, -0.55895096, 1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_eoc64")
 
-[node name="@StaticBody3D@63" type="StaticBody3D" parent="RopeBridge" unique_id=1748142798]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.93617, -1.7545623, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@63" unique_id=2136177556]
-shape = SubResource("BoxShape3D_hkixj")
-
-[node name="@MeshInstance3D@64" type="MeshInstance3D" parent="RopeBridge" unique_id=1108161129]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.93617, -0.1545622, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@64" type="MeshInstance3D" parent="RopeBridge" unique_id=1414798520]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.425532, -0.6190102, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_i671x")
 
-[node name="@MeshInstance3D@65" type="MeshInstance3D" parent="RopeBridge" unique_id=1283994961]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.93617, -0.1545622, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@65" type="MeshInstance3D" parent="RopeBridge" unique_id=1476762729]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.425532, -0.6190102, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_k0a5h")
 
-[node name="@MeshInstance3D@66" type="MeshInstance3D" parent="RopeBridge" unique_id=800366573]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.319149, -1.2945263, 0)
+[node name="@MeshInstance3D@66" type="MeshInstance3D" parent="RopeBridge" unique_id=1503128897]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.936171, -0.6716153, -1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_bee1a")
 
-[node name="@StaticBody3D@67" type="StaticBody3D" parent="RopeBridge" unique_id=334344847]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.319149, -1.7995263, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@67" unique_id=845495546]
-shape = SubResource("BoxShape3D_5glg3")
-
-[node name="@MeshInstance3D@68" type="MeshInstance3D" parent="RopeBridge" unique_id=880273127]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.319149, -0.19952637, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@67" type="MeshInstance3D" parent="RopeBridge" unique_id=156941367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.936171, -0.6716153, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_t8lga")
 
-[node name="@MeshInstance3D@69" type="MeshInstance3D" parent="RopeBridge" unique_id=636718738]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.319149, -0.19952637, 1.45)
+[node name="@MeshInstance3D@68" type="MeshInstance3D" parent="RopeBridge" unique_id=1649740740]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.936171, -1.7666153, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_5e81m")
 
-[node name="@MeshInstance3D@70" type="MeshInstance3D" parent="RopeBridge" unique_id=2055275093]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7021275, -1.3339099, 0)
+[node name="@StaticBody3D@69" type="StaticBody3D" parent="RopeBridge" unique_id=156806806]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.936171, -2.2716153, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@69" unique_id=1802229856]
+shape = SubResource("BoxShape3D_f6ror")
+
+[node name="@MeshInstance3D@70" type="MeshInstance3D" parent="RopeBridge" unique_id=1051805359]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.446809, -0.7165312, -1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_wyd7k")
 
-[node name="@StaticBody3D@71" type="StaticBody3D" parent="RopeBridge" unique_id=1627728730]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7021275, -1.8389099, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@71" unique_id=1405789233]
-shape = SubResource("BoxShape3D_8mweg")
-
-[node name="@MeshInstance3D@72" type="MeshInstance3D" parent="RopeBridge" unique_id=2086434745]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7021275, -0.23890984, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@71" type="MeshInstance3D" parent="RopeBridge" unique_id=666611035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.446809, -0.7165312, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_cabfg")
 
-[node name="@MeshInstance3D@73" type="MeshInstance3D" parent="RopeBridge" unique_id=1617006162]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7021275, -0.23890984, 1.45)
+[node name="@MeshInstance3D@72" type="MeshInstance3D" parent="RopeBridge" unique_id=14204323]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.446809, -1.8115312, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_bvhu6")
 
-[node name="@MeshInstance3D@74" type="MeshInstance3D" parent="RopeBridge" unique_id=2137057940]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.0851064, -1.3675368, 0)
+[node name="@StaticBody3D@73" type="StaticBody3D" parent="RopeBridge" unique_id=1716864700]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.446809, -2.3165312, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@73" unique_id=69713221]
+shape = SubResource("BoxShape3D_dh7t2")
+
+[node name="@MeshInstance3D@74" type="MeshInstance3D" parent="RopeBridge" unique_id=1224960357]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.957447, -0.7535574, -1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_h3xlg")
 
-[node name="@StaticBody3D@75" type="StaticBody3D" parent="RopeBridge" unique_id=1749094413]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.0851064, -1.8725368, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@75" unique_id=1160369731]
-shape = SubResource("BoxShape3D_mdwgy")
-
-[node name="@MeshInstance3D@76" type="MeshInstance3D" parent="RopeBridge" unique_id=856097652]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.0851064, -0.27253672, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@75" type="MeshInstance3D" parent="RopeBridge" unique_id=1715515039]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.957447, -0.7535574, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_jq8ur")
 
-[node name="@MeshInstance3D@77" type="MeshInstance3D" parent="RopeBridge" unique_id=1702615316]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.0851064, -0.27253672, 1.45)
+[node name="@MeshInstance3D@76" type="MeshInstance3D" parent="RopeBridge" unique_id=632478688]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.957447, -1.8485574, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_jyp18")
 
-[node name="@MeshInstance3D@78" type="MeshInstance3D" parent="RopeBridge" unique_id=1009805077]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4680853, -1.3952569, 0)
+[node name="@StaticBody3D@77" type="StaticBody3D" parent="RopeBridge" unique_id=1875541493]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.957447, -2.3535573, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@77" unique_id=1225177713]
+shape = SubResource("BoxShape3D_hrj5b")
+
+[node name="@MeshInstance3D@78" type="MeshInstance3D" parent="RopeBridge" unique_id=728291276]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.468085, -0.7825284, -1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_vlmic")
 
-[node name="@StaticBody3D@79" type="StaticBody3D" parent="RopeBridge" unique_id=1307676182]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4680853, -1.9002569, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@79" unique_id=246785533]
-shape = SubResource("BoxShape3D_mduv5")
-
-[node name="@MeshInstance3D@80" type="MeshInstance3D" parent="RopeBridge" unique_id=1592186798]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4680853, -0.30025685, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@79" type="MeshInstance3D" parent="RopeBridge" unique_id=965870604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.468085, -0.7825284, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_xo7g5")
 
-[node name="@MeshInstance3D@81" type="MeshInstance3D" parent="RopeBridge" unique_id=967810131]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4680853, -0.30025685, 1.45)
+[node name="@MeshInstance3D@80" type="MeshInstance3D" parent="RopeBridge" unique_id=1502300362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.468085, -1.8775284, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_i6l7o")
 
-[node name="@MeshInstance3D@82" type="MeshInstance3D" parent="RopeBridge" unique_id=486357576]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8510637, -1.4169464, 0)
+[node name="@StaticBody3D@81" type="StaticBody3D" parent="RopeBridge" unique_id=338390933]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.468085, -2.3825283, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@81" unique_id=1013049028]
+shape = SubResource("BoxShape3D_uxdtj")
+
+[node name="@MeshInstance3D@82" type="MeshInstance3D" parent="RopeBridge" unique_id=804377848]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.978724, -0.8033149, -1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_f3rto")
 
-[node name="@StaticBody3D@83" type="StaticBody3D" parent="RopeBridge" unique_id=1280437662]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8510637, -1.9219464, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@83" unique_id=1669157065]
-shape = SubResource("BoxShape3D_fdlcs")
-
-[node name="@MeshInstance3D@84" type="MeshInstance3D" parent="RopeBridge" unique_id=1266665856]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8510637, -0.32194638, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@83" type="MeshInstance3D" parent="RopeBridge" unique_id=2073830888]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.978724, -0.8033149, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_fbu8m")
 
-[node name="@MeshInstance3D@85" type="MeshInstance3D" parent="RopeBridge" unique_id=1376823911]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8510637, -0.32194638, 1.45)
+[node name="@MeshInstance3D@84" type="MeshInstance3D" parent="RopeBridge" unique_id=1491966126]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.978724, -1.898315, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_aviba")
 
-[node name="@MeshInstance3D@86" type="MeshInstance3D" parent="RopeBridge" unique_id=1088346444]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.234042, -1.4325085, 0)
+[node name="@StaticBody3D@85" type="StaticBody3D" parent="RopeBridge" unique_id=1977156110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.978724, -2.4033148, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@85" unique_id=1070589193]
+shape = SubResource("BoxShape3D_31jmj")
+
+[node name="@MeshInstance3D@86" type="MeshInstance3D" parent="RopeBridge" unique_id=612135538]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.489362, -0.8158241, -1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_xgkgi")
 
-[node name="@StaticBody3D@87" type="StaticBody3D" parent="RopeBridge" unique_id=1881814857]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.234042, -1.9375085, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@87" unique_id=270724176]
-shape = SubResource("BoxShape3D_44378")
-
-[node name="@MeshInstance3D@88" type="MeshInstance3D" parent="RopeBridge" unique_id=1779936909]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.234042, -0.33750847, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@87" type="MeshInstance3D" parent="RopeBridge" unique_id=2028329731]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.489362, -0.8158241, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_rbsbn")
 
-[node name="@MeshInstance3D@89" type="MeshInstance3D" parent="RopeBridge" unique_id=1478127806]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.234042, -0.33750847, 1.45)
+[node name="@MeshInstance3D@88" type="MeshInstance3D" parent="RopeBridge" unique_id=352968238]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.489362, -1.9108241, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_4wyid")
 
-[node name="@MeshInstance3D@90" type="MeshInstance3D" parent="RopeBridge" unique_id=359944537]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.617022, -1.4418737, 0)
+[node name="@StaticBody3D@89" type="StaticBody3D" parent="RopeBridge" unique_id=1518721129]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.489362, -2.4158242, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@89" unique_id=809710175]
+shape = SubResource("BoxShape3D_wama5")
+
+[node name="@MeshInstance3D@90" type="MeshInstance3D" parent="RopeBridge" unique_id=429757308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -0.82, -1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_rssrr")
 
-[node name="@StaticBody3D@91" type="StaticBody3D" parent="RopeBridge" unique_id=1848484558]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.617022, -1.9468737, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@91" unique_id=1699069620]
-shape = SubResource("BoxShape3D_s2c3f")
-
-[node name="@MeshInstance3D@92" type="MeshInstance3D" parent="RopeBridge" unique_id=173703011]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.617022, -0.34687364, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@91" type="MeshInstance3D" parent="RopeBridge" unique_id=552914186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -0.82, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_5tgun")
 
-[node name="@MeshInstance3D@93" type="MeshInstance3D" parent="RopeBridge" unique_id=1268336735]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.617022, -0.34687364, 1.45)
+[node name="@MeshInstance3D@92" type="MeshInstance3D" parent="RopeBridge" unique_id=1083516987]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -1.915, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_34jka")
 
-[node name="@MeshInstance3D@94" type="MeshInstance3D" parent="RopeBridge" unique_id=1301595156]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -1.445, 0)
+[node name="@StaticBody3D@93" type="StaticBody3D" parent="RopeBridge" unique_id=1997128240]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -2.42, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@93" unique_id=1228548592]
+shape = SubResource("BoxShape3D_vxbgx")
+
+[node name="@MeshInstance3D@94" type="MeshInstance3D" parent="RopeBridge" unique_id=1399635361]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.510638, -0.8158241, -1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_26qhr")
 
-[node name="@StaticBody3D@95" type="StaticBody3D" parent="RopeBridge" unique_id=761208794]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -1.95, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@95" unique_id=1566650849]
-shape = SubResource("BoxShape3D_hxpsn")
-
-[node name="@MeshInstance3D@96" type="MeshInstance3D" parent="RopeBridge" unique_id=142839389]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -0.35, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@95" type="MeshInstance3D" parent="RopeBridge" unique_id=369195888]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.510638, -0.8158241, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_pn14l")
 
-[node name="@MeshInstance3D@97" type="MeshInstance3D" parent="RopeBridge" unique_id=742159841]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -0.35, 1.45)
+[node name="@MeshInstance3D@96" type="MeshInstance3D" parent="RopeBridge" unique_id=855860356]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.510638, -1.9108241, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_vfq57")
 
-[node name="@MeshInstance3D@98" type="MeshInstance3D" parent="RopeBridge" unique_id=1954963216]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.382978, -1.4418737, 0)
+[node name="@StaticBody3D@97" type="StaticBody3D" parent="RopeBridge" unique_id=1128787097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.510638, -2.4158242, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@97" unique_id=611771721]
+shape = SubResource("BoxShape3D_axpar")
+
+[node name="@MeshInstance3D@98" type="MeshInstance3D" parent="RopeBridge" unique_id=183144638]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.021276, -0.8033149, -1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_0bbsv")
 
-[node name="@StaticBody3D@99" type="StaticBody3D" parent="RopeBridge" unique_id=847743272]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.382978, -1.9468737, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@99" unique_id=885023171]
-shape = SubResource("BoxShape3D_khtrh")
-
-[node name="@MeshInstance3D@100" type="MeshInstance3D" parent="RopeBridge" unique_id=1033292260]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.382978, -0.34687364, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@99" type="MeshInstance3D" parent="RopeBridge" unique_id=1090206868]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.021276, -0.8033149, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_qpti4")
 
-[node name="@MeshInstance3D@101" type="MeshInstance3D" parent="RopeBridge" unique_id=1658124679]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.382978, -0.34687364, 1.45)
+[node name="@MeshInstance3D@100" type="MeshInstance3D" parent="RopeBridge" unique_id=1612051113]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.021276, -1.898315, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_nolce")
 
-[node name="@MeshInstance3D@102" type="MeshInstance3D" parent="RopeBridge" unique_id=88139422]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.765958, -1.4325085, 0)
+[node name="@StaticBody3D@101" type="StaticBody3D" parent="RopeBridge" unique_id=1010543958]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.021276, -2.4033148, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@101" unique_id=484340682]
+shape = SubResource("BoxShape3D_6f102")
+
+[node name="@MeshInstance3D@102" type="MeshInstance3D" parent="RopeBridge" unique_id=702260612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.531915, -0.7825284, -1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_xqq31")
 
-[node name="@StaticBody3D@103" type="StaticBody3D" parent="RopeBridge" unique_id=1564472974]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.765958, -1.9375085, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@103" unique_id=676303633]
-shape = SubResource("BoxShape3D_drdam")
-
-[node name="@MeshInstance3D@104" type="MeshInstance3D" parent="RopeBridge" unique_id=1228867184]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.765958, -0.33750847, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@103" type="MeshInstance3D" parent="RopeBridge" unique_id=669995637]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.531915, -0.7825284, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_qi7er")
 
-[node name="@MeshInstance3D@105" type="MeshInstance3D" parent="RopeBridge" unique_id=255090803]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.765958, -0.33750847, 1.45)
+[node name="@MeshInstance3D@104" type="MeshInstance3D" parent="RopeBridge" unique_id=1541860946]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.531915, -1.8775284, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_wxlc5")
 
-[node name="@MeshInstance3D@106" type="MeshInstance3D" parent="RopeBridge" unique_id=794467988]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.148936, -1.4169464, 0)
+[node name="@StaticBody3D@105" type="StaticBody3D" parent="RopeBridge" unique_id=52599445]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.531915, -2.3825283, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@105" unique_id=638682654]
+shape = SubResource("BoxShape3D_2bua1")
+
+[node name="@MeshInstance3D@106" type="MeshInstance3D" parent="RopeBridge" unique_id=1073829868]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.042553, -0.7535574, -1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_7yx5u")
 
-[node name="@StaticBody3D@107" type="StaticBody3D" parent="RopeBridge" unique_id=1285594773]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.148936, -1.9219464, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@107" unique_id=1278122934]
-shape = SubResource("BoxShape3D_rvcip")
-
-[node name="@MeshInstance3D@108" type="MeshInstance3D" parent="RopeBridge" unique_id=1600511823]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.148936, -0.32194638, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@107" type="MeshInstance3D" parent="RopeBridge" unique_id=919255071]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.042553, -0.7535574, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_67yck")
 
-[node name="@MeshInstance3D@109" type="MeshInstance3D" parent="RopeBridge" unique_id=1813222575]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.148936, -0.32194638, 1.45)
+[node name="@MeshInstance3D@108" type="MeshInstance3D" parent="RopeBridge" unique_id=385082597]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.042553, -1.8485574, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_4vowp")
 
-[node name="@MeshInstance3D@110" type="MeshInstance3D" parent="RopeBridge" unique_id=33995162]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.531915, -1.3952569, 0)
+[node name="@StaticBody3D@109" type="StaticBody3D" parent="RopeBridge" unique_id=694700606]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.042553, -2.3535573, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@109" unique_id=539608931]
+shape = SubResource("BoxShape3D_cqob6")
+
+[node name="@MeshInstance3D@110" type="MeshInstance3D" parent="RopeBridge" unique_id=584660656]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.553191, -0.7165312, -1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_d11qd")
 
-[node name="@StaticBody3D@111" type="StaticBody3D" parent="RopeBridge" unique_id=799243552]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.531915, -1.9002569, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@111" unique_id=530202423]
-shape = SubResource("BoxShape3D_5cur8")
-
-[node name="@MeshInstance3D@112" type="MeshInstance3D" parent="RopeBridge" unique_id=1267110545]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.531915, -0.30025685, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@111" type="MeshInstance3D" parent="RopeBridge" unique_id=867373731]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.553191, -0.7165312, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_47r1i")
 
-[node name="@MeshInstance3D@113" type="MeshInstance3D" parent="RopeBridge" unique_id=1350211872]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.531915, -0.30025685, 1.45)
+[node name="@MeshInstance3D@112" type="MeshInstance3D" parent="RopeBridge" unique_id=1543951306]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.553191, -1.8115312, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_pe7ar")
 
-[node name="@MeshInstance3D@114" type="MeshInstance3D" parent="RopeBridge" unique_id=590166967]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.914893, -1.3675368, 0)
+[node name="@StaticBody3D@113" type="StaticBody3D" parent="RopeBridge" unique_id=2107187725]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.553191, -2.3165312, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@113" unique_id=67424309]
+shape = SubResource("BoxShape3D_w5a11")
+
+[node name="@MeshInstance3D@114" type="MeshInstance3D" parent="RopeBridge" unique_id=1350462029]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.063829, -0.6716153, -1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_v6gcf")
 
-[node name="@StaticBody3D@115" type="StaticBody3D" parent="RopeBridge" unique_id=289773495]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.914893, -1.8725368, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@115" unique_id=1056167539]
-shape = SubResource("BoxShape3D_5u3kj")
-
-[node name="@MeshInstance3D@116" type="MeshInstance3D" parent="RopeBridge" unique_id=1374796701]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.914893, -0.27253672, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@115" type="MeshInstance3D" parent="RopeBridge" unique_id=217363124]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.063829, -0.6716153, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_738hd")
 
-[node name="@MeshInstance3D@117" type="MeshInstance3D" parent="RopeBridge" unique_id=998108627]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.914893, -0.27253672, 1.45)
+[node name="@MeshInstance3D@116" type="MeshInstance3D" parent="RopeBridge" unique_id=1950853957]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.063829, -1.7666153, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_oit2s")
 
-[node name="@MeshInstance3D@118" type="MeshInstance3D" parent="RopeBridge" unique_id=106341190]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.297873, -1.3339099, 0)
+[node name="@StaticBody3D@117" type="StaticBody3D" parent="RopeBridge" unique_id=978333264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.063829, -2.2716153, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@117" unique_id=189858801]
+shape = SubResource("BoxShape3D_ha0jr")
+
+[node name="@MeshInstance3D@118" type="MeshInstance3D" parent="RopeBridge" unique_id=1798618965]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.574468, -0.6190102, -1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_11dd1")
 
-[node name="@StaticBody3D@119" type="StaticBody3D" parent="RopeBridge" unique_id=326391553]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.297873, -1.8389099, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@119" unique_id=2079402970]
-shape = SubResource("BoxShape3D_3gkab")
-
-[node name="@MeshInstance3D@120" type="MeshInstance3D" parent="RopeBridge" unique_id=2032370411]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.297873, -0.23890984, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@119" type="MeshInstance3D" parent="RopeBridge" unique_id=1626428689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.574468, -0.6190102, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_s8akg")
 
-[node name="@MeshInstance3D@121" type="MeshInstance3D" parent="RopeBridge" unique_id=1134248480]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.297873, -0.23890984, 1.45)
+[node name="@MeshInstance3D@120" type="MeshInstance3D" parent="RopeBridge" unique_id=1344819528]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.574468, -1.7140102, 0)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_pp2yh")
 
-[node name="@MeshInstance3D@122" type="MeshInstance3D" parent="RopeBridge" unique_id=1772339420]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.680851, -1.2945263, 0)
+[node name="@StaticBody3D@121" type="StaticBody3D" parent="RopeBridge" unique_id=1862824963]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.574468, -2.21901, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@121" unique_id=704683909]
+shape = SubResource("BoxShape3D_nrqph")
+
+[node name="@MeshInstance3D@122" type="MeshInstance3D" parent="RopeBridge" unique_id=1424385082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.085106, -0.55895096, -1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_ud4nt")
 
-[node name="@StaticBody3D@123" type="StaticBody3D" parent="RopeBridge" unique_id=38255246]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.680851, -1.7995263, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@123" unique_id=1362626509]
-shape = SubResource("BoxShape3D_2qlde")
-
-[node name="@MeshInstance3D@124" type="MeshInstance3D" parent="RopeBridge" unique_id=362743432]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.680851, -0.19952637, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@123" type="MeshInstance3D" parent="RopeBridge" unique_id=64869243]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.085106, -0.55895096, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_m8odm")
 
-[node name="@MeshInstance3D@125" type="MeshInstance3D" parent="RopeBridge" unique_id=2080659045]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.680851, -0.19952637, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@124" type="MeshInstance3D" parent="RopeBridge" unique_id=1186142046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.595745, -0.49170572, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_utygd")
 
-[node name="@MeshInstance3D@126" type="MeshInstance3D" parent="RopeBridge" unique_id=2145360033]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.063829, -1.2495623, 0)
+[node name="@MeshInstance3D@125" type="MeshInstance3D" parent="RopeBridge" unique_id=10209637]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.595745, -0.49170572, 1.45)
 material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_3pxwe")
 
-[node name="@StaticBody3D@127" type="StaticBody3D" parent="RopeBridge" unique_id=993432708]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.063829, -1.7545623, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@127" unique_id=1701690564]
-shape = SubResource("BoxShape3D_ol5pu")
-
-[node name="@MeshInstance3D@128" type="MeshInstance3D" parent="RopeBridge" unique_id=2007725943]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.063829, -0.1545622, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@126" type="MeshInstance3D" parent="RopeBridge" unique_id=1451227863]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.106382, -0.41757485, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_k6eu8")
 
-[node name="@MeshInstance3D@129" type="MeshInstance3D" parent="RopeBridge" unique_id=69196489]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.063829, -0.1545622, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@127" type="MeshInstance3D" parent="RopeBridge" unique_id=679305858]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.106382, -0.41757485, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_7mpj5")
 
-[node name="@MeshInstance3D@130" type="MeshInstance3D" parent="RopeBridge" unique_id=1963257504]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.446809, -1.1992182, 0)
-material_override = SubResource("StandardMaterial3D_7345j")
+[node name="@MeshInstance3D@128" type="MeshInstance3D" parent="RopeBridge" unique_id=1439928104]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.106382, -1.5125748, 0)
+material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_fejwn")
 
-[node name="@StaticBody3D@131" type="StaticBody3D" parent="RopeBridge" unique_id=706550411]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.446809, -1.7042181, 0)
+[node name="@StaticBody3D@129" type="StaticBody3D" parent="RopeBridge" unique_id=617146431]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.106382, -2.0175748, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@131" unique_id=1956504641]
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@129" unique_id=983704409]
 shape = SubResource("BoxShape3D_q3o4y")
 
-[node name="@MeshInstance3D@132" type="MeshInstance3D" parent="RopeBridge" unique_id=130641804]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.446809, -0.104218185, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@130" type="MeshInstance3D" parent="RopeBridge" unique_id=433995675]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.617022, -0.33688945, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_53nt2")
 
-[node name="@MeshInstance3D@133" type="MeshInstance3D" parent="RopeBridge" unique_id=795733029]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.446809, -0.104218185, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@131" type="MeshInstance3D" parent="RopeBridge" unique_id=295086764]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.617022, -0.33688945, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_x3omp")
 
-[node name="@MeshInstance3D@134" type="MeshInstance3D" parent="RopeBridge" unique_id=1737732168]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.829787, -1.1437192, 0)
-material_override = SubResource("StandardMaterial3D_7345j")
+[node name="@MeshInstance3D@132" type="MeshInstance3D" parent="RopeBridge" unique_id=550188266]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.617022, -1.4318894, 0)
+material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_b3b7t")
 
-[node name="@StaticBody3D@135" type="StaticBody3D" parent="RopeBridge" unique_id=947014660]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.829787, -1.6487192, 0)
+[node name="@StaticBody3D@133" type="StaticBody3D" parent="RopeBridge" unique_id=1963002257]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.617022, -1.9368894, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@135" unique_id=1505632516]
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@133" unique_id=1051293362]
 shape = SubResource("BoxShape3D_5c28m")
 
-[node name="@MeshInstance3D@136" type="MeshInstance3D" parent="RopeBridge" unique_id=2120873874]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.829787, -0.048719138, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@134" type="MeshInstance3D" parent="RopeBridge" unique_id=1728356536]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.127659, -0.25000983, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_rdns2")
 
-[node name="@MeshInstance3D@137" type="MeshInstance3D" parent="RopeBridge" unique_id=1533878803]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.829787, -0.048719138, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@135" type="MeshInstance3D" parent="RopeBridge" unique_id=1841710941]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.127659, -0.25000983, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_lfi1q")
 
-[node name="@MeshInstance3D@138" type="MeshInstance3D" parent="RopeBridge" unique_id=1297508781]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.212766, -1.083313, 0)
-material_override = SubResource("StandardMaterial3D_7345j")
+[node name="@MeshInstance3D@136" type="MeshInstance3D" parent="RopeBridge" unique_id=1736619271]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.127659, -1.3450098, 0)
+material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_15f53")
 
-[node name="@StaticBody3D@139" type="StaticBody3D" parent="RopeBridge" unique_id=1614013747]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.212766, -1.588313, 0)
+[node name="@StaticBody3D@137" type="StaticBody3D" parent="RopeBridge" unique_id=1634368984]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.127659, -1.8500098, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@139" unique_id=1601562502]
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@137" unique_id=381610879]
 shape = SubResource("BoxShape3D_di1ek")
 
-[node name="@MeshInstance3D@140" type="MeshInstance3D" parent="RopeBridge" unique_id=1899685478]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.212766, 0.011687052, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@138" type="MeshInstance3D" parent="RopeBridge" unique_id=1686226781]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.638298, -0.15732408, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_j7anq")
 
-[node name="@MeshInstance3D@141" type="MeshInstance3D" parent="RopeBridge" unique_id=216180530]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.212766, 0.011687052, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@139" type="MeshInstance3D" parent="RopeBridge" unique_id=1196544193]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.638298, -0.15732408, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_n0jph")
 
-[node name="@MeshInstance3D@142" type="MeshInstance3D" parent="RopeBridge" unique_id=1539973179]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.595745, -1.0182694, 0)
-material_override = SubResource("StandardMaterial3D_7345j")
+[node name="@MeshInstance3D@140" type="MeshInstance3D" parent="RopeBridge" unique_id=1491640787]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.638298, -1.2523241, 0)
+material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_efdwh")
 
-[node name="@StaticBody3D@143" type="StaticBody3D" parent="RopeBridge" unique_id=2027264951]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.595745, -1.5232694, 0)
+[node name="@StaticBody3D@141" type="StaticBody3D" parent="RopeBridge" unique_id=68616929]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.638298, -1.7573241, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@143" unique_id=144662158]
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@141" unique_id=1322652804]
 shape = SubResource("BoxShape3D_7jtcn")
 
-[node name="@MeshInstance3D@144" type="MeshInstance3D" parent="RopeBridge" unique_id=1404199792]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.595745, 0.0767306, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@142" type="MeshInstance3D" parent="RopeBridge" unique_id=1243614714]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.148935, -0.059246123, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_5deev")
 
-[node name="@MeshInstance3D@145" type="MeshInstance3D" parent="RopeBridge" unique_id=243841704]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.595745, 0.0767306, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@143" type="MeshInstance3D" parent="RopeBridge" unique_id=1080933906]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.148935, -0.059246123, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_xs3ga")
 
-[node name="@MeshInstance3D@146" type="MeshInstance3D" parent="RopeBridge" unique_id=2119710591]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.978724, -0.948879, 0)
-material_override = SubResource("StandardMaterial3D_7345j")
+[node name="@MeshInstance3D@144" type="MeshInstance3D" parent="RopeBridge" unique_id=383995590]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.148935, -1.1542461, 0)
+material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_e4e27")
 
-[node name="@StaticBody3D@147" type="StaticBody3D" parent="RopeBridge" unique_id=1642789468]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.978724, -1.453879, 0)
+[node name="@StaticBody3D@145" type="StaticBody3D" parent="RopeBridge" unique_id=861267410]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.148935, -1.6592461, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@147" unique_id=449066552]
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@145" unique_id=818917251]
 shape = SubResource("BoxShape3D_ttmn8")
 
-[node name="@MeshInstance3D@148" type="MeshInstance3D" parent="RopeBridge" unique_id=1531192762]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.978724, 0.14612101, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@146" type="MeshInstance3D" parent="RopeBridge" unique_id=1023677904]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.659575, 0.043786, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_v6g48")
 
-[node name="@MeshInstance3D@149" type="MeshInstance3D" parent="RopeBridge" unique_id=545582488]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.978724, 0.14612101, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@147" type="MeshInstance3D" parent="RopeBridge" unique_id=1313448194]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.659575, 0.043786, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_6k5qx")
 
-[node name="@MeshInstance3D@150" type="MeshInstance3D" parent="RopeBridge" unique_id=984439849]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.361702, -0.8754516, 0)
-material_override = SubResource("StandardMaterial3D_7345j")
+[node name="@MeshInstance3D@148" type="MeshInstance3D" parent="RopeBridge" unique_id=1834253583]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.659575, -1.051214, 0)
+material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_up5gk")
 
-[node name="@StaticBody3D@151" type="StaticBody3D" parent="RopeBridge" unique_id=613798912]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.361702, -1.3804517, 0)
+[node name="@StaticBody3D@149" type="StaticBody3D" parent="RopeBridge" unique_id=419536217]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.659575, -1.556214, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@151" unique_id=1808199755]
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@149" unique_id=1482554376]
 shape = SubResource("BoxShape3D_3ery8")
 
-[node name="@MeshInstance3D@152" type="MeshInstance3D" parent="RopeBridge" unique_id=1720827161]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.361702, 0.21954836, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@150" type="MeshInstance3D" parent="RopeBridge" unique_id=612193696]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.170214, 0.15131211, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_n8am3")
 
-[node name="@MeshInstance3D@153" type="MeshInstance3D" parent="RopeBridge" unique_id=249371922]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.361702, 0.21954836, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@151" type="MeshInstance3D" parent="RopeBridge" unique_id=470954853]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.170214, 0.15131211, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_ink5p")
 
-[node name="@MeshInstance3D@154" type="MeshInstance3D" parent="RopeBridge" unique_id=1110963223]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.74468, -0.7983153, 0)
-material_override = SubResource("StandardMaterial3D_7345j")
+[node name="@MeshInstance3D@152" type="MeshInstance3D" parent="RopeBridge" unique_id=807031716]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.170214, -0.94368786, 0)
+material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_0qykb")
 
-[node name="@StaticBody3D@155" type="StaticBody3D" parent="RopeBridge" unique_id=1461285508]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.74468, -1.3033153, 0)
+[node name="@StaticBody3D@153" type="StaticBody3D" parent="RopeBridge" unique_id=1523394229]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.170214, -1.4486879, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@155" unique_id=616941033]
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@153" unique_id=1864578386]
 shape = SubResource("BoxShape3D_yvfjo")
 
-[node name="@MeshInstance3D@156" type="MeshInstance3D" parent="RopeBridge" unique_id=1185948108]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.74468, 0.2966847, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@154" type="MeshInstance3D" parent="RopeBridge" unique_id=1030069401]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.680851, 0.26285198, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_py25q")
 
-[node name="@MeshInstance3D@157" type="MeshInstance3D" parent="RopeBridge" unique_id=901887203]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.74468, 0.2966847, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@155" type="MeshInstance3D" parent="RopeBridge" unique_id=1139028852]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.680851, 0.26285198, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_dsw55")
 
-[node name="@MeshInstance3D@158" type="MeshInstance3D" parent="RopeBridge" unique_id=1073396553]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.12766, -0.71781445, 0)
-material_override = SubResource("StandardMaterial3D_7345j")
+[node name="@MeshInstance3D@156" type="MeshInstance3D" parent="RopeBridge" unique_id=1656237788]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.680851, -0.832148, 0)
+material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_srr1r")
 
-[node name="@StaticBody3D@159" type="StaticBody3D" parent="RopeBridge" unique_id=72919412]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.12766, -1.2228144, 0)
+[node name="@StaticBody3D@157" type="StaticBody3D" parent="RopeBridge" unique_id=222850874]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.680851, -1.337148, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@159" unique_id=2079494736]
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@157" unique_id=582555156]
 shape = SubResource("BoxShape3D_fqbnk")
 
-[node name="@MeshInstance3D@160" type="MeshInstance3D" parent="RopeBridge" unique_id=1985806400]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.12766, 0.37718555, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@158" type="MeshInstance3D" parent="RopeBridge" unique_id=649631307]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.19149, 0.37790745, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_dhu3x")
 
-[node name="@MeshInstance3D@161" type="MeshInstance3D" parent="RopeBridge" unique_id=1175869418]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.12766, 0.37718555, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@159" type="MeshInstance3D" parent="RopeBridge" unique_id=770241297]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.19149, 0.37790745, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_rxev5")
 
-[node name="@MeshInstance3D@162" type="MeshInstance3D" parent="RopeBridge" unique_id=1298963831]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.510638, -0.6343087, 0)
-material_override = SubResource("StandardMaterial3D_7345j")
+[node name="@MeshInstance3D@160" type="MeshInstance3D" parent="RopeBridge" unique_id=102560779]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.19149, -0.7170925, 0)
+material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_wauor")
 
-[node name="@StaticBody3D@163" type="StaticBody3D" parent="RopeBridge" unique_id=473281656]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.510638, -1.1393087, 0)
+[node name="@StaticBody3D@161" type="StaticBody3D" parent="RopeBridge" unique_id=126890629]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.19149, -1.2220925, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@163" unique_id=1266003354]
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@161" unique_id=1467683961]
 shape = SubResource("BoxShape3D_nxksj")
 
-[node name="@MeshInstance3D@164" type="MeshInstance3D" parent="RopeBridge" unique_id=1279345111]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.510638, 0.46069133, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@162" type="MeshInstance3D" parent="RopeBridge" unique_id=1444551501]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.702127, 0.49596468, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_ltffh")
 
-[node name="@MeshInstance3D@165" type="MeshInstance3D" parent="RopeBridge" unique_id=1897325588]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.510638, 0.46069133, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@163" type="MeshInstance3D" parent="RopeBridge" unique_id=352285981]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.702127, 0.49596468, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_amlmn")
 
-[node name="@MeshInstance3D@166" type="MeshInstance3D" parent="RopeBridge" unique_id=604574414]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.893617, -0.54817086, 0)
-material_override = SubResource("StandardMaterial3D_7345j")
+[node name="@MeshInstance3D@164" type="MeshInstance3D" parent="RopeBridge" unique_id=445793215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.702127, -0.5990353, 0)
+material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_d5bat")
 
-[node name="@StaticBody3D@167" type="StaticBody3D" parent="RopeBridge" unique_id=385803699]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.893617, -1.0531709, 0)
+[node name="@StaticBody3D@165" type="StaticBody3D" parent="RopeBridge" unique_id=394193177]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.702127, -1.1040354, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@167" unique_id=823551454]
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@165" unique_id=551480176]
 shape = SubResource("BoxShape3D_uyebl")
 
-[node name="@MeshInstance3D@168" type="MeshInstance3D" parent="RopeBridge" unique_id=1665861775]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.893617, 0.5468291, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@166" type="MeshInstance3D" parent="RopeBridge" unique_id=761328457]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.212767, 0.6164963, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_0f4is")
 
-[node name="@MeshInstance3D@169" type="MeshInstance3D" parent="RopeBridge" unique_id=1226086820]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.893617, 0.5468291, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@167" type="MeshInstance3D" parent="RopeBridge" unique_id=1567064854]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.212767, 0.6164963, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_c6agm")
 
-[node name="@MeshInstance3D@170" type="MeshInstance3D" parent="RopeBridge" unique_id=1786204913]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.276596, -0.45978582, 0)
-material_override = SubResource("StandardMaterial3D_7345j")
+[node name="@MeshInstance3D@168" type="MeshInstance3D" parent="RopeBridge" unique_id=1099741776]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.212767, -0.47850367, 0)
+material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_anffy")
 
-[node name="@StaticBody3D@171" type="StaticBody3D" parent="RopeBridge" unique_id=817079805]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.276596, -0.9647858, 0)
+[node name="@StaticBody3D@169" type="StaticBody3D" parent="RopeBridge" unique_id=179584524]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.212767, -0.9835037, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@171" unique_id=1787062287]
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@169" unique_id=1029714874]
 shape = SubResource("BoxShape3D_wimk8")
 
-[node name="@MeshInstance3D@172" type="MeshInstance3D" parent="RopeBridge" unique_id=409249986]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.276596, 0.6352142, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@170" type="MeshInstance3D" parent="RopeBridge" unique_id=1690529524]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.723404, 0.7389641, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_7a7js")
 
-[node name="@MeshInstance3D@173" type="MeshInstance3D" parent="RopeBridge" unique_id=660242533]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.276596, 0.6352142, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@171" type="MeshInstance3D" parent="RopeBridge" unique_id=1511010956]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.723404, 0.7389641, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_gl3jr")
 
-[node name="@MeshInstance3D@174" type="MeshInstance3D" parent="RopeBridge" unique_id=1430213106]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.659575, -0.3695482, 0)
-material_override = SubResource("StandardMaterial3D_7345j")
+[node name="@MeshInstance3D@172" type="MeshInstance3D" parent="RopeBridge" unique_id=2015917623]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.723404, -0.3560359, 0)
+material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_vyjg7")
 
-[node name="@StaticBody3D@175" type="StaticBody3D" parent="RopeBridge" unique_id=1654320708]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.659575, -0.8745482, 0)
+[node name="@StaticBody3D@173" type="StaticBody3D" parent="RopeBridge" unique_id=1506724466]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.723404, -0.8610359, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@175" unique_id=1391477221]
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@173" unique_id=15406239]
 shape = SubResource("BoxShape3D_cxw8d")
 
-[node name="@MeshInstance3D@176" type="MeshInstance3D" parent="RopeBridge" unique_id=286591088]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.659575, 0.72545177, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@174" type="MeshInstance3D" parent="RopeBridge" unique_id=2133540245]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.234043, 0.86282104, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_y3wy1")
 
-[node name="@MeshInstance3D@177" type="MeshInstance3D" parent="RopeBridge" unique_id=1607340926]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.659575, 0.72545177, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@175" type="MeshInstance3D" parent="RopeBridge" unique_id=996024231]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.234043, 0.86282104, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_51vwd")
 
-[node name="@MeshInstance3D@178" type="MeshInstance3D" parent="RopeBridge" unique_id=507440061]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.042553, -0.2778611, 0)
-material_override = SubResource("StandardMaterial3D_7345j")
+[node name="@MeshInstance3D@176" type="MeshInstance3D" parent="RopeBridge" unique_id=1407635655]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.234043, -0.23217894, 0)
+material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_re5dl")
 
-[node name="@StaticBody3D@179" type="StaticBody3D" parent="RopeBridge" unique_id=1501772249]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.042553, -0.7828611, 0)
+[node name="@StaticBody3D@177" type="StaticBody3D" parent="RopeBridge" unique_id=787661058]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.234043, -0.7371789, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@179" unique_id=1336382451]
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@177" unique_id=375033974]
 shape = SubResource("BoxShape3D_begsn")
 
-[node name="@MeshInstance3D@180" type="MeshInstance3D" parent="RopeBridge" unique_id=225332101]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.042553, 0.8171389, -1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@178" type="MeshInstance3D" parent="RopeBridge" unique_id=229323759]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.74468, 0.987514, -1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_5afpo")
 
-[node name="@MeshInstance3D@181" type="MeshInstance3D" parent="RopeBridge" unique_id=1354112703]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.042553, 0.8171389, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
+[node name="@MeshInstance3D@179" type="MeshInstance3D" parent="RopeBridge" unique_id=1626941115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.74468, 0.987514, 1.45)
+material_override = SubResource("StandardMaterial3D_7345j")
 mesh = SubResource("BoxMesh_ebf2m")
 
-[node name="@MeshInstance3D@182" type="MeshInstance3D" parent="RopeBridge" unique_id=121737176]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.425531, -0.18513396, 0)
-material_override = SubResource("StandardMaterial3D_7345j")
+[node name="@MeshInstance3D@180" type="MeshInstance3D" parent="RopeBridge" unique_id=1325777650]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.74468, -0.10748601, 0)
+material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_c46gs")
 
-[node name="@StaticBody3D@183" type="StaticBody3D" parent="RopeBridge" unique_id=1977981821]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.425531, -0.690134, 0)
+[node name="@StaticBody3D@181" type="StaticBody3D" parent="RopeBridge" unique_id=2036983869]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.74468, -0.612486, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@183" unique_id=838550316]
+[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@181" unique_id=89242385]
 shape = SubResource("BoxShape3D_138ik")
 
-[node name="@MeshInstance3D@184" type="MeshInstance3D" parent="RopeBridge" unique_id=2112920319]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.425531, 0.90986603, -1.45)
+[node name="@MeshInstance3D@182" type="MeshInstance3D" parent="RopeBridge" unique_id=251647165]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -1.6)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_nich8")
 
-[node name="@MeshInstance3D@185" type="MeshInstance3D" parent="RopeBridge" unique_id=1076692456]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.425531, 0.90986603, 1.45)
+[node name="@MeshInstance3D@183" type="MeshInstance3D" parent="RopeBridge" unique_id=1757729396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 1.6)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_xy7ts")
 
-[node name="@MeshInstance3D@186" type="MeshInstance3D" parent="RopeBridge" unique_id=1359398973]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.80851, -0.09178097, 0)
-material_override = SubResource("StandardMaterial3D_7345j")
+[node name="@MeshInstance3D@184" type="MeshInstance3D" parent="RopeBridge" unique_id=832552170]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.45, -1.6)
+material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_a4mua")
 
-[node name="@StaticBody3D@187" type="StaticBody3D" parent="RopeBridge" unique_id=492773029]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.80851, -0.59678096, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="RopeBridge/@StaticBody3D@187" unique_id=719491624]
-shape = SubResource("BoxShape3D_wljus")
-
-[node name="@MeshInstance3D@188" type="MeshInstance3D" parent="RopeBridge" unique_id=1409263494]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.80851, 1.003219, -1.45)
+[node name="@MeshInstance3D@185" type="MeshInstance3D" parent="RopeBridge" unique_id=716712563]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.45, 1.6)
 material_override = SubResource("StandardMaterial3D_x47lj")
 mesh = SubResource("BoxMesh_g6geb")
-
-[node name="@MeshInstance3D@189" type="MeshInstance3D" parent="RopeBridge" unique_id=1157007122]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.80851, 1.003219, 1.45)
-material_override = SubResource("StandardMaterial3D_x47lj")
-mesh = SubResource("BoxMesh_aukgr")
-
-[node name="@MeshInstance3D@190" type="MeshInstance3D" parent="RopeBridge" unique_id=246188397]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -1.6)
-material_override = SubResource("StandardMaterial3D_7345j")
-mesh = SubResource("BoxMesh_3n82t")
-
-[node name="@MeshInstance3D@191" type="MeshInstance3D" parent="RopeBridge" unique_id=2039223165]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 1.6)
-material_override = SubResource("StandardMaterial3D_7345j")
-mesh = SubResource("BoxMesh_sebk2")
-
-[node name="@MeshInstance3D@192" type="MeshInstance3D" parent="RopeBridge" unique_id=9656444]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.45, -1.6)
-material_override = SubResource("StandardMaterial3D_7345j")
-mesh = SubResource("BoxMesh_fdglc")
-
-[node name="@MeshInstance3D@193" type="MeshInstance3D" parent="RopeBridge" unique_id=1215788232]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.45, 1.6)
-material_override = SubResource("StandardMaterial3D_7345j")
-mesh = SubResource("BoxMesh_xrqob")
