@@ -2330,6 +2330,7 @@ func _ensure_garden() -> void:
 			woodland.name = "Woodland"
 			# the baked scene is centred on the origin for editing; this is where it lives
 			woodland.position = Vector3(111.0, 0.0, -55.0)
+			_add_bridge_at_edge()
 			add_child(woodland)
 			wood_nodes = woodland.get_child_count()
 		else:
@@ -6951,3 +6952,19 @@ func _report_passage_walls() -> void:
 		var layer := CanvasLayer.new()
 		add_child(layer)
 		layer.add_child(lab)
+
+
+## The rope bridge, mouth on the measured edge of the hillside: 141.5, 8.55, -45, deck level.
+func _add_bridge_at_edge() -> void:
+	if not ResourceLoader.exists("res://scenes/rope_bridge.tscn"):
+		print("BRIDGE missing")
+		return
+	var rb: Node3D = (load("res://scenes/rope_bridge.tscn") as PackedScene).instantiate() as Node3D
+	rb.name = "RopeBridge"
+	add_child(rb)
+	rb.global_position = Vector3(141.5, 8.55, -45.0)
+	rb.rotation = Vector3.ZERO
+	for c in rb.get_children():
+		if String(c.name).begins_with("INDICATOR_"):
+			c.queue_free()
+	print("BRIDGE at ", rb.global_position, " children ", rb.get_child_count())
