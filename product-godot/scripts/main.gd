@@ -262,6 +262,9 @@ var _mm_root: Control
 var _nofreeze := false
 ## Fixed debug views. These are re-applied every tick: computing them once in _ready lost them
 ## the moment the follow rig ran, which is why ?cam= shots kept coming back as the alley.
+## How far out the camera guard currently allows the eye to sit, 0 (against her chest)
+## to 1 (unobstructed). Smoothed, because snapping it every frame flinches at doorways.
+var _cam_guard_t := 1.0
 var _cam_fixed := false
 var _camdbg := "never ran"
 var _rig_off := false
@@ -367,8 +370,9 @@ func _ready() -> void:
 		start_mode = "roof"
 	if _web_query().contains("start=2f"):
 		start_mode = "2f"
-	if _web_query().contains("god=1"):
-		_god = true
+	# God mode is disabled while the world is being tuned: it skips damage, stamina and the
+	# controls legend, so testing without it gives the real playthrough.
+	_god = false
 	# just outside the door, facing into the open area
 	if _web_query().contains("at=door"):
 		_spawn_at = Vector3(0.0, 0.35, Z_DOOR - 2.5)
@@ -451,7 +455,8 @@ func _ready() -> void:
 	_place_barrel_fires()
 	_collect_floor1()
 	# one-line truth: report any 29 m box in the scene, with its thickness, on screen and in the log
-	_report_passage_walls.call_deferred()
+	# The on-screen wall/diagnostic block (WALLS n | … plus the Gorge/FarSide/… list) was
+	# sitting across the top of the view at every boot. Removed: run it by hand if needed.
 	if "--bake-level" in OS.get_cmdline_args():
 		_bake_level_scene.call_deferred()
 	# open from black: the first breath of the game is a fade in, the way the old ones did it
@@ -2114,8 +2119,10 @@ func _build_guidance() -> void:
 	stamp.add_theme_color_override("font_color", Color(0.75, 0.82, 0.78, 0.45))
 	stamp.position = Vector2(14, 700)
 	guidance.add_child(stamp)
-	_build_controls_hint()
-	guidance.show_controls(22.0)
+	# Spawning in god mode is for looking at the world, so the key legend is not shown then.
+	if not _god:
+		_build_controls_hint()
+		guidance.show_controls(22.0)
 	guidance.set_objective("search")
 
 func _build_events() -> void:
@@ -2417,7 +2424,18 @@ func _build_garden() -> void:
 	# the way through is left, forward, right — the detour this beat is about. Straight ahead
 	# from the door is blocked, and by looking at it the player can see why.
 	# (the collapse roadblock was removed with the passage)
-	_build_passage()
+	# Prefer the baked, hand-editable corridor scene, the same way the town and the woodland
+	# are loaded; fall back to the generator if the scene is missing.
+	if ResourceLoader.exists("res://scenes/passage_level.tscn"):
+		var passage_scene := load("res://scenes/passage_level.tscn") as PackedScene
+		if passage_scene != null:
+			var passage_inst: Node3D = passage_scene.instantiate() as Node3D
+			passage_inst.name = "Passage"
+			add_child(passage_inst)
+		else:
+			_build_passage()
+	else:
+		_build_passage()
 	_garden_clear()
 	_strip_area_textures()
 	# Clear the garden's ruined plots BEFORE anything measures them for collision: the sweep
@@ -2966,11 +2984,19 @@ func _camera_guard() -> void:
 					* (1.05 - eye.distance_to(h2.position))
 				break
 		return
+	var free_len: float = pivot.distance_to(eye)
 	var clear: float = pivot.distance_to(hit.position) - 0.40
 	if clear < 0.55:
 		clear = 0.55
-	if clear < pivot.distance_to(eye):
-		camera.global_position = pivot + (eye - pivot).normalized() * clear
+	# Ease the allowed distance instead of setting it: a ray that flickers on and off a door
+	# frame used to snap the eye back and forth, which reads as the camera flinching.
+	var want: float = clampf(clear / maxf(free_len, 0.001), 0.0, 1.0)
+	var dt: float = get_physics_process_delta_time()
+	if dt <= 0.0:
+		dt = 1.0 / 60.0
+	_cam_guard_t = lerpf(_cam_guard_t, want, 1.0 - exp(-9.0 * dt))
+	if _cam_guard_t < 0.999:
+		camera.global_position = pivot + (eye - pivot).normalized() * lerpf(0.55, free_len, _cam_guard_t)
 
 ## ?probe=1 casts three rays east down the street from the garden and reports the first thing
 ## that stops each one, by node name. Reading the geometry out of the physics state beats

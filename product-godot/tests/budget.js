@@ -40,8 +40,16 @@ export const measuredClockRate = () => measuredClock
 export const wallFor = (gameMs) => Math.round(gameMs / CLOCK_FLOOR)
 
 export const BUDGET = {
-  /** the page booting to `__neoReady`: startup, not game time — wall clock, unscaled */
-  boot: 180_000,
+  /**
+   * The page booting to `__neoReady`: startup, not game time — wall clock, unscaled.
+   *
+   * Seven minutes, not three. The same commit `35a3119d` failed run #46 and passed run #74,
+   * with all three shards dying on this one timeout at 180 s; a budget that the identical
+   * build can miss is measuring the runner's load, not the build. `waitForBoot` also logs
+   * how far the boot got, so a real hang still reports where it stopped instead of only
+   * saying "timeout".
+   */
+  boot: 420_000,
   /**
    * One movement leg. The route from the roof spawn to the bulkhead is 25 m, and on this Mac
    * the page now renders at about 0.56x real time — enough that a 12 s leg stopped dead 14 m

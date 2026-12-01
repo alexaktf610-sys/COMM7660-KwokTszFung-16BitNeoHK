@@ -1,25 +1,24 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://ci8y8fuo7p8mk"]
 
-[ext_resource type="Script" path="res://scripts/woodland.gd" id="1_x0xjt"]
+[ext_resource type="Script" uid="uid://bg6xed2g8bpok" path="res://scripts/woodland.gd" id="1_x0xjt"]
 [ext_resource type="Material" path="res://assets/materials/trail_treads.tres" id="2_3fwnb"]
-[ext_resource type="Texture2D" path="res://assets/trocks/color_atlas.png" id="3_3fwnb"]
-[ext_resource type="PackedScene" path="res://assets/rocks/rock3.natural.medium.glb" id="4_e5buh"]
-[ext_resource type="PackedScene" path="res://assets/rocks/rock4.natural.medium.glb" id="5_x47lj"]
-[ext_resource type="PackedScene" path="res://assets/rocks/rock2.natural.medium.glb" id="6_sepv8"]
-[ext_resource type="PackedScene" path="res://assets/rocks/rock5.natural.medium.glb" id="7_m05np"]
-[ext_resource type="PackedScene" path="res://assets/rocks/rock1.natural.medium.glb" id="8_86w3c"]
-[ext_resource type="PackedScene" path="res://assets/rocks/rock6.natural.medium.glb" id="9_rtciw"]
-[ext_resource type="PackedScene" path="res://assets/rocks/rock7.natural.medium.glb" id="10_g0wdd"]
-[ext_resource type="PackedScene" path="res://assets/rocks/rock10.natural.medium.glb" id="11_oxoau"]
-[ext_resource type="PackedScene" path="res://assets/trees/tree-branched.glb" id="12_kjovf"]
-[ext_resource type="PackedScene" path="res://assets/trees/tree-conical.glb" id="13_82n2l"]
-[ext_resource type="PackedScene" path="res://assets/trees/tree-oval.glb" id="14_2p1ni"]
-[ext_resource type="PackedScene" path="res://assets/trees/tree-round.glb" id="15_hoogs"]
-[ext_resource type="PackedScene" path="res://assets/trees/tree-spreading.glb" id="16_l81v2"]
-[ext_resource type="PackedScene" path="res://assets/trees/tree-vase.glb" id="17_6er6j"]
-[ext_resource type="Script" path="res://scripts/cave_fire.gd" id="18_82n2l"]
-[ext_resource type="PackedScene" path="res://addons/pixel_waterfall/PixelWaterfall3D.tscn" id="19_2p1ni"]
-[ext_resource type="Script" path="res://addons/pixel_waterfall/scripts/pixel_waterfall_3d.gd" id="20_hoogs"]
+[ext_resource type="Texture2D" uid="uid://dgkprya2ptn63" path="res://assets/trocks/color_atlas.png" id="3_3fwnb"]
+[ext_resource type="PackedScene" uid="uid://cxtb218kfej0i" path="res://assets/rocks/rock3.natural.medium.glb" id="4_e5buh"]
+[ext_resource type="PackedScene" uid="uid://ce5t1dlab8y3c" path="res://assets/rocks/rock4.natural.medium.glb" id="5_x47lj"]
+[ext_resource type="PackedScene" uid="uid://c3v7xfrxonbrh" path="res://assets/rocks/rock2.natural.medium.glb" id="6_sepv8"]
+[ext_resource type="PackedScene" uid="uid://ct2w761g17opf" path="res://assets/rocks/rock5.natural.medium.glb" id="7_m05np"]
+[ext_resource type="PackedScene" uid="uid://rtchnuqcl76s" path="res://assets/rocks/rock1.natural.medium.glb" id="8_86w3c"]
+[ext_resource type="PackedScene" uid="uid://d1j10238wtbua" path="res://assets/rocks/rock6.natural.medium.glb" id="9_rtciw"]
+[ext_resource type="PackedScene" uid="uid://vaf5unh6m0ob" path="res://assets/rocks/rock7.natural.medium.glb" id="10_g0wdd"]
+[ext_resource type="PackedScene" uid="uid://bdkl8w8n5ptc2" path="res://assets/rocks/rock10.natural.medium.glb" id="11_oxoau"]
+[ext_resource type="PackedScene" uid="uid://l4ytfl8nx1c7" path="res://assets/trees/tree-branched.glb" id="12_kjovf"]
+[ext_resource type="PackedScene" uid="uid://dkuie2aeudjqs" path="res://assets/trees/tree-conical.glb" id="13_82n2l"]
+[ext_resource type="PackedScene" uid="uid://bbut1xxay5txf" path="res://assets/trees/tree-oval.glb" id="14_2p1ni"]
+[ext_resource type="PackedScene" uid="uid://cev5gbulvf78y" path="res://assets/trees/tree-round.glb" id="15_hoogs"]
+[ext_resource type="PackedScene" uid="uid://cc02reg8f868w" path="res://assets/trees/tree-spreading.glb" id="16_l81v2"]
+[ext_resource type="PackedScene" uid="uid://c55thvtcblic7" path="res://assets/trees/tree-vase.glb" id="17_6er6j"]
+[ext_resource type="Script" uid="uid://0pm844rkphpe" path="res://scripts/cave_fire.gd" id="18_82n2l"]
+[ext_resource type="PackedScene" uid="uid://jbmj1v8fj33c" path="res://addons/pixel_waterfall/PixelWaterfall3D.tscn" id="19_2p1ni"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3fwnb"]
 cull_mode = 2
@@ -7832,16 +7831,16 @@ mesh = SubResource("BoxMesh_g6geb")
 [node name="Cave" type="Node3D" parent="." unique_id=1191927835]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.8186, 8.73, -17.329216)
 
-[node name="RockBack" type="Node3D" parent="Cave" unique_id=212283262 instance=ExtResource("4_e5buh")]
+[node name="RockBack" parent="Cave" unique_id=212283262 instance=ExtResource("4_e5buh")]
 transform = Transform3D(-1.85, 0, -1.6173213e-07, 0, 1.85, 0, 1.6173213e-07, 0, -1.85, 0, -0.9, -3.2)
 
-[node name="RockLeft" type="Node3D" parent="Cave" unique_id=1401189917 instance=ExtResource("5_x47lj")]
+[node name="RockLeft" parent="Cave" unique_id=1401189917 instance=ExtResource("5_x47lj")]
 transform = Transform3D(0.90086275, 0, -1.4416817, 0, 1.7, 0, 1.4416817, 0, 0.90086275, -4.8, -0.7, 0.6)
 
-[node name="RockRight" type="Node3D" parent="Cave" unique_id=1199977162 instance=ExtResource("6_sepv8")]
+[node name="RockRight" parent="Cave" unique_id=1199977162 instance=ExtResource("6_sepv8")]
 transform = Transform3D(0.90086275, 0, 1.4416817, 0, 1.7, 0, -1.4416817, 0, 0.90086275, 4.8, -0.7, 0.6)
 
-[node name="RockRoof" type="Node3D" parent="Cave" unique_id=620453930 instance=ExtResource("7_m05np")]
+[node name="RockRoof" parent="Cave" unique_id=620453930 instance=ExtResource("7_m05np")]
 transform = Transform3D(2.298647, 0, 0.48859248, 0, 2.35, 0, -0.48859248, 0, 2.298647, 0, 3.7, -1.3)
 
 [node name="InteriorBack" type="MeshInstance3D" parent="Cave" unique_id=679909274]
@@ -7873,7 +7872,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -1.4)
 [node name="Shape" type="CollisionShape3D" parent="Cave/Roof" unique_id=226250017]
 shape = SubResource("BoxShape3D_kjovf")
 
-[node name="Stone0" type="Node3D" parent="Cave" unique_id=1667020586 instance=ExtResource("8_86w3c")]
+[node name="Stone0" parent="Cave" unique_id=1667020586 instance=ExtResource("8_86w3c")]
 transform = Transform3D(-0.34872237, 0, 0.6969189, 0, 0.77929664, 0, -0.6969189, 0, -0.34872237, 8.245603, -0.5, -0.60544634)
 
 [node name="Stone0Body" type="StaticBody3D" parent="Cave" unique_id=321328716]
@@ -7882,7 +7881,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.245603, 0.15585932, -0.6054
 [node name="Shape" type="CollisionShape3D" parent="Cave/Stone0Body" unique_id=94459661]
 shape = SubResource("BoxShape3D_82n2l")
 
-[node name="Stone1" type="Node3D" parent="Cave" unique_id=686139828 instance=ExtResource("9_rtciw")]
+[node name="Stone1" parent="Cave" unique_id=686139828 instance=ExtResource("9_rtciw")]
 transform = Transform3D(-0.7277175, 0, 0.53352445, 0, 0.902342, 0, -0.53352445, 0, -0.7277175, 4.7375755, -0.5, 4.6247673)
 
 [node name="Stone1Body" type="StaticBody3D" parent="Cave" unique_id=1485962765]
@@ -7891,7 +7890,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7375755, 0.18046841, 4.6247
 [node name="Shape" type="CollisionShape3D" parent="Cave/Stone1Body" unique_id=1436816859]
 shape = SubResource("BoxShape3D_2p1ni")
 
-[node name="Stone2" type="Node3D" parent="Cave" unique_id=738089713 instance=ExtResource("10_g0wdd")]
+[node name="Stone2" parent="Cave" unique_id=738089713 instance=ExtResource("10_g0wdd")]
 transform = Transform3D(-0.7415556, 0, 0.35428286, 0, 0.82184005, 0, -0.35428286, 0, -0.7415556, -8.047594, -0.5, -8.211724)
 
 [node name="Stone2Body" type="StaticBody3D" parent="Cave" unique_id=1730273007]
@@ -7900,7 +7899,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.047594, 0.164368, -8.21172
 [node name="Shape" type="CollisionShape3D" parent="Cave/Stone2Body" unique_id=1115249951]
 shape = SubResource("BoxShape3D_l81v2")
 
-[node name="Stone3" type="Node3D" parent="Cave" unique_id=139903568 instance=ExtResource("11_oxoau")]
+[node name="Stone3" parent="Cave" unique_id=139903568 instance=ExtResource("11_oxoau")]
 transform = Transform3D(0.44570887, 0, 0.7763758, 0, 0.89521825, 0, -0.7763758, 0, 0.44570887, 6.51324, -0.5, 6.8257113)
 
 [node name="Stone3Body" type="StaticBody3D" parent="Cave" unique_id=1989323895]
@@ -7909,7 +7908,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.51324, 0.17904365, 6.825711
 [node name="Shape" type="CollisionShape3D" parent="Cave/Stone3Body" unique_id=1396507855]
 shape = SubResource("BoxShape3D_6er6j")
 
-[node name="Stone4" type="Node3D" parent="Cave" unique_id=907405510 instance=ExtResource("8_86w3c")]
+[node name="Stone4" parent="Cave" unique_id=907405510 instance=ExtResource("8_86w3c")]
 transform = Transform3D(-0.57530975, 0, 0.23293602, 0, 0.6206775, 0, -0.23293602, 0, -0.57530975, 4.661289, -0.5, -5.894531)
 
 [node name="Stone4Body" type="StaticBody3D" parent="Cave" unique_id=1192150575]
@@ -7918,7 +7917,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.661289, 0.124135494, -5.894
 [node name="Shape" type="CollisionShape3D" parent="Cave/Stone4Body" unique_id=1496631301]
 shape = SubResource("BoxShape3D_fd2il")
 
-[node name="Stone5" type="Node3D" parent="Cave" unique_id=1049455378 instance=ExtResource("9_rtciw")]
+[node name="Stone5" parent="Cave" unique_id=1049455378 instance=ExtResource("9_rtciw")]
 transform = Transform3D(-0.4602285, 0, -0.68253094, 0, 0.8232003, 0, 0.68253094, 0, -0.4602285, -9.326797, -0.5, 0.000595539)
 
 [node name="Stone5Body" type="StaticBody3D" parent="Cave" unique_id=500447617]
@@ -7927,7 +7926,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.326797, 0.16464005, 0.0005
 [node name="Shape" type="CollisionShape3D" parent="Cave/Stone5Body" unique_id=1020410382]
 shape = SubResource("BoxShape3D_j0tqp")
 
-[node name="Stone6" type="Node3D" parent="Cave" unique_id=1632257259 instance=ExtResource("10_g0wdd")]
+[node name="Stone6" parent="Cave" unique_id=1632257259 instance=ExtResource("10_g0wdd")]
 transform = Transform3D(0.8499797, 0, 0.47954628, 0, 0.97592527, 0, -0.47954628, 0, 0.8499797, 4.627607, -0.5, -6.3403273)
 
 [node name="Stone6Body" type="StaticBody3D" parent="Cave" unique_id=1432167368]
@@ -7936,7 +7935,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.627607, 0.19518505, -6.3403
 [node name="Shape" type="CollisionShape3D" parent="Cave/Stone6Body" unique_id=929384030]
 shape = SubResource("BoxShape3D_1ctkq")
 
-[node name="Stone7" type="Node3D" parent="Cave" unique_id=633867895 instance=ExtResource("11_oxoau")]
+[node name="Stone7" parent="Cave" unique_id=633867895 instance=ExtResource("11_oxoau")]
 transform = Transform3D(0.016740397, 0, 0.6515199, 0, 0.6517349, 0, -0.6515199, 0, 0.016740397, -5.772007, -0.5, -11.406539)
 
 [node name="Stone7Body" type="StaticBody3D" parent="Cave" unique_id=529851255]
@@ -7945,7 +7944,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.772007, 0.13034698, -11.40
 [node name="Shape" type="CollisionShape3D" parent="Cave/Stone7Body" unique_id=1285253563]
 shape = SubResource("BoxShape3D_5hcri")
 
-[node name="Stone8" type="Node3D" parent="Cave" unique_id=2124135441 instance=ExtResource("8_86w3c")]
+[node name="Stone8" parent="Cave" unique_id=2124135441 instance=ExtResource("8_86w3c")]
 transform = Transform3D(0.2539433, 0, 0.85109127, 0, 0.8881687, 0, -0.85109127, 0, 0.2539433, -12.279397, -0.5, -1.8765439)
 
 [node name="Stone8Body" type="StaticBody3D" parent="Cave" unique_id=289017677]
@@ -7954,7 +7953,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.279397, 0.17763373, -1.87
 [node name="Shape" type="CollisionShape3D" parent="Cave/Stone8Body" unique_id=459158932]
 shape = SubResource("BoxShape3D_r0j7j")
 
-[node name="Stone9" type="Node3D" parent="Cave" unique_id=1347515798 instance=ExtResource("9_rtciw")]
+[node name="Stone9" parent="Cave" unique_id=1347515798 instance=ExtResource("9_rtciw")]
 transform = Transform3D(-0.59110504, 0, -0.43386585, 0, 0.73324263, 0, 0.43386585, 0, -0.59110504, 5.6168222, -0.5, 4.3993053)
 
 [node name="Stone9Body" type="StaticBody3D" parent="Cave" unique_id=622303860]
@@ -7963,7 +7962,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6168222, 0.14664853, 4.3993
 [node name="Shape" type="CollisionShape3D" parent="Cave/Stone9Body" unique_id=1920782993]
 shape = SubResource("BoxShape3D_8qfui")
 
-[node name="Stone10" type="Node3D" parent="Cave" unique_id=1634299127 instance=ExtResource("10_g0wdd")]
+[node name="Stone10" parent="Cave" unique_id=1634299127 instance=ExtResource("10_g0wdd")]
 transform = Transform3D(0.1605956, 0, -0.73891586, 0, 0.7561664, 0, 0.73891586, 0, 0.1605956, -6.01138, -0.5, -4.573158)
 
 [node name="Stone10Body" type="StaticBody3D" parent="Cave" unique_id=691255702]
@@ -7972,7 +7971,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.01138, 0.15123329, -4.5731
 [node name="Shape" type="CollisionShape3D" parent="Cave/Stone10Body" unique_id=1747874681]
 shape = SubResource("BoxShape3D_rccc4")
 
-[node name="Stone11" type="Node3D" parent="Cave" unique_id=207482010 instance=ExtResource("11_oxoau")]
+[node name="Stone11" parent="Cave" unique_id=207482010 instance=ExtResource("11_oxoau")]
 transform = Transform3D(0.86696786, 0, 0.044171873, 0, 0.8680924, 0, -0.044171873, 0, 0.86696786, -5.0555224, -0.5, -9.617568)
 
 [node name="Stone11Body" type="StaticBody3D" parent="Cave" unique_id=887771352]
@@ -7981,7 +7980,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0555224, 0.17361848, -9.61
 [node name="Shape" type="CollisionShape3D" parent="Cave/Stone11Body" unique_id=769460862]
 shape = SubResource("BoxShape3D_oy6db")
 
-[node name="Stone12" type="Node3D" parent="Cave" unique_id=1487918858 instance=ExtResource("8_86w3c")]
+[node name="Stone12" parent="Cave" unique_id=1487918858 instance=ExtResource("8_86w3c")]
 transform = Transform3D(0.56005937, 0, 0.045342643, 0, 0.56189185, 0, -0.045342643, 0, 0.56005937, 11.323755, -0.5, -1.718483)
 
 [node name="Stone12Body" type="StaticBody3D" parent="Cave" unique_id=1793905769]
@@ -7990,7 +7989,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.323755, 0.112378374, -1.71
 [node name="Shape" type="CollisionShape3D" parent="Cave/Stone12Body" unique_id=85906840]
 shape = SubResource("BoxShape3D_hp1al")
 
-[node name="Outcrop0_0" type="Node3D" parent="Cave" unique_id=1296038162 instance=ExtResource("4_e5buh")]
+[node name="Outcrop0_0" parent="Cave" unique_id=1296038162 instance=ExtResource("4_e5buh")]
 transform = Transform3D(1.6468852, 0, -0.3041133, 0, 1.6747285, 0, 0.3041133, 0, 1.6468852, -17.462868, -0.06868398, -8.116592)
 
 [node name="Outcrop0_0Body" type="StaticBody3D" parent="Cave" unique_id=2082712757]
@@ -7999,7 +7998,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.462868, 1.4385717, -8.116
 [node name="Shape" type="CollisionShape3D" parent="Cave/Outcrop0_0Body" unique_id=631102572]
 shape = SubResource("BoxShape3D_pqush")
 
-[node name="Outcrop0_1" type="Node3D" parent="Cave" unique_id=1689866076 instance=ExtResource("5_x47lj")]
+[node name="Outcrop0_1" parent="Cave" unique_id=1689866076 instance=ExtResource("5_x47lj")]
 transform = Transform3D(2.175646, 0, 0.15751734, 0, 2.1813407, 0, -0.15751734, 0, 2.175646, -17.947533, 1.9193883, -10.111954)
 
 [node name="Outcrop0_1Body" type="StaticBody3D" parent="Cave" unique_id=678991280]
@@ -8008,7 +8007,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.947533, 3.8825948, -10.11
 [node name="Shape" type="CollisionShape3D" parent="Cave/Outcrop0_1Body" unique_id=1286810416]
 shape = SubResource("BoxShape3D_0rejo")
 
-[node name="Outcrop0_2" type="Node3D" parent="Cave" unique_id=905952054 instance=ExtResource("6_sepv8")]
+[node name="Outcrop0_2" parent="Cave" unique_id=905952054 instance=ExtResource("6_sepv8")]
 transform = Transform3D(-1.7655064, 0, -1.0424542, 0, 2.0502985, 0, 1.0424542, 0, -1.7655064, -18.48647, 1.6425409, -4.96393)
 
 [node name="Outcrop0_2Body" type="StaticBody3D" parent="Cave" unique_id=1918607894]
@@ -8017,7 +8016,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.48647, 3.4878097, -4.9639
 [node name="Shape" type="CollisionShape3D" parent="Cave/Outcrop0_2Body" unique_id=1982135754]
 shape = SubResource("BoxShape3D_norky")
 
-[node name="Outcrop0_3" type="Node3D" parent="Cave" unique_id=511399021 instance=ExtResource("7_m05np")]
+[node name="Outcrop0_3" parent="Cave" unique_id=511399021 instance=ExtResource("7_m05np")]
 transform = Transform3D(1.8011762, 0, 1.427292, 0, 2.2981293, 0, -1.427292, 0, 1.8011762, -16.882183, 0.89254236, -6.967078)
 
 [node name="Outcrop0_3Body" type="StaticBody3D" parent="Cave" unique_id=252813534]
@@ -8026,7 +8025,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.882183, 2.9608588, -6.967
 [node name="Shape" type="CollisionShape3D" parent="Cave/Outcrop0_3Body" unique_id=820052977]
 shape = SubResource("BoxShape3D_422gb")
 
-[node name="Outcrop0_4" type="Node3D" parent="Cave" unique_id=779045948 instance=ExtResource("8_86w3c")]
+[node name="Outcrop0_4" parent="Cave" unique_id=779045948 instance=ExtResource("8_86w3c")]
 transform = Transform3D(-1.5208017, 0, 0.28896055, 0, 1.5480102, 0, -0.28896055, 0, -1.5208017, -15.912584, 1.557623, -8.156979)
 
 [node name="Outcrop0_4Body" type="StaticBody3D" parent="Cave" unique_id=1780707151]
@@ -8035,7 +8034,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.912584, 2.9508321, -8.156
 [node name="Shape" type="CollisionShape3D" parent="Cave/Outcrop0_4Body" unique_id=478053651]
 shape = SubResource("BoxShape3D_e0o5s")
 
-[node name="Outcrop1_0" type="Node3D" parent="Cave" unique_id=1162326415 instance=ExtResource("7_m05np")]
+[node name="Outcrop1_0" parent="Cave" unique_id=1162326415 instance=ExtResource("7_m05np")]
 transform = Transform3D(1.726288, 0, 1.5146074, 0, 2.2965422, 0, -1.5146074, 0, 1.726288, 16.988194, 0.18442357, -5.0609603)
 
 [node name="Outcrop1_0Body" type="StaticBody3D" parent="Cave" unique_id=1826830231]
@@ -8044,7 +8043,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.988194, 2.2513115, -5.0609
 [node name="Shape" type="CollisionShape3D" parent="Cave/Outcrop1_0Body" unique_id=504919441]
 shape = SubResource("BoxShape3D_er8tc")
 
-[node name="Outcrop1_1" type="Node3D" parent="Cave" unique_id=973225435 instance=ExtResource("8_86w3c")]
+[node name="Outcrop1_1" parent="Cave" unique_id=973225435 instance=ExtResource("8_86w3c")]
 transform = Transform3D(1.403509, 0, 0.62972444, 0, 1.5383077, 0, -0.62972444, 0, 1.403509, 17.851866, 2.0149336, -5.4547133)
 
 [node name="Outcrop1_1Body" type="StaticBody3D" parent="Cave" unique_id=1453364430]
@@ -8053,7 +8052,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.851866, 3.3994105, -5.4547
 [node name="Shape" type="CollisionShape3D" parent="Cave/Outcrop1_1Body" unique_id=410136657]
 shape = SubResource("BoxShape3D_jhesd")
 
-[node name="Outcrop1_2" type="Node3D" parent="Cave" unique_id=1062135673 instance=ExtResource("9_rtciw")]
+[node name="Outcrop1_2" parent="Cave" unique_id=1062135673 instance=ExtResource("9_rtciw")]
 transform = Transform3D(1.4941388, 0, -1.5733589, 0, 2.1697717, 0, 1.5733589, 0, 1.4941388, 15.783172, 1.4042735, -5.203399)
 
 [node name="Outcrop1_2Body" type="StaticBody3D" parent="Cave" unique_id=1071366205]
@@ -8062,7 +8061,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.783172, 3.357068, -5.20339
 [node name="Shape" type="CollisionShape3D" parent="Cave/Outcrop1_2Body" unique_id=1787146645]
 shape = SubResource("BoxShape3D_aygeq")
 
-[node name="Outcrop1_3" type="Node3D" parent="Cave" unique_id=240565768 instance=ExtResource("10_g0wdd")]
+[node name="Outcrop1_3" parent="Cave" unique_id=240565768 instance=ExtResource("10_g0wdd")]
 transform = Transform3D(1.4464319, 0, -1.5308928, 0, 2.1061335, 0, 1.5308928, 0, 1.4464319, 19.459814, 2.1962037, -7.678337)
 
 [node name="Outcrop1_3Body" type="StaticBody3D" parent="Cave" unique_id=125375548]
@@ -8071,7 +8070,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.459814, 4.091724, -7.67833
 [node name="Shape" type="CollisionShape3D" parent="Cave/Outcrop1_3Body" unique_id=984229475]
 shape = SubResource("BoxShape3D_i3tvg")
 
-[node name="Outcrop1_4" type="Node3D" parent="Cave" unique_id=790118557 instance=ExtResource("11_oxoau")]
+[node name="Outcrop1_4" parent="Cave" unique_id=790118557 instance=ExtResource("11_oxoau")]
 transform = Transform3D(1.4606392, 0, 1.0920649, 0, 1.8237524, 0, -1.0920649, 0, 1.4606392, 19.317276, 1.2796623, -6.4386616)
 
 [node name="Outcrop1_4Body" type="StaticBody3D" parent="Cave" unique_id=843582561]
@@ -8080,7 +8079,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.317276, 2.9210393, -6.4386
 [node name="Shape" type="CollisionShape3D" parent="Cave/Outcrop1_4Body" unique_id=146287282]
 shape = SubResource("BoxShape3D_nv2ng")
 
-[node name="Outcrop1_5" type="Node3D" parent="Cave" unique_id=71485585 instance=ExtResource("4_e5buh")]
+[node name="Outcrop1_5" parent="Cave" unique_id=71485585 instance=ExtResource("4_e5buh")]
 transform = Transform3D(0.4565148, 0, 1.6493565, 0, 1.7113686, 0, -1.6493565, 0, 0.4565148, 17.94605, 3.7721813, -5.660035)
 
 [node name="Outcrop1_5Body" type="StaticBody3D" parent="Cave" unique_id=728752298]
@@ -8089,7 +8088,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.94605, 5.312413, -5.660035
 [node name="Shape" type="CollisionShape3D" parent="Cave/Outcrop1_5Body" unique_id=771630020]
 shape = SubResource("BoxShape3D_aasvb")
 
-[node name="Outcrop2_0" type="Node3D" parent="Cave" unique_id=2090453707 instance=ExtResource("10_g0wdd")]
+[node name="Outcrop2_0" parent="Cave" unique_id=2090453707 instance=ExtResource("10_g0wdd")]
 transform = Transform3D(1.4723834, 0, 0.37756592, 0, 1.5200226, 0, -0.37756592, 0, 1.4723834, 6.1987915, -1.5929203, -11.987274)
 
 [node name="Outcrop2_0Body" type="StaticBody3D" parent="Cave" unique_id=853303378]
@@ -8098,7 +8097,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1987915, -0.22490025, -11.9
 [node name="Shape" type="CollisionShape3D" parent="Cave/Outcrop2_0Body" unique_id=111760214]
 shape = SubResource("BoxShape3D_vjr52")
 
-[node name="Outcrop2_1" type="Node3D" parent="Cave" unique_id=105081433 instance=ExtResource("11_oxoau")]
+[node name="Outcrop2_1" parent="Cave" unique_id=105081433 instance=ExtResource("11_oxoau")]
 transform = Transform3D(-1.2551723, 0, -0.8508349, 0, 1.5163698, 0, 0.8508349, 0, -1.2551723, 2.8956175, -0.93843174, -11.223274)
 
 [node name="Outcrop2_1Body" type="StaticBody3D" parent="Cave" unique_id=912413677]
@@ -8107,7 +8106,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8956175, 0.426301, -11.2232
 [node name="Shape" type="CollisionShape3D" parent="Cave/Outcrop2_1Body" unique_id=600916049]
 shape = SubResource("BoxShape3D_2pte1")
 
-[node name="Outcrop2_2" type="Node3D" parent="Cave" unique_id=1898229381 instance=ExtResource("4_e5buh")]
+[node name="Outcrop2_2" parent="Cave" unique_id=1898229381 instance=ExtResource("4_e5buh")]
 transform = Transform3D(1.3666326, 0, 1.6548539, 0, 2.146212, 0, -1.6548539, 0, 1.3666326, 4.9961414, 0.73828316, -13.868759)
 
 [node name="Outcrop2_2Body" type="StaticBody3D" parent="Cave" unique_id=902454589]
@@ -8116,7 +8115,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9961414, 2.6698742, -13.868
 [node name="Shape" type="CollisionShape3D" parent="Cave/Outcrop2_2Body" unique_id=1456288658]
 shape = SubResource("BoxShape3D_iq45t")
 
-[node name="Outcrop2_3" type="Node3D" parent="Cave" unique_id=1636728135 instance=ExtResource("5_x47lj")]
+[node name="Outcrop2_3" parent="Cave" unique_id=1636728135 instance=ExtResource("5_x47lj")]
 transform = Transform3D(-0.078768976, 0, -2.0592167, 0, 2.0607228, 0, 2.0592167, 0, -0.078768976, 1.2780442, 1.8827925, -14.358955)
 
 [node name="Outcrop2_3Body" type="StaticBody3D" parent="Cave" unique_id=1512196452]
@@ -8125,7 +8124,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2780442, 3.737443, -14.3589
 [node name="Shape" type="CollisionShape3D" parent="Cave/Outcrop2_3Body" unique_id=129286910]
 shape = SubResource("BoxShape3D_i8o60")
 
-[node name="Outcrop2_4" type="Node3D" parent="Cave" unique_id=2048215061 instance=ExtResource("6_sepv8")]
+[node name="Outcrop2_4" parent="Cave" unique_id=2048215061 instance=ExtResource("6_sepv8")]
 transform = Transform3D(1.7767912, 0, -0.6892604, 0, 1.9057982, 0, 0.6892604, 0, 1.7767912, 0.73866415, 1.4134798, -12.842751)
 
 [node name="Outcrop2_4Body" type="StaticBody3D" parent="Cave" unique_id=1513659490]
@@ -8137,7 +8136,7 @@ shape = SubResource("BoxShape3D_li1uq")
 [node name="Trees" type="Node3D" parent="." unique_id=1960881994]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.8186, 0, 83.670784)
 
-[node name="Tree0" type="Node3D" parent="Trees" unique_id=958961725 instance=ExtResource("12_kjovf")]
+[node name="Tree0" parent="Trees" unique_id=958961725 instance=ExtResource("12_kjovf")]
 transform = Transform3D(0.24058203, 0, 2.1735818, 0, 2.1868558, 0, -2.1735818, 0, 0.24058203, 20.52951, 8.58, -58.637455)
 
 [node name="Tree0Trunk" type="StaticBody3D" parent="Trees" unique_id=882156679]
@@ -8146,7 +8145,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.52951, 10.33, -58.637455)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree0Trunk" unique_id=2129867600]
 shape = SubResource("CylinderShape3D_fd2il")
 
-[node name="Tree1" type="Node3D" parent="Trees" unique_id=290459973 instance=ExtResource("13_82n2l")]
+[node name="Tree1" parent="Trees" unique_id=290459973 instance=ExtResource("13_82n2l")]
 transform = Transform3D(-1.7190564, 0, -1.413226, 0, 2.2253904, 0, 1.413226, 0, -1.7190564, 22.493378, 8.58, -58.965107)
 
 [node name="Tree1Trunk" type="StaticBody3D" parent="Trees" unique_id=529047643]
@@ -8155,7 +8154,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.493378, 10.33, -58.965107)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree1Trunk" unique_id=994266361]
 shape = SubResource("CylinderShape3D_j0tqp")
 
-[node name="Tree2" type="Node3D" parent="Trees" unique_id=1724457162 instance=ExtResource("14_2p1ni")]
+[node name="Tree2" parent="Trees" unique_id=1724457162 instance=ExtResource("14_2p1ni")]
 transform = Transform3D(-0.6223464, 0, 1.9218258, 0, 2.0200815, 0, -1.9218258, 0, -0.6223464, 21.576225, 8.58, -54.051735)
 
 [node name="Tree2Trunk" type="StaticBody3D" parent="Trees" unique_id=39081154]
@@ -8164,7 +8163,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.576225, 10.33, -54.051735)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree2Trunk" unique_id=970600748]
 shape = SubResource("CylinderShape3D_1ctkq")
 
-[node name="Tree3" type="Node3D" parent="Trees" unique_id=1439752480 instance=ExtResource("15_hoogs")]
+[node name="Tree3" parent="Trees" unique_id=1439752480 instance=ExtResource("15_hoogs")]
 transform = Transform3D(-0.98246634, 0, 0.83556914, 0, 1.2897348, 0, -0.83556914, 0, -0.98246634, -3.667036, 8.58, -61.191956)
 
 [node name="Tree3Trunk" type="StaticBody3D" parent="Trees" unique_id=2111641626]
@@ -8173,7 +8172,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.667036, 10.33, -61.191956)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree3Trunk" unique_id=358154958]
 shape = SubResource("CylinderShape3D_jh4v1")
 
-[node name="Tree4" type="Node3D" parent="Trees" unique_id=438088032 instance=ExtResource("16_l81v2")]
+[node name="Tree4" parent="Trees" unique_id=438088032 instance=ExtResource("16_l81v2")]
 transform = Transform3D(-0.008424217, 0, 1.8924586, 0, 1.8924773, 0, -1.8924586, 0, -0.008424217, 23.398987, 8.58, -60.996227)
 
 [node name="Tree4Trunk" type="StaticBody3D" parent="Trees" unique_id=778410935]
@@ -8182,7 +8181,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.398987, 10.33, -60.996227)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree4Trunk" unique_id=1432291386]
 shape = SubResource("CylinderShape3D_5hcri")
 
-[node name="Tree5" type="Node3D" parent="Trees" unique_id=703838924 instance=ExtResource("17_6er6j")]
+[node name="Tree5" parent="Trees" unique_id=703838924 instance=ExtResource("17_6er6j")]
 transform = Transform3D(1.6571969, 0, 1.113107, 0, 1.9963237, 0, -1.113107, 0, 1.6571969, 6.5378723, 8.58, -60.18407)
 
 [node name="Tree5Trunk" type="StaticBody3D" parent="Trees" unique_id=1314753116]
@@ -8191,7 +8190,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5378723, 10.33, -60.18407)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree5Trunk" unique_id=124888032]
 shape = SubResource("CylinderShape3D_r0j7j")
 
-[node name="Tree6" type="Node3D" parent="Trees" unique_id=1737858717 instance=ExtResource("12_kjovf")]
+[node name="Tree6" parent="Trees" unique_id=1737858717 instance=ExtResource("12_kjovf")]
 transform = Transform3D(-1.5784168, 0, 1.0510443, 0, 1.896337, 0, -1.0510443, 0, -1.5784168, 8.24366, 8.58, -61.674717)
 
 [node name="Tree6Trunk" type="StaticBody3D" parent="Trees" unique_id=31831037]
@@ -8200,7 +8199,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.24366, 10.33, -61.674717)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree6Trunk" unique_id=143017665]
 shape = SubResource("CylinderShape3D_8qfui")
 
-[node name="Tree7" type="Node3D" parent="Trees" unique_id=516012699 instance=ExtResource("13_82n2l")]
+[node name="Tree7" parent="Trees" unique_id=516012699 instance=ExtResource("13_82n2l")]
 transform = Transform3D(-1.4438102, 0, -0.44752374, 0, 1.5115771, 0, 0.44752374, 0, -1.4438102, -11.984907, 8.58, -60.876736)
 
 [node name="Tree7Trunk" type="StaticBody3D" parent="Trees" unique_id=1328191395]
@@ -8209,7 +8208,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.984907, 10.33, -60.876736
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree7Trunk" unique_id=940913465]
 shape = SubResource("CylinderShape3D_rccc4")
 
-[node name="Tree8" type="Node3D" parent="Trees" unique_id=1850543316 instance=ExtResource("14_2p1ni")]
+[node name="Tree8" parent="Trees" unique_id=1850543316 instance=ExtResource("14_2p1ni")]
 transform = Transform3D(-0.5178425, 0, -1.4190521, 0, 1.5105859, 0, 1.4190521, 0, -0.5178425, 3.3108559, 8.58, -59.167927)
 
 [node name="Tree8Trunk" type="StaticBody3D" parent="Trees" unique_id=243450766]
@@ -8218,7 +8217,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3108559, 10.33, -59.167927)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree8Trunk" unique_id=920408471]
 shape = SubResource("CylinderShape3D_oy6db")
 
-[node name="Tree9" type="Node3D" parent="Trees" unique_id=1964936730 instance=ExtResource("15_hoogs")]
+[node name="Tree9" parent="Trees" unique_id=1964936730 instance=ExtResource("15_hoogs")]
 transform = Transform3D(-1.6760478, 0, 0.3390141, 0, 1.7099903, 0, -0.3390141, 0, -1.6760478, 13.06369, 8.58, -60.32034)
 
 [node name="Tree9Trunk" type="StaticBody3D" parent="Trees" unique_id=1181368200]
@@ -8227,7 +8226,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.06369, 10.33, -60.32034)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree9Trunk" unique_id=210242502]
 shape = SubResource("CylinderShape3D_1dh5p")
 
-[node name="Tree10" type="Node3D" parent="Trees" unique_id=650574464 instance=ExtResource("16_l81v2")]
+[node name="Tree10" parent="Trees" unique_id=650574464 instance=ExtResource("16_l81v2")]
 transform = Transform3D(0.14185074, 0, -1.9855183, 0, 1.990579, 0, 1.9855183, 0, 0.14185074, 18.154503, 8.58, -55.645477)
 
 [node name="Tree10Trunk" type="StaticBody3D" parent="Trees" unique_id=1494497385]
@@ -8236,7 +8235,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.154503, 10.33, -55.645477)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree10Trunk" unique_id=1510542249]
 shape = SubResource("CylinderShape3D_hp1al")
 
-[node name="Tree11" type="Node3D" parent="Trees" unique_id=1608745194 instance=ExtResource("17_6er6j")]
+[node name="Tree11" parent="Trees" unique_id=1608745194 instance=ExtResource("17_6er6j")]
 transform = Transform3D(0.6604058, 0, -2.0383315, 0, 2.1426458, 0, 2.0383315, 0, 0.6604058, 12.281065, 8.58, -63.132107)
 
 [node name="Tree11Trunk" type="StaticBody3D" parent="Trees" unique_id=227299179]
@@ -8245,7 +8244,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.281065, 10.33, -63.132107)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree11Trunk" unique_id=237174590]
 shape = SubResource("CylinderShape3D_pqush")
 
-[node name="Tree12" type="Node3D" parent="Trees" unique_id=686000328 instance=ExtResource("12_kjovf")]
+[node name="Tree12" parent="Trees" unique_id=686000328 instance=ExtResource("12_kjovf")]
 transform = Transform3D(-0.71299857, 0, 1.0745925, 0, 1.2896185, 0, -1.0745925, 0, -0.71299857, -4.5102787, 8.58, -63.000328)
 
 [node name="Tree12Trunk" type="StaticBody3D" parent="Trees" unique_id=793506338]
@@ -8254,7 +8253,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5102787, 10.33, -63.000328
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree12Trunk" unique_id=1209734551]
 shape = SubResource("CylinderShape3D_0rejo")
 
-[node name="Tree13" type="Node3D" parent="Trees" unique_id=1786983580 instance=ExtResource("13_82n2l")]
+[node name="Tree13" parent="Trees" unique_id=1786983580 instance=ExtResource("13_82n2l")]
 transform = Transform3D(-1.4873617, 0, -0.95392406, 0, 1.7669792, 0, 0.95392406, 0, -1.4873617, -8.011475, 8.58, -61.579357)
 
 [node name="Tree13Trunk" type="StaticBody3D" parent="Trees" unique_id=1922725497]
@@ -8263,7 +8262,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.011475, 10.33, -61.579357)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree13Trunk" unique_id=719424602]
 shape = SubResource("CylinderShape3D_norky")
 
-[node name="Tree14" type="Node3D" parent="Trees" unique_id=143754631 instance=ExtResource("14_2p1ni")]
+[node name="Tree14" parent="Trees" unique_id=143754631 instance=ExtResource("14_2p1ni")]
 transform = Transform3D(-0.9328184, 0, -1.5362806, 0, 1.7973058, 0, 1.5362806, 0, -0.9328184, 5.918829, 8.58, -59.988213)
 
 [node name="Tree14Trunk" type="StaticBody3D" parent="Trees" unique_id=679462383]
@@ -8272,7 +8271,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.918829, 10.33, -59.988213)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree14Trunk" unique_id=1189636737]
 shape = SubResource("CylinderShape3D_422gb")
 
-[node name="Tree15" type="Node3D" parent="Trees" unique_id=25159081 instance=ExtResource("15_hoogs")]
+[node name="Tree15" parent="Trees" unique_id=25159081 instance=ExtResource("15_hoogs")]
 transform = Transform3D(1.6092087, 0, -1.2225828, 0, 2.0209556, 0, 1.2225828, 0, 1.6092087, -9.944295, 8.58, -60.491367)
 
 [node name="Tree15Trunk" type="StaticBody3D" parent="Trees" unique_id=284630728]
@@ -8281,7 +8280,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.944295, 10.33, -60.491367)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree15Trunk" unique_id=466576228]
 shape = SubResource("CylinderShape3D_tomtq")
 
-[node name="Tree16" type="Node3D" parent="Trees" unique_id=1692917271 instance=ExtResource("16_l81v2")]
+[node name="Tree16" parent="Trees" unique_id=1692917271 instance=ExtResource("16_l81v2")]
 transform = Transform3D(-0.7496701, 0, 1.8265073, 0, 1.9743693, 0, -1.8265073, 0, -0.7496701, 23.479607, 8.58, -55.975693)
 
 [node name="Tree16Trunk" type="StaticBody3D" parent="Trees" unique_id=885018137]
@@ -8290,7 +8289,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.479607, 10.33, -55.975693)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree16Trunk" unique_id=1200618851]
 shape = SubResource("CylinderShape3D_e0o5s")
 
-[node name="Tree17" type="Node3D" parent="Trees" unique_id=187929907 instance=ExtResource("17_6er6j")]
+[node name="Tree17" parent="Trees" unique_id=187929907 instance=ExtResource("17_6er6j")]
 transform = Transform3D(-1.3398098, 0, -1.7493773, 0, 2.2034998, 0, 1.7493773, 0, -1.3398098, -1.1621103, 8.58, -58.15761)
 
 [node name="Tree17Trunk" type="StaticBody3D" parent="Trees" unique_id=817088479]
@@ -8299,7 +8298,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1621103, 10.33, -58.15761)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree17Trunk" unique_id=220439519]
 shape = SubResource("CylinderShape3D_er8tc")
 
-[node name="Tree18" type="Node3D" parent="Trees" unique_id=1484245001 instance=ExtResource("12_kjovf")]
+[node name="Tree18" parent="Trees" unique_id=1484245001 instance=ExtResource("12_kjovf")]
 transform = Transform3D(1.5141178, 0, -0.12872632, 0, 1.51958, 0, 0.12872632, 0, 1.5141178, 22.028786, 8.58, -55.806644)
 
 [node name="Tree18Trunk" type="StaticBody3D" parent="Trees" unique_id=2131800795]
@@ -8308,7 +8307,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.028786, 10.33, -55.806644)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree18Trunk" unique_id=602881863]
 shape = SubResource("CylinderShape3D_jhesd")
 
-[node name="Tree19" type="Node3D" parent="Trees" unique_id=1742888955 instance=ExtResource("13_82n2l")]
+[node name="Tree19" parent="Trees" unique_id=1742888955 instance=ExtResource("13_82n2l")]
 transform = Transform3D(2.079666, 0, 0.5564625, 0, 2.1528263, 0, -0.5564625, 0, 2.079666, 23.040703, 8.58, -55.304134)
 
 [node name="Tree19Trunk" type="StaticBody3D" parent="Trees" unique_id=1288364028]
@@ -8317,7 +8316,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.040703, 10.33, -55.304134)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree19Trunk" unique_id=864139691]
 shape = SubResource("CylinderShape3D_aygeq")
 
-[node name="Tree20" type="Node3D" parent="Trees" unique_id=1340567971 instance=ExtResource("14_2p1ni")]
+[node name="Tree20" parent="Trees" unique_id=1340567971 instance=ExtResource("14_2p1ni")]
 transform = Transform3D(-0.25004074, 0, -1.850624, 0, 1.8674393, 0, 1.850624, 0, -0.25004074, 18.792118, 8.58, -59.177692)
 
 [node name="Tree20Trunk" type="StaticBody3D" parent="Trees" unique_id=1253795880]
@@ -8326,7 +8325,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.792118, 10.33, -59.177692)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree20Trunk" unique_id=1534976218]
 shape = SubResource("CylinderShape3D_i3tvg")
 
-[node name="Tree21" type="Node3D" parent="Trees" unique_id=174085439 instance=ExtResource("15_hoogs")]
+[node name="Tree21" parent="Trees" unique_id=174085439 instance=ExtResource("15_hoogs")]
 transform = Transform3D(1.7309217, 0, -0.33669382, 0, 1.7633641, 0, 0.33669382, 0, 1.7309217, -14.303118, 8.58, -96.74936)
 
 [node name="Tree21Trunk" type="StaticBody3D" parent="Trees" unique_id=1478020922]
@@ -8335,7 +8334,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.303118, 10.33, -96.74936)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree21Trunk" unique_id=1863100079]
 shape = SubResource("CylinderShape3D_27elf")
 
-[node name="Tree22" type="Node3D" parent="Trees" unique_id=817316521 instance=ExtResource("16_l81v2")]
+[node name="Tree22" parent="Trees" unique_id=817316521 instance=ExtResource("16_l81v2")]
 transform = Transform3D(0.7744561, 0, -1.4782785, 0, 1.6688588, 0, 1.4782785, 0, 0.7744561, -11.577534, 8.58, -97.502846)
 
 [node name="Tree22Trunk" type="StaticBody3D" parent="Trees" unique_id=1470725339]
@@ -8344,7 +8343,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.577534, 10.33, -97.502846
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree22Trunk" unique_id=1424196231]
 shape = SubResource("CylinderShape3D_nv2ng")
 
-[node name="Tree23" type="Node3D" parent="Trees" unique_id=1763839177 instance=ExtResource("17_6er6j")]
+[node name="Tree23" parent="Trees" unique_id=1763839177 instance=ExtResource("17_6er6j")]
 transform = Transform3D(-1.4541172, 0, 0.121951826, 0, 1.4592221, 0, -0.121951826, 0, -1.4541172, -8.931182, 8.58, -55.73786)
 
 [node name="Tree23Trunk" type="StaticBody3D" parent="Trees" unique_id=821854320]
@@ -8353,7 +8352,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.931182, 10.33, -55.73786)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree23Trunk" unique_id=1959461613]
 shape = SubResource("CylinderShape3D_aasvb")
 
-[node name="Tree24" type="Node3D" parent="Trees" unique_id=1540003662 instance=ExtResource("12_kjovf")]
+[node name="Tree24" parent="Trees" unique_id=1540003662 instance=ExtResource("12_kjovf")]
 transform = Transform3D(0.5260952, 0, -1.7642154, 0, 1.8409867, 0, 1.7642154, 0, 0.5260952, 24.550442, 8.58, -62.544582)
 
 [node name="Tree24Trunk" type="StaticBody3D" parent="Trees" unique_id=1699274081]
@@ -8362,7 +8361,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.550442, 10.33, -62.544582)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree24Trunk" unique_id=2083466740]
 shape = SubResource("CylinderShape3D_vjr52")
 
-[node name="Tree25" type="Node3D" parent="Trees" unique_id=773292020 instance=ExtResource("13_82n2l")]
+[node name="Tree25" parent="Trees" unique_id=773292020 instance=ExtResource("13_82n2l")]
 transform = Transform3D(1.8765271, 0, 0.91810435, 0, 2.0890834, 0, -0.91810435, 0, 1.8765271, -7.7146363, 8.58, -55.527355)
 
 [node name="Tree25Trunk" type="StaticBody3D" parent="Trees" unique_id=1114948891]
@@ -8371,7 +8370,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.7146363, 10.33, -55.527355
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree25Trunk" unique_id=12389435]
 shape = SubResource("CylinderShape3D_2pte1")
 
-[node name="Tree26" type="Node3D" parent="Trees" unique_id=1577312880 instance=ExtResource("14_2p1ni")]
+[node name="Tree26" parent="Trees" unique_id=1577312880 instance=ExtResource("14_2p1ni")]
 transform = Transform3D(1.302359, 0, -1.5837724, 0, 2.0504813, 0, 1.5837724, 0, 1.302359, 23.371784, 8.58, -61.04344)
 
 [node name="Tree26Trunk" type="StaticBody3D" parent="Trees" unique_id=1710844452]
@@ -8380,7 +8379,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.371784, 10.33, -61.04344)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree26Trunk" unique_id=1288314859]
 shape = SubResource("CylinderShape3D_iq45t")
 
-[node name="Tree27" type="Node3D" parent="Trees" unique_id=523734608 instance=ExtResource("15_hoogs")]
+[node name="Tree27" parent="Trees" unique_id=523734608 instance=ExtResource("15_hoogs")]
 transform = Transform3D(-0.27796012, 0, -1.3725696, 0, 1.4004318, 0, 1.3725696, 0, -0.27796012, -11.986074, 8.58, -59.071754)
 
 [node name="Tree27Trunk" type="StaticBody3D" parent="Trees" unique_id=1056626454]
@@ -8389,7 +8388,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.986074, 10.33, -59.071754
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree27Trunk" unique_id=1381206247]
 shape = SubResource("CylinderShape3D_x2j4t")
 
-[node name="Tree28" type="Node3D" parent="Trees" unique_id=1919407902 instance=ExtResource("16_l81v2")]
+[node name="Tree28" parent="Trees" unique_id=1919407902 instance=ExtResource("16_l81v2")]
 transform = Transform3D(-1.3888881, 0, 0.12882128, 0, 1.3948494, 0, -0.12882128, 0, -1.3888881, 10.093807, 8.58, -54.33826)
 
 [node name="Tree28Trunk" type="StaticBody3D" parent="Trees" unique_id=700315103]
@@ -8398,7 +8397,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.093807, 10.33, -54.33826)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree28Trunk" unique_id=1885329395]
 shape = SubResource("CylinderShape3D_i8o60")
 
-[node name="Tree29" type="Node3D" parent="Trees" unique_id=223174342 instance=ExtResource("17_6er6j")]
+[node name="Tree29" parent="Trees" unique_id=223174342 instance=ExtResource("17_6er6j")]
 transform = Transform3D(1.2467742, 0, 0.5164066, 0, 1.3494893, 0, -0.5164066, 0, 1.2467742, 8.799107, 8.58, -59.413795)
 
 [node name="Tree29Trunk" type="StaticBody3D" parent="Trees" unique_id=206173998]
@@ -8407,7 +8406,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.799107, 10.33, -59.413795)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree29Trunk" unique_id=344998067]
 shape = SubResource("CylinderShape3D_li1uq")
 
-[node name="Tree30" type="Node3D" parent="Trees" unique_id=1799562469 instance=ExtResource("12_kjovf")]
+[node name="Tree30" parent="Trees" unique_id=1799562469 instance=ExtResource("12_kjovf")]
 transform = Transform3D(-0.28412136, 0, 1.6021881, 0, 1.6271851, 0, -1.6021881, 0, -0.28412136, 22.766624, 8.58, -56.285587)
 
 [node name="Tree30Trunk" type="StaticBody3D" parent="Trees" unique_id=523943951]
@@ -8416,7 +8415,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.766624, 10.33, -56.285587)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree30Trunk" unique_id=1494083178]
 shape = SubResource("CylinderShape3D_gmj1d")
 
-[node name="Tree31" type="Node3D" parent="Trees" unique_id=5205221 instance=ExtResource("13_82n2l")]
+[node name="Tree31" parent="Trees" unique_id=5205221 instance=ExtResource("13_82n2l")]
 transform = Transform3D(-0.67403436, 0, -1.2841798, 0, 1.450324, 0, 1.2841798, 0, -0.67403436, -7.201873, 8.58, -60.17308)
 
 [node name="Tree31Trunk" type="StaticBody3D" parent="Trees" unique_id=1163174808]
@@ -8425,7 +8424,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.201873, 10.33, -60.17308)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree31Trunk" unique_id=194835819]
 shape = SubResource("CylinderShape3D_6bml4")
 
-[node name="Tree32" type="Node3D" parent="Trees" unique_id=1571290917 instance=ExtResource("14_2p1ni")]
+[node name="Tree32" parent="Trees" unique_id=1571290917 instance=ExtResource("14_2p1ni")]
 transform = Transform3D(-1.0849007, 0, 1.1900798, 0, 1.6103724, 0, -1.1900798, 0, -1.0849007, -0.56783295, 8.58, -56.37513)
 
 [node name="Tree32Trunk" type="StaticBody3D" parent="Trees" unique_id=2121162050]
@@ -8434,7 +8433,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.56783295, 10.33, -56.37513
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree32Trunk" unique_id=1617542319]
 shape = SubResource("CylinderShape3D_lqf6y")
 
-[node name="Tree33" type="Node3D" parent="Trees" unique_id=1545653712 instance=ExtResource("15_hoogs")]
+[node name="Tree33" parent="Trees" unique_id=1545653712 instance=ExtResource("15_hoogs")]
 transform = Transform3D(0.73814106, 0, 1.7423346, 0, 1.8922426, 0, -1.7423346, 0, 0.73814106, 19.137665, 8.58, -62.8104)
 
 [node name="Tree33Trunk" type="StaticBody3D" parent="Trees" unique_id=1581945995]
@@ -8443,7 +8442,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.137665, 10.33, -62.8104)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree33Trunk" unique_id=530876166]
 shape = SubResource("CylinderShape3D_f4h2g")
 
-[node name="Tree34" type="Node3D" parent="Trees" unique_id=1631161635 instance=ExtResource("16_l81v2")]
+[node name="Tree34" parent="Trees" unique_id=1631161635 instance=ExtResource("16_l81v2")]
 transform = Transform3D(1.3497736, 0, -1.8276743, 0, 2.2720656, 0, 1.8276743, 0, 1.3497736, 21.103317, 8.58, -56.25667)
 
 [node name="Tree34Trunk" type="StaticBody3D" parent="Trees" unique_id=1350794782]
@@ -8452,7 +8451,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.103317, 10.33, -56.25667)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree34Trunk" unique_id=441601907]
 shape = SubResource("CylinderShape3D_x3a5g")
 
-[node name="Tree35" type="Node3D" parent="Trees" unique_id=2005208218 instance=ExtResource("17_6er6j")]
+[node name="Tree35" parent="Trees" unique_id=2005208218 instance=ExtResource("17_6er6j")]
 transform = Transform3D(1.9913995, 0, -1.0268694, 0, 2.2405653, 0, 1.0268694, 0, 1.9913995, -6.534562, 8.58, -60.160934)
 
 [node name="Tree35Trunk" type="StaticBody3D" parent="Trees" unique_id=410940560]
@@ -8461,7 +8460,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.534562, 10.33, -60.160934)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree35Trunk" unique_id=1148424747]
 shape = SubResource("CylinderShape3D_qnkmt")
 
-[node name="Tree36" type="Node3D" parent="Trees" unique_id=737548540 instance=ExtResource("12_kjovf")]
+[node name="Tree36" parent="Trees" unique_id=737548540 instance=ExtResource("12_kjovf")]
 transform = Transform3D(-0.8010144, 0, 1.435694, 0, 1.644032, 0, -1.435694, 0, -0.8010144, 9.896803, 8.58, -61.820145)
 
 [node name="Tree36Trunk" type="StaticBody3D" parent="Trees" unique_id=633084390]
@@ -8470,7 +8469,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.896803, 10.33, -61.820145)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree36Trunk" unique_id=637976741]
 shape = SubResource("CylinderShape3D_rxls8")
 
-[node name="Tree37" type="Node3D" parent="Trees" unique_id=1967573494 instance=ExtResource("13_82n2l")]
+[node name="Tree37" parent="Trees" unique_id=1967573494 instance=ExtResource("13_82n2l")]
 transform = Transform3D(-1.8390478, 0, -0.5649793, 0, 1.9238759, 0, 0.5649793, 0, -1.8390478, 8.224709, 8.58, -56.22416)
 
 [node name="Tree37Trunk" type="StaticBody3D" parent="Trees" unique_id=1424698047]
@@ -8479,7 +8478,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.224709, 10.33, -56.22416)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree37Trunk" unique_id=275471409]
 shape = SubResource("CylinderShape3D_2lm6f")
 
-[node name="Tree38" type="Node3D" parent="Trees" unique_id=478294599 instance=ExtResource("14_2p1ni")]
+[node name="Tree38" parent="Trees" unique_id=478294599 instance=ExtResource("14_2p1ni")]
 transform = Transform3D(1.7588513, 0, -0.10243408, 0, 1.7618315, 0, 0.10243408, 0, 1.7588513, -0.61428547, 8.58, -58.6452)
 
 [node name="Tree38Trunk" type="StaticBody3D" parent="Trees" unique_id=67434093]
@@ -8488,7 +8487,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.61428547, 10.33, -58.6452)
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree38Trunk" unique_id=2007330635]
 shape = SubResource("CylinderShape3D_1685i")
 
-[node name="Tree39" type="Node3D" parent="Trees" unique_id=700200949 instance=ExtResource("15_hoogs")]
+[node name="Tree39" parent="Trees" unique_id=700200949 instance=ExtResource("15_hoogs")]
 transform = Transform3D(0.72847956, 0, 1.0909455, 0, 1.3118097, 0, -1.0909455, 0, 0.72847956, -7.0336537, 8.58, -60.100277)
 
 [node name="Tree39Trunk" type="StaticBody3D" parent="Trees" unique_id=1403804368]
@@ -8497,7 +8496,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0336537, 10.33, -60.100277
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree39Trunk" unique_id=902715222]
 shape = SubResource("CylinderShape3D_3no1s")
 
-[node name="Tree40" type="Node3D" parent="Trees" unique_id=1917198407 instance=ExtResource("16_l81v2")]
+[node name="Tree40" parent="Trees" unique_id=1917198407 instance=ExtResource("16_l81v2")]
 transform = Transform3D(0.33710772, 0, -2.0180166, 0, 2.0459795, 0, 2.0180166, 0, 0.33710772, -6.7394733, 8.58, -55.491535)
 
 [node name="Tree40Trunk" type="StaticBody3D" parent="Trees" unique_id=1065919978]
@@ -8506,7 +8505,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7394733, 10.33, -55.491535
 [node name="Shape" type="CollisionShape3D" parent="Trees/Tree40Trunk" unique_id=1883113543]
 shape = SubResource("CylinderShape3D_rvmp0")
 
-[node name="Tree41" type="Node3D" parent="Trees" unique_id=358798049 instance=ExtResource("17_6er6j")]
+[node name="Tree41" parent="Trees" unique_id=358798049 instance=ExtResource("17_6er6j")]
 transform = Transform3D(-0.6775312, 0, -2.1243184, 0, 2.2297482, 0, 2.1243184, 0, -0.6775312, 19.769398, 8.58, -54.865154)
 
 [node name="Tree41Trunk" type="StaticBody3D" parent="Trees" unique_id=378455498]
@@ -8551,12 +8550,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.2, 0, -53.25)
 transform = Transform3D(2.8, 0, 0, 0, 1, 0, 0, 0, 1.5961539, 0, 0, 0)
 shape = SubResource("HeightMapShape3D_j0tqp")
 
-[node name="Waterfall" type="Node3D" parent="MountainGorge" unique_id=1499106689 instance=ExtResource("19_2p1ni")]
+[node name="Waterfall" parent="MountainGorge" unique_id=1499106689 instance=ExtResource("19_2p1ni")]
 transform = Transform3D(6, 0, 0, 0, 14.593252, 0.23129578, 0, -3.4694366, 0.97288346, 40.22618, 47.676903, -39.709274)
-script = ExtResource("20_hoogs")
-preset = 2
 
-[node name="Waterfall2" type="Node3D" parent="MountainGorge" unique_id=812445914 instance=ExtResource("19_2p1ni")]
+[node name="Waterfall2" parent="MountainGorge" unique_id=812445914 instance=ExtResource("19_2p1ni")]
 transform = Transform3D(-6, 4.3733806e-08, -3.9080557e-08, 2.344835e-07, 2.19996, -0.9659259, 3.0869728e-08, -8.21037, -0.25881884, 40.231396, 56.063957, -72.44139)
-script = ExtResource("20_hoogs")
-preset = 2

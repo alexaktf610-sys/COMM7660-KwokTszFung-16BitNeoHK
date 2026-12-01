@@ -172,7 +172,7 @@ export async function boot(page, label = 'T', extra = '') {
   // boot tests failed on a build that was healthy. A timeout that fires on a busy machine
   // is a false negative, and false negatives cost more than slow ones.
   await dismissIntro(page)
-  await page.waitForFunction(() => window.__neoReady === true, null, { timeout: BUDGET.boot })
+  await waitForBoot(page)
   await page.waitForTimeout(250)
 
   // Does this build carry the clock hook? Everything below runs game time if it does. If it
@@ -546,3 +546,57 @@ export async function takeLocket(page) {
 }
 
 export { test, expect }
+
+/**
+ * Wait for the build to signal `__neoReady`, reporting how far it got.
+ *
+ * The plain `waitForFunction` gave one line — "Timeout 180000ms exceeded" — which cannot tell
+ * a hung boot from a slow one. This polls, prints the game clock and how many frames have been
+ * drawn every ten seconds, logs the browser's console output on failure, and then throws the
+ * same way so the test still fails.
+ */
+export async function waitForBoot(page) {
+  const started = Date.now()
+  let lastReport = 0
+  const consoleLines = []
+  const onConsole = (msg) => {
+    const text = `${msg.type()}: ${msg.text()}`
+    consoleLines.push(text)
+    if (consoleLines.length > 40) consoleLines.shift()
+  }
+  page.on('console', onConsole)
+  try {
+    for (;;) {
+      if (await page.evaluate(() => window.__neoReady === true).catch(() => false)) return
+      const elapsed = Date.now() - started
+      if (elapsed > BUDGET.boot) {
+        const state = await page
+          .evaluate(() => ({
+            ready: window.__neoReady,
+            hasNeo: typeof window.__neo === 'object' && window.__neo !== null,
+            gameTime: window.__neo ? window.__neo.t : null,
+            frames: window.__neo && window.__neo.frames ? window.__neo.frames : null,
+          }))
+          .catch((e) => ({ error: String(e) }))
+        throw new Error(
+          `boot did not reach __neoReady in ${Math.round(elapsed / 1000)}s\n` +
+            `  last state: ${JSON.stringify(state)}\n` +
+            `  console tail:\n    ${consoleLines.slice(-12).join('\n    ') || '(nothing logged)'}`,
+        )
+      }
+      if (elapsed - lastReport >= 10_000) {
+        lastReport = elapsed
+        const state = await page
+          .evaluate(() => ({
+            t: window.__neo ? window.__neo.t : null,
+            frames: window.__neo && window.__neo.frames ? window.__neo.frames : null,
+          }))
+          .catch(() => ({}))
+        console.log(`  boot ${Math.round(elapsed / 1000)}s: ${JSON.stringify(state)}`)
+      }
+      await page.waitForTimeout(500)
+    }
+  } finally {
+    page.off('console', onConsole)
+  }
+}

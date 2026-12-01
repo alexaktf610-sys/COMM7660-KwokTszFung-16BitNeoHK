@@ -1,39 +1,25 @@
 extends SceneTree
-## Drop a ray onto the hill from above at a grid of points: if every point returns ground,
-## you can walk anywhere on it. Reports any gap.
-
-var r: Node3D
-var frames := 0
-
-
+## Is the hand-built cycle actually reaching the bones? Instantiate a rigged NPC the way
+## town_npcs does and report what it finds.
 func _initialize() -> void:
-	r = (load("res://scenes/woodland.tscn") as PackedScene).instantiate() as Node3D
-	root.add_child(r)
-
-
-func _process(_d: float) -> bool:
-	frames += 1
-	if frames < 4:
-		return false
-	var space: PhysicsDirectSpaceState3D = r.get_world_3d().direct_space_state
-	var hits := 0
-	var misses: Array = []
-	var rows: Array = []
-	for x in range(53, 98, 3):
-		var row := ""
-		for z in range(-32, 32, 6):
-			var q := PhysicsRayQueryParameters3D.create(Vector3(x, 30.0, z), Vector3(x, -30.0, z))
-			var hit: Dictionary = space.intersect_ray(q)
-			if hit.is_empty():
-				row += "."
-				misses.append(Vector2i(x, z))
-			else:
-				var y: float = (hit["position"] as Vector3).y
-				hits += 1
-				row += "+" if y > 4.0 else "x"
-		rows.append("%d %s" % [x, row])
-	for line in rows:
-		print("PW ", line)
-	print("PW ground hits ", hits, " misses ", misses.size(), " ", misses.slice(0, 12))
+	var ps: PackedScene = load("res://assets/npc/civ01.glb")
+	var art: Node3D = ps.instantiate() as Node3D
+	root.add_child(art)
+	var skel := art.find_child("*Skeleton3D*", true, false) as Skeleton3D
+	print("PW skeleton found: ", skel != null)
+	if skel == null:
+		for n in art.find_children("*", "Node3D", true, false):
+			print("PW node ", n.name, " class ", n.get_class())
+		quit(0); return
+	print("PW path ", skel.get_path(), " bones ", skel.get_bone_count())
+	var names: Array[String] = []
+	for b in skel.get_bone_count():
+		names.append(skel.get_bone_name(b))
+	print("PW bone names: ", names)
+	for want in ["thigh_L", "thigh_R", "arm_L", "shin_L", "hips", "chest"]:
+		print("PW find_bone('", want, "') = ", skel.find_bone(want))
+	var before := skel.get_bone_pose_rotation(skel.find_bone("thigh_L")) if skel.find_bone("thigh_L") >= 0 else Quaternion()
+	NpcWalk.apply(skel, 1.2, 1.0)
+	var after := skel.get_bone_pose_rotation(skel.find_bone("thigh_L")) if skel.find_bone("thigh_L") >= 0 else Quaternion()
+	print("PW thigh_L rotation before ", before, " after ", after, " changed ", before != after)
 	quit(0)
-	return true

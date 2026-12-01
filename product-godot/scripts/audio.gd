@@ -14,7 +14,7 @@ extends Node
 ## someone else in the room; music that starts itself is the fastest way to make a
 ## participant turn the volume down and stop hearing anything.
 
-const TRACK := "res://assets/evening-telecast.mp3"
+const TRACK := "res://assets/evening-telecast.wav"
 const VOLUME_LINEAR := 0.34        # the level v0.1 settled on
 const FADE_IN := 2.2
 const FADE_OUT := 1.2
@@ -33,9 +33,15 @@ func _ready() -> void:
 
 	player = AudioStreamPlayer.new()
 	var s = load(TRACK)
-	if s is AudioStreamMP3:
-		# the track is 3:16 and the loop is the point: one pass would end the scene
-		s.loop = true
+	# WAV, not MP3. Godot's MP3 decoder on the web platform decodes in chunks on the main
+	# thread, and the gaps between chunks were audible as the music tearing. A WAV is already
+	# PCM, so playback reads samples and never decodes anything.
+	if s is AudioStreamWAV:
+		s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		s.loop_begin = 0
+		# loop_end is in sample frames; 0 means nothing, not "to the end", for this stream
+		var per_frame: int = 2 * (2 if s.stereo else 1)
+		s.loop_end = int(s.data.size() / per_frame)
 	player.stream = s
 	_loaded = s != null
 	add_child(player)
