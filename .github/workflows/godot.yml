@@ -21,7 +21,6 @@ on:
   pull_request:
     paths:
       - 'product-godot/**'
-  workflow_dispatch:
 
 permissions:
   contents: read
