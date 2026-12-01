@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://duvvtltejyd1e"]
+
+[ext_resource type="PackedScene" uid="uid://jbmj1v8fj33c" path="res://addons/pixel_waterfall/PixelWaterfall3D.tscn" id="1_6ryii"]
+
+[node name="ExampleLava" type="Node3D" unique_id=106851313]
+
+[node name="PixelWaterfall3D" parent="." unique_id=1499106689 instance=ExtResource("1_6ryii")]
+base_color = Color(0.8714004, 0.29951698, 0.20285092, 0.82000005)
+inner_streak_color = Color(0.91968113, 0.76208264, 0, 0.9490196)
+bright_streak_color = Color(0.859696, 0.36396736, 0.06100855, 0.98)
+edge_color = Color(0.7172856, 0.72135246, 0.17558163, 0.90200007)
+flow_speed = 0.21
+detail_scale = 1.678
+big_splash_color = Color(0.7977378, 0.2694199, 0.09985284, 1)
+small_splash_color = Color(0.750307, 0.34237343, 0, 1)
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1227805211]
+transform = Transform3D(-0.97040117, 0.028422767, 0.23981999, 0, 0.99305, -0.11769339, -0.24149841, -0.11420981, -0.96365684, 1.668933, -1.5794744, -4.998825)
+
+[node name="Label3D" type="Label3D" parent="." unique_id=875354063]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.574708, 0)
+text = "Lava"
+font_size = 100
+outline_size = 30

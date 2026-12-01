@@ -13,6 +13,8 @@ const DIP := 5.2
 const DEPTH := 9.0
 const BAND_Z := -80.0          # which slice of the hill the concave area occupies
 const BAND_HALF := 14.0        # how wide that slice is
+const SAND_CORE := 5.0         # full sand within this distance of the band centre
+const SAND_FADE := 13.0        # sand fades out completely by here
 const RAMP_X0 := -17.0         # left-hand picture edge of the hill
 const RAMP_X1 := 27.0          # right-hand picture edge
 const BASE := -9.0
@@ -31,6 +33,7 @@ func _initialize() -> void:
 	holder.rotation.y = deg_to_rad(90.0)
 	r.add_child(holder)
 	holder.owner = r
+	_load_palette(r)
 	_build(holder, r)
 	var packed := PackedScene.new()
 	print("HS pack ", packed.pack(r))
@@ -121,10 +124,80 @@ func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
 		st.add_vertex(v)
 
 
+## The palette is sampled from the hillside before the bridge: for each point on the new
+## hill we take the colour of the nearest vertex of the original terrain mesh.
+var _sample_xz := PackedVector2Array()
+var _sample_col := PackedColorArray()
+
+
+func _load_palette(r: Node3D) -> void:
+	var best: MeshInstance3D = null
+	var most := -1
+	for n in r.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh is ArrayMesh and String(mi.name) != "HillSurface":
+			var arrays: Array = (mi.mesh as ArrayMesh).surface_get_arrays(0)
+			var vcount: int = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+			if vcount > most and arrays[Mesh.ARRAY_COLOR] != null:
+				most = vcount
+				best = mi
+	if best == null:
+		print("HS palette: no source terrain, keeping flat green")
+		return
+	var a: Array = (best.mesh as ArrayMesh).surface_get_arrays(0)
+	var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var cs: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	for i in vs.size():
+		_sample_xz.append(Vector2(vs[i].x, vs[i].z))
+		_sample_col.append(cs[i])
+	print("HS palette sampled from ", best.name, ": ", vs.size(), " vertices")
+
+
 func _col(v: Vector3) -> Color:
-	var c := Color("#4e5b3c") if v.y > -0.8 else Color("#6b7a3f")
-	var wob: float = sin(v.x * 1.3) * sin(v.z * 1.1) * 0.04
-	return Color(clampf(c.r + wob, 0, 1), clampf(c.g + wob, 0, 1), clampf(c.b + wob, 0, 1))
+	# same world axes as the height field (the holder is turned 90 deg about Y)
+	var wz: float = -v.x
+	# ---- the ground colour, scattered greens and browns
+	var base := _ground_col(v)
+	# ---- sand: narrow core, then a wide soft fade so the two colours mix into each other
+	var dist: float = absf(wz - BAND_Z)
+	var sand_w: float = 1.0 - smoothstep(SAND_CORE, SAND_FADE, dist)
+	if sand_w <= 0.0:
+		return base
+	var h1: float = _hash01(v.x * 0.7 + v.z * 1.1)
+	var sand: Color = Color("#a38b4e").lerp(Color("#e2ca76"), h1)
+	var speck: float = _hash01(v.x * 3.1 - v.z * 2.3) * 0.10 - 0.05
+	sand = Color(clampf(sand.r + speck, 0, 1), clampf(sand.g + speck, 0, 1), clampf(sand.b + speck, 0, 1))
+	# dither the sand line itself, so the join is ragged like real ground, not a drawn edge
+	var ragged: float = (_hash01(v.x * 2.7 + v.z * 4.1) - 0.5) * 0.22
+	var w: float = clampf(sand_w + ragged * sand_w * (1.0 - sand_w) * 4.0, 0.0, 1.0)
+	return base.lerp(sand, w)
+
+
+func _ground_col(v: Vector3) -> Color:
+	if _sample_xz.is_empty():
+		return Color("#4e5b3c")
+	# jitter the lookup a long way, so neighbouring vertices land on unrelated colours
+	var jx: float = (_hash01(v.x * 1.7 + v.z * 0.9) - 0.5) * 46.0
+	var jz: float = (_hash01(v.z * 1.3 - v.x * 2.1) - 0.5) * 46.0
+	var px: float = v.x + X0 + jx
+	var pz: float = v.z + Z_MID + jz
+	var best_i := 0
+	var best_d := INF
+	for i in _sample_xz.size():
+		var d: float = (px - _sample_xz[i].x) * (px - _sample_xz[i].x) + (pz - _sample_xz[i].y) * (pz - _sample_xz[i].y)
+		if d < best_d:
+			best_d = d
+			best_i = i
+	var c: Color = _sample_col[best_i]
+	var shift: float = (_hash01(v.x * 5.3 + v.z * 3.7) - 0.5) * 0.14
+	return Color(clampf(c.r + shift, 0, 1), clampf(c.g + shift * 0.9, 0, 1), clampf(c.b + shift * 0.6, 0, 1))
+
+
+## Deterministic pseudo-random in 0..1 from a float, so the same vertex always gets the same
+## colour — no drift between runs.
+func _hash01(n: float) -> float:
+	var x: float = sin(n * 12.9898) * 43758.5453
+	return x - floor(x)
 
 
 func _wall(st: SurfaceTool, a: Vector3, b: Vector3, flip: bool) -> void:

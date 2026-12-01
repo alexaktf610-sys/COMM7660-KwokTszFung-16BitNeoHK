@@ -167,6 +167,11 @@ var exposed_now := false
 ## re-derived. `raining` in the bridge tells a player or a test which way it is set.
 var weather := "clear"
 var _checkpoint := Vector3(0, 0.9, -5.0)
+## The campfire inside the cave beyond the rope bridge: walk into it and it becomes the
+## checkpoint. World position: woodland is placed at (111, 0, -55), the fire sits at
+## local (72.8, 8.73, -20.4).
+const CAVE_FIRE_WORLD := Vector3(183.8, 8.73, -71.6)
+var _cave_fire_claimed := false
 var start_mode := "roof"     # the game opens where the story does: asleep at the fire
 var debug_top := false
 var sky_dome: MeshInstance3D
@@ -3455,6 +3460,7 @@ func _first_skeleton(n: Node) -> Skeleton3D:
 	return null
 
 func _physics_process(delta: float) -> void:
+	_check_cave_fire()
 	_tick_hint(delta)
 	_tick_relic_glow(delta)
 	# The page owns the clock for the length of one `__neoAdvance` call, and can hold it
@@ -6968,3 +6974,14 @@ func _add_bridge_at_edge() -> void:
 		if String(c.name).begins_with("INDICATOR_"):
 			c.queue_free()
 	print("BRIDGE at ", rb.global_position, " children ", rb.get_child_count())
+
+
+## The cave campfire is the savepoint past the rope bridge: stand in its warmth once and the
+## death restart returns you there instead of to the alley.
+func _check_cave_fire() -> void:
+	if _cave_fire_claimed or player == null:
+		return
+	if player.position.distance_to(CAVE_FIRE_WORLD) < 3.2:
+		_cave_fire_claimed = true
+		_checkpoint = CAVE_FIRE_WORLD + Vector3(0.0, 0.9, 1.6)
+		print("SAVEPOINT cave campfire ", _checkpoint)
