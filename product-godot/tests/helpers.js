@@ -166,7 +166,7 @@ export async function boot(page, label = 'T', extra = '') {
   // start=alley unless a test asks for somewhere else: the game itself now opens on the roof,
   // asleep, and the walking tests were written against the ground floor
   const placed = /start=/.test(paced) ? paced : `${paced}&start=alley`
-  await page.goto(`index.html?p=${label}&pixel=0&aa=0${placed}`)
+  await page.goto(`index.html?p=${label}&pixel=0&aa=0&shadows=0${placed}`)
   // Three minutes, not one. A clean boot is 1.4 s here and ~30 s on the runner, but this
   // is a backstop, not an assertion: a Mac at load 10 took a boot past 60 s and three
   // boot tests failed on a build that was healthy. A timeout that fires on a busy machine

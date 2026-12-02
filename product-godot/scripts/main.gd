@@ -520,6 +520,18 @@ func _ready() -> void:
 	# shading cost, and it asserts published state rather than pixels — so `?aa=0` drops it.
 	if _web_query().contains("aa=0"):
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+	# Shadows are the last big per-frame cost left, and on SwiftShader they dominate: the world
+	# now carries ~7,000 meshes and the page drops to ~4 fps, which moves the player three metres
+	# per frame — enough that a stop-at hook overshoots a 3.9 m target and a 0.6 s speed sample
+	# reads zero. The suite asserts published state, never pixels, so `?shadows=0` takes the
+	# shadow pass out for tests only. Players keep their shadows.
+	if _web_query().contains("shadows=0"):
+		if _sun != null:
+			_sun.shadow_enabled = false
+		for n in find_children("*", "DirectionalLight3D", true, false):
+			(n as DirectionalLight3D).shadow_enabled = false
+		if _world_env != null and _world_env.environment != null:
+			_world_env.environment.ssao_enabled = false
 	add_child(preload("res://scripts/pixel_pass.gd").new())
 	_build_camera()
 	_build_memory()

@@ -39,8 +39,12 @@ test.describe('survival', () => {
     expect(s.raining).toBe(false)
   })
 
+  // pace=1 for this test only: the harness default of 3 moves her 3 m per stepped chunk and
+  // the alley has 8.4 m of runway before the bar at z -14, so she hit it inside the settle
+  // window and the sample read 0.02 m. Pace is a test convenience, not gameplay, and every
+  // assertion here is about the ratio and the stamina, not about how far she travels.
   test('shift runs 10% faster and costs stamina', async ({ page }) => {
-    await boot(page, 'S2')
+    await boot(page, 'S2', '&pace=1')
 
     // Speed measured in-page, over a window that starts after the acceleration, once with
     // the walk and once with the run. Two earlier versions of this test were wrong and both
@@ -138,7 +142,7 @@ test.describe('survival', () => {
   })
 
   test('the fire is restable, and moving gets you up off it', async ({ page }) => {
-    await boot(page, 'S5')
+    await boot(page, 'S5', '&pace=1')
     await walkToXZ(page, 3.9, -6.4)
     expect((await state(page)).usable).toBe('fire')
 
@@ -158,7 +162,7 @@ test.describe('survival', () => {
   })
 
   test('weather is clear, so nothing is exposed, and a coat can still be worn', async ({ page }) => {
-    await boot(page, 'S6')
+    await boot(page, 'S6', '&pace=1')
 
     // straight under the first hole in the roof (voxel.gd HOLES: z -3.6)
     await walkToXZ(page, 0, -3.6)
