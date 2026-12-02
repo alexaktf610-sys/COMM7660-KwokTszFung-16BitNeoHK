@@ -1,4 +1,4 @@
-[gd_scene format=4 uid="uid://ci8y8fuo7p8mk"]
+[gd_scene format=4 uid="uid://ckb852inmlnuh"]
 
 [ext_resource type="Script" uid="uid://bg6xed2g8bpok" path="res://scripts/woodland.gd" id="1_x0xjt"]
 [ext_resource type="Material" path="res://assets/materials/trail_treads.tres" id="2_3fwnb"]
@@ -5227,6 +5227,251 @@ map_width = 41
 map_depth = 27
 map_data = PackedFloat32Array(-1.3, 5.612405, 12.178172, 18.56081, 24.245258, 29.484419, 33.573395, 37.833557, 41.356106, 45.831345, 49.024178, 52.689354, 54.008453, 56.089787, 56.325485, 58.652447, 59.36537, 61.939068, 61.228252, 57.109142, 55.200153, 55.693703, 59.402225, 61.201874, 60.056503, 60.46367, 57.574284, 56.232086, 52.62269, 51.320103, 48.217373, 46.558105, 42.43923, 38.89942, 33.45844, 28.926977, 23.41245, 18.385536, 12.277119, 5.8438425, -1.3, -1.3, 5.4884257, 12.289203, 18.509167, 24.7446, 29.348005, 33.8157, 37.06287, 41.42237, 45.29426, 49.874187, 52.69145, 54.857185, 55.363255, 56.330006, 57.57683, 59.823524, 61.82952, 62.370426, 56.968353, 55.485825, 54.66555, 59.269924, 60.72627, 60.814213, 60.761158, 58.17878, 55.843597, 52.29655, 50.710217, 48.2428, 46.798306, 42.91524, 39.11713, 33.352, 28.674011, 23.151114, 18.392881, 12.329007, 5.937359, -1.3, -1.3, 5.458961, 12.292796, 18.544884, 24.914738, 29.34434, 33.8789, 36.73653, 41.439808, 45.031185, 50.31256, 52.62037, 55.360268, 54.882374, 56.508507, 56.861313, 60.284904, 61.497616, 63.217823, 56.5597, 55.99018, 53.787876, 59.62723, 60.06489, 61.623154, 60.43516, 58.933243, 55.189278, 52.611805, 49.966957, 48.696434, 46.49089, 43.530304, 38.860134, 33.622375, 28.279154, 23.25679, 18.220814, 12.472808, 5.9203997, -1.3, -1.3, 5.531595, 12.177831, 18.686544, 24.672127, 29.548582, 33.644516, 37.062405, 41.229187, 45.310944, 49.994987, 52.78166, 55.083492, 55.11297, 56.424538, 57.087063, 60.1931, 61.497932, 63.085495, 56.49407, 56.067406, 53.796726, 59.839767, 59.91967, 61.751476, 60.109844, 59.13441, 54.93512, 52.995075, 49.727627, 49.032753, 46.115425, 43.779194, 38.515797, 33.924725, 28.065983, 23.5156, 18.047792, 12.585055, 5.8419843, -1.3, -1.3, 5.6335483, 12.075959, 18.754606, 24.252108, 29.706589, 33.39239, 37.729324, 41.082516, 45.828438, 49.22695, 52.915867, 54.292454, 55.821747, 56.254185, 58.077633, 59.664413, 61.767193, 62.02951, 56.792667, 55.658096, 54.768875, 59.749367, 60.46812, 60.99356, 60.061462, 58.50611, 55.390762, 53.09156, 50.32978, 48.886185, 46.04739, 43.317764, 38.436928, 33.933475, 28.315695, 23.669659, 18.073421, 12.526392, 5.7798533, -1.3, -1.3, 5.6916037, 12.113134, 18.577442, 23.952286, 29.5257, 33.48273, 38.24521, 41.423244, 46.045563, 48.631268, 52.506573, 53.663635, 56.33301, 56.570995, 59.080975, 59.35442, 61.70862, 60.80345, 56.86296, 55.33895, 56.00602, 59.834846, 61.16085, 59.914017, 59.926697, 57.52015, 56.156487, 53.147797, 51.417446, 48.47933, 46.14599, 42.36327, 38.55251, 33.705208, 28.942333, 23.699936, 18.293056, 12.300958, 5.755291, -1.3, -1.3, 5.705685, 12.2656555, 18.204245, 23.834797, 29.027845, 33.93513, 38.435867, 42.275963, 45.78677, 48.498726, 51.437683, 53.568913, 56.262592, 57.620995, 59.53859, 59.708275, 60.9245, 60.102695, 56.058323, 55.489635, 56.576225, 60.59453, 61.324867, 59.273613, 59.19886, 56.915417, 56.548763, 53.65987, 52.273663, 48.360615, 45.9581, 41.513607, 38.481094, 33.601105, 29.548416, 23.815222, 18.497927, 12.064738, 5.719419, -1.3, -1.3, 5.7290573, 12.371066, 17.864002, 23.69205, 28.536243, 34.350037, 38.520565, 43.11469, 45.380535, 48.496826, 50.198524, 53.679394, 55.859016, 58.86755, 59.540245, 60.386047, 59.705967, 59.84939, 54.590717, 55.928307, 56.33133, 61.783913, 60.842953, 59.215485, 57.882683, 56.893253, 56.28067, 54.64954, 52.47324, 48.7246, 45.25812, 41.137035, 37.97757, 33.82798, 29.780235, 24.144123, 18.484468, 11.958835, 5.6180563, -1.3, -1.3, 5.780044, 12.281992, 17.709324, 23.301424, 28.301506, 34.265022, 38.69592, 43.276756, 45.189075, 48.045334, 49.378914, 53.31707, 55.57496, 59.3421, 59.476357, 60.51088, 58.706837, 59.370186, 53.278324, 55.958565, 55.809868, 62.47037, 60.148098, 59.10393, 56.540516, 56.874905, 55.638344, 55.40448, 52.14268, 49.081062, 44.3002, 40.995537, 37.198643, 34.117157, 29.596064, 24.486126, 18.23855, 11.950216, 5.4586096, -1.3, -1.3, 5.8184595, 12.050234, 17.711258, 22.779171, 28.311407, 33.705883, 38.88974, 42.688404, 45.264153, 47.136806, 49.223648, 52.38388, 55.611153, 58.69558, 59.571884, 59.734802, 58.416306, 58.381386, 52.68574, 55.0795, 55.461212, 62.022995, 59.816612, 58.442524, 55.908527, 56.33294, 55.21503, 55.245213, 51.792595, 48.86884, 43.687717, 40.69127, 36.649067, 34.06149, 29.294865, 24.524452, 17.975481, 11.913233, 5.3305726, -1.3, -1.3, 5.7642207, 11.834349, 17.67019, 22.434923, 28.262907, 33.056908, 38.686237, 41.782345, 45.169254, 46.288975, 49.32643, 51.397144, 55.527977, 57.35869, 59.403606, 58.47239, 58.53898, 57.281307, 52.587124, 53.552845, 55.075386, 60.59254, 59.75996, 57.36174, 56.034225, 55.30606, 55.083714, 54.072025, 51.541267, 47.955963, 43.640724, 40.088333, 36.56274, 33.474823, 29.061165, 24.08506, 17.846582, 11.7549305, 5.300886, -1.3, -1.3, 5.585972, 11.725227, 17.456108, 22.449108, 27.924387, 32.634403, 37.783295, 41.0028, 44.48285, 46.003384, 49.139618, 50.94784, 54.748657, 56.04312, 58.363438, 57.45103, 58.376614, 56.774117, 52.27922, 52.133083, 54.017227, 58.937508, 59.340176, 56.521183, 56.283764, 54.398643, 54.725044, 52.463512, 50.970573, 46.80045, 43.785824, 39.509296, 36.66898, 32.60753, 28.750317, 23.326815, 17.773888, 11.530141, 5.345762, -1.3, -1.3, 5.3437576, 11.652697, 17.15817, 22.670374, 27.404001, 32.357853, 36.375954, 40.352608, 43.302776, 46.210846, 48.590027, 51.050846, 53.25038, 55.007195, 56.406265, 56.933907, 57.624355, 57.07889, 51.387657, 51.266327, 52.009754, 57.638863, 58.1281, 56.380035, 56.05463, 54.11622, 53.65323, 51.087395, 49.65273, 45.969227, 43.58498, 39.37292, 36.506332, 31.890907, 28.084625, 22.59019, 17.551048, 11.382576, 5.3774524, -1.3, -1.3, 5.135546, 11.47494, 16.972887, 22.758188, 27.017931, 31.879194, 35.022057, 39.477432, 42.173817, 46.320156, 48.103527, 51.108803, 51.65206, 53.89161, 54.22243, 56.474365, 56.6782, 57.615097, 50.264633, 50.65609, 49.579372, 56.574123, 56.437576, 56.647167, 55.386806, 54.274876, 52.02202, 50.067543, 47.73879, 45.543854, 42.914864, 39.67599, 35.925476, 31.488781, 27.029867, 22.06634, 17.092354, 11.376232, 5.3351946, -1.3, -1.3, 5.0056024, 11.149676, 16.961378, 22.5192, 26.912434, 31.021091, 34.12796, 38.179253, 41.517735, 45.82749, 48.0293, 50.54113, 50.593964, 52.29057, 52.622738, 55.47467, 56.12307, 57.53985, 49.543587, 49.6774, 47.642025, 55.22272, 55.03189, 56.54343, 54.806786, 54.160122, 50.524147, 49.000492, 45.93131, 45.077953, 42.156704, 39.916817, 35.224064, 31.156853, 25.919245, 21.650604, 16.54878, 11.409702, 5.2405863, -1.3, -1.3, 4.914636, 10.793868, 16.955498, 22.072176, 26.872873, 30.025988, 33.613388, 36.763157, 41.20303, 44.819313, 48.13768, 49.386784, 50.097538, 50.388317, 51.800518, 53.91661, 55.99843, 56.565083, 49.369305, 48.164463, 46.66559, 53.431763, 54.327465, 55.602478, 54.61046, 53.273945, 49.6889, 47.57682, 44.848286, 44.14993, 41.71161, 39.568497, 34.773792, 30.56301, 25.171135, 21.133791, 16.15889, 11.314239, 5.1587286, -1.3, -1.3, 4.8019443, 10.563954, 16.726, 21.670244, 26.543633, 29.329863, 33.11126, 35.80677, 40.73445, 43.823006, 47.785355, 48.220646, 49.61506, 48.914963, 51.270973, 52.438057, 55.690456, 55.171204, 49.188538, 46.676434, 46.317078, 51.751156, 53.98424, 54.133316, 54.424408, 51.849392, 49.358215, 46.08047, 44.467323, 42.88515, 41.50359, 38.594444, 34.571594, 29.703232, 24.902134, 20.503796, 16.000195, 11.030343, 5.112725, -1.3, -1.3, 4.6667647, 10.490364, 16.230522, 21.392574, 25.819958, 29.109495, 32.459663, 35.593113, 39.846203, 43.19019, 46.5883, 47.492527, 48.704765, 48.444084, 50.530228, 51.664986, 54.592857, 54.007915, 48.353836, 45.933453, 45.96232, 50.934746, 53.338352, 52.845165, 53.568336, 50.571075, 48.92203, 45.179638, 44.25188, 41.856693, 41.044186, 37.44822, 34.230736, 28.941021, 24.85643, 20.007675, 15.918659, 10.668824, 5.0510616, -1.3, -1.3, 4.5755086, 10.451774, 15.667101, 21.060078, 24.976694, 29.108427, 31.92118, 35.83224, 38.830173, 42.716827, 44.86309, 47.041462, 47.567146, 48.803753, 49.676785, 51.546833, 52.807323, 53.1756, 46.873444, 46.05085, 45.4378, 51.150574, 52.18774, 52.06953, 51.83067, 49.826492, 48.04324, 45.22779, 43.802856, 41.47348, 39.99618, 36.57179, 33.429153, 28.62294, 24.721842, 19.897293, 15.714479, 10.390573, 4.906783, -1.3, -1.3, 4.586246, 10.31788, 15.274226, 20.471937, 24.390636, 28.93633, 31.87999, 35.981396, 38.229824, 41.92996, 43.345028, 46.333687, 46.838264, 49.258305, 49.29266, 51.441364, 51.09999, 52.20003, 45.467422, 46.43057, 45.22245, 51.78326, 51.047047, 51.457115, 49.790684, 49.332363, 47.056156, 45.856106, 43.299454, 41.542732, 38.605442, 35.9597, 32.31314, 28.701544, 24.475063, 20.142504, 15.375052, 10.24089, 4.682535, -1.3, -1.3, 4.676345, 10.100546, 15.0997505, 19.692787, 24.165615, 28.50723, 32.363617, 35.810364, 38.244843, 40.71279, 42.49074, 45.151524, 46.875435, 49.266155, 49.72682, 50.85522, 50.15544, 50.71799, 44.860794, 46.435013, 45.826435, 52.06005, 50.587013, 50.483013, 48.314735, 48.550022, 46.593594, 46.32421, 43.24189, 41.499912, 37.510185, 35.27138, 31.39872, 28.791096, 24.372967, 20.438091, 15.093935, 10.123017, 4.464693, -1.3, -1.3, 4.7569213, 9.944103, 14.992948, 19.057945, 24.07514, 28.128504, 32.941334, 35.59134, 38.518017, 39.552067, 42.12819, 43.946968, 47.344795, 48.983685, 50.606644, 50.01137, 49.94995, 49.07874, 43.369984, 44.367393, 45.382652, 51.818344, 50.89217, 49.176167, 47.769035, 47.409782, 46.86792, 46.25517, 43.8033, 41.051003, 37.12971, 34.348305, 31.07248, 28.597223, 24.61081, 20.505367, 15.055861, 9.9370985, 4.347949, -1.3, -1.3, 4.7609806, 9.966494, 14.821262, 18.877306, 23.87804, 28.146255, 33.132813, 35.719414, 38.546913, 39.11101, 41.819214, 43.446033, 47.583153, 48.97769, 51.153625, 49.61013, 49.925434, 48.070915, 35.647785, 36.086086, 38.350246, 51.49954, 51.37574, 48.23101, 47.80133, 46.511925, 47.422283, 45.955513, 44.543247, 40.509445, 37.302593, 33.5315, 31.240381, 28.242516, 25.04608, 20.36111, 15.231121, 9.72361, 4.351347, -1.3, -1.3, 4.2514825, 9.244958, 13.376874, 17.504425, 21.65107, 26.248001, 30.30066, 33.366177, 35.185898, 36.308483, 38.037865, 40.31585, 43.58922, 45.642483, 47.03129, 46.042835, 45.68155, 43.431046, 23.770205, 24.623016, 26.612185, 46.790318, 47.389263, 44.33852, 43.957256, 42.70198, 43.892666, 42.373478, 41.3706, 37.173626, 34.488316, 30.553831, 28.918678, 25.823713, 23.32181, 18.611685, 14.128648, 8.7593775, 3.9582212, -1.3, -1.3, 3.1004186, 7.2293487, 10.300459, 13.925629, 16.823135, 21.031376, 23.671614, 26.825161, 27.487074, 29.228352, 29.680117, 32.495083, 34.098984, 36.82846, 36.836754, 37.15104, 35.71248, 34.221416, 11.127283, 12.926009, 13.460493, 36.90405, 37.17025, 35.674225, 34.450916, 34.308216, 34.492504, 34.006725, 32.559227, 29.753633, 27.101032, 24.360018, 22.722832, 20.522491, 18.329937, 14.696226, 11.015644, 6.760381, 2.9016702, -1.3, -1.3, 1.5820365, 4.2637763, 6.3471055, 8.722676, 10.602484, 13.327921, 14.919046, 17.115065, 17.430037, 18.920437, 18.93496, 21.120996, 21.596064, 23.83074, 23.240976, 24.214106, 22.662542, 21.677721, 1.5324789, 3.46101, 2.8034234, 23.243261, 23.37937, 23.51715, 21.750364, 22.60495, 21.610407, 22.190468, 20.305182, 19.462809, 16.96119, 15.988709, 14.144858, 13.273119, 11.236047, 9.334206, 6.600939, 4.105722, 1.4155766, -1.3, -1.3, 0.043668207, 1.148773, 2.4464338, 3.2934287, 4.4821835, 5.1428976, 6.1675797, 6.7049546, 7.520276, 7.9878163, 8.561468, 9.002759, 9.315427, 9.762264, 9.807188, 10.281253, 10.066518, 8.918035, -1.3, -1.0011504, -1.3, 9.046051, 9.878096, 10.528463, 9.503988, 10.113995, 8.91938, 9.435766, 8.101632, 8.467244, 7.0325923, 7.188942, 5.697484, 5.585205, 4.0805473, 3.6419806, 2.1654797, 1.3491703, -0.06306276, -1.3)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fd2il"]
+albedo_color = Color(0.17, 0.17, 0.18, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_jh4v1"]
+size = Vector3(70, 0.6, 30)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gmj1d"]
+size = Vector3(70, 0.6, 30)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6bml4"]
+albedo_color = Color(0.42, 0.4, 0.36, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_f4h2g"]
+size = Vector3(70, 0.35, 2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x3a5g"]
+albedo_color = Color(0.42, 0.4, 0.36, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_aukgr"]
+size = Vector3(70, 0.35, 2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0rbfe"]
+albedo_color = Color(0.72, 0.7, 0.52, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_3n82t"]
+size = Vector3(4, 0.06, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cfgie"]
+albedo_color = Color(0.72, 0.7, 0.52, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_sebk2"]
+size = Vector3(4, 0.06, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aljrj"]
+albedo_color = Color(0.72, 0.7, 0.52, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_fdglc"]
+size = Vector3(4, 0.06, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a8d88"]
+albedo_color = Color(0.72, 0.7, 0.52, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_xrqob"]
+size = Vector3(4, 0.06, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fk4yx"]
+albedo_color = Color(0.72, 0.7, 0.52, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_8xlg4"]
+size = Vector3(4, 0.06, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k0do4"]
+albedo_color = Color(0.72, 0.7, 0.52, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_qrr3c"]
+size = Vector3(4, 0.06, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_52bkr"]
+albedo_color = Color(0.72, 0.7, 0.52, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_fyba1"]
+size = Vector3(4, 0.06, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t35x0"]
+albedo_color = Color(0.72, 0.7, 0.52, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_qeg8d"]
+size = Vector3(4, 0.06, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_axj31"]
+albedo_color = Color(0.72, 0.7, 0.52, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_mq54n"]
+size = Vector3(4, 0.06, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vdrl2"]
+albedo_color = Color(0.46, 0.47, 0.45, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_sif68"]
+size = Vector3(70, 0.9, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a6bsj"]
+size = Vector3(70, 0.9, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ky7ci"]
+albedo_color = Color(0.38, 0.38, 0.36, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_p7a4t"]
+size = Vector3(0.18, 1, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ec2qa"]
+albedo_color = Color(0.38, 0.38, 0.36, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_53bp4"]
+size = Vector3(0.18, 1, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ljume"]
+albedo_color = Color(0.38, 0.38, 0.36, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_rot33"]
+size = Vector3(0.18, 1, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fdb1c"]
+albedo_color = Color(0.38, 0.38, 0.36, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_who63"]
+size = Vector3(0.18, 1, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3wf1f"]
+albedo_color = Color(0.38, 0.38, 0.36, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_al4od"]
+size = Vector3(0.18, 1, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ly305"]
+albedo_color = Color(0.38, 0.38, 0.36, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_0f7wx"]
+size = Vector3(0.18, 1, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ngo48"]
+albedo_color = Color(0.38, 0.38, 0.36, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_133u2"]
+size = Vector3(0.18, 1, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_42mf8"]
+albedo_color = Color(0.38, 0.38, 0.36, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_n1mtk"]
+size = Vector3(0.18, 1, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ck8d4"]
+albedo_color = Color(0.38, 0.38, 0.36, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_r3qoh"]
+size = Vector3(0.18, 1, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pk7wk"]
+albedo_color = Color(0.38, 0.38, 0.36, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_erhhg"]
+size = Vector3(0.18, 1, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bqiwl"]
+albedo_color = Color(0.38, 0.38, 0.36, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_3830i"]
+size = Vector3(0.18, 1, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dhhuy"]
+albedo_color = Color(0.31, 0.17, 0.14, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_ykwgg"]
+size = Vector3(4.4, 1.15, 1.95)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h0tjj"]
+size = Vector3(4.4, 1.15, 1.95)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f8eg6"]
+albedo_color = Color(0.23, 0.13, 0.11, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_b7dgp"]
+size = Vector3(2.3, 0.85, 1.75)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dp4np"]
+albedo_color = Color(0.31, 0.17, 0.14, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_jbs3h"]
+size = Vector3(4.4, 1.15, 1.95)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0a8mw"]
+size = Vector3(4.4, 1.15, 1.95)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a6wfp"]
+albedo_color = Color(0.23, 0.13, 0.11, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_pl3rx"]
+size = Vector3(2.3, 0.85, 1.75)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7wyxj"]
+albedo_color = Color(0.31, 0.17, 0.14, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_1llt1"]
+size = Vector3(4.4, 1.15, 1.95)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p130m"]
+size = Vector3(4.4, 1.15, 1.95)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nrchj"]
+albedo_color = Color(0.23, 0.13, 0.11, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_s8guh"]
+size = Vector3(2.3, 0.85, 1.75)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cxebi"]
+albedo_color = Color(0.34, 0.34, 0.33, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_vtl8v"]
+size = Vector3(0.22, 5, 0.22)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6fg1u"]
+size = Vector3(0.22, 5, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ja5n4"]
+albedo_color = Color(0.34, 0.34, 0.33, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_gpm6y"]
+size = Vector3(0.22, 5, 0.22)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6j3e0"]
+size = Vector3(0.22, 5, 0.22)
+
 [node name="Woodland" type="Node3D" unique_id=1824002023]
 script = ExtResource("1_x0xjt")
 
@@ -8555,3 +8800,208 @@ transform = Transform3D(6, 0, 0, 0, 14.593252, 0.23129578, 0, -3.4694366, 0.9728
 
 [node name="Waterfall2" parent="MountainGorge" unique_id=812445914 instance=ExtResource("19_2p1ni")]
 transform = Transform3D(-6, 4.3733806e-08, -3.9080557e-08, 2.344835e-07, 2.19996, -0.9659259, 3.0869728e-08, -8.21037, -0.25881884, 40.231396, 56.063957, -72.44139)
+
+[node name="Highway" type="Node3D" parent="." unique_id=1428090350]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 72.15732, -10.384036, 74.809326)
+
+[node name="@MeshInstance3D@2" type="MeshInstance3D" parent="Highway" unique_id=2065088810]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 8.43, 39)
+material_override = SubResource("StandardMaterial3D_fd2il")
+mesh = SubResource("BoxMesh_jh4v1")
+
+[node name="@StaticBody3D@4" type="StaticBody3D" parent="Highway" unique_id=1405120831]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 8.43, 39)
+
+[node name="@CollisionShape3D@3" type="CollisionShape3D" parent="Highway/@StaticBody3D@4" unique_id=219034196]
+shape = SubResource("BoxShape3D_gmj1d")
+
+[node name="@MeshInstance3D@5" type="MeshInstance3D" parent="Highway" unique_id=542077666]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 8.78, 25)
+material_override = SubResource("StandardMaterial3D_6bml4")
+mesh = SubResource("BoxMesh_f4h2g")
+
+[node name="@MeshInstance3D@6" type="MeshInstance3D" parent="Highway" unique_id=1443908644]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 8.78, 53)
+material_override = SubResource("StandardMaterial3D_x3a5g")
+mesh = SubResource("BoxMesh_aukgr")
+
+[node name="@MeshInstance3D@7" type="MeshInstance3D" parent="Highway" unique_id=942624893]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 8.77, 39)
+material_override = SubResource("StandardMaterial3D_0rbfe")
+mesh = SubResource("BoxMesh_3n82t")
+
+[node name="@MeshInstance3D@8" type="MeshInstance3D" parent="Highway" unique_id=2002133745]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 8.77, 39)
+material_override = SubResource("StandardMaterial3D_cfgie")
+mesh = SubResource("BoxMesh_sebk2")
+
+[node name="@MeshInstance3D@9" type="MeshInstance3D" parent="Highway" unique_id=1136497443]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59, 8.77, 39)
+material_override = SubResource("StandardMaterial3D_aljrj")
+mesh = SubResource("BoxMesh_fdglc")
+
+[node name="@MeshInstance3D@10" type="MeshInstance3D" parent="Highway" unique_id=1681088231]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67, 8.77, 39)
+material_override = SubResource("StandardMaterial3D_a8d88")
+mesh = SubResource("BoxMesh_xrqob")
+
+[node name="@MeshInstance3D@11" type="MeshInstance3D" parent="Highway" unique_id=1318665723]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 8.77, 39)
+material_override = SubResource("StandardMaterial3D_fk4yx")
+mesh = SubResource("BoxMesh_8xlg4")
+
+[node name="@MeshInstance3D@12" type="MeshInstance3D" parent="Highway" unique_id=1060254442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83, 8.77, 39)
+material_override = SubResource("StandardMaterial3D_k0do4")
+mesh = SubResource("BoxMesh_qrr3c")
+
+[node name="@MeshInstance3D@13" type="MeshInstance3D" parent="Highway" unique_id=1740253061]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91, 8.77, 39)
+material_override = SubResource("StandardMaterial3D_52bkr")
+mesh = SubResource("BoxMesh_fyba1")
+
+[node name="@MeshInstance3D@14" type="MeshInstance3D" parent="Highway" unique_id=327004273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99, 8.77, 39)
+material_override = SubResource("StandardMaterial3D_t35x0")
+mesh = SubResource("BoxMesh_qeg8d")
+
+[node name="@MeshInstance3D@15" type="MeshInstance3D" parent="Highway" unique_id=25662161]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 8.77, 39)
+material_override = SubResource("StandardMaterial3D_axj31")
+mesh = SubResource("BoxMesh_mq54n")
+
+[node name="@MeshInstance3D@16" type="MeshInstance3D" parent="Highway" unique_id=1007254318]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 9.23, 53.7)
+material_override = SubResource("StandardMaterial3D_vdrl2")
+mesh = SubResource("BoxMesh_sif68")
+
+[node name="@StaticBody3D@18" type="StaticBody3D" parent="Highway" unique_id=1428558108]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 9.23, 53.7)
+
+[node name="@CollisionShape3D@17" type="CollisionShape3D" parent="Highway/@StaticBody3D@18" unique_id=1844231333]
+shape = SubResource("BoxShape3D_a6bsj")
+
+[node name="@MeshInstance3D@19" type="MeshInstance3D" parent="Highway" unique_id=1580943067]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 9.23, 53.7)
+material_override = SubResource("StandardMaterial3D_ky7ci")
+mesh = SubResource("BoxMesh_p7a4t")
+
+[node name="@MeshInstance3D@20" type="MeshInstance3D" parent="Highway" unique_id=27173985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.6, 9.23, 53.7)
+material_override = SubResource("StandardMaterial3D_ec2qa")
+mesh = SubResource("BoxMesh_53bp4")
+
+[node name="@MeshInstance3D@21" type="MeshInstance3D" parent="Highway" unique_id=136017442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.2, 9.23, 53.7)
+material_override = SubResource("StandardMaterial3D_ljume")
+mesh = SubResource("BoxMesh_rot33")
+
+[node name="@MeshInstance3D@22" type="MeshInstance3D" parent="Highway" unique_id=1087842507]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.8, 9.23, 53.7)
+material_override = SubResource("StandardMaterial3D_fdb1c")
+mesh = SubResource("BoxMesh_who63")
+
+[node name="@MeshInstance3D@23" type="MeshInstance3D" parent="Highway" unique_id=849800847]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.4, 9.23, 53.7)
+material_override = SubResource("StandardMaterial3D_3wf1f")
+mesh = SubResource("BoxMesh_al4od")
+
+[node name="@MeshInstance3D@24" type="MeshInstance3D" parent="Highway" unique_id=583723228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 9.23, 53.7)
+material_override = SubResource("StandardMaterial3D_ly305")
+mesh = SubResource("BoxMesh_0f7wx")
+
+[node name="@MeshInstance3D@25" type="MeshInstance3D" parent="Highway" unique_id=1923537566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81.6, 9.23, 53.7)
+material_override = SubResource("StandardMaterial3D_ngo48")
+mesh = SubResource("BoxMesh_133u2")
+
+[node name="@MeshInstance3D@26" type="MeshInstance3D" parent="Highway" unique_id=81520]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.2, 9.23, 53.7)
+material_override = SubResource("StandardMaterial3D_42mf8")
+mesh = SubResource("BoxMesh_n1mtk")
+
+[node name="@MeshInstance3D@27" type="MeshInstance3D" parent="Highway" unique_id=439910355]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 94.8, 9.23, 53.7)
+material_override = SubResource("StandardMaterial3D_ck8d4")
+mesh = SubResource("BoxMesh_r3qoh")
+
+[node name="@MeshInstance3D@28" type="MeshInstance3D" parent="Highway" unique_id=1340849254]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 101.4, 9.23, 53.7)
+material_override = SubResource("StandardMaterial3D_pk7wk")
+mesh = SubResource("BoxMesh_erhhg")
+
+[node name="@MeshInstance3D@29" type="MeshInstance3D" parent="Highway" unique_id=345474028]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108, 9.23, 53.7)
+material_override = SubResource("StandardMaterial3D_bqiwl")
+mesh = SubResource("BoxMesh_3830i")
+
+[node name="@MeshInstance3D@30" type="MeshInstance3D" parent="Highway" unique_id=1717247370]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53, 9.35, 46)
+material_override = SubResource("StandardMaterial3D_dhhuy")
+mesh = SubResource("BoxMesh_ykwgg")
+
+[node name="@StaticBody3D@32" type="StaticBody3D" parent="Highway" unique_id=126142273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53, 9.35, 46)
+
+[node name="@CollisionShape3D@31" type="CollisionShape3D" parent="Highway/@StaticBody3D@32" unique_id=1039013699]
+shape = SubResource("BoxShape3D_h0tjj")
+
+[node name="@MeshInstance3D@33" type="MeshInstance3D" parent="Highway" unique_id=453993481]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.7, 10.28, 46)
+material_override = SubResource("StandardMaterial3D_f8eg6")
+mesh = SubResource("BoxMesh_b7dgp")
+
+[node name="@MeshInstance3D@34" type="MeshInstance3D" parent="Highway" unique_id=1307833292]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73, 9.35, 32)
+material_override = SubResource("StandardMaterial3D_dp4np")
+mesh = SubResource("BoxMesh_jbs3h")
+
+[node name="@StaticBody3D@36" type="StaticBody3D" parent="Highway" unique_id=914480631]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73, 9.35, 32)
+
+[node name="@CollisionShape3D@35" type="CollisionShape3D" parent="Highway/@StaticBody3D@36" unique_id=1036636849]
+shape = SubResource("BoxShape3D_0a8mw")
+
+[node name="@MeshInstance3D@37" type="MeshInstance3D" parent="Highway" unique_id=361247405]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.7, 10.28, 32)
+material_override = SubResource("StandardMaterial3D_a6wfp")
+mesh = SubResource("BoxMesh_pl3rx")
+
+[node name="@MeshInstance3D@38" type="MeshInstance3D" parent="Highway" unique_id=935081581]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, 9.35, 46)
+material_override = SubResource("StandardMaterial3D_7wyxj")
+mesh = SubResource("BoxMesh_1llt1")
+
+[node name="@StaticBody3D@40" type="StaticBody3D" parent="Highway" unique_id=1266558619]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, 9.35, 46)
+
+[node name="@CollisionShape3D@39" type="CollisionShape3D" parent="Highway/@StaticBody3D@40" unique_id=120002709]
+shape = SubResource("BoxShape3D_p130m")
+
+[node name="@MeshInstance3D@41" type="MeshInstance3D" parent="Highway" unique_id=263756786]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.7, 10.28, 46)
+material_override = SubResource("StandardMaterial3D_nrchj")
+mesh = SubResource("BoxMesh_s8guh")
+
+[node name="@MeshInstance3D@42" type="MeshInstance3D" parent="Highway" unique_id=167178449]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 11.23, 25.5)
+material_override = SubResource("StandardMaterial3D_cxebi")
+mesh = SubResource("BoxMesh_vtl8v")
+
+[node name="@StaticBody3D@44" type="StaticBody3D" parent="Highway" unique_id=1426352246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 11.23, 25.5)
+
+[node name="@CollisionShape3D@43" type="CollisionShape3D" parent="Highway/@StaticBody3D@44" unique_id=2012424300]
+shape = SubResource("BoxShape3D_6fg1u")
+
+[node name="@MeshInstance3D@45" type="MeshInstance3D" parent="Highway" unique_id=2020248848]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 106, 11.23, 25.5)
+material_override = SubResource("StandardMaterial3D_ja5n4")
+mesh = SubResource("BoxMesh_gpm6y")
+
+[node name="@StaticBody3D@47" type="StaticBody3D" parent="Highway" unique_id=1762369508]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 106, 11.23, 25.5)
+
+[node name="@CollisionShape3D@46" type="CollisionShape3D" parent="Highway/@StaticBody3D@47" unique_id=698282771]
+shape = SubResource("BoxShape3D_6j3e0")

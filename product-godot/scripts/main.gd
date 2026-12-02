@@ -461,6 +461,7 @@ func _ready() -> void:
 		_build_gate_veil()
 	_build_backdrop()
 	_place_barrel_fires()
+	_hide_painted_panels()      # boot-time panels: the alley and street dressing
 	_collect_floor1()
 	# one-line truth: report any 29 m box in the scene, with its thickness, on screen and in the log
 	# The on-screen wall/diagnostic block (WALLS n | … plus the Gorge/FarSide/… list) was
@@ -624,6 +625,7 @@ func _build_environment() -> void:
 	fill.light_energy = 0.22
 	fill.shadow_enabled = false
 	fill.rotation_degrees = Vector3(-20, -130, 0)
+	_fill_light = fill
 	add_child(fill)
 
 # ── materials ────────────────────────────────────────────────────────────────
@@ -2371,6 +2373,8 @@ func _ensure_garden() -> void:
 		world_loaded = true
 		area_nodes = baked_world.get_child_count()
 		print("WORLD loaded ", baked_path, ": ", area_nodes, " children")
+		_drop_pebble_slabs()
+		_hide_painted_panels()
 		return
 	if ResourceLoader.exists("res://scenes/world_all.tscn"):
 		var world_scene := load("res://scenes/world_all.tscn") as PackedScene
@@ -2385,6 +2389,7 @@ func _ensure_garden() -> void:
 			area_nodes = world.get_child_count()
 			world_loaded = true
 			print("WORLD loaded scenes/world_all.tscn: ", area_nodes, " top-level children")
+			_drop_pebble_slabs()
 			return
 	if open_area == null:
 		# Prefer the baked, hand-editable scene. Falling back to the generator keeps the area
@@ -2447,6 +2452,189 @@ func _sign_sprite(path: String, pos: Vector3, width_m: float, yaw: float) -> voi
 ## shape, not a list: anything at least 1.5 m tall with a footprint of 0.45 m in both
 ## directions is a wall the player should hit. Beams (0.36 m deep) and kerbs (0.7 m tall) stay
 ## scenery, which is what keeps the detour walkable.
+
+## Drop any pebble-textured slab that is not ground.
+##
+## The town's flooring wears the round-pebble texture, so a texture test alone would delete the
+## streets. Orientation separates the two: a floor is at most ~0.5 m thick in y, while a slab
+## standing in the view is metres tall. This runs after the world loads, so a slab that comes in
+## from a scene, a bake or the generator all get caught the same way, instead of being hunted one
+## at a time and deleted by hand.
+## Hide every large textured mesh that has no collider — the painted scenery panels that stand in
+## the world as pictures rather than geometry. Gated behind ?nobg=1 so the two states can be
+## compared in the same build before anything is deleted for good.
+## Name whatever the camera is pointing at, on screen. Enabled with ?pick=1 and refreshed twice a
+## second, so the object in the way reports its own node path, size and material instead of being
+## guessed at from screenshots.
+var _pick_label := ""
+var _pick_t := 0.0
+
+func _tick_pick(delta: float) -> void:
+	if not _web_query().contains("pick=1") or player == null or camera == null:
+		return
+	_pick_t += delta
+	if _pick_t < 0.5:
+		return
+	_pick_t = 0.0
+	var from: Vector3 = camera.global_position
+	var to: Vector3 = from - camera.global_transform.basis.z * 40.0
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var ex := PhysicsRayQueryParameters3D.create(from, to)
+	ex.collide_with_areas = false
+	var hit: Dictionary = space.intersect_ray(ex)
+	var text := "PICK: nothing"
+	if not hit.is_empty():
+		var col = hit.get("collider")
+		text = "PICK: %s" % (String((col as Node).get_path()) if col is Node else "?")
+		# and the mesh drawn at that point, which is what is actually in the way
+		var mi := _mesh_at(hit.position)
+		if mi != null:
+			var a: AABB = mi.global_transform * mi.get_aabb()
+			text = "PICK: %s  %.1fx%.1fx%.1f" % [String(mi.get_path()), a.size.x, a.size.y, a.size.z]
+	if text != _pick_label:
+		_pick_label = text
+		print(text)
+		if guidance != null:
+			guidance.set_objective(_pick_label)
+
+
+func _mesh_at(p: Vector3) -> MeshInstance3D:
+	var best: MeshInstance3D = null
+	var best_d := 1.6
+	for n in find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var a: AABB = mi.global_transform * mi.get_aabb()
+		var q := a.grow(0.05)
+		if q.has_point(p):
+			var c := a.position + a.size * 0.5
+			var d: float = c.distance_to(p)
+			if d < best_d:
+				best_d = d
+				best = mi
+	return best
+
+
+## The alley is lit for dusk on purpose (sun 0.10, ambient 0.34) and that look is kept. The town
+## is a wide open street with no roof and no lamps of its own, so the same values left it too dark
+## to read. This raises the key, the fill and the ambient once she is past the gate, easing over
+## about a second so the change is not a switch.
+const TOWN_SUN := 0.95
+const TOWN_FILL := 0.45
+const TOWN_AMBIENT := 0.85
+const ALLEY_SUN := 0.10
+const ALLEY_FILL := 0.22
+const ALLEY_AMBIENT := 0.34
+## the gate sits at z -33: the alley runs -5..-28, the town -44..-70
+const TOWN_FROM_Z := -36.0
+const TOWN_FULL_Z := -44.0
+
+var _fill_light: DirectionalLight3D
+var _town_light := 0.0
+
+
+func _tick_town_light(delta: float) -> void:
+	if player == null or _sun == null or _world_env == null:
+		return
+	if _world_env.environment == null:
+		return
+	# 0 in the alley, 1 well inside the town, blended across the gate
+	var want := 0.0
+	if player.position.z < TOWN_FROM_Z:
+		want = clampf((TOWN_FROM_Z - player.position.z) / (TOWN_FROM_Z - TOWN_FULL_Z), 0.0, 1.0)
+	_town_light = lerpf(_town_light, want, 1.0 - exp(-4.0 * delta))
+	_sun.light_energy = lerpf(ALLEY_SUN, TOWN_SUN, _town_light)
+	_world_env.environment.ambient_light_energy = lerpf(ALLEY_AMBIENT, TOWN_AMBIENT, _town_light)
+	if _fill_light != null:
+		_fill_light.light_energy = lerpf(ALLEY_FILL, TOWN_FILL, _town_light)
+
+
+func _hide_painted_panels() -> void:
+	# On by default now: the painted scenery panels (large textured meshes with no collider) were
+	# standing in the view as walls in the game while being absent from the scene the player was
+	# editing. ?nobg=0 turns them back on for comparison.
+	if _web_query().contains("nobg=0"):
+		return
+	var bodies: Array = find_children("*", "StaticBody3D", true, false)
+	var hidden := 0
+	for n in find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var tex := ""
+		var mt: Material = mi.material_override
+		if mt == null and mi.mesh.get_surface_count() > 0:
+			mt = mi.mesh.surface_get_material(0)
+		if mt is StandardMaterial3D and (mt as StandardMaterial3D).albedo_texture != null:
+			tex = (mt as StandardMaterial3D).albedo_texture.resource_path.get_file()
+			if tex == "":
+				tex = "embedded"
+		if tex == "":
+			continue
+		var a: AABB = mi.global_transform * mi.get_aabb()
+		var area: float = maxf(a.size.x * a.size.y, maxf(a.size.y * a.size.z, a.size.x * a.size.z))
+		if area < 12.0:
+			continue
+		var c := a.position + a.size * 0.5
+		var has_col := false
+		for b in bodies:
+			if (b as Node3D).global_position.distance_to(c) < 2.5:
+				has_col = true
+				break
+		if has_col:
+			continue
+		mi.visible = false
+		hidden += 1
+	print("NOBG hid ", hidden, " painted panels")
+
+
+func _drop_pebble_slabs() -> void:
+	var doomed: Array = []
+	for n in find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var tex := ""
+		var mt: Material = mi.material_override
+		if mt == null and mi.mesh.get_surface_count() > 0:
+			mt = mi.mesh.surface_get_material(0)
+		if mt is StandardMaterial3D and (mt as StandardMaterial3D).albedo_texture != null:
+			tex = (mt as StandardMaterial3D).albedo_texture.resource_path.get_file()
+		if not tex.contains("pebble"):
+			continue
+		var a: AABB = mi.global_transform * mi.get_aabb()
+		if a.size.y <= 0.6:
+			continue                       # ground: keep it
+		doomed.append(mi)
+		print("SLAB dropped pebble slab %.2fx%.2fx%.2f at %.1f,%.1f,%.1f" % [
+			a.size.x, a.size.y, a.size.z, a.position.x + a.size.x * 0.5,
+			a.position.y + a.size.y * 0.5, a.position.z + a.size.z * 0.5])
+		# Its collider too, or the block becomes an invisible wall. Matched by box size, not by
+		# proximity: a metre-radius match also caught four unrelated town colliders standing
+		# nearby, which would have opened holes in things that were working.
+		var gap := (mi as Node3D).global_position
+		var want := a.size
+		for other in find_children("*", "StaticBody3D", true, false):
+			var sb := other as StaticBody3D
+			if sb.global_position.distance_to(gap) > 1.0:
+				continue
+			for ch in sb.get_children():
+				if not (ch is CollisionShape3D):
+					continue
+				var shape := (ch as CollisionShape3D).shape
+				if shape is BoxShape3D:
+					var bs := (shape as BoxShape3D).size
+					if absf(bs.x - want.x) < 0.15 and absf(bs.y - want.y) < 0.15 \
+							and absf(bs.z - want.z) < 0.15:
+						doomed.append(sb)
+						break
+	for n in doomed:
+		if is_instance_valid(n):
+			n.queue_free()
+	if doomed.size() > 0:
+		print("SLAB dropped ", doomed.size(), " nodes")
+
 
 func _build_garden() -> void:
 	var gz := -50.0
@@ -3569,6 +3757,8 @@ func _first_skeleton(n: Node) -> Skeleton3D:
 	return null
 
 func _physics_process(delta: float) -> void:
+	_tick_pick(delta)
+	_tick_town_light(delta)
 	_check_cave_fire()
 	_tick_hint(delta)
 	_tick_relic_glow(delta)
@@ -6457,9 +6647,10 @@ func _show_scrap(text: String) -> void:
 
 
 func _tick_audit() -> void:
-	# Always on while this wall is being identified: the overlay names every mesh within 6 m of
-	# the character, so the block can report its own node name instead of being guessed at from
-	# screenshots. Turn the gate back on once it is found.
+	# Off unless asked for: ?audit=1 shows the nearby mesh names, which is a debugging aid and
+	# nothing else. It sat on screen for a while during the slab hunt and read as clutter.
+	if not _web_query().contains("audit=1"):
+		return
 	if player == null:
 		return
 	var out := PackedStringArray()

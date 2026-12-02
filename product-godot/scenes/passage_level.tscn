@@ -5341,7 +5341,7 @@ border_color = Color(0.34117648, 0.2509804, 0.12156863, 1)
 
 [node name="PassageAndYard" type="Node3D" unique_id=1087837235]
 
-[node name="@MeshInstance3D@2" type="MeshInstance3D" parent="." unique_id=720376550]
+[node name="BG_floor_01" type="MeshInstance3D" parent="." unique_id=720376550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.399864, 0.02, -55.5)
 material_override = ExtResource("1_uyqmm")
 mesh = SubResource("BoxMesh_g8ayj")
@@ -5556,7 +5556,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.15, 0.02, -55.5)
 [node name="@CollisionShape3D@60" type="CollisionShape3D" parent="@StaticBody3D@61" unique_id=393895832]
 shape = SubResource("BoxShape3D_qlj1y")
 
-[node name="@MeshInstance3D@62" type="MeshInstance3D" parent="." unique_id=1531460302]
+[node name="BG_wall_01" type="MeshInstance3D" parent="." unique_id=1531460302]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.665684, 3.5, -63.49839)
 material_override = SubResource("StandardMaterial3D_u1npi")
 mesh = SubResource("BoxMesh_eddso")
@@ -5968,7 +5968,7 @@ volume_db = -2.0
 [node name="@WorldEnvironment@248" type="WorldEnvironment" parent="." unique_id=983622050]
 environment = SubResource("Environment_obqdi")
 
-[node name="@MeshInstance3D@987" type="MeshInstance3D" parent="." unique_id=1153717869]
+[node name="BG_wall_02" type="MeshInstance3D" parent="." unique_id=1153717869]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.854101, 3.5, -63.212395)
 material_override = SubResource("StandardMaterial3D_pfsvf")
 mesh = SubResource("BoxMesh_58nw2")
@@ -5978,62 +5978,62 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.714262, -60)
 material_override = SubResource("StandardMaterial3D_rfdqi")
 mesh = SubResource("BoxMesh_eubc3")
 
-[node name="@MeshInstance3D@1150" type="MeshInstance3D" parent="." unique_id=5307841]
+[node name="BG_gradient_01" type="MeshInstance3D" parent="." unique_id=5307841]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.930001, 21.5, -47.255074)
 material_override = SubResource("StandardMaterial3D_afxio")
 mesh = SubResource("QuadMesh_nyir1")
 
-[node name="@MeshInstance3D@1151" type="MeshInstance3D" parent="." unique_id=1396438784]
+[node name="BG_gradient_02" type="MeshInstance3D" parent="." unique_id=1396438784]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.866374, 31, -50.615925)
 material_override = SubResource("StandardMaterial3D_qwl7b")
 mesh = SubResource("QuadMesh_0p8ax")
 
-[node name="@MeshInstance3D@1152" type="MeshInstance3D" parent="." unique_id=1075957271]
+[node name="BG_gradient_03" type="MeshInstance3D" parent="." unique_id=1075957271]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.001486, 40.5, -49.754448)
 material_override = SubResource("StandardMaterial3D_a0shu")
 mesh = SubResource("QuadMesh_jsh8k")
 
-[node name="@MeshInstance3D@1153" type="MeshInstance3D" parent="." unique_id=2071685228]
+[node name="BG_gradient_04" type="MeshInstance3D" parent="." unique_id=2071685228]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.889414, 50, -47.595787)
 material_override = SubResource("StandardMaterial3D_drsgs")
 mesh = SubResource("QuadMesh_hd7op")
 
-[node name="@MeshInstance3D@1154" type="MeshInstance3D" parent="." unique_id=1777754417]
+[node name="BG_gradient_05" type="MeshInstance3D" parent="." unique_id=1777754417]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.562805, 59.5, -46.330154)
 material_override = SubResource("StandardMaterial3D_81rhm")
 mesh = SubResource("QuadMesh_k5edt")
 
-[node name="@MeshInstance3D@1155" type="MeshInstance3D" parent="." unique_id=270438078]
+[node name="BG_gradient_06" type="MeshInstance3D" parent="." unique_id=270438078]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.42794, 69, -52.27645)
 material_override = SubResource("StandardMaterial3D_phwa7")
 mesh = SubResource("QuadMesh_o1bx1")
 
-[node name="@MeshInstance3D@1156" type="MeshInstance3D" parent="." unique_id=324635819]
+[node name="BG_gradient_07" type="MeshInstance3D" parent="." unique_id=324635819]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.075493, 78.5, -50.11612)
 material_override = SubResource("StandardMaterial3D_4lfnw")
 mesh = SubResource("QuadMesh_8q3qp")
 
-[node name="@MeshInstance3D@1157" type="MeshInstance3D" parent="." unique_id=1238508964]
+[node name="BG_gradient_08" type="MeshInstance3D" parent="." unique_id=1238508964]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.96581, 88, -46.18585)
 material_override = SubResource("StandardMaterial3D_th8vk")
 mesh = SubResource("QuadMesh_8gyy0")
 
-[node name="@MeshInstance3D@1203" type="MeshInstance3D" parent="." unique_id=1612259028]
+[node name="BG_gradient_09" type="MeshInstance3D" parent="." unique_id=1612259028]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.825905, 18.162199, -71.67166)
 material_override = SubResource("StandardMaterial3D_10fnp")
 mesh = SubResource("QuadMesh_suyf0")
 
-[node name="@MeshInstance3D@1205" type="MeshInstance3D" parent="." unique_id=376411965]
+[node name="BG_gradient_10" type="MeshInstance3D" parent="." unique_id=376411965]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.551075, 17.968136, -70.72816)
 material_override = SubResource("StandardMaterial3D_shhfm")
 mesh = SubResource("QuadMesh_r2at0")
 
-[node name="@MeshInstance3D@1206" type="MeshInstance3D" parent="." unique_id=1696298821]
+[node name="BG_gradient_11" type="MeshInstance3D" parent="." unique_id=1696298821]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.88958, 21.755337, -70.53221)
 material_override = SubResource("StandardMaterial3D_gv4ur")
 mesh = SubResource("QuadMesh_d66vy")
 
-[node name="@MeshInstance3D@1207" type="MeshInstance3D" parent="." unique_id=1925675816]
+[node name="BG_gradient_12" type="MeshInstance3D" parent="." unique_id=1925675816]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.876476, 16.055468, -69.432045)
 material_override = SubResource("StandardMaterial3D_dfrbo")
 mesh = SubResource("QuadMesh_a12qh")
@@ -6044,7 +6044,7 @@ light_color = Color(1, 0.47843137, 0.16470589, 1)
 light_energy = 7.10213
 omni_range = 55.0
 
-[node name="@MeshInstance3D@1228" type="MeshInstance3D" parent="." unique_id=1542025698]
+[node name="BG_wall_03" type="MeshInstance3D" parent="." unique_id=1542025698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.00296, 3.5, -41.834675)
 material_override = SubResource("StandardMaterial3D_gyrdn")
 mesh = SubResource("BoxMesh_rdyu3")
@@ -6393,17 +6393,17 @@ alignment = 1
 
 [node name="@Label@1925" type="Label" parent="@CanvasLayer@1920/@Control@1921/@MarginContainer@1923/@VBoxContainer@1924" unique_id=196574929]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.4862745, 0.50980395, 0.5411765, 1)
 theme_override_constants/line_spacing = 5
 theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.4862745, 0.50980395, 0.5411765, 1)
 text = "A LOCKET ON THE SHELF"
 autowrap_mode = 3
 
 [node name="@Label@1926" type="Label" parent="@CanvasLayer@1920/@Control@1921/@MarginContainer@1923/@VBoxContainer@1924" unique_id=1430859099]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.3529412, 0.3764706, 0.40392157, 1)
 theme_override_constants/line_spacing = 5
 theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.3529412, 0.3764706, 0.40392157, 1)
 text = "Three figures: a man and a woman standing close, the child held between them. The print has gone the colour of weak tea."
 autowrap_mode = 3
 
@@ -6414,9 +6414,9 @@ mouse_filter = 2
 
 [node name="@Label@1928" type="Label" parent="@CanvasLayer@1920/@Control@1921/@MarginContainer@1923/@VBoxContainer@1924" unique_id=1548146692]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.9098039, 0.8901961, 0.84313726, 1)
 theme_override_constants/line_spacing = 5
 theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.9098039, 0.8901961, 0.84313726, 1)
 text = "The clasp gives on the second try."
 autowrap_mode = 3
 visible_characters = 0
@@ -6425,9 +6425,9 @@ metadata/full = "The clasp gives on the second try."
 
 [node name="@Label@1929" type="Label" parent="@CanvasLayer@1920/@Control@1921/@MarginContainer@1923/@VBoxContainer@1924" unique_id=1131898236]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.9098039, 0.8901961, 0.84313726, 1)
 theme_override_constants/line_spacing = 5
 theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.9098039, 0.8901961, 0.84313726, 1)
 text = "The gold has worn black at the edges, where a thumb would have rested."
 autowrap_mode = 3
 visible_characters = 0
@@ -6436,9 +6436,9 @@ metadata/full = "The gold has worn black at the edges, where a thumb would have 
 
 [node name="@Label@1930" type="Label" parent="@CanvasLayer@1920/@Control@1921/@MarginContainer@1923/@VBoxContainer@1924" unique_id=794151116]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.9098039, 0.8901961, 0.84313726, 1)
 theme_override_constants/line_spacing = 5
 theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.9098039, 0.8901961, 0.84313726, 1)
 text = "A man. A woman. A child held between them, both their hands on her."
 autowrap_mode = 3
 visible_characters = 0
@@ -6447,9 +6447,9 @@ metadata/full = "A man. A woman. A child held between them, both their hands on 
 
 [node name="@Label@1931" type="Label" parent="@CanvasLayer@1920/@Control@1921/@MarginContainer@1923/@VBoxContainer@1924" unique_id=1066044370]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.9098039, 0.8901961, 0.84313726, 1)
 theme_override_constants/line_spacing = 5
 theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.9098039, 0.8901961, 0.84313726, 1)
 text = "All three are smiling. Properly smiling, not for the camera."
 autowrap_mode = 3
 visible_characters = 0
@@ -6458,9 +6458,9 @@ metadata/full = "All three are smiling. Properly smiling, not for the camera."
 
 [node name="@Label@1932" type="Label" parent="@CanvasLayer@1920/@Control@1921/@MarginContainer@1923/@VBoxContainer@1924" unique_id=401569762]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.9098039, 0.8901961, 0.84313726, 1)
 theme_override_constants/line_spacing = 5
 theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.9098039, 0.8901961, 0.84313726, 1)
 text = "The child looks up and out, straight at whoever is holding the camera."
 autowrap_mode = 3
 visible_characters = 0
@@ -6469,9 +6469,9 @@ metadata/full = "The child looks up and out, straight at whoever is holding the 
 
 [node name="@Label@1933" type="Label" parent="@CanvasLayer@1920/@Control@1921/@MarginContainer@1923/@VBoxContainer@1924" unique_id=1224427840]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.9098039, 0.8901961, 0.84313726, 1)
 theme_override_constants/line_spacing = 5
 theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.9098039, 0.8901961, 0.84313726, 1)
 text = "You know that face."
 autowrap_mode = 3
 visible_characters = 0
@@ -6480,9 +6480,9 @@ metadata/full = "You know that face."
 
 [node name="@Label@1934" type="Label" parent="@CanvasLayer@1920/@Control@1921/@MarginContainer@1923/@VBoxContainer@1924" unique_id=849989332]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.9098039, 0.8901961, 0.84313726, 1)
 theme_override_constants/line_spacing = 5
 theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.9098039, 0.8901961, 0.84313726, 1)
 text = "A circle beside her left eye. Small as a thumbprint."
 autowrap_mode = 3
 visible_characters = 0
@@ -6491,9 +6491,9 @@ metadata/full = "A circle beside her left eye. Small as a thumbprint."
 
 [node name="@Label@1935" type="Label" parent="@CanvasLayer@1920/@Control@1921/@MarginContainer@1923/@VBoxContainer@1924" unique_id=65416168]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.9098039, 0.8901961, 0.84313726, 1)
 theme_override_constants/line_spacing = 5
 theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.9098039, 0.8901961, 0.84313726, 1)
 text = "You have the same circle. In the same place. You have had it your whole life."
 autowrap_mode = 3
 visible_characters = 0
@@ -6507,9 +6507,9 @@ mouse_filter = 2
 
 [node name="@Label@1937" type="Label" parent="@CanvasLayer@1920/@Control@1921/@MarginContainer@1923/@VBoxContainer@1924" unique_id=697623641]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.9411765, 0.8745098, 0.74509805, 1)
 theme_override_constants/line_spacing = 5
 theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.9411765, 0.8745098, 0.74509805, 1)
 text = "You turn it over. Someone has scratched three characters into the back:"
 autowrap_mode = 3
 
@@ -6539,9 +6539,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = -34.0
 offset_bottom = -14.0
+theme_override_colors/font_color = Color(0.27450982, 0.29411766, 0.31764707, 1)
 theme_override_constants/line_spacing = 5
 theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.27450982, 0.29411766, 0.31764707, 1)
 text = "press any key"
 horizontal_alignment = 1
 
@@ -6768,15 +6768,15 @@ stretch_mode = 5
 
 [node name="@Label@1969" type="Label" parent="@CanvasLayer@1960/@Control@1961/@CenterContainer@1963/@PanelContainer@1964/@MarginContainer@1965/@VBoxContainer@1966/@HBoxContainer@1967" unique_id=1867686879]
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
 theme_override_colors/font_color = Color(0.9098039, 0.78431374, 0.47843137, 1)
+theme_override_font_sizes/font_size = 26
 text = "Bag"
 
 [node name="@Label@1970" type="Label" parent="@CanvasLayer@1960/@Control@1961/@CenterContainer@1963/@PanelContainer@1964/@MarginContainer@1965/@VBoxContainer@1966/@HBoxContainer@1967" unique_id=195586626]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.6039216, 0.5019608, 0.33333334, 1)
+theme_override_font_sizes/font_size = 11
 text = "0 / 24"
 horizontal_alignment = 2
 
@@ -7150,23 +7150,23 @@ stretch_mode = 5
 
 [node name="@Label@2024" type="Label" parent="@CanvasLayer@1960/@Control@1961/@CenterContainer@1963/@PanelContainer@1964/@MarginContainer@1965/@VBoxContainer@1966/@HBoxContainer@1972/@VBoxContainer@2022" unique_id=939812206]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.9098039, 0.78431374, 0.47843137, 1)
 theme_override_constants/line_spacing = 4
 theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.9098039, 0.78431374, 0.47843137, 1)
 autowrap_mode = 3
 
 [node name="@Label@2025" type="Label" parent="@CanvasLayer@1960/@Control@1961/@CenterContainer@1963/@PanelContainer@1964/@MarginContainer@1965/@VBoxContainer@1966/@HBoxContainer@1972/@VBoxContainer@2022" unique_id=420088677]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.72156864, 0.5764706, 0.30980393, 1)
 theme_override_constants/line_spacing = 4
 theme_override_font_sizes/font_size = 9
-theme_override_colors/font_color = Color(0.72156864, 0.5764706, 0.30980393, 1)
 autowrap_mode = 3
 
 [node name="@Label@2026" type="Label" parent="@CanvasLayer@1960/@Control@1961/@CenterContainer@1963/@PanelContainer@1964/@MarginContainer@1965/@VBoxContainer@1966/@HBoxContainer@1972/@VBoxContainer@2022" unique_id=2028902333]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.79607844, 0.72156864, 0.5882353, 1)
 theme_override_constants/line_spacing = 4
 theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.79607844, 0.72156864, 0.5882353, 1)
 autowrap_mode = 3
 
 [node name="@TextureRect@2027" type="TextureRect" parent="@CanvasLayer@1960/@Control@1961/@CenterContainer@1963/@PanelContainer@1964/@MarginContainer@1965/@VBoxContainer@1966/@HBoxContainer@1972/@VBoxContainer@2022" unique_id=7877826]
@@ -7180,9 +7180,9 @@ stretch_mode = 3
 
 [node name="@Label@2028" type="Label" parent="@CanvasLayer@1960/@Control@1961/@CenterContainer@1963/@PanelContainer@1964/@MarginContainer@1965/@VBoxContainer@1966/@HBoxContainer@1972/@VBoxContainer@2022" unique_id=1914814314]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.5529412, 0.47058824, 0.32156864, 1)
 theme_override_constants/line_spacing = 4
 theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.5529412, 0.47058824, 0.32156864, 1)
 text = "Nothing yet. The alley keeps what it has."
 autowrap_mode = 3
 
@@ -7193,8 +7193,8 @@ color = Color(0.788, 0.643, 0.384, 0.2)
 
 [node name="@Label@2030" type="Label" parent="@CanvasLayer@1960/@Control@1961/@CenterContainer@1963/@PanelContainer@1964/@MarginContainer@1965/@VBoxContainer@1966" unique_id=1051444662]
 layout_mode = 2
-theme_override_font_sizes/font_size = 9
 theme_override_colors/font_color = Color(0.5529412, 0.47058824, 0.32156864, 1)
+theme_override_font_sizes/font_size = 9
 text = "CLICK  use        ARROWS  select        I  or  Esc  —  close"
 
 [node name="@CanvasLayer@2031" type="CanvasLayer" parent="." unique_id=1917534568]
@@ -7211,8 +7211,8 @@ theme_override_constants/separation = 4
 
 [node name="@Label@2033" type="Label" parent="@CanvasLayer@2031/@VBoxContainer@2032" unique_id=8777381]
 layout_mode = 2
-theme_override_font_sizes/font_size = 9
 theme_override_colors/font_color = Color(0.43529412, 0.39607844, 0.33333334, 1)
+theme_override_font_sizes/font_size = 9
 text = "OBJECTIVE"
 
 [node name="@HBoxContainer@2034" type="HBoxContainer" parent="@CanvasLayer@2031/@VBoxContainer@2032" unique_id=494079962]
@@ -7226,8 +7226,8 @@ color = Color(0.788, 0.706, 0.541, 0.55)
 
 [node name="@Label@2036" type="Label" parent="@CanvasLayer@2031/@VBoxContainer@2032/@HBoxContainer@2034" unique_id=1504967511]
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.92717624, 0.8657963, 0.7237769, 1)
+theme_override_font_sizes/font_size = 13
 text = "Search the block"
 
 [node name="@VBoxContainer@2037" type="VBoxContainer" parent="@CanvasLayer@2031" unique_id=1595936505]
@@ -7251,8 +7251,8 @@ theme_override_constants/separation = 2
 
 [node name="@Label@2040" type="Label" parent="@CanvasLayer@2031/@VBoxContainer@2037/@HBoxContainer@2038/@VBoxContainer@2039" unique_id=292107805]
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.43529412, 0.39607844, 0.33333334, 1)
+theme_override_font_sizes/font_size = 11
 text = "HEALTH"
 
 [node name="@Control@2041" type="Control" parent="@CanvasLayer@2031/@VBoxContainer@2037/@HBoxContainer@2038/@VBoxContainer@2039" unique_id=1099610780]
@@ -7267,8 +7267,8 @@ theme_override_constants/separation = 2
 
 [node name="@Label@2043" type="Label" parent="@CanvasLayer@2031/@VBoxContainer@2037/@HBoxContainer@2038/@VBoxContainer@2042" unique_id=1650959087]
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.43529412, 0.39607844, 0.33333334, 1)
+theme_override_font_sizes/font_size = 11
 text = "THIRST"
 
 [node name="@Control@2044" type="Control" parent="@CanvasLayer@2031/@VBoxContainer@2037/@HBoxContainer@2038/@VBoxContainer@2042" unique_id=105621424]
@@ -7283,8 +7283,8 @@ theme_override_constants/separation = 2
 
 [node name="@Label@2046" type="Label" parent="@CanvasLayer@2031/@VBoxContainer@2037/@HBoxContainer@2038/@VBoxContainer@2045" unique_id=700364916]
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.43529412, 0.39607844, 0.33333334, 1)
+theme_override_font_sizes/font_size = 11
 text = "STAMINA"
 
 [node name="@Control@2047" type="Control" parent="@CanvasLayer@2031/@VBoxContainer@2037/@HBoxContainer@2038/@VBoxContainer@2045" unique_id=1121064296]
@@ -7299,8 +7299,8 @@ theme_override_constants/separation = 2
 
 [node name="@Label@2049" type="Label" parent="@CanvasLayer@2031/@VBoxContainer@2037/@HBoxContainer@2038/@VBoxContainer@2048" unique_id=1003677788]
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.43529412, 0.39607844, 0.33333334, 1)
+theme_override_font_sizes/font_size = 11
 text = "ENERGY"
 
 [node name="@Control@2050" type="Control" parent="@CanvasLayer@2031/@VBoxContainer@2037/@HBoxContainer@2038/@VBoxContainer@2048" unique_id=1259315244]
@@ -7312,8 +7312,8 @@ script = ExtResource("17_lilgn")
 [node name="@Label@2051" type="Label" parent="@CanvasLayer@2031/@VBoxContainer@2037" unique_id=1255242833]
 visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.8509804, 0.38431373, 0.2901961, 1)
+theme_override_font_sizes/font_size = 11
 horizontal_alignment = 1
 
 [node name="@Control@2052" type="Control" parent="@CanvasLayer@2031" unique_id=2052978731]
@@ -7347,15 +7347,15 @@ alignment = 1
 
 [node name="@Label@2055" type="Label" parent="@CanvasLayer@2031/@Control@2052/@VBoxContainer@2054" unique_id=367938451]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.8509804, 0.38431373, 0.2901961, 1)
+theme_override_font_sizes/font_size = 22
 text = "YOU DID NOT MAKE IT"
 horizontal_alignment = 1
 
 [node name="@Label@2056" type="Label" parent="@CanvasLayer@2031/@Control@2052/@VBoxContainer@2054" unique_id=1271555602]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.8862745, 0.827451, 0.7058824, 1)
+theme_override_font_sizes/font_size = 12
 text = "[R] restart at the checkpoint      [N] start over"
 horizontal_alignment = 1
 
@@ -7364,8 +7364,8 @@ offset_left = 14.0
 offset_top = 700.0
 offset_right = 14.0
 offset_bottom = 700.0
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.75, 0.82, 0.78, 0.45)
+theme_override_font_sizes/font_size = 11
 text = "30 Nov 11:40 a1"
 
 [node name="@Node@2059" type="Node" parent="." unique_id=677791171]
