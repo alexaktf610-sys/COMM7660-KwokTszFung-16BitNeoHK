@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/open_area.tscn" id="1_7cd5t"]
+[ext_resource type="Script" path="res://scripts/open_area.gd" id="2_japm0"]
+[ext_resource type="PackedScene" path="res://scenes/woodland.tscn" id="3_bep6s"]
+[ext_resource type="Script" path="res://scripts/woodland.gd" id="4_qvtgy"]
+[ext_resource type="PackedScene" path="res://scenes/passage_level.tscn" id="5_j5op3"]
+
+[node name="World" type="Node3D" unique_id=1856557112]
+
+[node name="OpenArea" type="Node3D" parent="." unique_id=1521106127 instance=ExtResource("1_7cd5t")]
+script = ExtResource("2_japm0")
+
+[node name="Woodland" type="Node3D" parent="." unique_id=1824002023 instance=ExtResource("3_bep6s")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 111, 0, -55)
+script = ExtResource("4_qvtgy")
+
+[node name="Passage" type="Node3D" parent="." unique_id=1087837235 instance=ExtResource("5_j5op3")]

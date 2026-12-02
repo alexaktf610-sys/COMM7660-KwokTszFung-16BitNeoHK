@@ -272,6 +272,12 @@ var _spawn_at := Vector3(NAN, NAN, NAN)
 ## ?god=1 freezes health, thirst, stamina and energy at full: nothing can drain her. Used to
 ## walk the level and inspect geometry without the survival sim killing the walkthrough.
 var _god := false
+## `?scrap=1` lets the player delete whatever she is facing and see its name. Built for one job:
+## a textured block that only exists at runtime cannot be found in any scene file, so the game
+## has to point at it. Press X within 4 m.
+var _scrap := false
+var _scrap_msg := ""
+var _scrap_label: Label
 var _spawn_yaw := NAN
 var _spawn_done := false
 var _cam_fixed_tf := Transform3D()
@@ -370,6 +376,8 @@ func _ready() -> void:
 		start_mode = "roof"
 	if _web_query().contains("start=2f"):
 		start_mode = "2f"
+	if _web_query().contains("scrap=1"):
+		_scrap = true
 	# God mode is disabled while the world is being tuned: it skips damage, stamina and the
 	# controls legend, so testing without it gives the real playthrough.
 	_god = false
@@ -1359,15 +1367,19 @@ func _backdrop_city() -> void:
 			var h := r.randf_range(12.0, 46.0)
 			var x := 0.0
 			var z := 0.0
+			# The bands used to start at x ±26 and z -62, which put backdrop skyscrapers inside
+			# the town: a 10.5 x 29 x 11.4 block landed at (52.6, 14.5, -58.7), right on the
+			# playground crossing, and read as a black wall. The town runs x 40..70, z -35..-72,
+			# so the bands now clear it with room for the blocks' own footprint.
 			if band == 0:
-				x = r.randf_range(-95.0, -26.0)
+				x = r.randf_range(-130.0, -84.0)
 				z = r.randf_range(-95.0, 30.0)
 			elif band == 1:
-				x = r.randf_range(26.0, 95.0)
+				x = r.randf_range(84.0, 130.0)
 				z = r.randf_range(-95.0, 30.0)
 			else:
 				x = r.randf_range(-90.0, 90.0)
-				z = r.randf_range(-150.0, -62.0)
+				z = r.randf_range(-150.0, -96.0)
 			var col: String = body_cols[r.randi() % body_cols.size()]
 			if r.randf() < 0.42:
 				# ruined: half height, sheared top
@@ -2119,6 +2131,14 @@ func _build_guidance() -> void:
 	stamp.add_theme_color_override("font_color", Color(0.75, 0.82, 0.78, 0.45))
 	stamp.position = Vector2(14, 700)
 	guidance.add_child(stamp)
+	_scrap_label = Label.new()
+	_scrap_label.add_theme_font_size_override("font_size", 20)
+	_scrap_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.35))
+	_scrap_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 1))
+	_scrap_label.add_theme_constant_override("outline_size", 6)
+	_scrap_label.position = Vector2(20, 118)
+	_scrap_label.visible = false
+	guidance.add_child(_scrap_label)
 	# Spawning in god mode is for looking at the world, so the key legend is not shown then.
 	if not _god:
 		_build_controls_hint()
@@ -2315,6 +2335,8 @@ func _build_gate_floor() -> void:
 ## third of the speed meant a third of the distance walked and three stair tests fell short.
 ## Nothing on the roof or in the corridors needs it loaded.
 var garden_built := false
+## True when the level came from scenes/world_all.tscn, which already contains the passage.
+var world_loaded := false
 var _gate_blink_done := false
 
 func _ensure_garden() -> void:
@@ -2322,6 +2344,48 @@ func _ensure_garden() -> void:
 		return
 	garden_built = true
 	_build_garden()
+	# scenes/world_all.tscn holds the town, woodland and passage as instances in one scene, so
+	# edits made in that tab reach the game. Loading it in preference to the three separate
+	# scenes is what makes those edits live; the individual scene files are still what it
+	# instances, so per-scene editing keeps working.
+	#
+	# open_area and woodland are still pointed at the children inside it, because the NPC
+	# placement, the savepoints and the bridge all look them up by those variables — skipping
+	# that would leave those systems with nothing to talk to.
+	# scenes/world_baked.tscn first: a full capture of the running world, ground included (the
+	# floor probe reads 5/5 at the town spawns, where the earlier bake had none). Then the
+	# instancing scene, then the three separate loads.
+	for baked_path in ["res://scenes/world_baked.tscn"]:
+		if not ResourceLoader.exists(baked_path):
+			continue
+		var baked_scene := load(baked_path) as PackedScene
+		if baked_scene == null:
+			continue
+		var baked_world: Node3D = baked_scene.instantiate() as Node3D
+		baked_world.name = "World"
+		add_child(baked_world)
+		open_area = baked_world.get_node_or_null("OpenArea")
+		woodland = baked_world.get_node_or_null("Woodland")
+		if woodland != null:
+			_add_bridge_at_edge()
+		world_loaded = true
+		area_nodes = baked_world.get_child_count()
+		print("WORLD loaded ", baked_path, ": ", area_nodes, " children")
+		return
+	if ResourceLoader.exists("res://scenes/world_all.tscn"):
+		var world_scene := load("res://scenes/world_all.tscn") as PackedScene
+		if world_scene != null:
+			var world: Node3D = world_scene.instantiate() as Node3D
+			world.name = "World"
+			add_child(world)
+			open_area = world.get_node_or_null("OpenArea")
+			woodland = world.get_node_or_null("Woodland")
+			if woodland != null:
+				_add_bridge_at_edge()
+			area_nodes = world.get_child_count()
+			world_loaded = true
+			print("WORLD loaded scenes/world_all.tscn: ", area_nodes, " top-level children")
+			return
 	if open_area == null:
 		# Prefer the baked, hand-editable scene. Falling back to the generator keeps the area
 		# working if scenes/open_area.tscn is ever missing.
@@ -2426,6 +2490,10 @@ func _build_garden() -> void:
 	# (the collapse roadblock was removed with the passage)
 	# Prefer the baked, hand-editable corridor scene, the same way the town and the woodland
 	# are loaded; fall back to the generator if the scene is missing.
+	# The world scene already carries the passage; loading it again built a second copy on top
+	# (the probe found /root/Main/Passage and /root/Main/World/Passage in the same tree).
+	if world_loaded:
+		return
 	if ResourceLoader.exists("res://scenes/passage_level.tscn"):
 		var passage_scene := load("res://scenes/passage_level.tscn") as PackedScene
 		if passage_scene != null:
@@ -2436,8 +2504,11 @@ func _build_garden() -> void:
 			_build_passage()
 	else:
 		_build_passage()
-	_garden_clear()
-	_strip_area_textures()
+	# _garden_clear() and _strip_area_textures() were left over from an experiment that wanted
+	# the open area emptied of its dressing. They delete every textured mesh past z < -33, which
+	# is the whole town: the food shop lost its interior shelves and its sign came back as a
+	# bare white quad. Not called any more; the functions are still there if the experiment
+	# ever returns.
 	# Clear the garden's ruined plots BEFORE anything measures them for collision: the sweep
 	# used to collide the walls, then this deleted the meshes and left the colliders standing,
 	# which boxed the player in with invisible walls.
@@ -3237,6 +3308,18 @@ func _place_barrel_fires() -> void:
 	# z -50..-61) had no light at all. These line both walls and leave the middle to walk down.
 
 	# (the open area's fires went with the open area)
+	#
+	# Five along the town street, one at each corner the walk passes: the north store (food,
+	# x 54.6..61.6 / z -60.5..-66.0), the south store (tools, x 46.8..54.0 / z -44.0..-49.4),
+	# the entrance the corridor comes in through and the exit past the crossing, plus one
+	# beside the playground diamond at (54, -55.5). Each sits about a metre out from the corner
+	# so its collider and its light clear the shopfront, and none of them lands on the
+	# merchants' spots at (58.1, -63) and (50.4, -47).
+	_add_barrel_fire(53.4, 0.0, -59.7, 3.4, 10.0)    # north (food) store, front-left corner
+	_add_barrel_fire(45.9, 0.0, -49.0, 3.4, 10.0)    # south (tools) store, front-right corner
+	_add_barrel_fire(39.5, 0.0, -51.0, 3.4, 10.0)    # town entrance, north corner
+	_add_barrel_fire(39.5, 0.0, -60.0, 3.4, 10.0)    # town exit, south corner
+	_add_barrel_fire(58.6, 0.0, -55.5, 3.4, 10.0)    # beside the playground
 
 ## The night skyline sits 130 m behind whatever the camera is looking at, so it reads as a
 ## distant city rather than a poster: billboarded, unshaded, depth-tested (so walls still hide
@@ -4214,6 +4297,9 @@ func _input(event: InputEvent) -> void:
 				audio.toggle()
 		KEY_R:
 			_restart()
+		KEY_X:
+			if _scrap:
+				_scrap_facing()
 		KEY_F:
 			# The locket first, then whatever is in reach. The action bridge below already
 			# falls through like this; the keyboard did not, so F picked the locket up and
@@ -6321,12 +6407,66 @@ func _strip_area_textures() -> void:
 		_tex_removed += 1
 
 
+## Delete the mesh in front of the player and print what it was. `?scrap=1` only.
+func _scrap_facing() -> void:
+	if player == null:
+		return
+	var from: Vector3 = player.global_position + Vector3(0, 1.0, 0)
+	var to: Vector3 = from - player.global_transform.basis.z * 4.0
+	var space := get_world_3d().direct_space_state
+	var q := PhysicsRayQueryParameters3D.create(from, to)
+	q.collide_with_areas = false
+	var hit := space.intersect_ray(q)
+	if hit.is_empty():
+		_show_scrap("X: nothing in front")
+		return
+	var body = hit.get("collider")
+	var col = hit.get("collider")
+	# find the mesh that sits on the collider's transform
+	var target: Node3D = null
+	if col is Node3D:
+		target = col
+		for ch in (col as Node).get_children():
+			if ch is MeshInstance3D:
+				target = ch
+				break
+	var label := String(target.name) if target != null else "?"
+	if target is MeshInstance3D:
+		var a: AABB = (target as MeshInstance3D).get_aabb()
+		_scrap_msg = "%s  %.1fx%.1fx%.1f  @%.1f,%.1f,%.1f" % [label, a.size.x, a.size.y, a.size.z,
+			(target as Node3D).global_position.x, (target as Node3D).global_position.y,
+			(target as Node3D).global_position.z]
+		print("SCRAP ", _scrap_msg)
+		_show_scrap("X removed: " + _scrap_msg)
+		target.get_parent().remove_child(target)
+		target.queue_free()
+		if col is Node3D and col != target and not (col is MeshInstance3D):
+			(col as Node).get_parent().remove_child(col)
+			(col as Node).queue_free()
+	else:
+		_show_scrap("X hit %s (no mesh)" % label)
+
+
+## Put the scrap result on screen in large text: the audit string only ever went to the debug
+## JSON, so pressing X looked like it did nothing.
+func _show_scrap(text: String) -> void:
+	_scrap_msg = text
+	if _scrap_label != null:
+		_scrap_label.text = text
+		_scrap_label.visible = true
+
+
 func _tick_audit() -> void:
-	if not _web_query().contains("audit=1") or player == null:
+	# Always on while this wall is being identified: the overlay names every mesh within 6 m of
+	# the character, so the block can report its own node name instead of being guessed at from
+	# screenshots. Turn the gate back on once it is found.
+	if player == null:
 		return
 	var out := PackedStringArray()
 	var meshes: Array = []
 	_walk_all_meshes(self, meshes)
+	if _scrap_msg != "":
+		out.append("[X] " + _scrap_msg)
 	for m in meshes:
 		var mi := m as MeshInstance3D
 		var a: AABB = _model_world_aabb(mi)

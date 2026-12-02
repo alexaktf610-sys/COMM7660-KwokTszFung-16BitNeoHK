@@ -19,7 +19,7 @@ func _initialize() -> void:
 	for want in ["thigh_L", "thigh_R", "arm_L", "shin_L", "hips", "chest"]:
 		print("PW find_bone('", want, "') = ", skel.find_bone(want))
 	var before := skel.get_bone_pose_rotation(skel.find_bone("thigh_L")) if skel.find_bone("thigh_L") >= 0 else Quaternion()
-	NpcWalk.apply(skel, 1.2, 1.0)
+	NpcWalk.apply(skel, 1.2, 1.0, Vector3.FORWARD)
 	var after := skel.get_bone_pose_rotation(skel.find_bone("thigh_L")) if skel.find_bone("thigh_L") >= 0 else Quaternion()
 	print("PW thigh_L rotation before ", before, " after ", after, " changed ", before != after)
 	quit(0)
