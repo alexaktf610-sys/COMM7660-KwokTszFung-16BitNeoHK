@@ -144,6 +144,7 @@ jobs:
             exit 1
           fi
 
+
       - name: export the web build
         working-directory: product-godot
         run: |
@@ -175,9 +176,25 @@ jobs:
         working-directory: product-godot
         run: ./scripts/attach_intro.sh
 
+      # #57 lost a shard here: 'npm ci' died on an idle timeout against registry.npmjs.org, which
+      # had nothing to do with the game. setup-node's cache covers the common case; this covers the
+      # run where the registry stalls anyway.
       - name: install the test runner
         working-directory: product-godot
-        run: npm ci
+        run: |
+          set -uo pipefail
+          for attempt in 1 2 3; do
+            echo "::group::npm ci attempt $attempt"
+            if npm ci --prefer-offline --no-audit --no-fund; then
+              echo "::endgroup::"
+              exit 0
+            fi
+            echo "::endgroup::"
+            echo "npm ci failed on attempt $attempt; waiting $((attempt * 15))s"
+            sleep $((attempt * 15))
+          done
+          echo "::error::npm ci failed three times"
+          exit 1
 
       - name: install a browser
         working-directory: product-godot
@@ -246,9 +263,25 @@ jobs:
           cache: npm
           cache-dependency-path: product-godot/package-lock.json
 
+      # #57 lost a shard here: 'npm ci' died on an idle timeout against registry.npmjs.org, which
+      # had nothing to do with the game. setup-node's cache covers the common case; this covers the
+      # run where the registry stalls anyway.
       - name: install the test runner
         working-directory: product-godot
-        run: npm ci
+        run: |
+          set -uo pipefail
+          for attempt in 1 2 3; do
+            echo "::group::npm ci attempt $attempt"
+            if npm ci --prefer-offline --no-audit --no-fund; then
+              echo "::endgroup::"
+              exit 0
+            fi
+            echo "::endgroup::"
+            echo "npm ci failed on attempt $attempt; waiting $((attempt * 15))s"
+            sleep $((attempt * 15))
+          done
+          echo "::error::npm ci failed three times"
+          exit 1
 
       - name: install a browser
         working-directory: product-godot
