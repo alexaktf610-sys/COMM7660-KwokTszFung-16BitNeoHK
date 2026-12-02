@@ -115,9 +115,23 @@ jobs:
       # Assets have to be imported before an export, or the export fails with
       # "No loader found" for every texture. This is the trap that cost the spike an
       # afternoon, and it fails the same way on a clean checkout as it did locally.
+      #
+      # Two lessons are baked into this step now. The exit code has to come from Godot, not from
+      # `tail` (a pipe made a failed import look like a success, eight runs in a row), and the
+      # cache has to be counted, because Godot exited 0 while importing nothing at all and only
+      # the export noticed, forty-five minutes later, inside the browser.
       - name: import the assets
         working-directory: product-godot
-        run: "$GODOT_DIR/godot --headless --import --path . 2>&1 | tail -20"
+        run: |
+          set -euo pipefail
+          "$GODOT_DIR/godot" --headless --import --path . 2>&1 | tee /tmp/import.log | tail -20
+          count=$(ls .godot/imported/*.ctex 2>/dev/null | wc -l)
+          echo "imported textures: $count"
+          if [ "$count" -lt 300 ]; then
+            echo "::error::import produced $count textures; the full log follows"
+            cat /tmp/import.log
+            exit 1
+          fi
 
       - name: export the web build
         working-directory: product-godot
@@ -128,6 +142,15 @@ jobs:
           ls -lh build/web
           # an export that produced no wasm is a failed export that exited zero
           test -s build/web/index.wasm
+          # a pck that lost the imported assets still exports and still runs, it just boots into
+          # nothing; the floor is well under the ~171 MB a complete build packs and well over the
+          # 72 MB an import-less one produces
+          pck=$(stat -c%s build/web/index.pck)
+          echo "pck bytes: $pck"
+          if [ "$pck" -lt 125829120 ]; then
+            echo "::error::index.pck is only $pck bytes; the imported assets did not reach the build"
+            exit 1
+          fi
 
       - uses: actions/setup-node@v4
         with:

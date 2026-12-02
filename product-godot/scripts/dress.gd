@@ -90,14 +90,19 @@ func build(parent: Node3D) -> void:
 ##
 ## Specular stays near zero: concrete and brick in a dry alley have no sheen, and Godot's
 ## default 0.5 puts a pale grazing highlight on every large surface.
-const HI_ATLAS := preload("res://assets/atlas_hi.png")
+## loaded lazily, for the same clean-checkout reason as in main.gd
+static var _hi_atlas: Texture2D
 static var _hi_tiles := {}
 static var _dress_cache := {}
 
 func _hi_tile(name: String) -> ImageTexture:
 	if _hi_tiles.has(name):
 		return _hi_tiles[name]
-	var img: Image = HI_ATLAS.get_image()
+	if _hi_atlas == null:
+		_hi_atlas = load("res://assets/atlas_hi.png")
+	if _hi_atlas == null:
+		return ImageTexture.create_from_image(Image.create(2, 2, false, Image.FORMAT_RGB8))
+	var img: Image = _hi_atlas.get_image()
 	var half := Vector2i(img.get_width() / 2, img.get_height() / 2)
 	var at := Vector2i.ZERO
 	match name:

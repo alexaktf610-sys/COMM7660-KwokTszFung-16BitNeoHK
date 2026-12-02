@@ -636,14 +636,23 @@ func _build_environment() -> void:
 ## art-directed (green walls, slate deck, burnt brick) and dropping generic brick on everything
 ## would throw that away. Triplanar mapping, because a box here can be 0.06 m one way and 30 m
 ## the other and none of them carry UVs.
-const HI_ATLAS := preload("res://assets/atlas_hi.png")
+## Loaded, not preloaded. A `preload` is resolved while this script compiles, so on a clean
+## checkout it needs the texture imported before the import pass can finish compiling scripts —
+## the deadlock that left CI runs 47-53 with an empty import cache (export pck 72 MB instead of
+## 171 MB, engine never booting). `load` defers it to the first tile request, after imports exist.
+var _hi_atlas: Texture2D
 
 var _hi_tiles := {}
 
 func _hi_tile(name: String) -> ImageTexture:
 	if _hi_tiles.has(name):
 		return _hi_tiles[name]
-	var img: Image = HI_ATLAS.get_image()
+	if _hi_atlas == null:
+		_hi_atlas = load("res://assets/atlas_hi.png")
+	if _hi_atlas == null:
+		# never crash the level builder over a missing atlas: a flat tile is better than no scene
+		return ImageTexture.create_from_image(Image.create(2, 2, false, Image.FORMAT_RGB8))
+	var img: Image = _hi_atlas.get_image()
 	var half := Vector2i(img.get_width() / 2, img.get_height() / 2)
 	var at := Vector2i.ZERO
 	match name:
