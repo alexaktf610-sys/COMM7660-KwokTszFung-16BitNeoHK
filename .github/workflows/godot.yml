@@ -121,17 +121,21 @@ jobs:
       # cache has to be counted, because Godot exited 0 while importing nothing at all and only
       # the export noticed, forty-five minutes later, inside the browser.
       #
-      # Godot's own exit code is not the gate, though: this project returns 2 on a clean runner
-      # for a .blend that cannot be imported headless ("Blender path is invalid"), which is not a
-      # reason to fail a build. What the build needs is textures in the cache and no script that
-      # failed to compile, so the gate is those two facts and the code is printed for the record.
+      # Godot's own exit code is not the gate: with no Blender on the runner it exits 0 having
+      # imported NOTHING, which is precisely how eight runs passed this step and died in the
+      # browser. What matters is textures in the cache and no script that failed to compile, so
+      # the gate is those two facts and the code is printed for the record.
+      #
+      # The folder that caused that is .gdignore'd now (see assets/woodtrees/blend/.gdignore):
+      # eighteen unused .blend sources made Blender a hard import dependency, and without it the
+      # import pass abandons every other asset at the first .blend it meets.
       - name: import the assets
         working-directory: product-godot
         run: |
           set -uo pipefail
           status=0
           "$GODOT_DIR/godot" --headless --import --path . 2>&1 | tee /tmp/import.log | tail -20 || status=$?
-          count=$(ls .godot/imported/*.ctex 2>/dev/null | wc -l)
+          count=$(find .godot/imported -name "*.ctex" 2>/dev/null | wc -l)
           fatal=$(grep -cE "Parse Error|Failed to load script|Could not find type" /tmp/import.log || true)
           echo "imported textures: $count (godot exit $status, fatal script errors: $fatal)"
           if [ "$count" -lt 300 ] || [ "$fatal" -gt 0 ]; then
