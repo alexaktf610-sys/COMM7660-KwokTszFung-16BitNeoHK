@@ -43,7 +43,10 @@ const VAULT_TRAVEL := 1.9    # how far past the wall the landing sits
 # 0.55 m. High enough to read as a jump, deliberately lower than the 0.85 m beam: a
 # jump that clears the barrier would make the vault optional and let a player leave the
 # route anywhere along the wall, which is the thing the vault exists to prevent.
-const JUMP_SPEED := 3.3
+## 3.6, not 3.3: apex = v²/2g, so 3.3 clears 0.556 m and the kerb across the bulkhead stair
+## mouth is 0.55 m — six millimetres of margin, which is not a step a player can take. 3.6 gives
+## 0.66 m and turns that lip into something you can deliberately hop. Nothing in the level moved.
+const JUMP_SPEED := 3.6
 const PICKUP_RANGE := 2.0
 const USE_RANGE := 2.2        # how close a water bottle or the fire has to be
 const RUN_MULT := 1.10        # Shift: 10% faster, as specified
@@ -74,6 +77,9 @@ const Dress = preload("res://scripts/dress.gd")
 const MemoryOverlay = preload("res://scripts/memory.gd")
 const Inventory = preload("res://scripts/inventory.gd")
 const BagScreen = preload("res://scripts/bag_screen.gd")
+const TradeScreen = preload("res://scripts/trade_screen.gd")
+const Shop = preload("res://scripts/items.gd")
+const TownNpcs = preload("res://scripts/town_npcs.gd")
 const LootList = preload("res://scripts/loot_list.gd")
 const Events = preload("res://scripts/events.gd")
 const Guidance = preload("res://scripts/guidance.gd")
@@ -243,6 +249,13 @@ var memory
 var overlay_open := false
 var inventory
 var bag_screen
+var trade_screen
+## The two merchants, in world space, with their stock. Built once so what she sells them
+## stays sold for the session; the greeting is theirs, not a generic prompt.
+var _merchants: Array = []
+var _near_merchant := -1
+var _bubble: NinePatchRect
+var _bubble_label: Label
 var frozen := false
 ## ── the minimap ──────────────────────────────────────────────────────────
 ## A 2D plan of the level in the top-right corner, drawn from the same coordinates the level is
@@ -2201,6 +2214,93 @@ func _after_item_used() -> void:
 		bag_screen.refresh()
 	_publish_state(true)
 
+## The merchants' side of the loop: their line appears when she is close enough to talk, and
+## walking away closes the counter rather than leaving a shop open across the street.
+func _build_trade_hint() -> void:
+	# The merchant's line is a speech bubble from the pack the user supplied, drawn in screen
+	# space over his head rather than baked into the HUD strip: it reads as him talking, and it
+	# disappears with him when she walks away.
+	_bubble = NinePatchRect.new()
+	_bubble.texture = load("res://assets/ui/speech_bubble.png")
+	_bubble.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_bubble.patch_margin_left = 10
+	_bubble.patch_margin_right = 10
+	_bubble.patch_margin_top = 10
+	_bubble.patch_margin_bottom = 14
+	_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bubble.visible = false
+
+	_bubble_label = Label.new()
+	_bubble_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_bubble_label.offset_left = 10
+	_bubble_label.offset_right = -10
+	_bubble_label.offset_top = 8
+	_bubble_label.offset_bottom = -16
+	_bubble_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bubble_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_bubble_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_bubble_label.add_theme_font_size_override("font_size", 15)
+	_bubble_label.add_theme_color_override("font_color", Color("2a241d"))
+	_bubble_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bubble.add_child(_bubble_label)
+
+	var layer := CanvasLayer.new()
+	layer.layer = 9
+	add_child(layer)
+	layer.add_child(_bubble)
+
+
+func _tick_trade() -> void:
+	if trade_screen == null or player == null:
+		return
+	var best := -1
+	var best_d := 3.4
+	for i in _merchants.size():
+		var m: Dictionary = _merchants[i]
+		var p: Vector3 = m["pos"]
+		var d := Vector2(player.position.x - p.x, player.position.z - p.z).length()
+		if d < best_d:
+			best_d = d
+			best = i
+	_near_merchant = best
+	if trade_screen.is_open:
+		_bubble.visible = false
+		# walking away closes the counter — except for the ?demo=counter view, which opens it
+		# from the alley on purpose to be photographed
+		if best < 0 and not _web_query().contains("demo=counter"):
+			trade_screen.close()
+		return
+	if best >= 0 and not frozen and not ended:
+		var shop: Dictionary = _merchants[best]["shop"]
+		_bubble_label.text = String(shop.get("greeting", "Hello, do you need something?"))
+		var cam := get_viewport().get_camera_3d()
+		if cam != null:
+			var head: Vector3 = _merchants[best]["pos"] + Vector3(0.0, 2.1, 0.0)
+			# behind her, the projection lands somewhere unrelated on screen, so the bubble
+			# only exists while he is actually in front of the camera
+			if cam.is_position_behind(head):
+				_bubble.visible = false
+				return
+			var sp := cam.unproject_position(head)
+			_bubble.size = Vector2(230, 92)
+			_bubble.position = sp - Vector2(_bubble.size.x * 0.5, _bubble.size.y + 6)
+		_bubble.visible = true
+	else:
+		_bubble.visible = false
+
+
+## Returns false when she is not at a counter, so E can fall through to other interactions.
+func _try_trade() -> bool:
+	if _near_merchant < 0 or trade_screen == null:
+		return false
+	trade_screen.open(_merchants[_near_merchant]["shop"])
+	_bubble.visible = false
+	return true
+
+
+func _on_trade_closed() -> void:
+	_publish_state(true)
+
 func _build_inventory() -> void:
 	var loot_layer := CanvasLayer.new()
 	loot_layer.layer = 6
@@ -2213,6 +2313,30 @@ func _build_inventory() -> void:
 	bag_screen.setup(inventory)
 	bag_screen.item_used.connect(_on_item_used)
 	add_child(bag_screen)
+
+	# the counter, and the money to use at it
+	trade_screen = TradeScreen.new()
+	trade_screen.setup(inventory)
+	trade_screen.closed.connect(_on_trade_closed)
+	add_child(trade_screen)
+	# The shopkeepers town_npcs.gd already puts in the two shops — read from its spots rather
+	# than copied, so a moved merchant moves the counter with him. Order matches that array:
+	# 0 is the food shop (north, z -63), 1 is the tools shop (south, z -47).
+	var spots: Array = TownNpcs.MERCHANT_SPOTS
+	_merchants = [
+		{"pos": spots[0]["pos"], "shop": Shop.shop_north()},
+		{"pos": spots[1]["pos"], "shop": Shop.shop_south()},
+	]
+	_build_trade_hint()
+	# a shop demo state, so the counter can be photographed with both sides populated
+	if _web_query().contains("demo=shop") or _web_query().contains("demo=counter"):
+		inventory.add_n("wood", 2)
+		inventory.add_n("scrap", 1)
+	if _web_query().contains("demo=counter"):
+		# open the counter without travelling to the town: the town build is 178 MB of
+		# geometry and a boot that has to build it takes longer than the harness budget,
+		# which is a cost of the screenshot, not of the feature
+		trade_screen.open(Shop.shop_north())
 
 func _build_memory() -> void:
 	memory = MemoryOverlay.new()
@@ -3779,6 +3903,7 @@ func _first_skeleton(n: Node) -> Skeleton3D:
 
 func _physics_process(delta: float) -> void:
 	_tick_pick(delta)
+	_tick_trade()
 	_tick_town_light(delta)
 	_check_cave_fire()
 	_tick_hint(delta)
@@ -3838,6 +3963,7 @@ func _tick_once(delta: float) -> void:
 			events.log_event("memory_line", {"line": ln + 1})
 
 	frozen = overlay_open or (bag_screen != null and bag_screen.is_open) \
+		or (trade_screen != null and trade_screen.is_open) \
 		or (_fade_phase == "out" and _fade_freezes)
 
 	var input := Vector2.ZERO
@@ -4503,6 +4629,9 @@ func _input(event: InputEvent) -> void:
 					bag_screen.close()
 				else:
 					bag_screen.open()
+		KEY_E:
+			if not _try_trade():
+				pass
 		KEY_M:
 			if audio:
 				audio.toggle()
@@ -4852,6 +4981,8 @@ func _do_action(name: String) -> void:
 		"e", "escape", "esc":
 			if memory and memory.is_open:
 				memory.close()
+			elif trade_screen and trade_screen.is_open:
+				trade_screen.close()
 			elif bag_screen and bag_screen.is_open:
 				bag_screen.close()
 
@@ -7224,6 +7355,12 @@ func _publish_state(force := false) -> void:
 		# what she is carrying, and the screen that shows it
 		"bag": inventory.state(),
 		"bagOpen": bag_screen.is_open if bag_screen else false,
+		# the counter: no money in this world, only what each side is holding
+		"tradeOpen": trade_screen.is_open if trade_screen else false,
+		"nearMerchant": _near_merchant,
+		"demoCounter": _web_query().contains("demo=counter"),
+		"tradeOpenRaw": trade_screen.is_open if trade_screen else "no screen",
+		"stock": _merchants[_near_merchant]["shop"]["stock"] if _near_merchant >= 0 else {},
 		"bagSelected": bag_screen.selected_id() if bag_screen else "",
 		# how many actions the page has pushed at the build: 0 means the bridge never
 		# delivered, >0 means it delivered and the effect is what is missing

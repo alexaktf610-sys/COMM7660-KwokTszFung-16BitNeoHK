@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { boot, state, walkToXZ } from './helpers.js'
+import { boot, state, tap, walkToXZ } from './helpers.js'
 
 // A1: the rooftop and the second floor.
 //
@@ -13,17 +13,21 @@ import { boot, state, walkToXZ } from './helpers.js'
 
 /** Deck -> down the bulkhead stair -> standing on the second floor. */
 async function downToSecondFloor(page) {
-  // Round the bulkhead, don't walk at it. The cabin's walls are solid at x 1.0 and x 4.6 and
-  // the stair mouth carries a 0.55 m kerb, so a straight line from the spawn at x -3.1 to the
-  // mouth ends against the south wall at z -9.6 and reads as a broken stair — which is exactly
-  // what three runs reported. Route: north along the open west side, east in front of the
-  // opening at z -2.7, then south into the shaft.
+  // The deck is 32 m long and the spawn is at its far end (z -27.6); the bulkhead is at z -6.
+  // Walking straight at the mouth from there spends the whole leg budget covering 25 m and
+  // never arrives, which reads as a stair that does not work. North along the west side in
+  // three legs first, then east in front of the opening, then south into the shaft.
+  await walkToXZ(page, -3.15, -20.0)
+  await walkToXZ(page, -3.15, -10.0)
+  await walkToXZ(page, 0.4, -8.0)
   await walkToXZ(page, 0.4, -2.4)
   await walkToXZ(page, 2.8, -2.4)
   await walkToXZ(page, 2.8, -8.8)
   let s = await state(page)
   // the walk stops on a z coordinate, so she can be left short of the bottom of the ramp
   if (Number(s.py) > 6.7) {
+    // the mouth carries a 0.55 m kerb: hopping it is what a player does, so the route hops it
+    await tap(page, 'space')
     await walkToXZ(page, 2.8, -9.9)
     s = await state(page)
   }
@@ -42,7 +46,9 @@ test.describe('A1 rooftop', () => {
   })
 
   test('the bulkhead stair carries her down to the second floor', async ({ page }) => {
-    await boot(page, 'roof-down', '&start=roof')
+    // awake: start=roof wakes her asleep at the fire ring, and while asleep the build ignores
+  // input — every leg of the route then returns the same position and reads as a dead stair.
+  await boot(page, 'roof-down', '&start=roof&awake&pace=1')
     const s = await downToSecondFloor(page)
     // standing on the second floor: 5.65 floor + the capsule's half height reads 6.6-6.9
     expect(s.py).toBeGreaterThan(4.0)

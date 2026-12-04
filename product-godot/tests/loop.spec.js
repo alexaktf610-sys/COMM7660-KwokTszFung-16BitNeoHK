@@ -1,6 +1,6 @@
 import { BUDGET } from './budget.js'
 import {
-  test, expect, boot, state, tap, walkTo, waitField, waitLine, logEvents,
+  test, expect, boot, state, tap, walkTo, waitField, waitLine, logEvents, waitGame,
   WALL_Z, RELIC_Z, walkUntil, strafeTo, takeLocket, crossWall, passTheDoor
 } from './helpers.js'
 
@@ -25,6 +25,12 @@ test.describe('the core loop', () => {
     // second and a page rendering at 2 fps evaluates a waitForFunction once per frame,
     // so the flag can rise and fall between two polls — the vault happens, the test
     // never sees it, and the failure reads as "the vault did not fire".
+    //
+    // crossWall returns the moment she is past the wall, which can be mid-arc, so the flag
+    // is still true here for the rest of the 0.5 s. Wait for the arc to finish — bounded, so
+    // a vault that never completes still fails — and then assert what the wait proved.
+    const landed = await waitGame(page, () => window.__neo.vaulting === false, null, 1500)
+    expect(landed).toBe(true)
     expect((await state(page)).vaulting).toBe(false)
 
     // the locket

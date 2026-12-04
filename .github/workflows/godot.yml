@@ -57,11 +57,15 @@ jobs:
     # 60-minute cap cancelled it, so a green local run was never going to finish here.
     # Sharding keeps every assertion — Playwright splits by test, not by file — and each
     # shard holds its own browser and its own export, so nothing is shared but the cache.
+    #
+    # 90, not 60: run #59 measured the slices at 28, 36 and 60+ minutes, and the third was
+    # killed by this cap mid-suite — which GitHub reports as "cancelled", reading like a
+    # person stopped it rather than a slower shard needing headroom.
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3]
-    timeout-minutes: 60
+    timeout-minutes: 90
 
     steps:
       - uses: actions/checkout@v4

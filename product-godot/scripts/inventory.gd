@@ -1,4 +1,5 @@
 extends RefCounted
+const Shop = preload("res://scripts/items.gd")
 ## What she is carrying — task 4.
 ##
 ## One authority. The door asks this store whether she has the locket, the HUD strip
@@ -52,12 +53,59 @@ var _items: Array[Dictionary] = []
 var _active: Dictionary = {}
 
 ## Returns false if it is already there, so the caller can tell a first pickup from a
-## walk-past.
+## walk-past. Stacking: a second one of the same id raises its count instead of filling another
+## slot, which is what the merchants need — they buy wood by the stick, not by the slot.
 func add(item: Dictionary) -> bool:
-	if has(item["id"]):
+	var n := int(item.get("qty", 1))
+	var had := has(item["id"])
+	if had:
+		get_item(item["id"])["qty"] = int(get_item(item["id"]).get("qty", 1)) + n
 		return false
-	_items.append(item)
+	var copy := item.duplicate(true)
+	copy["qty"] = n
+	_items.append(copy)
 	return true
+
+## Add n of a catalogue item. Returns the new count.
+func add_n(id: String, n: int = 1) -> int:
+	var d: Dictionary = Shop.CATALOG.get(id, {})
+	if d.is_empty():
+		return 0
+	if has(id):
+		get_item(id)["qty"] = count_of(id) + n
+	else:
+		_items.append(_fresh(d, n))
+	return count_of(id)
+
+
+func _fresh(d: Dictionary, n: int) -> Dictionary:
+	var c := d.duplicate(true)
+	c["qty"] = n
+	return c
+
+
+func count_of(id: String) -> int:
+	for it in _items:
+		if it["id"] == id:
+			return int(it.get("qty", 1))
+	return 0
+
+
+## Hand n of an item to the shop. Returns how many actually left the bag, so a caller
+## cannot charge for goods she does not have.
+func take(id: String, n: int = 1) -> int:
+	for i in range(_items.size()):
+		if _items[i]["id"] == id:
+			var have := int(_items[i].get("qty", 1))
+			var gone: int = min(n, have)
+			have -= gone
+			if have <= 0:
+				_active.erase(id)
+				_items.remove_at(i)
+			else:
+				_items[i]["qty"] = have
+			return gone
+	return 0
 
 func has(id: String) -> bool:
 	for it in _items:
@@ -77,14 +125,9 @@ func list() -> Array[Dictionary]:
 func count() -> int:
 	return _items.size()
 
-## Taking a consumable out of the bag. Returns true if it was there.
+## Taking one consumable out of the bag. Returns true if it was there.
 func remove(id: String) -> bool:
-	for i in range(_items.size()):
-		if _items[i]["id"] == id:
-			_items.remove_at(i)
-			_active.erase(id)
-			return true
-	return false
+	return take(id, 1) > 0
 
 func is_active(id: String) -> bool:
 	return _active.get(id, false)
