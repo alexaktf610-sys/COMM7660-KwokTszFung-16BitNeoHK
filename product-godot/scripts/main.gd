@@ -315,6 +315,8 @@ var _scrap_msg := ""
 var _scrap_label: Label
 var _spawn_yaw := NAN
 var _spawn_done := false
+## a debug spawn waits for the world, then drops onto real ground
+var _spawn_snap := false
 var _cam_fixed_tf := Transform3D()
 var _cam_fixed_fov := 70.0
    # debug: ?nofreeze=1, so a teleport past the door is not held by its transition
@@ -453,6 +455,9 @@ func _ready() -> void:
 			if pq >= 0:
 				floor_y = float(sq.substr(pq + 3).split("&")[0])
 			_spawn_at = Vector3(float(bits[0]), floor_y, float(bits[1]))
+			# No _ensure_garden() here: the world builds on the first tick once she is past the
+			# gate (z < Z_DOOR - 0.6), which a town spawn satisfies. Building it during _ready
+			# instead loads several hundred meshes before the first frame and stalls boot.
 	var yq := sq.find("yaw=")
 	if yq >= 0:
 		_spawn_yaw = float(sq.substr(yq + 4).split("&")[0])
@@ -495,6 +500,7 @@ func _ready() -> void:
 		_build_gate_floor()
 	# the garden is built on arrival, not at boot: see _ensure_garden()
 	_build_fade()
+	_build_dbg()
 	if not _lvl:
 		_build_gate_veil()
 	_build_backdrop()
@@ -2572,11 +2578,26 @@ var garden_built := false
 var world_loaded := false
 var _gate_blink_done := false
 
+## The court's built floor stops at x 87.1; the woodland's terrain does not begin until about
+## x 100, and between them there is nothing. Walking east out of the court put her over that
+## hole — black screen, falling, no way back ("stuck at the door" in the recording).
+##
+## The deck sits at the court's own level (top y 0.0, the same plane as its slabs) and runs to
+## x 104, where the trail's ground is 0.1-0.8 and the slope takes over. Measured from the
+## scenes: no ground at x 88/92/96, y 0.2 at x 100, 0.6 at 108, then 2.2 at 112.
+func _build_wood_bridge() -> void:
+	solid_box(Vector3(22.0, 1.0, 16.0), Vector3(93.0, -0.5, -55.0), "2c3030", true)
+	# kerbs, so it reads as street rather than a plate floating in the dark
+	for sz in [-8.0, 8.0]:
+		solid_box(Vector3(22.0, 0.30, 0.28), Vector3(93.0, 0.15, -55.0 + sz), "3c4242", true)
+
+
 func _ensure_garden() -> void:
 	if garden_built:
 		return
 	garden_built = true
 	_build_garden()
+	_build_wood_bridge()
 	# scenes/world_all.tscn holds the town, woodland and passage as instances in one scene, so
 	# edits made in that tab reach the game. Loading it in preference to the three separate
 	# scenes is what makes those edits live; the individual scene files are still what it
@@ -3110,6 +3131,47 @@ func _build_fade() -> void:
 	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade_rect.visible = false
 	_fade_layer.add_child(_fade_rect)
+
+
+## A one-line state readout for "the screen went black and I don't know where I am": `?dbg=1`
+## prints her position and the space she is in, on top of everything, so a screenshot answers what
+## a recording cannot. Cheap enough to leave on permanently behind the flag.
+var _dbg_label: Label
+
+
+func _build_dbg() -> void:
+	if not _web_query().contains("dbg=1"):
+		return
+	var cl := CanvasLayer.new()
+	cl.name = "Dbg"
+	cl.layer = 120
+	add_child(cl)
+	var l := Label.new()
+	l.name = "DbgText"
+	l.position = Vector2(18, 88)
+	l.add_theme_font_size_override("font_size", 20)
+	l.add_theme_color_override("font_color", Color(1.0, 0.86, 0.35))
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	l.add_theme_constant_override("outline_size", 5)
+	cl.add_child(l)
+	_dbg_label = l
+
+
+func _tick_dbg() -> void:
+	if _dbg_label == null or player == null:
+		return
+	var p := player.position
+	var where := "passage"
+	if p.y > DECK_Y + 0.9:
+		where = "roof"
+	elif p.y > 4.9:
+		where = "first/stair"
+	elif p.x > 120.0:
+		where = "woodland"
+	elif p.x > 30.0:
+		where = "town"
+	_dbg_label.text = "x %.2f  y %.2f  z %.2f   %s   fade:%s %.2f   floor2:%s" % [
+		p.x, p.y, p.z, where, _fade_phase, _fade_p, str(frozen)]
 
 
 ## Fade to black, run `action` at the darkest point, fade back in.
@@ -4294,6 +4356,7 @@ func _tick_once(delta: float) -> void:
 		player.move_and_slide()
 
 	_tick_fade(delta)
+	_tick_dbg()
 	_tick_reveal()
 	# she keeps walking through a blink: only a transition that moves her (the revive) freezes
 	if _fade_phase == "out" and _fade_freezes:
@@ -4440,11 +4503,26 @@ func _tick_once(delta: float) -> void:
 		if not _spawn_done and player != null and not is_nan(_spawn_at.x):
 			_spawn_done = true
 			player.position = _spawn_at
+			_spawn_snap = true
 
 			player.velocity = Vector3.ZERO
 			if not is_nan(_spawn_yaw):
 				player.rotation.y = deg_to_rad(_spawn_yaw)
 			_checkpoint = _spawn_at
+		# A spawn lands on whatever is under it once the street exists: the level is assembled on
+		# the tick after the teleport, so a fixed height either buried her or dropped her through
+		# the floor that appeared behind her.
+		if _spawn_snap and garden_built and player != null:
+			var ssp := get_world_3d().direct_space_state
+			if ssp != null:
+				var sq2 := PhysicsRayQueryParameters3D.create(
+					player.position + Vector3(0, 4.0, 0), player.position - Vector3(0, 24.0, 0))
+				sq2.collide_with_areas = false
+				var sh: Dictionary = ssp.intersect_ray(sq2)
+				if not sh.is_empty():
+					player.position.y = float(sh["position"].y) + 0.85
+					player.velocity = Vector3.ZERO
+					_spawn_snap = false
 		_tick_character(delta)
 		_hold_debug_camera()
 		_tick_minimap()

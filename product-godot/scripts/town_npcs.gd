@@ -61,7 +61,19 @@ const CIV_SPEED_MIN := 1.25
 const CIV_SPEED_MAX := 1.45
 
 
+## All townsfolk are switched off.
+##
+## They were the last thing in the level still failing in the web build the way the pickups did —
+## rigged GLBs whose materials come out of the export without a loadable texture variant, so they
+## draw as nothing (or as bare limbs) while still colliding. Rather than ship a town full of
+## invisible bodies, the town is left empty: the two shopkeepers and the ten walkers are not
+## spawned at all. Set NPC_ENABLED to true to bring them back once the export handles them.
+const NPC_ENABLED := false
+
+
 func _ready() -> void:
+	if not NPC_ENABLED:
+		return
 	_merchants()
 	_civilians()
 
