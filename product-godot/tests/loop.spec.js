@@ -1,7 +1,7 @@
 import { BUDGET } from './budget.js'
 import {
-  test, expect, boot, state, tap, walkTo, waitField, waitLine, logEvents, waitGame,
-  WALL_Z, RELIC_Z, walkUntil, strafeTo, takeLocket, crossWall, passTheDoor
+  test, expect, boot, state, tap, walkTo, waitField, waitLine, logEvents, waitGame, driveUntil,
+  WALL_Z, RELIC_Z, walkUntil, strafeTo, takeLocket, crossWall
 } from './helpers.js'
 
 // This file plays the whole level in one test, and it is the only one that does. Boot alone
@@ -47,10 +47,26 @@ test.describe('the core loop', () => {
     await strafeTo(page, 0)
     await walkTo(page, -30.8)
     await waitField(page, 'doorOpen', true, 10_000)
-    await passTheDoor(page)
-    await waitField(page, 'ended', true, 10_000)
+    // `ended` marks leaving the block into the town (x > 62), not the alley door — this test
+    // used to wait for it here and so waited for something the door no longer does.
+    //
+    // Getting through is worth retrying rather than asserting on the first attempt: the
+    // doorway is narrow, and a straight line sometimes stops on the threshold. Centre first,
+    // then straight, then a funnel that leans away from the near jamb — the same shape as
+    // passTheDoor, but keyed on z, because z is what "through" means here.
+    await strafeTo(page, 0)
+    let through = await driveUntil(page, 'w', () => window.__neo.z < -31.2, null, BUDGET.leg)
+    if (!through) through = await driveUntil(page, 'wa', () => window.__neo.z < -31.2, null, BUDGET.leg)
+    if (!through) through = await driveUntil(page, 'wd', () => window.__neo.z < -31.2, null, BUDGET.leg)
 
     const end = await state(page)
+    expect(through, 'she should get through the doorway').toBe(true)
+    expect(end.z, 'she should be through the doorway, not standing in it').toBeLessThan(-31.2)
+
+    // The bug this catches is the doorway ending the run and freezing her on the step, so the
+    // assertion is the state that did it — not a movement probe, which needs frames this
+    // software-rendered page does not reliably produce.
+    expect(end.ended, 'the doorway must not end the run').toBe(false)
     expect(end.bag).toContain('locket')
     expect(end.objective).toBe('leave')
 

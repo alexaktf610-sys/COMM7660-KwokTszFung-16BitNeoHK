@@ -111,6 +111,10 @@ var ended := false
 var heading := 4
 var _tick := 0
 var vaulting := false
+## Apex of the current (or most recent) vault, tracked by the game itself. The spec cannot
+## measure this from outside: it reads a published snapshot, and a half-second arc can begin
+## and end between two publishes, which reads as "the vault never rose" on a slow runner.
+var _vault_peak := 0.0
 var _query := ""
 var stats
 var running := false
@@ -4065,6 +4069,7 @@ func _tick_once(delta: float) -> void:
 		var vp := vault_p
 		var vpos := vault_from.lerp(vault_to, vp)
 		vpos.y = lerpf(vault_from.y, vault_to.y, vp) + sin(vp * PI) * VAULT_LIFT
+		_vault_peak = maxf(_vault_peak, vpos.y)
 		player.position = vpos
 		player.velocity = Vector3.ZERO
 		if vault_p >= 1.0:
@@ -7190,6 +7195,7 @@ func _try_vault(side: int) -> void:
 		return
 	vaulting = true
 	vault_p = 0.0
+	_vault_peak = player.position.y
 	vault_from = player.position
 	vault_to = Vector3(player.position.x, player.position.y, BARRIER_Z + side * VAULT_TRAVEL)
 	heading = 4          # face the wall you are going over
@@ -7359,6 +7365,7 @@ func _publish_state(force := false) -> void:
 		"tradeOpen": trade_screen.is_open if trade_screen else false,
 		"nearMerchant": _near_merchant,
 		"demoCounter": _web_query().contains("demo=counter"),
+		"vaultPeak": _vault_peak,
 		"tradeOpenRaw": trade_screen.is_open if trade_screen else "no screen",
 		"stock": _merchants[_near_merchant]["shop"]["stock"] if _near_merchant >= 0 else {},
 		"bagSelected": bag_screen.selected_id() if bag_screen else "",

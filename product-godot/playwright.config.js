@@ -53,6 +53,11 @@ export default defineConfig({
         // while passing locally. This is a browser policy, not game behaviour: the pilot
         // build is started by a real keypress and needs no flag.
         '--autoplay-policy=no-user-gesture-required',
+        // Containers give /dev/shm 64 MB by default, and Chromium writes its shared memory
+        // there. A 178 MB scene plus a 960x540 canvas overflows it and the renderer is killed
+        // with "Target page, context or browser has been closed" — no console error, no wasm
+        // fault, just a closed page. That is what ended shard 3 of run #61 after 85 minutes.
+        '--disable-dev-shm-usage',
       ],
     },
   },

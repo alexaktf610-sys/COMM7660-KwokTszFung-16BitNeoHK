@@ -12,28 +12,16 @@ test.describe('the vault', () => {
 
     const before = await state(page)
 
-    // Sample the flight in the page, not over CDP. The arc lasts half a second, and a
-    // round trip per sample is slow enough under a software renderer to miss the apex
-    // entirely — which reads as "the vault does not rise" when it rose fine.
-    await page.evaluate(() => {
-      window.__peak = 0
-      window.__sampler = setInterval(() => {
-        if (window.__neo && window.__neo.y > window.__peak) window.__peak = window.__neo.y
-      }, 10)
-    })
-
+    // The apex is measured by the game, not from here: `window.__neo` is a published snapshot,
+    // so a 10 ms sampler still reads flat when the whole arc falls between two publishes on a
+    // slow runner. main.gd tracks the peak of each vault and publishes it as `vaultPeak`.
     await page.keyboard.down('Space')
     await page.waitForFunction((w) => window.__neo.z < w, WALL_Z - 0.5, { timeout: 30_000 })
     await page.keyboard.up('Space')
-
-    const peak = await page.evaluate(() => {
-      clearInterval(window.__sampler)
-      return window.__peak
-    })
     await page.waitForTimeout(300)
 
     const after = await state(page)
-    expect(peak).toBeGreaterThan(before.y + 0.3)
+    expect(after.vaultPeak).toBeGreaterThan(before.y + 0.3)
     expect(after.z).toBeLessThan(WALL_Z)
     expect(after.y).toBeCloseTo(before.y, 1)
     expect(after.vaulting).toBe(false)
