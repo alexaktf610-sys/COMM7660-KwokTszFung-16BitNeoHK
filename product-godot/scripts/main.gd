@@ -500,6 +500,7 @@ func _ready() -> void:
 	if not _lvl:
 		_build_gate_floor()
 		_build_gate_lamps()
+		_build_passage_ramp()
 	# the garden is built on arrival, not at boot: see _ensure_garden()
 	_build_fade()
 	_build_dbg()
@@ -2574,6 +2575,17 @@ func _build_controls_hint() -> void:
 ## the doorway was the one pitch-black stretch in it: the alley is lit for dusk and the town's
 ## light only ramps in from z -36. Opening the gate showed nothing but black, which reads as the
 ## game having hung on the door.
+## The passage street meets the town platform in a 0.9 m riser at x ~31 (measured: y 1.1 up to
+## x 30, y 2.0 from x 32). That ledge is what stops her at x 23.96 -> 31 rather than letting her
+## walk into the town. Five shallow treads join the two levels: 0.18 rise, 0.8 tread, the width of
+## the street, finishing flush with the platform at x 30.6.
+func _build_passage_ramp() -> void:
+	for i in 5:
+		var top: float = 1.10 + 0.18 * float(i + 1)
+		solid_box(Vector3(0.95, 0.22, 12.0),
+			Vector3(27.4 + 0.8 * float(i), top - 0.11, -55.7), "6d6a63", true)
+
+
 func _build_gate_lamps() -> void:
 	_light(Vector3(0.0, 3.55, -31.4), "ffcf94", 3.4, 8.5)     # inside, over the threshold
 	_light(Vector3(0.0, 3.20, -35.2), "ffd7a8", 2.6, 9.0)     # out in the street, first metres
@@ -4434,7 +4446,10 @@ func _tick_once(delta: float) -> void:
 			and player.position.y < 1.5 and player.position.y > -1.0:
 		_gate_step_done = true
 		_transition(func() -> void:
-			player.position = Vector3(player.position.x, 2.85, -34.6)
+			# land on the PASSAGE floor (~1.05, so she stands at 1.90), not the town's 2.0:
+			# the town is reached further east, up the treads at x 27-31. Dropping her at 2.85
+			# here put her 1.8 m above the passage floor and skipped the corridor.
+			player.position = Vector3(player.position.x, 1.90, -34.6)
 			player.velocity = Vector3.ZERO
 			, 0.22, 0.28, false)
 
@@ -5001,6 +5016,19 @@ func _input(event: InputEvent) -> void:
 			_revive_at(_checkpoint)
 		elif key.keycode == KEY_N:
 			_revive_at(Vector3(0, 0.9, -5.0))
+		return
+
+	# An open overlay must still be closable. The trade counter sets `frozen` while it is up, and
+	# the early return below then swallowed E and Esc — the only two keys that close it — so the
+	# counter could only be dismissed by walking away from the shopkeeper.
+	if trade_screen != null and trade_screen.is_open:
+		if key.keycode == KEY_E or key.keycode == KEY_ESCAPE or key.keycode == KEY_I:
+			trade_screen.close()
+			get_viewport().set_input_as_handled()
+			return
+	if memory != null and memory.is_open and key.keycode == KEY_ESCAPE:
+		memory.close()
+		get_viewport().set_input_as_handled()
 		return
 
 	# overlays own their keys: the memory closes on any key, the bag on I or Esc

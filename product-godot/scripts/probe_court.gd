@@ -24,9 +24,9 @@ func _process(_d: float) -> bool:
 		print("B no space")
 		quit(0)
 		return true
-	for z in range(-52, -67, -3):
-		var row := "B z=%d " % z
-		for x in range(50, 68, 2):
+	for z in [-55.7, -53.0, -58.0]:
+		var row := "B z=%.1f " % z
+		for x in range(10, 46, 2):
 			var from := Vector3(float(x), 25.0, float(z))
 			var to := Vector3(float(x), -10.0, float(z))
 			var q := PhysicsRayQueryParameters3D.new()
