@@ -317,6 +317,7 @@ var _spawn_yaw := NAN
 var _spawn_done := false
 ## a debug spawn waits for the world, then drops onto real ground
 var _spawn_snap := false
+var _spawn_wait := 0.0
 var _cam_fixed_tf := Transform3D()
 var _cam_fixed_fov := 70.0
    # debug: ?nofreeze=1, so a teleport past the door is not held by its transition
@@ -2346,7 +2347,7 @@ func _tick_trade() -> void:
 	if trade_screen == null or player == null:
 		return
 	var best := -1
-	var best_d := 3.4
+	var best_d := 4.6
 	for i in _merchants.size():
 		var m: Dictionary = _merchants[i]
 		var p: Vector3 = m["pos"]
@@ -4504,25 +4505,38 @@ func _tick_once(delta: float) -> void:
 			_spawn_done = true
 			player.position = _spawn_at
 			_spawn_snap = true
+			_spawn_wait = 0.0
 
 			player.velocity = Vector3.ZERO
 			if not is_nan(_spawn_yaw):
 				player.rotation.y = deg_to_rad(_spawn_yaw)
 			_checkpoint = _spawn_at
-		# A spawn lands on whatever is under it once the street exists: the level is assembled on
-		# the tick after the teleport, so a fixed height either buried her or dropped her through
-		# the floor that appeared behind her.
-		if _spawn_snap and garden_built and player != null:
-			var ssp := get_world_3d().direct_space_state
-			if ssp != null:
-				var sq2 := PhysicsRayQueryParameters3D.create(
-					player.position + Vector3(0, 4.0, 0), player.position - Vector3(0, 24.0, 0))
-				sq2.collide_with_areas = false
-				var sh: Dictionary = ssp.intersect_ray(sq2)
-				if not sh.is_empty():
-					player.position.y = float(sh["position"].y) + 0.85
-					player.velocity = Vector3.ZERO
-					_spawn_snap = false
+		# A debug spawn is HELD at its own coordinates until there is ground under it, then dropped
+		# onto that ground. Probing while she is free to fall does not work: the street is
+		# assembled a tick or two after the teleport, and once she is below the floor the ray only
+		# looks further down and never finds it — she fell for ever (y going negative).
+		if _spawn_snap and player != null:
+			player.position = _spawn_at
+			player.velocity = Vector3.ZERO
+			if garden_built:
+				var ssp := get_world_3d().direct_space_state
+				if ssp != null:
+					# from just above the requested height: the baked town's floor is y 2.1, so a
+					# ray that starts at her feet cannot see it (it is overhead) and she falls
+					# for ever. A metre of headroom lets the floor be caught without also
+					# catching the 5.5 m roofs and the shelving.
+					var sq2 := PhysicsRayQueryParameters3D.create(
+						_spawn_at + Vector3(0, 0.7, 0), _spawn_at - Vector3(0, 30.0, 0))
+					sq2.collide_with_areas = false
+					var sh: Dictionary = ssp.intersect_ray(sq2)
+					if not sh.is_empty():
+						player.position.y = float(sh["position"].y) + 0.85
+						_spawn_snap = false
+			# never hold her for ever: if there is genuinely no floor under the requested spot,
+			# release the hold so at least the readout and the controls keep working
+			_spawn_wait += delta
+			if _spawn_wait > 3.0:
+				_spawn_snap = false
 		_tick_character(delta)
 		_hold_debug_camera()
 		_tick_minimap()

@@ -44,7 +44,7 @@ const KEEP_OUT := [
 ## All ten walkers. They were switched off while the sliding was being chased; the models are now
 ## exported at human height and driven by their own clips, so the two merchants are not the whole
 ## town any more.
-const CIV_COUNT := 10
+const CIV_COUNT := 0          # wanderers off: the part that drew as bare limbs in the export
 
 ## Walkers step every other physics frame; their clip keeps the legs moving in between.
 var _odd := false
@@ -61,19 +61,14 @@ const CIV_SPEED_MIN := 1.25
 const CIV_SPEED_MAX := 1.45
 
 
-## All townsfolk are switched off.
+## The shopkeepers stay, the wanderers are switched off.
 ##
-## They were the last thing in the level still failing in the web build the way the pickups did —
-## rigged GLBs whose materials come out of the export without a loadable texture variant, so they
-## draw as nothing (or as bare limbs) while still colliding. Rather than ship a town full of
-## invisible bodies, the town is left empty: the two shopkeepers and the ten walkers are not
-## spawned at all. Set NPC_ENABLED to true to bring them back once the export handles them.
-const NPC_ENABLED := false
-
-
+## The civilians were the part that read as broken in the web build — rigged GLBs drawing as
+## nothing (or bare limbs) while still colliding — and they are decoration, so they are gone
+## (CIV_COUNT is 0). The two merchants are not decoration: they are the only way to trade, and a
+## shop with no keeper cannot be used. They were also rebuilt onto their real rigs, and the
+## texture export that hid the pickup sprites was fixed afterwards, so they are worth their cost.
 func _ready() -> void:
-	if not NPC_ENABLED:
-		return
 	_merchants()
 	_civilians()
 
