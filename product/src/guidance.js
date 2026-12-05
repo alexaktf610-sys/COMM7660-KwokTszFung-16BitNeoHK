@@ -57,7 +57,7 @@ export function createGuidance() {
   controls.id = 'controls'
   controls.innerHTML = `
     <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</div>
-    <div><kbd>SPACE</kbd> vault</div>
+    <div><kbd>SPACE</kbd> jump over</div>
     <div><kbd>F</kbd> take</div>
     <div><kbd>E</kbd> dismiss</div>`
   document.body.appendChild(controls)

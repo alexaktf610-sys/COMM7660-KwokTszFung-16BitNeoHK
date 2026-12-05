@@ -169,7 +169,7 @@ hud.style.cssText = `
   color:#e8dfc8; background:rgba(0,0,0,.55); padding:5px 10px;
   border:1px solid rgba(232,223,200,.25); pointer-events:none; opacity:0;
   transition:opacity .15s;`
-hud.textContent = 'SPACE — vault'
+hud.textContent = 'SPACE — jump over'
 document.body.appendChild(hud)
 
 // --- input ------------------------------------------------------------------
@@ -311,7 +311,7 @@ function simulate(dt) {
     hud.textContent = 'F — take it'
     hud.style.opacity = '1'
   } else if (player.nearBarrier()) {
-    hud.textContent = 'SPACE — vault'
+    hud.textContent = 'SPACE — jump over'
     hud.style.opacity = '1'
   } else {
     hud.style.opacity = '0'

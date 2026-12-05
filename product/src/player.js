@@ -5,7 +5,12 @@ const SPEED = 4.4
 const RADIUS = 0.44
 export const VAULT_TIME = 0.5
 /** how far the player can be from the broken wall and still vault it */
-const VAULT_REACH = 1.15
+// 1.70, not 1.15. Across the five pilot sessions the accepted presses cluster at |z|
+// 12.90-14.80 while misses sit at 12.82, 12.78 and 12.73 — within a hand's width of a
+// press that worked, with nothing on screen saying why one landed and the next did not.
+// A further 1.30 m each side takes in those near-misses (the closest was 12.14) and still
+// keeps the vault local to the beam, so it cannot be used to leave the route elsewhere.
+const VAULT_REACH = 1.70
 const VAULT_TRAVEL = 1.9
 
 // Eight headings, clockwise from the front: index = heading x 45 degrees.
