@@ -52,6 +52,11 @@ jobs:
     # tests, which are real-time on purpose. 60 minutes is ample headroom; 150 was sized
     # for a suite that could wedge, and a wedged suite is exactly what must not bill 2.5
     # hours of Actions minutes on a student allowance.
+    # Five shards, because three was not enough: run #60 measured shards 1 and 3 at 28 and 27
+    # minutes while shard 2 ran past 90 and was cancelled by the cap — the cap was never the
+    # problem, the shard was simply carrying more than a runner can finish. Five cuts the
+    # longest slice to roughly 30 minutes and leaves the cap as headroom rather than a wall.
+    #
     # Three shards, because the suite outgrew one job. On the runner each test is 45 s to
     # 3.5 minutes (software rendering): at commit b7542e1 the suite was 22 tests in when the
     # 60-minute cap cancelled it, so a green local run was never going to finish here.
@@ -64,7 +69,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
     timeout-minutes: 90
 
     steps:
@@ -215,7 +220,7 @@ jobs:
 
       - name: test the build
         working-directory: product-godot
-        run: npx playwright test --shard=${{ matrix.shard }}/3
+        run: npx playwright test --shard=${{ matrix.shard }}/5
 
       - name: keep the report
         if: always()
