@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://do2iq0pngxy5t"
-path.s3tc="res://.godot/imported/prop_beans.png-7e4122d440599190b1cf3c65e5b5b8ae.s3tc.ctex"
+path="res://.godot/imported/prop_beans.png-7e4122d440599190b1cf3c65e5b5b8ae.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/prop_beans.png"
-dest_files=["res://.godot/imported/prop_beans.png-7e4122d440599190b1cf3c65e5b5b8ae.s3tc.ctex"]
+dest_files=["res://.godot/imported/prop_beans.png-7e4122d440599190b1cf3c65e5b5b8ae.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

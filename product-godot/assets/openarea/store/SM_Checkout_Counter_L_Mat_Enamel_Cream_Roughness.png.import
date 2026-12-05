@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbwxvdu6fx3i5"
-path.s3tc="res://.godot/imported/SM_Checkout_Counter_L_Mat_Enamel_Cream_Roughness.png-791743a2e8ca72c33fdca93b334e4637.s3tc.ctex"
+path="res://.godot/imported/SM_Checkout_Counter_L_Mat_Enamel_Cream_Roughness.png-791743a2e8ca72c33fdca93b334e4637.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "cfb8158a1959260f557cfc0f3adaf95a"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_Checkout_Counter_L_Mat_Enamel_Cream_Roughness.png"
-dest_files=["res://.godot/imported/SM_Checkout_Counter_L_Mat_Enamel_Cream_Roughness.png-791743a2e8ca72c33fdca93b334e4637.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_Checkout_Counter_L_Mat_Enamel_Cream_Roughness.png-791743a2e8ca72c33fdca93b334e4637.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

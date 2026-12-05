@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dgkprya2ptn63"
-path.s3tc="res://.godot/imported/color_atlas.png-7c6bc84a7cbc99c72daec5a1ab7fc015.s3tc.ctex"
+path="res://.godot/imported/color_atlas.png-7c6bc84a7cbc99c72daec5a1ab7fc015.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/trocks/color_atlas.png"
-dest_files=["res://.godot/imported/color_atlas.png-7c6bc84a7cbc99c72daec5a1ab7fc015.s3tc.ctex"]
+dest_files=["res://.godot/imported/color_atlas.png-7c6bc84a7cbc99c72daec5a1ab7fc015.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

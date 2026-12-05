@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://740i4cg72241"
-path.s3tc="res://.godot/imported/SM_Coffee_Machine_Station_Mat_Plastic_Teal_BaseColor.png-d9f0cd6b6dfeeaf595cb525fa62b782b.s3tc.ctex"
+path="res://.godot/imported/SM_Coffee_Machine_Station_Mat_Plastic_Teal_BaseColor.png-d9f0cd6b6dfeeaf595cb525fa62b782b.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "039601c2de976b4f138611b14dbecbd9"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_Coffee_Machine_Station_Mat_Plastic_Teal_BaseColor.png"
-dest_files=["res://.godot/imported/SM_Coffee_Machine_Station_Mat_Plastic_Teal_BaseColor.png-d9f0cd6b6dfeeaf595cb525fa62b782b.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_Coffee_Machine_Station_Mat_Plastic_Teal_BaseColor.png-d9f0cd6b6dfeeaf595cb525fa62b782b.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

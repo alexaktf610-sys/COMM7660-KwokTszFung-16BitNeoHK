@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bq264sgx6h67h"
-path.s3tc="res://.godot/imported/SM_Shopping_Basket_Stack_Mat_Enamel_Cream_BaseColor.png-c52461ddd0f0cb9f1862d804e11bf37e.s3tc.ctex"
+path="res://.godot/imported/SM_Shopping_Basket_Stack_Mat_Enamel_Cream_BaseColor.png-c52461ddd0f0cb9f1862d804e11bf37e.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "f68bba3a93055f62842be5ab3f7d9a2e"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_Shopping_Basket_Stack_Mat_Enamel_Cream_BaseColor.png"
-dest_files=["res://.godot/imported/SM_Shopping_Basket_Stack_Mat_Enamel_Cream_BaseColor.png-c52461ddd0f0cb9f1862d804e11bf37e.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_Shopping_Basket_Stack_Mat_Enamel_Cream_BaseColor.png-c52461ddd0f0cb9f1862d804e11bf37e.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

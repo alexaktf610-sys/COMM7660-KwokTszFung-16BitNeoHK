@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://t033ef5kdkrj"
-path.s3tc="res://.godot/imported/SM_ATM_Kiosk_Retro_Mat_Brushed_Steel_Roughness.png-aaf08342aaa39878320c41b234c0d025.s3tc.ctex"
+path="res://.godot/imported/SM_ATM_Kiosk_Retro_Mat_Brushed_Steel_Roughness.png-aaf08342aaa39878320c41b234c0d025.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "3b521f68806fdc365e922e4ea94fca0e"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_ATM_Kiosk_Retro_Mat_Brushed_Steel_Roughness.png"
-dest_files=["res://.godot/imported/SM_ATM_Kiosk_Retro_Mat_Brushed_Steel_Roughness.png-aaf08342aaa39878320c41b234c0d025.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_ATM_Kiosk_Retro_Mat_Brushed_Steel_Roughness.png-aaf08342aaa39878320c41b234c0d025.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

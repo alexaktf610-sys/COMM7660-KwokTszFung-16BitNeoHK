@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dcueqs1inm1gy"
-path.s3tc="res://.godot/imported/laundry.png-815bfc2db45df306fe48ceb3b3b57c83.s3tc.ctex"
+path="res://.godot/imported/laundry.png-815bfc2db45df306fe48ceb3b3b57c83.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/laundry.png"
-dest_files=["res://.godot/imported/laundry.png-815bfc2db45df306fe48ceb3b3b57c83.s3tc.ctex"]
+dest_files=["res://.godot/imported/laundry.png-815bfc2db45df306fe48ceb3b3b57c83.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

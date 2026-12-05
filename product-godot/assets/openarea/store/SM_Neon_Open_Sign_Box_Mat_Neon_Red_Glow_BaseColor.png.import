@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cxglv60arwcoy"
-path.s3tc="res://.godot/imported/SM_Neon_Open_Sign_Box_Mat_Neon_Red_Glow_BaseColor.png-84948986a5684e771e294d7d639b44ce.s3tc.ctex"
+path="res://.godot/imported/SM_Neon_Open_Sign_Box_Mat_Neon_Red_Glow_BaseColor.png-84948986a5684e771e294d7d639b44ce.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "92a94d561e3578b31caf40ff28eda89f"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_Neon_Open_Sign_Box_Mat_Neon_Red_Glow_BaseColor.png"
-dest_files=["res://.godot/imported/SM_Neon_Open_Sign_Box_Mat_Neon_Red_Glow_BaseColor.png-84948986a5684e771e294d7d639b44ce.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_Neon_Open_Sign_Box_Mat_Neon_Red_Glow_BaseColor.png-84948986a5684e771e294d7d639b44ce.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

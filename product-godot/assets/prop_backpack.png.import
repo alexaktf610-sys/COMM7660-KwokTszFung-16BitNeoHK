@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dx3imhdbbvsn"
-path.s3tc="res://.godot/imported/prop_backpack.png-07e6ef06f29f58f43d7d0f550a5bcb6c.s3tc.ctex"
+path="res://.godot/imported/prop_backpack.png-07e6ef06f29f58f43d7d0f550a5bcb6c.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/prop_backpack.png"
-dest_files=["res://.godot/imported/prop_backpack.png-07e6ef06f29f58f43d7d0f550a5bcb6c.s3tc.ctex"]
+dest_files=["res://.godot/imported/prop_backpack.png-07e6ef06f29f58f43d7d0f550a5bcb6c.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

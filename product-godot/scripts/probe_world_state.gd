@@ -16,7 +16,7 @@ func _process(_d: float) -> bool:
 	if frames == 60:
 		var pl := m.get("player") as Node3D
 		if pl != null:
-			pl.global_position = Vector3(0.0, 0.9, -30.0)
+			pl.global_position = Vector3(0.9, 9.6, -26.5)
 	if frames < 150:
 		return false
 	var world := (m as Node).get_node_or_null("World")
@@ -31,6 +31,13 @@ func _process(_d: float) -> bool:
 	print("W pickups(_use)=", use.size())
 	for u in use:
 		var nd = u.get("node")
+		if nd is Sprite3D:
+			var sp := nd as Sprite3D
+			var tex := sp.texture
+			print("W   sprite kind=", u.get("kind"), " tex=", tex,
+				" size=", (tex.get_size() if tex else Vector2.ZERO),
+				" region=", sp.region_enabled, " modulate=", sp.modulate,
+				" pixel_size=", sp.pixel_size, " visible=", sp.visible)
 		print("W   pickup kind=", u.get("kind"), " at ", u.get("pos"),
 			" node=", (nd as Node).name if nd else "null",
 			" visible=", (nd as Node3D).visible if nd is Node3D else "n/a",

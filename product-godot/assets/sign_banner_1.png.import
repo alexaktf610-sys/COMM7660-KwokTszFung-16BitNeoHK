@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2apwsnriyked"
-path.s3tc="res://.godot/imported/sign_banner_1.png-2b97dcce7876b84cde67d75d45bf7c33.s3tc.ctex"
+path="res://.godot/imported/sign_banner_1.png-2b97dcce7876b84cde67d75d45bf7c33.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sign_banner_1.png"
-dest_files=["res://.godot/imported/sign_banner_1.png-2b97dcce7876b84cde67d75d45bf7c33.s3tc.ctex"]
+dest_files=["res://.godot/imported/sign_banner_1.png-2b97dcce7876b84cde67d75d45bf7c33.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

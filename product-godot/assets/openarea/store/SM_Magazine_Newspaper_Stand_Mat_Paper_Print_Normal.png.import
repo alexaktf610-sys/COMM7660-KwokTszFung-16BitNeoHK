@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://db2qgmxrgk00u"
-path.s3tc="res://.godot/imported/SM_Magazine_Newspaper_Stand_Mat_Paper_Print_Normal.png-951b31c35d1f6bfed49161cc40d921fd.s3tc.ctex"
+path="res://.godot/imported/SM_Magazine_Newspaper_Stand_Mat_Paper_Print_Normal.png-951b31c35d1f6bfed49161cc40d921fd.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "739118d880810577db362c194b2c0a03"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_Magazine_Newspaper_Stand_Mat_Paper_Print_Normal.png"
-dest_files=["res://.godot/imported/SM_Magazine_Newspaper_Stand_Mat_Paper_Print_Normal.png-951b31c35d1f6bfed49161cc40d921fd.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_Magazine_Newspaper_Stand_Mat_Paper_Print_Normal.png-951b31c35d1f6bfed49161cc40d921fd.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

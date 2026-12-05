@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bjlqvp5gtjf8i"
-path.s3tc="res://.godot/imported/SM_Open_Snack_Gondola_Rack_Mat_Dark_Rubber_Roughness.png-667521721271ee60ed8cd80a7ad06108.s3tc.ctex"
+path="res://.godot/imported/SM_Open_Snack_Gondola_Rack_Mat_Dark_Rubber_Roughness.png-667521721271ee60ed8cd80a7ad06108.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "e7d06d6036fd372839151822b6eee71c"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_Open_Snack_Gondola_Rack_Mat_Dark_Rubber_Roughness.png"
-dest_files=["res://.godot/imported/SM_Open_Snack_Gondola_Rack_Mat_Dark_Rubber_Roughness.png-667521721271ee60ed8cd80a7ad06108.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_Open_Snack_Gondola_Rack_Mat_Dark_Rubber_Roughness.png-667521721271ee60ed8cd80a7ad06108.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

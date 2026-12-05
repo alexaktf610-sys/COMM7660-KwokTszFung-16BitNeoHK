@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dutnlbmk0nth6"
-path.s3tc="res://.godot/imported/SM_CRT_POS_Register_Mat_Paper_Print_Normal.png-80ddef6063116c9e07ffbc11bf1fb837.s3tc.ctex"
+path="res://.godot/imported/SM_CRT_POS_Register_Mat_Paper_Print_Normal.png-80ddef6063116c9e07ffbc11bf1fb837.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "739118d880810577db362c194b2c0a03"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_CRT_POS_Register_Mat_Paper_Print_Normal.png"
-dest_files=["res://.godot/imported/SM_CRT_POS_Register_Mat_Paper_Print_Normal.png-80ddef6063116c9e07ffbc11bf1fb837.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_CRT_POS_Register_Mat_Paper_Print_Normal.png-80ddef6063116c9e07ffbc11bf1fb837.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

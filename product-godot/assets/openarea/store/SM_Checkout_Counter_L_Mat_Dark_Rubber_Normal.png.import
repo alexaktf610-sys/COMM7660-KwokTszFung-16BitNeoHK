@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cl8i5tnh6h61e"
-path.s3tc="res://.godot/imported/SM_Checkout_Counter_L_Mat_Dark_Rubber_Normal.png-cc150d75df13530043b05124f249392d.s3tc.ctex"
+path="res://.godot/imported/SM_Checkout_Counter_L_Mat_Dark_Rubber_Normal.png-cc150d75df13530043b05124f249392d.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "cf1efa9e509c2634a94c31e8fb50d638"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_Checkout_Counter_L_Mat_Dark_Rubber_Normal.png"
-dest_files=["res://.godot/imported/SM_Checkout_Counter_L_Mat_Dark_Rubber_Normal.png-cc150d75df13530043b05124f249392d.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_Checkout_Counter_L_Mat_Dark_Rubber_Normal.png-cc150d75df13530043b05124f249392d.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

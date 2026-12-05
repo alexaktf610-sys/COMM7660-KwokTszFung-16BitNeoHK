@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cstdi8xac8skl"
-path.s3tc="res://.godot/imported/sign_store.png-1cf5cae6a7958f322a4856955d5a0447.s3tc.ctex"
+path="res://.godot/imported/sign_store.png-1cf5cae6a7958f322a4856955d5a0447.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sign_store.png"
-dest_files=["res://.godot/imported/sign_store.png-1cf5cae6a7958f322a4856955d5a0447.s3tc.ctex"]
+dest_files=["res://.godot/imported/sign_store.png-1cf5cae6a7958f322a4856955d5a0447.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

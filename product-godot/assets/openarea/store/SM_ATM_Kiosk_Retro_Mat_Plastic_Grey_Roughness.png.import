@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cujwq8tw5flve"
-path.s3tc="res://.godot/imported/SM_ATM_Kiosk_Retro_Mat_Plastic_Grey_Roughness.png-50e6e1c1e61e239a84acf95624fb2ad0.s3tc.ctex"
+path="res://.godot/imported/SM_ATM_Kiosk_Retro_Mat_Plastic_Grey_Roughness.png-50e6e1c1e61e239a84acf95624fb2ad0.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "99058b20ad0554004517b241d5a4a1ad"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_ATM_Kiosk_Retro_Mat_Plastic_Grey_Roughness.png"
-dest_files=["res://.godot/imported/SM_ATM_Kiosk_Retro_Mat_Plastic_Grey_Roughness.png-50e6e1c1e61e239a84acf95624fb2ad0.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_ATM_Kiosk_Retro_Mat_Plastic_Grey_Roughness.png-50e6e1c1e61e239a84acf95624fb2ad0.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

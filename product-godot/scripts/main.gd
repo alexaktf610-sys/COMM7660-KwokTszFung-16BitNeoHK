@@ -373,6 +373,9 @@ var _left_block := false
 
 # ─────────────────────────────────────────────────────────────────────────────
 func _ready() -> void:
+	# deferred: the roof, the street and the garden are built during _ready, and the pickups have
+	# to exist before they can be measured against the surfaces under them
+	call_deferred("_snap_pickups")
 	for spec in [[WALK_SOUND, -5.0], [RUN_SOUND, -4.0]]:
 		var sp := AudioStreamPlayer.new()
 		if ResourceLoader.exists(spec[0]):
@@ -7252,6 +7255,53 @@ func _nearest_use() -> String:
 			best = String(u["kind"])
 			best_d = d
 	return best
+
+## Put every pickup ON the surface under it.
+##
+## The item heights were hardcoded against a deck that has since moved: after the world was raised
+## the four roof-table items sat at y 9.60 while the tabletop was at 10.38 — buried 0.78 m inside
+## the floor. They stayed pickable because usability is measured in XZ, and drew nothing, which
+## reads as "the items have disappeared". A ray under each one fixes that for any future height
+## edit, and a pickup that is floating is dropped onto the surface the same way.
+func _snap_pickups() -> void:
+	if player == null:
+		return
+	var space := get_world_3d().direct_space_state
+	if space == null:
+		return
+	var moved := 0
+	for u in _use:
+		if u.get("used", false):
+			continue
+		var nd = u.get("node")
+		if not (nd is Node3D):
+			continue
+		var p: Vector3 = u["pos"]
+		# from just above the item, not from the sky: a ray from eight metres up hits the deck
+		# OVER the alley and lifted the ground loot onto the roof.
+		var q := PhysicsRayQueryParameters3D.create(
+			Vector3(p.x, p.y + 1.2, p.z), Vector3(p.x, p.y - 2.5, p.z))
+		q.collide_with_areas = false
+		var hit: Dictionary = space.intersect_ray(q)
+		if hit.is_empty():
+			continue
+		var top: float = float(hit["position"].y)
+		# a surface further than a metre away is not the one it stands on
+		if absf(top - p.y) < 0.03 or absf(top - p.y) > 1.0:
+			continue
+		# A Sprite3D is centred on its origin, so sitting its origin on the tabletop buries half
+		# the item: lift it by half its own drawn height so it rests ON the surface.
+		var rest: float = top
+		if nd is Sprite3D:
+			var sp := nd as Sprite3D
+			if sp.centered and sp.texture != null:
+				rest = top + sp.texture.get_height() * sp.pixel_size * 0.5
+		(nd as Node3D).position.y += rest - p.y
+		u["pos"] = Vector3(p.x, rest, p.z)
+		moved += 1
+	if moved > 0:
+		print("PICKUPS snapped ", moved, " onto their surfaces")
+
 
 ## F is contextual: the locket first, then whatever is in reach. Written as a chain of
 ## returns so one press cannot both take the locket and drink the water beside it.

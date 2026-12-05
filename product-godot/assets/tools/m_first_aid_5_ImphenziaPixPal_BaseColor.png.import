@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://tobcow87ifqd"
-path.s3tc="res://.godot/imported/m_first_aid_5_ImphenziaPixPal_BaseColor.png-1e745b31336d7069882e12439f15a3c6.s3tc.ctex"
+path="res://.godot/imported/m_first_aid_5_ImphenziaPixPal_BaseColor.png-1e745b31336d7069882e12439f15a3c6.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "c8dc4c0d0440d6a46a78624ef794cd0f"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/tools/m_first_aid_5_ImphenziaPixPal_BaseColor.png"
-dest_files=["res://.godot/imported/m_first_aid_5_ImphenziaPixPal_BaseColor.png-1e745b31336d7069882e12439f15a3c6.s3tc.ctex"]
+dest_files=["res://.godot/imported/m_first_aid_5_ImphenziaPixPal_BaseColor.png-1e745b31336d7069882e12439f15a3c6.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

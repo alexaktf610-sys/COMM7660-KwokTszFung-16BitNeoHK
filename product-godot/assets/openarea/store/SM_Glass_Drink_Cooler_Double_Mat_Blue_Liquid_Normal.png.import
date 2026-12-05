@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bn63knh34mwc7"
-path.s3tc="res://.godot/imported/SM_Glass_Drink_Cooler_Double_Mat_Blue_Liquid_Normal.png-594810c75d87c460b4c933761fd37a46.s3tc.ctex"
+path="res://.godot/imported/SM_Glass_Drink_Cooler_Double_Mat_Blue_Liquid_Normal.png-594810c75d87c460b4c933761fd37a46.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "66edfcb74ec3ed19cd2500cca319b9ef"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_Glass_Drink_Cooler_Double_Mat_Blue_Liquid_Normal.png"
-dest_files=["res://.godot/imported/SM_Glass_Drink_Cooler_Double_Mat_Blue_Liquid_Normal.png-594810c75d87c460b4c933761fd37a46.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_Glass_Drink_Cooler_Double_Mat_Blue_Liquid_Normal.png-594810c75d87c460b4c933761fd37a46.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

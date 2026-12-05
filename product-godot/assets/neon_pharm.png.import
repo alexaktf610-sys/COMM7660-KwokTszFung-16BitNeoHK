@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dq6y64t02jjir"
-path.s3tc="res://.godot/imported/neon_pharm.png-53448de9cb857a8060695c57444bfb5e.s3tc.ctex"
+path="res://.godot/imported/neon_pharm.png-53448de9cb857a8060695c57444bfb5e.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/neon_pharm.png"
-dest_files=["res://.godot/imported/neon_pharm.png-53448de9cb857a8060695c57444bfb5e.s3tc.ctex"]
+dest_files=["res://.godot/imported/neon_pharm.png-53448de9cb857a8060695c57444bfb5e.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

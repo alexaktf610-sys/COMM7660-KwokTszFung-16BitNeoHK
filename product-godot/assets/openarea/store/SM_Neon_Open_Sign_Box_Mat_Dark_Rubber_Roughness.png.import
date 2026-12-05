@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://be6f7gxt4vbua"
-path.s3tc="res://.godot/imported/SM_Neon_Open_Sign_Box_Mat_Dark_Rubber_Roughness.png-31527a4680ef3fe74ce5ec2831d3ed45.s3tc.ctex"
+path="res://.godot/imported/SM_Neon_Open_Sign_Box_Mat_Dark_Rubber_Roughness.png-31527a4680ef3fe74ce5ec2831d3ed45.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "e7d06d6036fd372839151822b6eee71c"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_Neon_Open_Sign_Box_Mat_Dark_Rubber_Roughness.png"
-dest_files=["res://.godot/imported/SM_Neon_Open_Sign_Box_Mat_Dark_Rubber_Roughness.png-31527a4680ef3fe74ce5ec2831d3ed45.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_Neon_Open_Sign_Box_Mat_Dark_Rubber_Roughness.png-31527a4680ef3fe74ce5ec2831d3ed45.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://34whgu81u8u2"
-path.s3tc="res://.godot/imported/SM_Shopping_Basket_Stack_Mat_Plastic_Teal_BaseColor.png-bfc2fcbbd4806b10d361d3d91c8afa95.s3tc.ctex"
+path="res://.godot/imported/SM_Shopping_Basket_Stack_Mat_Plastic_Teal_BaseColor.png-bfc2fcbbd4806b10d361d3d91c8afa95.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "039601c2de976b4f138611b14dbecbd9"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_Shopping_Basket_Stack_Mat_Plastic_Teal_BaseColor.png"
-dest_files=["res://.godot/imported/SM_Shopping_Basket_Stack_Mat_Plastic_Teal_BaseColor.png-bfc2fcbbd4806b10d361d3d91c8afa95.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_Shopping_Basket_Stack_Mat_Plastic_Teal_BaseColor.png-bfc2fcbbd4806b10d361d3d91c8afa95.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

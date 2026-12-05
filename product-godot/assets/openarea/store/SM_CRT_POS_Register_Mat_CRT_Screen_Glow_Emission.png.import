@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxtb8dqnoe58b"
-path.s3tc="res://.godot/imported/SM_CRT_POS_Register_Mat_CRT_Screen_Glow_Emission.png-3067081b9d9421e9d4182dd134cae48f.s3tc.ctex"
+path="res://.godot/imported/SM_CRT_POS_Register_Mat_CRT_Screen_Glow_Emission.png-3067081b9d9421e9d4182dd134cae48f.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "8a9f3486e7fa2330b700a231d6348d70"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_CRT_POS_Register_Mat_CRT_Screen_Glow_Emission.png"
-dest_files=["res://.godot/imported/SM_CRT_POS_Register_Mat_CRT_Screen_Glow_Emission.png-3067081b9d9421e9d4182dd134cae48f.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_CRT_POS_Register_Mat_CRT_Screen_Glow_Emission.png-3067081b9d9421e9d4182dd134cae48f.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dh65v7510v6l1"
-path.s3tc="res://.godot/imported/SM_ATM_Kiosk_Retro_Mat_Neon_Amber_Glow_Normal.png-e537fb7c1927e0cff08b79d9c27c166f.s3tc.ctex"
+path="res://.godot/imported/SM_ATM_Kiosk_Retro_Mat_Neon_Amber_Glow_Normal.png-e537fb7c1927e0cff08b79d9c27c166f.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "58231198bb07a613db9aa3f6897cb274"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_ATM_Kiosk_Retro_Mat_Neon_Amber_Glow_Normal.png"
-dest_files=["res://.godot/imported/SM_ATM_Kiosk_Retro_Mat_Neon_Amber_Glow_Normal.png-e537fb7c1927e0cff08b79d9c27c166f.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_ATM_Kiosk_Retro_Mat_Neon_Amber_Glow_Normal.png-e537fb7c1927e0cff08b79d9c27c166f.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bopfvv1p5kohw"
-path.s3tc="res://.godot/imported/SM_Ice_Cream_Freezer_Chest_Mat_Glass_Dark_BaseColor.png-4d4b1560dad469b69d787ca68751358c.s3tc.ctex"
+path="res://.godot/imported/SM_Ice_Cream_Freezer_Chest_Mat_Glass_Dark_BaseColor.png-4d4b1560dad469b69d787ca68751358c.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "b3c887edbd3cdfc01a3fea61a8e574dd"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_Ice_Cream_Freezer_Chest_Mat_Glass_Dark_BaseColor.png"
-dest_files=["res://.godot/imported/SM_Ice_Cream_Freezer_Chest_Mat_Glass_Dark_BaseColor.png-4d4b1560dad469b69d787ca68751358c.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_Ice_Cream_Freezer_Chest_Mat_Glass_Dark_BaseColor.png-4d4b1560dad469b69d787ca68751358c.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

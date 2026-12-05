@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bctxgh08m7s2y"
-path.s3tc="res://.godot/imported/SM_Coffee_Machine_Station_Mat_Brushed_Steel_BaseColor.png-8288835085a98e80ecc0e7404555241b.s3tc.ctex"
+path="res://.godot/imported/SM_Coffee_Machine_Station_Mat_Brushed_Steel_BaseColor.png-8288835085a98e80ecc0e7404555241b.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "3e44a75f6311ec8ad2eb33c9bc1fa78c"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_Coffee_Machine_Station_Mat_Brushed_Steel_BaseColor.png"
-dest_files=["res://.godot/imported/SM_Coffee_Machine_Station_Mat_Brushed_Steel_BaseColor.png-8288835085a98e80ecc0e7404555241b.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_Coffee_Machine_Station_Mat_Brushed_Steel_BaseColor.png-8288835085a98e80ecc0e7404555241b.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

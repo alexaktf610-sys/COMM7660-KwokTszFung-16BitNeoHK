@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d06dxy0sm5an0"
-path.s3tc="res://.godot/imported/SM_Coffee_Machine_Station_Mat_Coffee_Dark_Normal.png-bdc28d028a3c3bd77631e338f19134db.s3tc.ctex"
+path="res://.godot/imported/SM_Coffee_Machine_Station_Mat_Coffee_Dark_Normal.png-bdc28d028a3c3bd77631e338f19134db.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "8c3d7ef19c77e1a052662cc8af82fca1"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_Coffee_Machine_Station_Mat_Coffee_Dark_Normal.png"
-dest_files=["res://.godot/imported/SM_Coffee_Machine_Station_Mat_Coffee_Dark_Normal.png-bdc28d028a3c3bd77631e338f19134db.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_Coffee_Machine_Station_Mat_Coffee_Dark_Normal.png-bdc28d028a3c3bd77631e338f19134db.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

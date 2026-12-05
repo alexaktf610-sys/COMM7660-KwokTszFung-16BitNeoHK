@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://doy2gyrw4rhnd"
-path.s3tc="res://.godot/imported/SM_Coffee_Machine_Station_Mat_Dark_Rubber_Roughness.png-23bec7105bc18bc39e46d30a5b9b72cd.s3tc.ctex"
+path="res://.godot/imported/SM_Coffee_Machine_Station_Mat_Dark_Rubber_Roughness.png-23bec7105bc18bc39e46d30a5b9b72cd.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "e7d06d6036fd372839151822b6eee71c"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_Coffee_Machine_Station_Mat_Dark_Rubber_Roughness.png"
-dest_files=["res://.godot/imported/SM_Coffee_Machine_Station_Mat_Dark_Rubber_Roughness.png-23bec7105bc18bc39e46d30a5b9b72cd.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_Coffee_Machine_Station_Mat_Dark_Rubber_Roughness.png-23bec7105bc18bc39e46d30a5b9b72cd.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

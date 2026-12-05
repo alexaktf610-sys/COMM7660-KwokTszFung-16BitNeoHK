@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cmye6i6dylg5p"
-path.s3tc="res://.godot/imported/bg_night.png-1cbb6f6c9e0d99271fdf214d5655e7bf.s3tc.ctex"
+path="res://.godot/imported/bg_night.png-1cbb6f6c9e0d99271fdf214d5655e7bf.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/bg_night.png"
-dest_files=["res://.godot/imported/bg_night.png-1cbb6f6c9e0d99271fdf214d5655e7bf.s3tc.ctex"]
+dest_files=["res://.godot/imported/bg_night.png-1cbb6f6c9e0d99271fdf214d5655e7bf.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

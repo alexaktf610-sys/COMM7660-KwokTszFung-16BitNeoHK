@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://balp7g4yij8je"
-path.s3tc="res://.godot/imported/SM_Checkout_Counter_L_Mat_Laminate_Wood_Roughness.png-6bcf142c39ed09def0131de0ac9bc6af.s3tc.ctex"
+path="res://.godot/imported/SM_Checkout_Counter_L_Mat_Laminate_Wood_Roughness.png-6bcf142c39ed09def0131de0ac9bc6af.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "c339a264175b2a96ceced4d5ea3f035f"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_Checkout_Counter_L_Mat_Laminate_Wood_Roughness.png"
-dest_files=["res://.godot/imported/SM_Checkout_Counter_L_Mat_Laminate_Wood_Roughness.png-6bcf142c39ed09def0131de0ac9bc6af.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_Checkout_Counter_L_Mat_Laminate_Wood_Roughness.png-6bcf142c39ed09def0131de0ac9bc6af.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

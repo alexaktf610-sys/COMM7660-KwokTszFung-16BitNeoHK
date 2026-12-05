@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ddvghpajcb8b3"
-path.s3tc="res://.godot/imported/SM_ATM_Kiosk_Retro_Mat_Dark_Rubber_Normal.png-3a86ca23ffd3bbccfbe33502922c14f1.s3tc.ctex"
+path="res://.godot/imported/SM_ATM_Kiosk_Retro_Mat_Dark_Rubber_Normal.png-3a86ca23ffd3bbccfbe33502922c14f1.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "cf1efa9e509c2634a94c31e8fb50d638"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_ATM_Kiosk_Retro_Mat_Dark_Rubber_Normal.png"
-dest_files=["res://.godot/imported/SM_ATM_Kiosk_Retro_Mat_Dark_Rubber_Normal.png-3a86ca23ffd3bbccfbe33502922c14f1.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_ATM_Kiosk_Retro_Mat_Dark_Rubber_Normal.png-3a86ca23ffd3bbccfbe33502922c14f1.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

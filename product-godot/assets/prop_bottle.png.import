@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bnqnjlx6tptvr"
-path.s3tc="res://.godot/imported/prop_bottle.png-4e345c0e9990859ea4e8ab0cfec2a9b2.s3tc.ctex"
+path="res://.godot/imported/prop_bottle.png-4e345c0e9990859ea4e8ab0cfec2a9b2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/prop_bottle.png"
-dest_files=["res://.godot/imported/prop_bottle.png-4e345c0e9990859ea4e8ab0cfec2a9b2.s3tc.ctex"]
+dest_files=["res://.godot/imported/prop_bottle.png-4e345c0e9990859ea4e8ab0cfec2a9b2.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

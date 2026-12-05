@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bb5kdo12ucl2w"
-path.s3tc="res://.godot/imported/trail_mud.png-40ec9a0b4607392569c5e2c6bc64b73c.s3tc.ctex"
+path="res://.godot/imported/trail_mud.png-40ec9a0b4607392569c5e2c6bc64b73c.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/trail_mud.png"
-dest_files=["res://.godot/imported/trail_mud.png-40ec9a0b4607392569c5e2c6bc64b73c.s3tc.ctex"]
+dest_files=["res://.godot/imported/trail_mud.png-40ec9a0b4607392569c5e2c6bc64b73c.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

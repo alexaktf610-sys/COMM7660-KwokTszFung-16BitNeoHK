@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cp8i7vm0lprws"
-path.s3tc="res://.godot/imported/SM_Glass_Drink_Cooler_Double_Mat_Dark_Rubber_Roughness.png-7f8fb1be78feb833200d46864e592a14.s3tc.ctex"
+path="res://.godot/imported/SM_Glass_Drink_Cooler_Double_Mat_Dark_Rubber_Roughness.png-7f8fb1be78feb833200d46864e592a14.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "e7d06d6036fd372839151822b6eee71c"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_Glass_Drink_Cooler_Double_Mat_Dark_Rubber_Roughness.png"
-dest_files=["res://.godot/imported/SM_Glass_Drink_Cooler_Double_Mat_Dark_Rubber_Roughness.png-7f8fb1be78feb833200d46864e592a14.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_Glass_Drink_Cooler_Double_Mat_Dark_Rubber_Roughness.png-7f8fb1be78feb833200d46864e592a14.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bjv7poaaf1by5"
-path.s3tc="res://.godot/imported/SM_Ice_Cream_Freezer_Chest_Mat_Plastic_Teal_Roughness.png-16c61c9f49cc8d10f650149c2e43f667.s3tc.ctex"
+path="res://.godot/imported/SM_Ice_Cream_Freezer_Chest_Mat_Plastic_Teal_Roughness.png-16c61c9f49cc8d10f650149c2e43f667.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "b669125f6cfc3d23f793198d12593585"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/openarea/store/SM_Ice_Cream_Freezer_Chest_Mat_Plastic_Teal_Roughness.png"
-dest_files=["res://.godot/imported/SM_Ice_Cream_Freezer_Chest_Mat_Plastic_Teal_Roughness.png-16c61c9f49cc8d10f650149c2e43f667.s3tc.ctex"]
+dest_files=["res://.godot/imported/SM_Ice_Cream_Freezer_Chest_Mat_Plastic_Teal_Roughness.png-16c61c9f49cc8d10f650149c2e43f667.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
