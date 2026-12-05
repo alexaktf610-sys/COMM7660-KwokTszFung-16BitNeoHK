@@ -63,7 +63,15 @@ export const BUDGET = {
   memoryLines: 28_000,
   /** how much game time one step of an advance-wait buys */
   advance: 100,
-  /** a test that plays the level end to end: 35 s of game time, three times over, plus the
-   *  wall clock of a browser that has to boot and render its way through. Wall clock. */
-  fullRun: 300_000,
+  /**
+   * A test that plays the level end to end. Wall clock, not game time: the route is driven by
+   * `__neoAdvance`, but the browser still has to boot and render its way through it.
+   *
+   * Fifteen minutes, matching what loop.spec.js has always said out loud. Run #63 killed the
+   * full run at 5.2 minutes with "Test timeout of 300000ms exceeded" — the five minutes it had
+   * here — while the same test passes locally in 4.6 minutes. No headroom at all on the runner,
+   * so the number was timing the machine. Fifteen keeps every assertion and leaves the 90-minute
+   * job cap to catch a genuine hang.
+   */
+  fullRun: 900_000,
 }
