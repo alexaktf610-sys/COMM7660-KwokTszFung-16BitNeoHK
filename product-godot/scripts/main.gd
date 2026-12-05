@@ -275,6 +275,19 @@ var _mm_dot: ColorRect
 var _mm_halo: ColorRect
 var _mm_canvas: Control
 var _mm_root: Control
+## The rooftop, the stair, the floor under it and the woodland each get their own plan, drawn
+## from the level itself rather than by hand: they are separate spaces at different heights, and
+## a single map of the town says nothing about a corridor four metres under a roof. 64 px across
+## a 44 m window is one pixel per 0.7 m — enough to read a corridor, cheap enough to rebuild
+## while she walks.
+const MM_RASTER := 64
+const MM_SPAN := 44.0
+const MM_SPAN_WOOD := 64.0
+var _mm_tex: TextureRect
+var _mm_plan: Control
+var _mm_label: Label
+var _mm_area_now := ""
+var _mm_last := Vector2(INF, INF)
 
 var _nofreeze := false
 ## Fixed debug views. These are re-applied every tick: computing them once in _ready lost them
@@ -2211,12 +2224,66 @@ func _on_item_used(id: String) -> void:
 			inventory.set_active("raincoat", on)
 			raincoat = on
 			events.log_event("raincoat_on" if on else "raincoat_off", {})
+		"torch":
+			# The torch is a light, not a consumable: using it again puts it away, which is why
+			# it toggles rather than removing itself from the bag.
+			var lit: bool = not bool(inventory.is_active("torch"))
+			inventory.set_active("torch", lit)
+			_set_torch(lit)
+			events.log_event("torch_on" if lit else "torch_off", {})
 	_after_item_used()
 
 func _after_item_used() -> void:
 	if bag_screen:
 		bag_screen.refresh()
 	_publish_state(true)
+
+## ── the torch ───────────────────────────────────────────────────────────
+## A rubber torch from the south store: use it in the bag and it becomes the light source,
+## carried at her shoulder and pointed wherever she is facing. The level is lit for daylight, so
+## the only places it earns its place are the ones with a roof over them — the shaft and the
+## corridor under the roof — which is also where a player without it is walking blind.
+##
+## The beam follows her travel rather than the camera: in the alley the camera is fixed side-on,
+## and a light that pointed where the camera looked would shine into a wall she is walking past.
+var _torch: SpotLight3D
+var _torch_dir := Vector3(0.0, 0.0, -1.0)
+
+func _set_torch(on: bool) -> void:
+	if player == null:
+		return
+	if on and _torch == null:
+		_torch = SpotLight3D.new()
+		_torch.light_color = Color(1.0, 0.93, 0.76)
+		_torch.light_energy = 4.0
+		_torch.spot_range = 16.0
+		_torch.spot_angle = 34.0
+		_torch.spot_angle_attenuation = 0.6
+		_torch.spot_attenuation = 1.2
+		# No shadows: the beam is a readability aid in two dark rooms, and a shadow-casting
+		# spotlight is the most expensive light in the renderer.
+		_torch.shadow_enabled = false
+		player.add_child(_torch)
+		_torch.rotation_degrees = Vector3.ZERO
+		if camera != null:
+			_torch_dir = -camera.global_transform.basis.z
+	if _torch != null:
+		_torch.visible = on
+	_tick_torch(0.0)
+
+func _torch_on() -> bool:
+	return _torch != null and _torch.visible
+
+func _tick_torch(delta: float) -> void:
+	if _torch == null or not _torch.visible or player == null:
+		return
+	var v := Vector2(player.velocity.x, player.velocity.z)
+	if v.length() > 0.25:
+		var want := Vector3(v.x, 0.0, v.y).normalized()
+		_torch_dir = _torch_dir.lerp(want, clampf(delta * 8.0, 0.0, 1.0)).normalized()
+	var head: Vector3 = player.global_position + Vector3(0.0, 1.35, 0.0) + _torch_dir * 0.34
+	_torch.global_position = head
+	_torch.look_at(head + _torch_dir, Vector3.UP)
 
 ## The merchants' side of the loop: their line appears when she is close enough to talk, and
 ## walking away closes the counter rather than leaving a shop open across the street.
@@ -3457,7 +3524,100 @@ func _mm_box(x0: float, x1: float, z0: float, z1: float, col: Color) -> void:
 	r.position = a
 	r.size = b - a
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_mm_canvas.add_child(r)
+	_mm_plan.add_child(r)
+
+
+## Which plan belongs on the minimap right now. Height is the honest discriminator: the rooftop
+## deck, the stair inside the shaft and the floor under it all sit at nearly the same x/z, and
+## only their y tells them apart.
+func _mm_area() -> String:
+	if player == null:
+		return "passage"
+	var y: float = player.position.y
+	var x: float = player.position.x
+	var z: float = player.position.z
+	if y > 9.0:
+		return "roof"
+	if y > 4.9:
+		# inside the shaft rather than out on the floor below it
+		if x > 0.4 and x < 5.2 and z > -9.6 and z < -2.0:
+			return "stair"
+		return "first"
+	if x > 120.0:
+		return "woodland"
+	return "passage"
+
+
+func _mm_clear_plan() -> void:
+	for c in _mm_plan.get_children():
+		_mm_plan.remove_child(c)
+		c.queue_free()
+
+
+## The town keeps the drawn plan it always had: it is a place someone authored, and a raster of
+## it would be a worse map of a place that is mostly open ground.
+func _mm_draw_passage() -> void:
+	_mm_clear_plan()
+	_mm_tex.visible = false
+	_mm_plan.visible = true
+	_mm_box(MM_X0, MM_X1, MM_Z0, MM_Z1, Color(0.08, 0.09, 0.09, 1.0))
+	_mm_box(-6.0, 6.0, -34.0, 2.0, Color(0.34, 0.36, 0.30))          # the alley
+	_mm_box(-12.0, 12.0, -66.0, -34.0, Color(0.26, 0.31, 0.26))      # the garden
+	_mm_box(6.3, 36.0, -60.0, -51.0, Color(0.26, 0.28, 0.25))        # the passage
+	_mm_box(36.0, 70.0, -60.0, -51.0, Color(0.55, 0.40, 0.16))       # corridor and exit
+	_mm_box(47.0, 61.6, -64.0, -60.0, Color(0.55, 0.40, 0.16))       # north spur
+	_mm_box(47.0, 61.6, -51.0, -47.5, Color(0.55, 0.40, 0.16))       # south spur
+	_mm_box(54.6, 61.6, -66.0, -60.5, Color(0.52, 0.30, 0.24))       # store N
+	_mm_box(46.8, 54.0, -49.4, -44.0, Color(0.52, 0.30, 0.24))       # store S
+	var dia := ColorRect.new()
+	dia.color = Color(0.32, 0.46, 0.60)
+	dia.size = Vector2(7.0, 7.0)
+	dia.pivot_offset = Vector2(3.5, 3.5)
+	dia.position = _mm_px(54.0, -55.5) - Vector2(3.5, 3.5)
+	dia.rotation = PI * 0.25
+	dia.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mm_plan.add_child(dia)
+
+
+## A plan of whatever she is standing in, sampled from collision: a cell is lit when there is a
+## surface under her feet within reach. That is the same test the character passes, so the map
+## cannot disagree with the level — the hole in the deck is dark because she would fall in it.
+func _mm_render(area: String) -> void:
+	if player == null:
+		return
+	var span := MM_SPAN
+	if area == "stair":
+		span = 16.0
+	elif area == "woodland":
+		span = MM_SPAN_WOOD
+	var feet: float = player.position.y
+	var space := get_world_3d().direct_space_state
+	if space == null:
+		return
+	var step := span / float(MM_RASTER)
+	var ox: float = player.position.x - span * 0.5
+	var oz: float = player.position.z - span * 0.5
+	var img := Image.create(MM_RASTER, MM_RASTER, false, Image.FORMAT_RGBA8)
+	for j in MM_RASTER:
+		for i in MM_RASTER:
+			var wx: float = ox + (float(i) + 0.5) * step
+			var wz: float = oz + (float(j) + 0.5) * step
+			var q := PhysicsRayQueryParameters3D.create(
+				Vector3(wx, feet + 1.0, wz), Vector3(wx, feet - 1.5, wz))
+			q.collide_with_areas = false
+			var hit: Dictionary = space.intersect_ray(q)
+			var col := Color(0.05, 0.06, 0.06, 1.0)
+			if not hit.is_empty():
+				# a surface within a step of her feet is floor; anything else is a wall she is
+				# standing beside, which reads darker
+				if float(hit["position"].y) > feet - 1.2:
+					col = Color(0.30, 0.34, 0.28, 1.0)
+				else:
+					col = Color(0.15, 0.17, 0.15, 1.0)
+			img.set_pixel(i, j, col)
+	_mm_tex.texture = ImageTexture.create_from_image(img)
+	_mm_tex.visible = true
+	_mm_plan.visible = false
 
 
 func _build_minimap() -> void:
@@ -3495,25 +3655,31 @@ func _build_minimap() -> void:
 	inner.add_child(bg)
 	_mm_canvas = inner
 
-	# the ground, then the walkable areas over it
-	_mm_box(MM_X0, MM_X1, MM_Z0, MM_Z1, Color(0.08, 0.09, 0.09, 1.0))
-	_mm_box(-6.0, 6.0, -34.0, 2.0, Color(0.34, 0.36, 0.30))          # the alley
-	_mm_box(-12.0, 12.0, -66.0, -34.0, Color(0.26, 0.31, 0.26))      # the garden
-	# the passage and the open area: corridor, two spurs, playground, stores
-	_mm_box(6.3, 36.0, -60.0, -51.0, Color(0.26, 0.28, 0.25))         # the passage
-	_mm_box(36.0, 70.0, -60.0, -51.0, Color(0.55, 0.40, 0.16))        # corridor and exit
-	_mm_box(47.0, 61.6, -64.0, -60.0, Color(0.55, 0.40, 0.16))        # north spur
-	_mm_box(47.0, 61.6, -51.0, -47.5, Color(0.55, 0.40, 0.16))        # south spur
-	_mm_box(54.6, 61.6, -66.0, -60.5, Color(0.52, 0.30, 0.24))        # store N
-	_mm_box(46.8, 54.0, -49.4, -44.0, Color(0.52, 0.30, 0.24))        # store S
-	var dia2 := ColorRect.new()
-	dia2.color = Color(0.32, 0.46, 0.60)
-	dia2.size = Vector2(7.0, 7.0)
-	dia2.pivot_offset = Vector2(3.5, 3.5)
-	dia2.position = _mm_px(54.0, -55.5) - Vector2(3.5, 3.5)
-	dia2.rotation = PI * 0.25
-	dia2.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_mm_canvas.add_child(dia2)
+	# two layers: the hand-drawn plan for the town, and a raster for the places that have no
+	# drawn plan (roof, stair, floor below, woodland). Only one is visible at a time.
+	_mm_plan = Control.new()
+	_mm_plan.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_mm_plan.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.add_child(_mm_plan)
+
+	_mm_tex = TextureRect.new()
+	_mm_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_mm_tex.stretch_mode = TextureRect.STRETCH_SCALE
+	_mm_tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_mm_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mm_tex.visible = false
+	inner.add_child(_mm_tex)
+
+	_mm_label = Label.new()
+	_mm_label.text = ""
+	_mm_label.add_theme_font_size_override("font_size", 11)
+	_mm_label.add_theme_color_override("font_color", Color(0.82, 0.86, 0.72))
+	_mm_label.position = Vector2(4.0, MM_SIZE - 16.0)
+	_mm_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mm_label.z_index = 3
+	inner.add_child(_mm_label)
+
+	_mm_draw_passage()
 
 	# the player: a yellow square, moved every tick
 	var halo := ColorRect.new()
@@ -3532,7 +3698,23 @@ func _build_minimap() -> void:
 func _tick_minimap() -> void:
 	if _mm_dot == null or player == null:
 		return
-	var p: Vector2 = _mm_px(player.position.x, player.position.z)
+	var area := _mm_area()
+	var here := Vector2(player.position.x, player.position.z)
+	if area != _mm_area_now or here.distance_to(_mm_last) > 8.0:
+		_mm_area_now = area
+		_mm_last = here
+		if area == "passage":
+			_mm_draw_passage()
+		else:
+			_mm_render(area)
+		if _mm_label != null:
+			_mm_label.text = area.to_upper()
+	var p: Vector2
+	if _mm_tex != null and _mm_tex.visible:
+		# a raster plan is centred on her, so she is always the middle of it
+		p = Vector2(MM_SIZE, MM_SIZE) * 0.5
+	else:
+		p = _mm_px(player.position.x, player.position.z)
 	_mm_dot.position = p - _mm_dot.size * 0.5
 	if _mm_halo != null:
 		_mm_halo.position = p - _mm_halo.size * 0.5
@@ -4237,6 +4419,7 @@ func _tick_once(delta: float) -> void:
 		_tick_character(delta)
 		_hold_debug_camera()
 		_tick_minimap()
+		_tick_torch(delta)
 		_tick_audio()
 		_tick_audit()
 		if _rain_flag and not _rain_started:
@@ -7366,6 +7549,7 @@ func _publish_state(force := false) -> void:
 		"nearMerchant": _near_merchant,
 		"demoCounter": _web_query().contains("demo=counter"),
 		"vaultPeak": _vault_peak,
+		"torchOn": _torch_on(),
 		"tradeOpenRaw": trade_screen.is_open if trade_screen else "no screen",
 		"stock": _merchants[_near_merchant]["shop"]["stock"] if _near_merchant >= 0 else {},
 		"bagSelected": bag_screen.selected_id() if bag_screen else "",
