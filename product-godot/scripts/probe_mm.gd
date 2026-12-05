@@ -32,7 +32,8 @@ func _process(_d: float) -> bool:
 			if not dh.is_empty():
 				p.global_position = Vector3(spot[1].x, float(dh["position"].y) + 0.9, spot[1].z)
 		m.set("_mm_area_now", "")
-		m.call("_tick_minimap")
+		for _k in 6:
+			m.call("_tick_minimap")
 		var area = m.get("_mm_area_now")
 		var tex: TextureRect = m.get("_mm_tex")
 		var lit := 0

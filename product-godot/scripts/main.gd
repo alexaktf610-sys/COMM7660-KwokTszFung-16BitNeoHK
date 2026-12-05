@@ -280,7 +280,8 @@ var _mm_root: Control
 ## a single map of the town says nothing about a corridor four metres under a roof. 64 px across
 ## a 44 m window is one pixel per 0.7 m — enough to read a corridor, cheap enough to rebuild
 ## while she walks.
-const MM_RASTER := 64
+const MM_RASTER := 32          # 1024 rays, not 4096: this runs while she walks
+const MM_ROWS_PER_TICK := 8    # a quarter of the plan per frame, so the frame is never stalled
 const MM_SPAN := 44.0
 const MM_SPAN_WOOD := 64.0
 var _mm_tex: TextureRect
@@ -288,6 +289,10 @@ var _mm_plan: Control
 var _mm_label: Label
 var _mm_area_now := ""
 var _mm_last := Vector2(INF, INF)
+var _mm_img: Image
+var _mm_rows := 0
+var _mm_pending := ""
+var _mm_span := MM_SPAN
 
 var _nofreeze := false
 ## Fixed debug views. These are re-applied every tick: computing them once in _ready lost them
@@ -3589,23 +3594,35 @@ func _mm_draw_passage() -> void:
 ## A plan of whatever she is standing in, sampled from collision: a cell is lit when there is a
 ## surface under her feet within reach. That is the same test the character passes, so the map
 ## cannot disagree with the level — the hole in the deck is dark because she would fall in it.
-func _mm_render(area: String) -> void:
-	if player == null:
-		return
-	var span := MM_SPAN
+## The plan is built a few rows at a time across frames. Rendering the whole thing at once was
+## 4096 raycasts on the main thread in a single frame, which is exactly the hitch that reads as
+## "walking got slow after I dropped off the stairs" — an area change triggered it, and the stall
+## landed on the next thing the player did.
+func _mm_begin(area: String) -> void:
+	_mm_pending = area
+	_mm_rows = 0
+	_mm_img = Image.create(MM_RASTER, MM_RASTER, false, Image.FORMAT_RGBA8)
+	_mm_span = MM_SPAN
 	if area == "stair":
-		span = 16.0
+		_mm_span = 16.0
 	elif area == "woodland":
-		span = MM_SPAN_WOOD
-	var feet: float = player.position.y
+		_mm_span = MM_SPAN_WOOD
+	_mm_tex.visible = true
+	_mm_plan.visible = false
+
+
+func _mm_step() -> void:
+	if _mm_img == null or _mm_pending == "" or player == null:
+		return
 	var space := get_world_3d().direct_space_state
 	if space == null:
 		return
-	var step := span / float(MM_RASTER)
-	var ox: float = player.position.x - span * 0.5
-	var oz: float = player.position.z - span * 0.5
-	var img := Image.create(MM_RASTER, MM_RASTER, false, Image.FORMAT_RGBA8)
-	for j in MM_RASTER:
+	var feet: float = player.position.y
+	var step: float = _mm_span / float(MM_RASTER)
+	var ox: float = player.position.x - _mm_span * 0.5
+	var oz: float = player.position.z - _mm_span * 0.5
+	var stop: int = mini(_mm_rows + MM_ROWS_PER_TICK, MM_RASTER)
+	for j in range(_mm_rows, stop):
 		for i in MM_RASTER:
 			var wx: float = ox + (float(i) + 0.5) * step
 			var wz: float = oz + (float(j) + 0.5) * step
@@ -3615,16 +3632,16 @@ func _mm_render(area: String) -> void:
 			var hit: Dictionary = space.intersect_ray(q)
 			var col := Color(0.05, 0.06, 0.06, 1.0)
 			if not hit.is_empty():
-				# a surface within a step of her feet is floor; anything else is a wall she is
-				# standing beside, which reads darker
 				if float(hit["position"].y) > feet - 1.2:
 					col = Color(0.30, 0.34, 0.28, 1.0)
 				else:
 					col = Color(0.15, 0.17, 0.15, 1.0)
-			img.set_pixel(i, j, col)
-	_mm_tex.texture = ImageTexture.create_from_image(img)
-	_mm_tex.visible = true
-	_mm_plan.visible = false
+			_mm_img.set_pixel(i, j, col)
+	_mm_rows = stop
+	if _mm_rows >= MM_RASTER:
+		_mm_tex.texture = ImageTexture.create_from_image(_mm_img)
+		_mm_img = null
+		_mm_pending = ""
 
 
 func _build_minimap() -> void:
@@ -3707,15 +3724,17 @@ func _tick_minimap() -> void:
 		return
 	var area := _mm_area()
 	var here := Vector2(player.position.x, player.position.z)
-	if area != _mm_area_now or here.distance_to(_mm_last) > 8.0:
+	if area != _mm_area_now or here.distance_to(_mm_last) > 20.0:
 		_mm_area_now = area
 		_mm_last = here
 		if area == "passage":
 			_mm_draw_passage()
 		else:
-			_mm_render(area)
+			_mm_begin(area)
 		if _mm_label != null:
 			_mm_label.text = area.to_upper()
+	if _mm_pending != "":
+		_mm_step()
 	var p: Vector2
 	if _mm_tex != null and _mm_tex.visible:
 		# a raster plan is centred on her, so she is always the middle of it
