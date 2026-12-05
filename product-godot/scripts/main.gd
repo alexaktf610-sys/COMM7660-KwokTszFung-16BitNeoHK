@@ -1191,7 +1191,7 @@ func _roof_table(pos: Vector3) -> void:
 	# upright, not tipped: a flat sprite seen from a near-level camera is a thin sliver, and
 	# its centre has to sit half its own height above the tabletop or it sinks through it
 	var coat := _prop_sprite("res://assets/prop_coat.png", 0.0080,
-		pos + Vector3(-0.34, 0.980, 0.0), 0.0)
+		pos + Vector3(-0.34, 1.036, 0.0), 0.0)
 	_use.append({"kind": "coat", "table": true, "pos": pos + Vector3(-0.34, 0, 0), "range": USE_RANGE, "node": coat})
 	# the water bottle, standing
 	var bottle := _prop_sprite("res://assets/prop_water.png", 0.0092,
@@ -1204,7 +1204,7 @@ func _roof_table(pos: Vector3) -> void:
 	_use.append({"kind": "food", "table": true, "pos": pos + Vector3(0.10, 0, -0.14), "range": USE_RANGE, "node": can})
 	# her pack, on the ground under it
 	var pack := _prop_sprite("res://assets/prop_backpack.png", 0.0062,
-		pos + Vector3(0.05, 0.150, 0.0), 0.0)
+		pos + Vector3(0.05, 0.199, 0.0), 0.0)
 	_use.append({"kind": "backpack", "table": true, "pos": pos + Vector3(0.05, 0, 0), "range": USE_RANGE, "node": pack})
 
 
@@ -7273,6 +7273,10 @@ func _snap_pickups() -> void:
 	for u in _use:
 		if u.get("used", false):
 			continue
+		# the table things are already placed against the tabletop by _roof_table(), and their
+		# entry carries only X/Z (y is the deck), so measuring them here would lift them twice
+		if u.get("table", false):
+			continue
 		var nd = u.get("node")
 		if not (nd is Node3D):
 			continue
@@ -7296,7 +7300,10 @@ func _snap_pickups() -> void:
 			var sp := nd as Sprite3D
 			if sp.centered and sp.texture != null:
 				rest = top + sp.texture.get_height() * sp.pixel_size * 0.5
-		(nd as Node3D).position.y += rest - p.y
+		# lift from where the node ACTUALLY is, not from the entry: for the roof things those
+		# two differ by the item's own height above the deck, which is what doubled the lift
+		var base: float = (nd as Node3D).global_position.y
+		(nd as Node3D).global_position.y = rest
 		u["pos"] = Vector3(p.x, rest, p.z)
 		moved += 1
 	if moved > 0:
