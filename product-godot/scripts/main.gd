@@ -499,6 +499,7 @@ func _ready() -> void:
 	_build_door()
 	if not _lvl:
 		_build_gate_floor()
+		_build_gate_lamps()
 	# the garden is built on arrival, not at boot: see _ensure_garden()
 	_build_fade()
 	_build_dbg()
@@ -2421,6 +2422,12 @@ func _build_inventory() -> void:
 		{"pos": spots[1]["pos"], "shop": Shop.shop_south()},
 	]
 	_build_trade_hint()
+	# ?door=1 opens the gate at boot: the doorway could otherwise only be tested by playing all
+	# the way to the locket, which is why a doorway bug survived in the first place.
+	if _web_query().contains("door=1"):
+		door_open = true
+		if door_shape:
+			door_shape.disabled = true
 	# a shop demo state, so the counter can be photographed with both sides populated
 	if _web_query().contains("demo=shop") or _web_query().contains("demo=counter"):
 		inventory.add_n("wood", 2)
@@ -2563,6 +2570,15 @@ func _build_controls_hint() -> void:
 ## The floor top is y 0.0, not 0.9: that is where the alley's own ground sits (a 0.4 m slab
 ## centred at -0.2), and the player's origin is the capsule's centre, so she stands at 0.85.
 ## Building the street on 0.9 put a 0.9 m step across the doorway and she fell off the edge.
+## Two lamps at the gate. The level has 35 lights and none of them is between z -30 and -39, so
+## the doorway was the one pitch-black stretch in it: the alley is lit for dusk and the town's
+## light only ramps in from z -36. Opening the gate showed nothing but black, which reads as the
+## game having hung on the door.
+func _build_gate_lamps() -> void:
+	_light(Vector3(0.0, 3.55, -31.4), "ffcf94", 3.4, 8.5)     # inside, over the threshold
+	_light(Vector3(0.0, 3.20, -35.2), "ffd7a8", 2.6, 9.0)     # out in the street, first metres
+
+
 func _build_gate_floor() -> void:
 	solid_box(Vector3(14.0, 1.0, 38.0), Vector3(0, -0.5, -52.5), "282c2c", true)
 	# (the alley ground now reaches under the street as well; this is the shoulder at the door)
@@ -2578,6 +2594,10 @@ var garden_built := false
 ## True when the level came from scenes/world_all.tscn, which already contains the passage.
 var world_loaded := false
 var _gate_blink_done := false
+## the alley-to-town step at the gate: fires once
+var _gate_step_done := false
+## set once the raised street slab has been dropped
+var _ground_fixed := false
 
 ## The court's built floor stops at x 87.1; the woodland's terrain does not begin until about
 ## x 100, and between them there is nothing. Walking east out of the court put her over that
@@ -2591,6 +2611,35 @@ func _build_wood_bridge() -> void:
 	# kerbs, so it reads as street rather than a plate floating in the dark
 	for sz in [-8.0, 8.0]:
 		solid_box(Vector3(22.0, 0.30, 0.28), Vector3(93.0, 0.15, -55.0 + sz), "3c4242", true)
+
+
+## The raised bake dragged a copy of the street ground up with it: an 11 x 0.4 x 85 slab at
+## y 1.8 spanning z -80..+5. That is the town's floor over the town, but over the alley it is a
+## CEILING whose underside sits at y 1.60 — exactly the capsule's height. She walked into a 1.6 m
+## cavity between the alley floor at 0 and that slab and could not move, and the cavity is unlit,
+## which is the black screen everyone read as "stuck at the door".
+##
+## Free that slab and lay a town-only floor at the same raised level, from the gate to the far end,
+## so the alley keeps its own ground at 0 and the town keeps its floor at 2.0.
+func _fix_raised_ground() -> int:
+	var dropped := 0
+	for n in find_children("*", "StaticBody3D", true, false):
+		var b := n as StaticBody3D
+		var kill := false
+		for c in b.get_children():
+			if c is CollisionShape3D and (c as CollisionShape3D).shape is BoxShape3D:
+				var box := (c as CollisionShape3D).shape as BoxShape3D
+				var at: Vector3 = (c as Node3D).global_position
+				if box.size.z > 60.0 and at.y > 1.0 and at.y < 2.5:
+					kill = true
+		if kill:
+			b.queue_free()
+			dropped += 1
+	if dropped > 0:
+		# town floor only: gate to the far end, top at y 2.0 (the level the bake sits at)
+		solid_box(Vector3(11.0, 1.0, 46.4), Vector3(0.0, 1.5, -56.8), "3b444b", true)
+		print("GROUND dropped ", dropped, " raised slab(s); town floor rebuilt at y 2.0")
+	return dropped
 
 
 func _ensure_garden() -> void:
@@ -2780,8 +2829,8 @@ const ALLEY_SUN := 0.10
 const ALLEY_FILL := 0.22
 const ALLEY_AMBIENT := 0.34
 ## the gate sits at z -33: the alley runs -5..-28, the town -44..-70
-const TOWN_FROM_Z := -36.0
-const TOWN_FULL_Z := -44.0
+const TOWN_FROM_Z := -30.0
+const TOWN_FULL_Z := -38.0
 
 var _fill_light: DirectionalLight3D
 var _town_light := 0.0
@@ -4376,6 +4425,19 @@ func _tick_once(delta: float) -> void:
 	# ── out through the gate ─────────────────────────────────────────────────
 	# Same black-then-back as the stairwell, for the same reason: the street is a different
 	# place, and cutting to it in one frame reads as a jump. Fires once, on the way out.
+	# The town floor sits 2 m above the alley (the bake was raised; the code-built alley was
+	# not), and the doorway is only 2.75 m tall, so there is no room for stairs inside it and the
+	# riser stops her dead 0.95 m short — the capsule against a wall at chest height. Step her up
+	# through the threshold behind a fast fade instead, which is the same trick the stairwell and
+	# the gate already use, and leaves the town's height untouched.
+	if player and not _gate_step_done and player.position.z < -32.2 \
+			and player.position.y < 1.5 and player.position.y > -1.0:
+		_gate_step_done = true
+		_transition(func() -> void:
+			player.position = Vector3(player.position.x, 2.85, -34.6)
+			player.velocity = Vector3.ZERO
+			, 0.22, 0.28, false)
+
 	if player and not _gate_blink_done and player.position.z < Z_DOOR - 0.6 and player.position.y < 4.0:
 		_gate_blink_done = true
 		_ensure_garden()
@@ -4537,6 +4599,10 @@ func _tick_once(delta: float) -> void:
 			_spawn_wait += delta
 			if _spawn_wait > 3.0:
 				_spawn_snap = false
+		# The raised street slab has to go before she can even reach the gate, so this cannot wait
+		# for _ensure_garden(): retry every tick until one is found and dropped.
+		if not _ground_fixed and _t > 0.4 and _fix_raised_ground() > 0:
+			_ground_fixed = true
 		_tick_character(delta)
 		_hold_debug_camera()
 		_tick_minimap()
