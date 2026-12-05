@@ -4662,6 +4662,11 @@ func _tick_once(delta: float) -> void:
 
 	if door_open and player.position.z < Z_DOOR - 1.4 and not _left_block:
 		_left_block = true
+		# The collapse used to be built by _build_passage(); the passage became a baked scene and
+		# the storey stopped existing, so the trigger had nothing to drop and the beat was silently
+		# gone. Build it here instead: through the gate, fifteen metres before the fall, so she
+		# sees it standing and then sees it come down.
+		_build_collapse()
 		_start_rain_clock()
 		events.log_event("left_block", {"at": snappedf(_t, 0.1), "bag": inventory.state()})
 		if guidance:
@@ -5279,6 +5284,8 @@ func _ensure_weather() -> void:
 ## A storey of the ruin, standing. It comes down when she walks into the trigger zone; each piece
 ## has the transform it will fall into, and the tween drives them there.
 func _build_collapse() -> void:
+	if not _collapse_pieces.is_empty():
+		return
 	var pieces := [
 		# a slab of first floor, held on two columns — the thing that comes down
 		[Vector3(5.4, 0.3, 3.2), Vector3(-2.6, 3.35, -52.0), Vector3(-2.2, 0.55, -51.4), Vector3(0.0, 0.0, -0.55)],
