@@ -45,6 +45,7 @@ var _root: Control
 var _veil: ColorRect
 var _body: VBoxContainer
 var _labels: Array[Label] = []
+var _frame: Control
 var _closing: Label
 var _engraving: TextureRect
 var _photo: TextureRect
@@ -67,23 +68,31 @@ func _build() -> void:
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_veil)
 
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 150)
-	margin.add_theme_constant_override("margin_right", 150)
-	margin.add_theme_constant_override("margin_top", 54)
-	margin.add_theme_constant_override("margin_bottom", 54)
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(margin)
+	# Not a MarginContainer. The card's content is taller than the window at 960x540, and a
+	# container has nowhere to put the overflow: the column centred itself, ran off the top and
+	# the cut fell through the first typed line, so "black" rendered as "black" with the tops of
+	# its letters gone — two participants read H as N. A plain Control plus _fit() scales the
+	# whole column to whatever room there is, at any window size, so nothing can be clipped.
+	_frame = Control.new()
+	_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_frame.offset_left = 70.0
+	_frame.offset_right = -70.0
+	_frame.offset_top = 22.0
+	_frame.offset_bottom = -30.0
+	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_frame)
 
 	_body = VBoxContainer.new()
-	_body.alignment = BoxContainer.ALIGNMENT_CENTER
+	_body.alignment = BoxContainer.ALIGNMENT_BEGIN
 	_body.add_theme_constant_override("separation", 9)
 	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.add_child(_body)
+	_frame.add_child(_body)
 
 	_body.add_child(_label(Text.TITLE.to_upper(), 13, DIM, false))
 	_body.add_child(_label(Text.PHOTO, 13, DIMMER, false))
+	# One participant asked what the object *is* — the word for it never appears in plain
+	# language anywhere in the game, only the object's name. This is that sentence.
+	_body.add_child(_label("A locket: the small thing people kept so someone would not be forgotten.", 12, DIMMER, false))
 
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 8)
@@ -142,6 +151,44 @@ func _build() -> void:
 	_hint.offset_bottom = -14
 	_root.add_child(_hint)
 
+## Scale the column to the room it has. The card is a fixed amount of text, the window is not,
+## and this is the difference between a card that fits a projector and one that clips a letter.
+##
+## The height is summed here rather than read from get_combined_minimum_size(): a wrapped label
+## reports a minimum width of about one character until it has been given a width, so asking the
+## container before laying it out said 6412 px tall, and scaling to that would have shrunk the
+## whole card to a tenth of its size. Give each label the frame's width, then ask.
+func _fit() -> void:
+	if _body == null or _frame == null:
+		return
+	var w: float = _frame.size.x
+	var sep: float = _body.get_theme_constant("separation")
+	var h := 0.0
+	var n := 0
+	for c in _body.get_children():
+		if not (c is Control):
+			continue
+		var cc := c as Control
+		if cc is Label:
+			var l := cc as Label
+			l.size = Vector2(w, l.size.y)
+			h += l.get_minimum_size().y
+		elif cc is TextureRect:
+			h += cc.custom_minimum_size.y
+		else:
+			h += cc.custom_minimum_size.y
+		n += 1
+	if n > 1:
+		h += sep * float(n - 1)
+	if h <= 1.0:
+		return
+	var sc: float = minf(1.0, _frame.size.y / h)
+	_body.pivot_offset = Vector2.ZERO
+	_body.size = Vector2(w, h)
+	_body.scale = Vector2(sc, sc)
+	_body.position = Vector2(0.0, (_frame.size.y - h * sc) * 0.5)
+
+
 func _label(text: String, size: int, col: Color, typing: bool) -> Label:
 	var l := Label.new()
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -172,6 +219,7 @@ func open() -> void:
 	_photo.modulate.a = 0.0
 	_hint.modulate.a = 0.0
 	_veil.color.a = 1.0
+	_fit()
 
 func close() -> void:
 	if not is_open:
@@ -184,8 +232,36 @@ func _input(event: InputEvent) -> void:
 	if not is_open:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		close()
+		# E is the dismiss key everywhere else in the game, so it goes on closing the card.
+		# Any other key (SPACE included) reveals the whole thing instead of throwing it away —
+		# before this, the only thing any key could do was close, so a player who wanted the
+		# words faster lost them, and two participants dismissed it inside two seconds (P3).
+		# Losing it is survivable now anyway: the locket in the bag reopens the card.
+		if (event as InputEventKey).keycode == KEY_E:
+			close()
+		elif not _all_shown():
+			_show_all()
+		else:
+			close()
 		get_viewport().set_input_as_handled()
+
+
+## Everything typed, printed and faded in.
+func _all_shown() -> bool:
+	var end := float(_labels.size()) * Text.SECONDS_PER_LINE + CLOSING_FADE
+	return _t >= end
+
+
+func _show_all() -> void:
+	_t = float(_labels.size()) * Text.SECONDS_PER_LINE + CLOSING_FADE + 0.1
+	for l in _labels:
+		l.modulate.a = 1.0
+		l.visible_characters = -1
+	_closing.modulate.a = 1.0
+	_engraving.modulate.a = 1.0
+	_photo.modulate.a = 1.0
+	_hint.modulate.a = 0.8
+	_max_line = _labels.size()
 
 ## Driven from main's _physics_process so the reveal is tied to game time, not to
 ## frames: a background tab that throttles rendering must not slow the memory down.
@@ -213,6 +289,7 @@ func tick(delta: float) -> void:
 
 	# in early and stays: the print is the thing being described
 	_photo.modulate.a = clamp(_t / 0.5, 0.0, 1.0)
+	_hint.text = "E closes · space skips" if not _all_shown() else "E closes"
 	_hint.modulate.a = clamp((_t - HINT_DELAY) / 1.2, 0.0, 1.0) * 0.8
 
 ## Seconds into the memory, and how many lines were actually revealed — the two

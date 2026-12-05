@@ -2224,6 +2224,13 @@ func _on_item_used(id: String) -> void:
 			inventory.set_active("raincoat", on)
 			raincoat = on
 			events.log_event("raincoat_on" if on else "raincoat_off", {})
+		"locket":
+			# P3: a dismissed card could not be reopened — two later runs dismissed it inside two
+			# seconds with nothing revealed and had no way back. The bag is the only thing that
+			# holds the card, so using the locket reads it again.
+			if memory != null and not memory.is_open:
+				memory.open()
+				events.log_event("memory_reopened", {})
 		"torch":
 			# The torch is a light, not a consumable: using it again puts it away, which is why
 			# it toggles rather than removing itself from the bag.
@@ -4629,12 +4636,19 @@ func _tick_once(delta: float) -> void:
 	if not door_open and not _shut_logged and not inventory.has("locket") and at_door:
 		_shut_logged = true
 		events.log_event("door_tried_shut", {"x": snappedf(player.position.x, 0.01), "z": snappedf(player.position.z, 0.01)})
+		# P5 reached this gate at 16.1 s, before ever holding the relic, and found it shut with
+		# nothing on it explaining why. One line, once, while she is standing at it.
+		if guidance:
+			guidance.flash_hint("The gate is chained shut. Something on the shelf will open it.")
 
 	if not door_open and inventory.has("locket") and at_door:
 		door_open = true
 		events.log_event("door_opened", {"bag": inventory.state()})
 		if guidance:
 			guidance.set_objective("leave")
+			# P2: six presses after the door opened, four of them successful vaults — the level
+			# kept answering with nothing left to ask. Say out loud that the question is over.
+			guidance.flash_hint("The chain is off. The way out is east.")
 		if door_shape:
 			door_shape.disabled = true
 		# and anything else standing in the doorway: the leaf's own body, the frame's sill.
@@ -7373,8 +7387,13 @@ func _try_vault(side: int) -> void:
 	# in reach means standing at the beam, on either side of it
 	var in_reach: bool = side != 0
 	events.log_event("vault_attempt", {"ok": in_reach, "z": snappedf(player.position.z, 0.01),
-		"side": side})
+		"side": side, "after_goal": door_open})
 	if not in_reach:
+		# P1 and P5: 22 of 35 presses failed at a boundary the player cannot see, and a miss
+		# taught nothing — it did nothing and said nothing. Name the distance instead.
+		if guidance and player != null:
+			var gap: float = absf(player.position.z - BARRIER_Z)
+			guidance.flash_hint("Nothing to vault here — the beam is %.1f m away." % gap)
 		return
 	vaulting = true
 	vault_p = 0.0
