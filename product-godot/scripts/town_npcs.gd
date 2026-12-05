@@ -3,7 +3,14 @@ extends Node3D
 ## separately. Every one of them is a body with a capsule, so they collide with the buildings
 ## and with each other instead of walking through them.
 
-const MERCHANTS := "res://assets/npc/npc_merchants.glb"
+## One merchant per file. npc_merchants.glb held both rigs in one scene, and the old code took
+## the bare meshes out of it and rebuilt them as plain MeshInstance3D — which throws the skeleton
+## away, so there was nothing left to attach an arm to a shoulder with. Each file is now one rig
+## at 1.72 m, exported at that height so nothing here ever scales a Skeleton3D.
+const MERCHANT_MODELS := [
+	{"model": "res://assets/npc/m01.glb", "clip": "NPC_merchant_rig_idle"},
+	{"model": "res://assets/npc/m02.glb", "clip": "NPC_merchant2_rig_idle"},
+]
 ## One rigged civilian per file, each carrying its own baked walk clip (NPC_civNN_rig_walk).
 ## Nothing in this script poses a bone: the clip does the work, which is the same reason the
 ## player's character looks right. The only edit made to the clip is dropping the position track
@@ -34,13 +41,24 @@ const KEEP_OUT := [
 	Rect2(46.8, -49.4, 7.2, 5.4),     # tools shop
 ]
 
-## Walkers are off while the sliding problem is being chased; the two merchants stay.
-const CIV_COUNT := 0
+## All ten walkers. They were switched off while the sliding was being chased; the models are now
+## exported at human height and driven by their own clips, so the two merchants are not the whole
+## town any more.
+const CIV_COUNT := 10
 
 ## Walkers step every other physics frame; their clip keeps the legs moving in between.
 var _odd := false
-const CIV_SPEED_MIN := 1.05
-const CIV_SPEED_MAX := 1.15
+## The crowd's walk clip was authored for a brisk jog: measured off the imported clip
+## (probe_crowd.gd) the planted foot travels back at a mean 2.87 m/s, with only 16 of 47 frames
+## carrying a foot, and the whole cycle is 0.5 s. Walking a body at a town pace while playing that
+## clip at its native rate is what "the feet skate" looks like.
+##
+## The fix is not a fudge factor: play the clip slower by exactly the ratio of the walk speed to
+## the clip's authored speed, so the stride and the ground speed stay in the same proportion and
+## the feet keep their grip. At 1.3 m/s that is a 0.45x clip and a ~1.1 s cycle — a walk.
+const CLIP_PACE := 2.87
+const CIV_SPEED_MIN := 1.25
+const CIV_SPEED_MAX := 1.45
 
 
 func _ready() -> void:
@@ -61,25 +79,27 @@ func _person(mesh: Mesh, nm: String) -> MeshInstance3D:
 
 
 func _merchants() -> void:
-	var ps := load(MERCHANTS) as PackedScene
-	if ps == null:
-		push_warning("town_npcs: merchants model missing")
-		return
-	var root: Node3D = ps.instantiate() as Node3D
-	var meshes: Array[Node] = root.find_children("*", "MeshInstance3D", true, false)
-	var i := 0
-	for spot in MERCHANT_SPOTS:
-		if i >= meshes.size():
-			break
-		var src := meshes[i] as MeshInstance3D
-		# solid, standing still: a static body with the visible mesh on it
+	var made := 0
+	for i in MERCHANT_SPOTS.size():
+		var spot: Dictionary = MERCHANT_SPOTS[i]
+		var info: Dictionary = MERCHANT_MODELS[i % MERCHANT_MODELS.size()]
+		var ps := load(String(info["model"])) as PackedScene
+		if ps == null:
+			push_warning("town_npcs: merchant model missing " + String(info["model"]))
+			continue
+		var art: Node3D = ps.instantiate() as Node3D
 		var body := StaticBody3D.new()
 		body.name = "Merchant%d" % i
 		body.position = spot["pos"]
 		body.rotation_degrees = Vector3(0.0, spot["yaw"], 0.0)
-		var vis := _person(src.mesh, "Mesh")
-		vis.material_override = src.material_override
-		body.add_child(vis)
+		body.add_child(art)
+		# The rig stays a rig: the clip plays on the skeleton, which is what keeps the arms on
+		# the shoulders and the legs under the hips.
+		var anim := art.find_child("*AnimationPlayer*", true, false) as AnimationPlayer
+		if anim != null:
+			_play_clip(anim, String(info["clip"]))
+		else:
+			push_warning("town_npcs: merchant model has no AnimationPlayer")
 		var col := CollisionShape3D.new()
 		col.name = "Shape"
 		var cap := CapsuleShape3D.new()
@@ -89,9 +109,8 @@ func _merchants() -> void:
 		col.position = Vector3(0, TARGET_HEIGHT * 0.5, 0)
 		body.add_child(col)
 		add_child(body)
-		i += 1
-	root.free()
-	print("NP merchants ", i, " target height ", TARGET_HEIGHT)
+		made += 1
+	print("NP merchants ", made, " (one rig each, idle clip)")
 
 
 func _civilians() -> void:
@@ -109,11 +128,9 @@ func _civilians() -> void:
 		body.name = "Walker%d" % i
 		var art: Node3D = ps.instantiate() as Node3D
 		body.add_child(art)
-		# scale to a person's height, measured from the model's own bounds
-		var h: float = _art_height(art)
-		if h > 0.05 and absf(h - TARGET_HEIGHT) > 0.2:
-			var sc: float = TARGET_HEIGHT / h
-			art.scale = Vector3(sc, sc, sc)
+		# No scaling here, ever. `art.scale` on a node above a Skeleton3D fights the skin matrix:
+		# limbs collapse toward the hips and the arms leave the shoulders — reported as "legs
+		# folded into the upper body". The models are exported at 1.72 m from Blender instead.
 		for mi in art.find_children("*", "GeometryInstance3D", true, false):
 			(mi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var anim := art.find_child("*AnimationPlayer*", true, false) as AnimationPlayer
@@ -145,6 +162,42 @@ func _civilians() -> void:
 ## `n` is the civilian's number, so the clip chosen is the one baked from ITS rig. Each exported
 ## GLB carries every rig's action, and picking the first "walk" gave all ten walkers civ01's
 ## clip played on their own, different skeletons.
+## Play one named clip, minus the object-level position track, and report what was chosen.
+##
+## The object-level track (a path with no ":" in it) is the one that slides the whole model out
+## of its body each loop; bone tracks look like "Skeleton3D:hips" and carry the actual walk, most
+## of it as bone translation, so they stay.
+func _play_clip(ap: AnimationPlayer, want: String) -> void:
+	var list := ap.get_animation_list()
+	if list.is_empty():
+		push_warning("town_npcs: no animations on " + ap.get_parent().name)
+		return
+	var pick := ""
+	for nm in list:
+		if nm == want:
+			pick = nm
+			break
+	if pick == "":
+		for nm in list:
+			if nm.to_lower().contains(want.to_lower()):
+				pick = nm
+				break
+	if pick == "":
+		pick = list[0]
+		push_warning("town_npcs: %s not found, played %s" % [want, pick])
+	var anim := ap.get_animation(pick)
+	if anim == null:
+		return
+	anim.loop_mode = Animation.LOOP_LINEAR
+	for t in range(anim.get_track_count() - 1, -1, -1):
+		var path := str(anim.track_get_path(t))
+		if anim.track_get_type(t) == Animation.TYPE_POSITION_3D and not path.contains(":"):
+			anim.remove_track(t)
+	ap.play(pick)
+	ap.speed_scale = 1.0
+	print("NP clip ", pick, " on ", ap.get_parent().name)
+
+
 func _play_own_clip(ap: AnimationPlayer, n: int) -> void:
 	var list := ap.get_animation_list()
 	if list.is_empty():
@@ -202,11 +255,11 @@ func _inside_shop(p: Vector3) -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	_odd = not _odd
-	if _odd:
-		return
-	# this branch runs every other frame, so cover the frames it skipped
-	delta *= 2.0
+	# Every walker steps every frame. This used to return on alternate frames to save skinning
+	# cost, doubling delta to cover them — but `move_and_slide()` uses the physics step's own
+	# delta and cannot be told otherwise, so a skipped frame is simply lost motion: the crowd
+	# walked at half the speed its clip was paced for (measured 0.73 m/s against a commanded
+	# 1.42), which is the feet sliding backwards while the body creeps. Ten bodies is nothing.
 	for child in get_children():
 		var b := child as CharacterBody3D
 		if b == null or not b.has_meta("target"):
@@ -256,10 +309,14 @@ func _physics_process(delta: float) -> void:
 		b.rotation.y = lerp_angle(b.rotation.y, want, rate)
 		# Match the clip rate to the ground speed, or the feet skate: the baked walk covers
 		# about 0.6 m of ground per cycle, so a walker at s m/s needs s/0.6 cycles per second.
+		# Keep the stride and the ground speed in proportion: the clip's own pace is CLIP_PACE,
+		# so a walker moving at s needs the clip at s / CLIP_PACE of its authored rate. Anything
+		# else is a skate, and a speed-scaled clip with an unscaled body is the same skate with
+		# a different sign.
 		if b.has_meta("anim"):
 			var ap := b.get_node_or_null(NodePath(str(b.get_meta("anim")))) as AnimationPlayer
 			if ap != null:
-				ap.speed_scale = 1.0
+				ap.speed_scale = speed / CLIP_PACE
 
 
 
