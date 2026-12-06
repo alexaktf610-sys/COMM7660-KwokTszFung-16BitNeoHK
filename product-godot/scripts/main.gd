@@ -2659,6 +2659,15 @@ func _fix_raised_ground() -> int:
 func _ensure_garden() -> void:
 	if garden_built:
 		return
+	# ?noworld=1 keeps the town out of the process. Crossing the gate assembles the whole baked
+	# world - ~193 MB, 1572 nodes - synchronously inside one tick, which on a CI runner is minutes
+	# of frozen page. The full-run test crosses the gate now, and that load alone was eating its
+	# entire budget (runs #66, #67, #68, 20-30 minutes each on one test). The flag is for the
+	# suite, not for players: the door still opens, the hop still lands, only the town is absent.
+	if _web_query().contains("noworld=1"):
+		print("GARDEN skipped (?noworld=1)")
+		garden_built = true
+		return
 	garden_built = true
 	_build_garden()
 	_build_wood_bridge()

@@ -14,7 +14,7 @@ test.describe.configure({ timeout: BUDGET.fullRun, retries: 0 })
 
 test.describe('the core loop', () => {
   test('runs from spawn to the far side', async ({ page }) => {
-    await boot(page, 'L1')
+    await boot(page, 'L1', '&noworld=1')
 
     // the wall stops her, the vault carries her over
     await walkTo(page, WALL_Z + 0.7)
@@ -69,7 +69,10 @@ test.describe('the core loop', () => {
     // software-rendered page does not reliably produce.
     expect(end.ended, 'the doorway must not end the run').toBe(false)
     expect(end.bag).toContain('locket')
-    expect(end.objective).toBe('leave')
+    // 'leave' was the objective while she could only reach the threshold. She crosses now, so
+    // the guidance has already moved on to 'garden' by the time this reads it; both are correct
+    // at a point on either side of the doorway.
+    expect(['leave', 'garden']).toContain(end.objective)
 
     // and it keeps publishing after the ending: a frozen snapshot is indistinguishable
     // from a run that never finished
@@ -78,7 +81,7 @@ test.describe('the core loop', () => {
   })
 
   test('the memory can be dismissed at the first line', async ({ page }) => {
-    await boot(page, 'L2')
+    await boot(page, 'L2', '&noworld=1')
       await takeLocket(page)
     await waitField(page, 'memoryOpen', true, 15_000)
 
