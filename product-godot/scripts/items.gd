@@ -12,7 +12,7 @@ const CATALOG := {
 	"medkit": {
 		"id": "medkit", "name": "Med Kit", "tag": "Medical",
 		"icon": "res://assets/icon_medkit.png",
-		"description": "A sealed field dressing in a tin case, still sterile: gauze, tape, one dose of painkiller.",
+		"description": "A sealed field dressing in a tin case, still sterile: gauze, tape, one dose of painkiller.\n\nRestore 100% health and 100% thirst",
 	},
 	"torch": {
 		"id": "torch", "name": "Torch", "tag": "Tool",
@@ -27,32 +27,32 @@ const CATALOG := {
 	"apple": {
 		"id": "apple", "name": "Apple", "tag": "Food",
 		"icon": "res://assets/icon_apple.png",
-		"description": "Small, waxy, one bruise. Kept cold somewhere until this morning.",
+		"description": "Small, waxy, one bruise. Kept cold somewhere until this morning.\n\nRestore 25% health and 50% thirst",
 	},
 	"water": {
 		"id": "water", "name": "Water bottle", "tag": "Drink",
 		"icon": "res://assets/icon_water.png", "use": "drink",
-		"description": "Half a litre in a scratched steel bottle. The cap is chained to the neck so it cannot be lost.",
+		"description": "Half a litre in a scratched steel bottle. The cap is chained to the neck so it cannot be lost.\n\nRestore 100% thirst",
 	},
 	"meat": {
 		"id": "meat", "name": "Cooked meat", "tag": "Food",
 		"icon": "res://assets/icon_meat.png",
-		"description": "Charred outside, still warm in the middle, wrapped in newspaper gone translucent with grease.",
+		"description": "Charred outside, still warm in the middle, wrapped in newspaper gone translucent with grease.\n\nRestore 50% health and 25% thirst",
 	},
 	"beer": {
 		"id": "beer", "name": "Beer", "tag": "Drink",
 		"icon": "res://assets/icon_beer.png",
-		"description": "A brown bottle with no label left. Warm, flat, and the best thing in the shop.",
+		"description": "A brown bottle with no label left. Warm, flat, and the best thing in the shop.\n\nRestore 10% thirst, reduce 10% health",
 	},
 	"wood": {
 		"id": "wood", "name": "Wood stick", "tag": "Material",
 		"icon": "res://assets/icon_wood.png",
-		"description": "A length of broken furniture, split clean. Burns, braces, and the merchants take as many as she can carry.",
+		"description": "A length of broken furniture, split clean. Burns, braces, and the merchants take as many as she can carry.\n\nCan be traded",
 	},
 	"scrap": {
 		"id": "scrap", "name": "Metal scrap", "tag": "Material",
 		"icon": "res://assets/icon_scrap.png",
-		"description": "A bent plate with the paint burnt off. Somebody will want it welded into something else.",
+		"description": "A bent plate with the paint burnt off. Somebody will want it welded into something else.\n\nCan be traded",
 	},
 }
 

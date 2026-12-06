@@ -75,7 +75,10 @@ func _build() -> void:
 
 	var veil := ColorRect.new()
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	veil.color = Color(0.027, 0.024, 0.020, 0.965)
+	# 0.965 put everything on the counter into near-darkness: the darker icons (torch, lockpicks,
+	# meat, wood, scrap) read as empty slots, and the card's own text came out at a tenth of its
+	# colour. The world behind only has to stop competing, not disappear.
+	veil.color = Color(0.020, 0.018, 0.016, 0.82)
 	veil.mouse_filter = Control.MOUSE_FILTER_STOP
 	root.add_child(veil)
 
@@ -281,9 +284,11 @@ func _paint(slots: Array[Panel], ids: Array[String], selling: bool) -> void:
 			c.queue_free()
 		var filled: bool = i < ids.size()
 		var picked: bool = filled and ids[i] == (_sel_mine if selling else _sel_theirs)
-		var bg := Color(0.22, 0.16, 0.10, 0.5)
+		# lighter than they were: a slot has to be a surface an icon can be seen against, and the
+		# old browns were within a shade of the icons themselves
+		var bg := Color(0.30, 0.25, 0.18, 0.55)
 		if filled:
-			bg = Color(0.16, 0.12, 0.08, 0.75)
+			bg = Color(0.44, 0.35, 0.22, 0.92)
 		slot.add_theme_stylebox_override("panel", _panel(bg, W_PICK if picked else W_BORDER, 2 if picked else 1))
 		if not filled:
 			continue
@@ -299,6 +304,7 @@ func _paint(slots: Array[Panel], ids: Array[String], selling: bool) -> void:
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		icon.texture = load(String(d.get("icon", "")))
+		icon.modulate = Color(1.18, 1.18, 1.18)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot.add_child(icon)
 
@@ -326,6 +332,12 @@ func _on_slot_input(event: InputEvent, selling: bool, i: int) -> void:
 	var id: String = ids[i]
 	_show(id, Shop.def(id))
 	if selling:
+		# Materials (wood, scrap) are what these counters buy, so a click on one hands it over
+		# there and then: it leaves her side and appears on theirs. Asking for a second click to
+		# pick a trade first made "wood can be traded" read as a dead slot.
+		if String(Shop.def(id).get("tag", "")) == "Material":
+			_sell_one(id)
+			return
 		_sel_mine = id
 		if _sel_theirs == "":
 			_status.text = "Now click something of theirs."
@@ -347,6 +359,21 @@ func _show(id: String, d: Dictionary) -> void:
 
 
 ## One item each way. Both halves are taken together, so nothing can be handed over for nothing.
+## One-way: a material leaves the bag and lands in the shop's stock. No price, no change back -
+## this world has no money, and the counter is the only place a stick of wood is worth anything.
+func _sell_one(id: String) -> void:
+	if _inv.take(id, 1) <= 0:
+		_status.text = "You have none of that."
+		_sel_mine = ""
+		refresh()
+		return
+	_shop["stock"][id] = int(_shop["stock"].get(id, 0)) + 1
+	_status.text = "Sold %s." % String(Shop.def(id).get("name", id))
+	_sel_mine = ""
+	refresh()
+	emit_signal("traded")
+
+
 func _swap() -> void:
 	if _sel_mine == "" or _sel_theirs == "":
 		return

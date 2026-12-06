@@ -2388,6 +2388,16 @@ func _tick_trade() -> void:
 func _try_trade() -> bool:
 	if _near_merchant < 0 or trade_screen == null:
 		return false
+	# A fade caught mid-way (the gate hop is one) freezes with `frozen`, and the counter sits
+	# under the fade layer. Opening the shop then showed the whole panel at whatever alpha the
+	# fade had reached - a third brightness, with icons that read as empty slots. Clear it first.
+	if _fade_phase != "":
+		_fade_p = 0.0
+		_fade_phase = ""
+		_hold_kind = ""
+		if _fade_rect:
+			_fade_rect.visible = false
+		frozen = false
 	trade_screen.open(_merchants[_near_merchant]["shop"])
 	_bubble.visible = false
 	return true
@@ -2433,6 +2443,11 @@ func _build_inventory() -> void:
 	if _web_query().contains("demo=shop") or _web_query().contains("demo=counter"):
 		inventory.add_n("wood", 2)
 		inventory.add_n("scrap", 1)
+	# ?endcard=1 raises the card at boot: the highway is a 3-minute walk past the woodland and a
+	# spawn there does not boot (the world only assembles on the gate), so the card is checked
+	# directly and the position trigger is left as the arithmetic it is.
+	if _web_query().contains("endcard=1"):
+		call_deferred("_show_endcard")
 	if _web_query().contains("demo=counter"):
 		# open the counter without travelling to the town: the town build is 178 MB of
 		# geometry and a boot that has to build it takes longer than the harness budget,
@@ -2700,6 +2715,12 @@ func _ensure_garden() -> void:
 		print("WORLD loaded ", baked_path, ": ", area_nodes, " children")
 		_drop_pebble_slabs()
 		_hide_painted_panels()
+		# The raised slab only exists in the tree once this bake is instantiated, which happens when
+		# the player approaches the gate - long after the tick's bounded retries are spent. Dropping
+		# it here is the deterministic moment: for a player the alley ceiling was coming back and the
+		# doorway sealed itself again, and only the tick was ever asked to look.
+		if _fix_raised_ground() > 0:
+			_ground_fixed = true
 		return
 	if ResourceLoader.exists("res://scenes/world_all.tscn"):
 		var world_scene := load("res://scenes/world_all.tscn") as PackedScene
@@ -2845,15 +2866,16 @@ func _mesh_at(p: Vector3) -> MeshInstance3D:
 ## is a wide open street with no roof and no lamps of its own, so the same values left it too dark
 ## to read. This raises the key, the fill and the ambient once she is past the gate, easing over
 ## about a second so the change is not a switch.
-const TOWN_SUN := 0.95
-const TOWN_FILL := 0.45
-const TOWN_AMBIENT := 0.85
+const TOWN_SUN := 1.15
+const TOWN_FILL := 0.55
+const TOWN_AMBIENT := 1.15
 const ALLEY_SUN := 0.10
 const ALLEY_FILL := 0.22
 const ALLEY_AMBIENT := 0.34
 ## the gate sits at z -33: the alley runs -5..-28, the town -44..-70
 const TOWN_FROM_Z := -30.0
 const TOWN_FULL_Z := -38.0
+const WOOD_LIGHT_X := 100.0
 
 var _fill_light: DirectionalLight3D
 var _town_light := 0.0
@@ -2868,6 +2890,10 @@ func _tick_town_light(delta: float) -> void:
 	var want := 0.0
 	if player.position.z < TOWN_FROM_Z:
 		want = clampf((TOWN_FROM_Z - player.position.z) / (TOWN_FROM_Z - TOWN_FULL_Z), 0.0, 1.0)
+	# The woodland sits past the town's east door and was lit by nothing at all: the bake there is
+	# unlit geometry, so it came out as silhouettes. Same key and fill, reached by x.
+	if player.position.x > WOOD_LIGHT_X:
+		want = 1.0
 	_town_light = lerpf(_town_light, want, 1.0 - exp(-4.0 * delta))
 	_sun.light_energy = lerpf(ALLEY_SUN, TOWN_SUN, _town_light)
 	_world_env.environment.ambient_light_energy = lerpf(ALLEY_AMBIENT, TOWN_AMBIENT, _town_light)
@@ -3190,6 +3216,60 @@ func _build_garden() -> void:
 	_light(Vector3(0.0, floor_y + 5.0, gz - 7.0), "a6b6b4", 0.8, 18.0)
 	_light(Vector3(0.0, floor_y + 4.0, gz - 14.0), "9aabaa", 0.6, 16.0)
 	_tick_lights()
+
+
+## The end of what is built. The highway is the last surface east of the woodland (scene 75, 8.73,
+## 39 at an offset of (111, 0, -55): world x 151..221, z -31..-1), so stepping onto it is the one
+## honest place to say the run stops here. The card is a plain black screen with one line.
+const HIGHWAY_X := 152.0
+const HIGHWAY_Z := -16.0
+const HIGHWAY_HALF_Z := 16.5
+const HIGHWAY_Y := 7.8
+
+var _endcard_shown := false
+var _endcard: CanvasLayer = null
+
+
+func _tick_endcard() -> void:
+	# Hold the player for as long as the card is up. Setting it once in _show_endcard was not
+	# enough: the card can be raised before the state that reads `frozen` has settled, and the run
+	# would carry on walking behind an opaque screen.
+	if _endcard != null:
+		frozen = true
+		return
+	if _endcard_shown or player == null:
+		return
+	var p := player.position
+	if p.x > HIGHWAY_X and absf(p.z - HIGHWAY_Z) < HIGHWAY_HALF_Z and p.y > HIGHWAY_Y:
+		_endcard_shown = true
+		_transition(func() -> void: _show_endcard(), 1.2, 0.9, false)
+
+
+func _show_endcard() -> void:
+	if _endcard != null:
+		return
+	var cl := CanvasLayer.new()
+	cl.name = "EndCard"
+	cl.layer = 130            # above the fade (100) and the debug line (120)
+	add_child(cl)
+	var bg := ColorRect.new()
+	bg.color = Color(0, 0, 0, 1)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cl.add_child(bg)
+	var line := Label.new()
+	line.text = "to be continue..."
+	line.add_theme_font_size_override("font_size", 34)
+	line.add_theme_color_override("font_color", Color("e8dcc0"))
+	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	line.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cl.add_child(line)
+	_endcard = cl
+	# the run is over: let the fade come back up over the card, but do not let her walk on
+	frozen = true
+	print("ENDCARD shown at x %.1f z %.1f" % [player.position.x, player.position.z])
 
 
 func _build_fade() -> void:
@@ -4254,6 +4334,7 @@ func _first_skeleton(n: Node) -> Skeleton3D:
 func _physics_process(delta: float) -> void:
 	_tick_pick(delta)
 	_tick_trade()
+	_tick_endcard()
 	_tick_town_light(delta)
 	_check_cave_fire()
 	_tick_hint(delta)
@@ -4386,7 +4467,10 @@ func _tick_once(delta: float) -> void:
 		input = Vector2(world.x, world.z)
 	var wants_move := input != Vector2.ZERO
 	input = input.normalized()
-	if frozen:
+	# The end card is a hard stop in its own right: it is raised from a deferred call and the
+	# opening fade's completion clears `frozen` afterwards, so the flag alone let her keep walking
+	# behind an opaque screen.
+	if frozen or _endcard != null:
 		input = Vector2.ZERO
 
 	# Shift runs. Ten percent, as asked: a brisk walk,
@@ -4629,7 +4713,9 @@ func _tick_once(delta: float) -> void:
 		# for _ensure_garden(). It must not run every tick either: the scan walks the whole baked
 		# world, and on the CI runner that alone pushed the full-run test past its 900 s ceiling
 		# twice. A handful of attempts, spaced out, is plenty - the world is loaded within a second.
-		if not _ground_fixed and _t > 0.4 and _t - _ground_try_at > 0.3:
+		# Only spend retries once there is a world to inspect: otherwise the eight attempts are
+		# used up at boot and a bake that loads later is never checked at all.
+		if not _ground_fixed and world_loaded and _t > 0.4 and _t - _ground_try_at > 0.3:
 			_ground_try_at = _t
 			_ground_tries += 1
 			if _fix_raised_ground() > 0 or _ground_tries >= 8:

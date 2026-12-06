@@ -6,15 +6,15 @@
        context created suspended stays silent until it is resumed, so the music cannot start
        under the film. The game itself keeps loading behind the overlay. -->
   <style>
-    #neo-intro { position: fixed; inset: 0; z-index: 99999; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; text-align: center; padding: 24px;
-      background: radial-gradient(circle at 50% 40%, #16202b 0%, #080b0f 70%);
+    #neo-intro { position: fixed; inset: 0; z-index: 99999; display: block; padding: 0;
+      background: #080b0f;
       font-family: ui-monospace, Menlo, monospace; color: #dfe6e2; cursor: pointer;
       transition: opacity .45s ease; }
     #neo-intro h1 { font-size: clamp(28px, 6vw, 64px); letter-spacing: .18em; margin: 0;
       color: #f0e6cf; text-shadow: 0 0 18px rgba(255,138,42,.35), 3px 3px 0 #0a0d10; }
     #neo-intro p { margin: 14px 0 34px; font-size: clamp(11px, 1.6vw, 15px);
       letter-spacing: .32em; color: #7f938c; text-transform: uppercase; }
+    #neo-menu { width: 100%; height: 100%; border: 0; display: block; background: #080b0f; }
     #neo-start { font: inherit; font-size: clamp(13px, 1.8vw, 17px); letter-spacing: .3em;
       text-transform: uppercase; color: #120d08; background: #d9702f; border: 3px solid #f0e6cf;
       padding: 14px 34px; cursor: pointer; box-shadow: 0 0 0 3px #120d08, 6px 6px 0 #120d08; }
@@ -49,9 +49,16 @@
 
     function build() {
       if (document.getElementById("neo-intro")) { return; }
-      var menu = el("div", "neo-intro",
-        "<h1>16-BIT NEO HK</h1><p>a night above the harbour</p>" +
-        '<button id="neo-start">Start</button><div id="neo-hint">press start</div>');
+      // The title menu is its own document (web/menu.html) rather than markup grown inside this
+      // shell: it carries a 460 KB pixel-font poster and its own key handling, and keeping it in a
+      // frame means an edit to the menu cannot break the film or the engine hand-off.
+      var menu = el("div", "neo-intro");
+      var frame = document.createElement("iframe");
+      frame.id = "neo-menu";
+      frame.src = "menu.html";
+      frame.setAttribute("allow", "autoplay; fullscreen");
+      frame.setAttribute("title", "NEO HK STORIES : 2055 - title menu");
+      menu.appendChild(frame);
       var film = el("div", "neo-film");
       var video = document.createElement("video");
       var idx = 0;
@@ -117,14 +124,15 @@
         }
       });
       skip.addEventListener("click", function (e) { e.stopPropagation(); finish(); });
-      document.getElementById("neo-start").addEventListener("click", function (e) {
-        e.stopPropagation();
-        playFilm();
+      // PLAY inside the frame asks for the sequence; the shell is the only thing that can start
+      // the film and then the engine, so the message is the whole contract between them.
+      window.addEventListener("message", function (e) {
+        if (e.data && e.data.type === "neo-menu-play") { playFilm(); }
       });
-      menu.addEventListener("click", playFilm);
+      // Keys are the frame's while the menu is up. Only the film needs this listener, and any
+      // key during the film skips it.
       document.addEventListener("keydown", function (e) {
         if (film.style.display === "flex") { finish(); }
-        else if (e.key === "Enter" || e.key === " ") { playFilm(); }
       });
     }
 

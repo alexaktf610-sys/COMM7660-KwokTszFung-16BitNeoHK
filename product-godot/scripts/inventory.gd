@@ -26,7 +26,7 @@ const WATER := {
 	"name": "Water bottle",
 	"tag": "Consumable",
 	"icon": "res://assets/icon_water.png",
-	"description": "Half a litre in a scratched steel bottle. The cap is chained to the neck so it cannot be lost.",
+	"description": "Half a litre in a scratched steel bottle. The cap is chained to the neck so it cannot be lost.\n\nRestore 100% thirst",
 	"use": "drink",
 }
 
@@ -35,7 +35,7 @@ const FOOD := {
 	"name": "Canned food",
 	"tag": "Consumable",
 	"icon": "res://assets/icon_food.png",
-	"description": "A dented tin with the label worn off. The ring pull is still intact.",
+	"description": "A dented tin with the label worn off. The ring pull is still intact.\n\nRestore 50% health",
 	"use": "eat",
 }
 

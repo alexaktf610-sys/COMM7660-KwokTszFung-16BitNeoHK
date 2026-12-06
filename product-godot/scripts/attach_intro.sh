@@ -6,7 +6,8 @@
 set -e
 root=$(dirname "$0")/..
 out=${1:-$root/build/web}
-for f in intro.mp4 intro.webm; do
+# menu.html is the opening screen, referenced by shell.html as a sibling file.
+for f in intro.mp4 intro.webm menu.html; do
     cp "$root/web/$f" "$out/$f"
 done
 echo "intro attached to $out"

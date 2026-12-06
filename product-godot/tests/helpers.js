@@ -138,7 +138,14 @@ export async function held(page, fn) {
  */
 export async function dismissIntro(page) {
   if (!(await page.evaluate(() => !!document.getElementById('neo-intro')))) return
-  await page.click('#neo-start')
+  // The menu is its own document inside #neo-menu now, so PLAY is a click in that frame. The old
+  // #neo-start button is still handled for older exports and for the smoke job's artifact.
+  const play = page.frameLocator('#neo-menu').locator('[data-act="play"]')
+  if (await page.evaluate(() => !!document.getElementById('neo-menu'))) {
+    await play.click({ timeout: 20000 })
+  } else {
+    await page.click('#neo-start')
+  }
   await page.waitForTimeout(400)
   if (await page.evaluate(() => !!document.getElementById('neo-skip'))) {
     await page.click('#neo-skip')
