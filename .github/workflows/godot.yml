@@ -4,6 +4,16 @@ name: godot
 # change to the frozen Three.js build does not pay for a 1.3 GB template download and a
 # second browser suite.
 #
+# Ported to the self-hosted Mac runner. The Linux shape did not survive the move, and the
+# four places it broke are the four that are different here: the editor archive is the
+# macOS universal bundle, the templates live under ~/Library/Application Support/Godot,
+# BSD stat applies, and --with-deps has no meaning without apt. Nothing about the export
+# or the assertions changed.
+#
+# One shard, not five. The shards existed because a 2-core Linux runner could not finish
+# the suite inside the cap; five jobs on one laptop would still queue against one runner
+# and pay the export five times over. The matrix is kept so re-sharding is one line.
+#
 # There is deliberately no deploy job here. Pages keeps serving product/dist until v0.2
 # is tagged: six participants are playing that build, and swapping a 38 MB wasm page
 # unter someone mid-session is not a deployment, it is an incident. When v0.2 is cut,
@@ -40,11 +50,15 @@ env:
   GODOT_TAG: 4.7.2-stable
   GODOT_VERSION: 4.7.2.stable
   GODOT_DIR: ${{ github.workspace }}/.godot-ci
+  # The editor is a .app bundle on macOS, and it only finds its own resources when it is
+  # invoked through Contents/MacOS, so every step that runs Godot uses this, not a bare
+  # `godot` on PATH.
+  GODOT_BIN: ${{ github.workspace }}/.godot-ci/Godot.app/Contents/MacOS/Godot
 
 jobs:
   export-and-test:
     name: export and test
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS, X64]
     # 60, not 150. The suite no longer waits for a rendered frame to advance game time —
     # it steps the build's own clock (`__neoAdvance`), so the walk, the memory reveal and
     # the full loop cost milliseconds instead of the 45-100 wall-clock minutes they cost
@@ -69,7 +83,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5]
+        # One, because there is one runner. Five shards were a response to a 2-core Linux
+        # box that could not finish the suite inside the cap; here they would queue behind
+        # each other and pay the export five times for the same asserted behaviour.
+        shard: [1]
     timeout-minutes: 90
 
     steps:
@@ -84,7 +101,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ env.GODOT_DIR }}
-          key: godot-${{ env.GODOT_TAG }}-linux
+          key: godot-${{ env.GODOT_TAG }}-macos-universal
 
       - name: install the engine and the templates
         if: steps.godot-cache.outputs.cache-hit != 'true'
@@ -94,11 +111,16 @@ jobs:
           cd "$GODOT_DIR"
 
           echo "::group::download the editor"
+          # universal, not x86_64: the same bundle runs native on this arm64 machine and
+          # under Rosetta if the runner is ever re-registered as x64.
           curl -fsSL -o godot.zip \
-            "https://github.com/godotengine/godot/releases/download/${GODOT_TAG}/Godot_v${GODOT_TAG}_linux.x86_64.zip"
+            "https://github.com/godotengine/godot/releases/download/${GODOT_TAG}/Godot_v${GODOT_TAG}_macos.universal.zip"
           unzip -q godot.zip
-          mv "Godot_v${GODOT_TAG}_linux.x86_64" godot
-          chmod +x godot
+          mv Godot.app "$GODOT_DIR/Godot.app" 2>/dev/null || true
+          chmod +x Godot.app/Contents/MacOS/Godot
+          # curl does not set the quarantine bit, but a copy from a browser would; clearing
+          # it is what keeps Gatekeeper from refusing the editor halfway through a run.
+          xattr -dr com.apple.quarantine Godot.app 2>/dev/null || true
           echo "::endgroup::"
 
           echo "::group::download the export templates"
@@ -111,15 +133,17 @@ jobs:
           # keeps the editor and the templates, not the postage
           rm -f godot.zip templates.tpz
 
-          ./godot --version
+          "$GODOT_BIN" --version
 
       - name: put the templates where Godot looks for them
         run: |
           set -euo pipefail
-          mkdir -p "$HOME/.local/share/godot/export_templates"
-          rm -rf "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}"
-          cp -R "$GODOT_DIR/tpl/templates" "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}"
-          ls "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}" | head
+          # macOS keeps them under Application Support, not ~/.local/share
+          dest="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}"
+          mkdir -p "$(dirname "$dest")"
+          rm -rf "$dest"
+          cp -R "$GODOT_DIR/tpl/templates" "$dest"
+          ls "$dest" | head
 
       # Assets have to be imported before an export, or the export fails with
       # "No loader found" for every texture. This is the trap that cost the spike an
@@ -143,7 +167,7 @@ jobs:
         run: |
           set -uo pipefail
           status=0
-          "$GODOT_DIR/godot" --headless --import --path . 2>&1 | tee /tmp/import.log | tail -20 || status=$?
+          "$GODOT_BIN" --headless --import --path . 2>&1 | tee /tmp/import.log | tail -20 || status=$?
           count=$(find .godot/imported -name "*.ctex" 2>/dev/null | wc -l)
           fatal=$(grep -cE "Parse Error|Failed to load script|Could not find type" /tmp/import.log || true)
           echo "imported textures: $count (godot exit $status, fatal script errors: $fatal)"
@@ -159,14 +183,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/web
-          "$GODOT_DIR/godot" --headless --path . --export-release "Web" build/web/index.html
+          "$GODOT_BIN" --headless --path . --export-release "Web" build/web/index.html
           ls -lh build/web
           # an export that produced no wasm is a failed export that exited zero
           test -s build/web/index.wasm
           # a pck that lost the imported assets still exports and still runs, it just boots into
           # nothing; the floor is well under the ~171 MB a complete build packs and well over the
           # 72 MB an import-less one produces
-          pck=$(stat -c%s build/web/index.pck)
+          # BSD stat: -f%z, because -c is GNU and this ran on a Mac
+          pck=$(stat -f%z build/web/index.pck)
           echo "pck bytes: $pck"
           if [ "$pck" -lt 125829120 ]; then
             echo "::error::index.pck is only $pck bytes; the imported assets did not reach the build"
@@ -205,22 +230,14 @@ jobs:
           echo "::error::npm ci failed three times"
           exit 1
 
+      # macOS: no apt, so --with-deps has nothing to install and is rejected.
       - name: install a browser
         working-directory: product-godot
-        run: |
-          npx playwright install --with-deps chromium || {
-            # --with-deps shells out to apt for the font packages. When a runner cannot resolve
-            # security.ubuntu.com the whole job dies here, before a single test runs — twice in a row
-            # on 11 Nov (#24 attempts 1 and 2, 10.1 minutes each). The ubuntu-latest image already
-            # carries the shared libraries Chromium needs, so fall back to the plain install: a job
-            # that runs the suite without the CJK fonts is worth more than a job that never starts.
-            echo "::warning::--with-deps failed (apt/mirror unreachable); falling back to a plain browser install"
-            npx playwright install chromium
-          }
+        run: npx playwright install chromium
 
       - name: test the build
         working-directory: product-godot
-        run: npx playwright test --shard=${{ matrix.shard }}/5
+        run: npx playwright test --shard=${{ matrix.shard }}/1
 
       - name: keep the report
         if: always()
@@ -250,7 +267,7 @@ jobs:
   smoke-the-artifact:
     name: smoke the artifact
     needs: export-and-test
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS, X64]
     # Back down to 20: this job no longer replays the level. It checks that the uploaded
     # artifact boots from the served path and keeps publishing state, which is what the job
     # is for; the full playthrough lives in `loop.spec`, in the job that exported the build.
@@ -292,18 +309,10 @@ jobs:
           echo "::error::npm ci failed three times"
           exit 1
 
+      # Same as the export job: --with-deps is an apt flag.
       - name: install a browser
         working-directory: product-godot
-        run: |
-          npx playwright install --with-deps chromium || {
-            # --with-deps shells out to apt for the font packages. When a runner cannot resolve
-            # security.ubuntu.com the whole job dies here, before a single test runs — twice in a row
-            # on 11 Nov (#24 attempts 1 and 2, 10.1 minutes each). The ubuntu-latest image already
-            # carries the shared libraries Chromium needs, so fall back to the plain install: a job
-            # that runs the suite without the CJK fonts is worth more than a job that never starts.
-            echo "::warning::--with-deps failed (apt/mirror unreachable); falling back to a plain browser install"
-            npx playwright install chromium
-          }
+        run: npx playwright install chromium
 
       - name: serve the artifact and smoke it
         working-directory: product-godot
