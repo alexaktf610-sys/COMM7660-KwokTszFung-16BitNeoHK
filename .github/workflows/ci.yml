@@ -48,17 +48,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          cache: pip
+      # No setup-python here. On macOS x64 that action unpacks a python build whose
+      # installer hardcodes /Users/runner/hostedtoolcache, a directory that exists only on
+      # GitHub's images, and the job dies with "mkdir: /Users/runner: Permission denied"
+      # before a single step runs. AGENT_TOOLSDIRECTORY and RUNNER_TOOL_CACHE are both set
+      # on this runner and it ignores them, so the fix is not an environment variable.
+      #
+      # The Mac carries Python 3.14.7, the interpreter this estimate was recorded against
+      # (see analysis/requirements.txt), so a venv is cheaper than a 100 MB download and a
+      # closer reproduction of the recorded number.
+      - name: create the venv
+        run: python3 -m venv "$RUNNER_TEMP/analysis-venv"
+        working-directory: .
 
       - name: install
-        run: pip install -r analysis/requirements.txt
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/analysis-venv/bin/python" -m pip install -q -r analysis/requirements.txt
         working-directory: .
 
       - name: reproduce the recorded estimate
-        run: python analysis/scripts/check_primary_estimate.py
+        run: $RUNNER_TEMP/analysis-venv/bin/python analysis/scripts/check_primary_estimate.py
         working-directory: .
 
   test:
