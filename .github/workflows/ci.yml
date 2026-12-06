@@ -126,7 +126,10 @@ jobs:
       vars.PAGES_ENABLED == 'true'
       && github.ref == 'refs/heads/main'
       && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    # Self-hosted like the jobs feeding it: deploy-pages is a plain node action calling the
+    # Pages API, so it does not care which machine runs it, only that `needs:` produced the
+    # artifact. Keeps the last billed job off the meter.
+    runs-on: [self-hosted, macOS, X64]
     permissions:
       pages: write
       id-token: write
@@ -143,7 +146,8 @@ jobs:
     name: smoke test the deployment
     needs: deploy
     if: vars.PAGES_ENABLED == 'true'
-    runs-on: ubuntu-latest
+    # Self-hosted: this job fetches the deployed URL, so nothing about it is Linux specific.
+    runs-on: [self-hosted, macOS, X64]
     steps:
       - uses: actions/checkout@v4
 
@@ -157,17 +161,9 @@ jobs:
         run: npm ci
         working-directory: product
 
+      # Same reasoning as the test job: --with-deps is apt-only, and macOS rejects it.
       - name: install a browser
-        run: |
-          npx playwright install --with-deps chromium || {
-            # --with-deps shells out to apt for the font packages. When a runner cannot resolve
-            # security.ubuntu.com the whole job dies here, before a single test runs — twice in a row
-            # on 11 Nov (#24 attempts 1 and 2, 10.1 minutes each). The ubuntu-latest image already
-            # carries the shared libraries Chromium needs, so fall back to the plain install: a job
-            # that runs the suite without the CJK fonts is worth more than a job that never starts.
-            echo "::warning::--with-deps failed (apt/mirror unreachable); falling back to a plain browser install"
-            npx playwright install chromium
-          }
+        run: npx playwright install chromium
         working-directory: product
 
       # the deployed URL is what the marker will open, so test that and not dist/
