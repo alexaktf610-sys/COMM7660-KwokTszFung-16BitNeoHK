@@ -1,0 +1,62 @@
+name: runner selftest
+
+# Proves the self-hosted Mac runner actually picks up and runs a job.
+#
+# Deliberately dispatch-only: nothing here may fire on a push. The repository's CI
+# history is evidence for the report, and an unattended probe that fails because a
+# laptop was asleep is noise in that history, not signal.
+#
+# This does NOT run the export. `godot.yml` is Linux-specific in four places (linux
+# editor archive, ~/.local/share templates, `stat -c`, `apt` via --with-deps), so the
+# macOS port is its own piece of work. This job answers one question only: does a job
+# land on the Mac and finish?
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runner-selftest-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  selftest:
+    name: selftest on the Mac
+    # Matches the labels the runner registered with: self-hosted, macOS, X64.
+    # It is the x64 runner binary under Rosetta on an arm64 machine, so X64 is honest.
+    runs-on: [self-hosted, macOS, X64]
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: who and where
+        run: |
+          echo "host:    $(hostname)"
+          echo "user:    $(whoami)"
+          echo "macos:   $(sw_vers -productVersion)"
+          echo "uname:   $(uname -mrs)"
+          echo "runner:  $RUNNER_NAME ($RUNNER_OS/$RUNNER_ARCH)"
+          echo "ws:      $GITHUB_WORKSPACE"
+          df -h "$GITHUB_WORKSPACE" | tail -1
+
+      - name: the tools the suite would need
+        run: |
+          set -uo pipefail
+          for t in node npm python3 git; do
+            printf '%-8s %s\n' "$t" "$(command -v "$t" || echo MISSING)"
+          done
+          node -v 2>/dev/null || true
+          python3 -V 2>/dev/null || true
+          # Godot is not on PATH here; the app bundle is, if it is installed.
+          godot=/Applications/Godot.app/Contents/MacOS/Godot
+          if [ -x "$godot" ]; then echo "godot    $("$godot" --version)"; else echo "godot    MISSING"; fi
+
+      - name: the checkout is real
+        run: |
+          set -euo pipefail
+          ls -1d product-godot
+          test -f product-godot/project.godot
+          git log --oneline -1
