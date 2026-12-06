@@ -9,7 +9,8 @@ import {
 // nine minutes of wall clock there, against a 300 s default that then fires *during* a
 // page call and reads exactly like a wedged browser (#28, #29). Fifteen minutes, and the
 // 90-minute job cap still holds.
-test.describe.configure({ timeout: BUDGET.fullRun })
+// no retry: this is the slowest test in the suite and a retry doubles its cost
+test.describe.configure({ timeout: BUDGET.fullRun, retries: 0 })
 
 test.describe('the core loop', () => {
   test('runs from spawn to the far side', async ({ page }) => {

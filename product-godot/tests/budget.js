@@ -67,11 +67,14 @@ export const BUDGET = {
    * A test that plays the level end to end. Wall clock, not game time: the route is driven by
    * `__neoAdvance`, but the browser still has to boot and render its way through it.
    *
-   * Fifteen minutes, matching what loop.spec.js has always said out loud. Run #63 killed the
+   * Thirty minutes. The runner plays this at about 0.04x real time, so the ~35 s of game time
+   * the route uses costs 15-25 minutes there; 1200 s was still on the wrong side of that (run #67
+   * killed it at 20.2 minutes, twice). loop.spec.js also sets retries: 0, because a retry doubles
+   * the cost of the slowest test in the suite and only the 90-minute job cap was catching it. Run #63 killed the
    * full run at 5.2 minutes with "Test timeout of 300000ms exceeded" — the five minutes it had
    * here — while the same test passes locally in 4.6 minutes. No headroom at all on the runner,
    * so the number was timing the machine. Fifteen keeps every assertion and leaves the 90-minute
    * job cap to catch a genuine hang.
    */
-  fullRun: 1_200_000,
+  fullRun: 1_800_000,
 }
