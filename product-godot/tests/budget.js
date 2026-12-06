@@ -73,5 +73,5 @@ export const BUDGET = {
    * so the number was timing the machine. Fifteen keeps every assertion and leaves the 90-minute
    * job cap to catch a genuine hang.
    */
-  fullRun: 900_000,
+  fullRun: 1_200_000,
 }

@@ -2610,6 +2610,8 @@ var _gate_blink_done := false
 var _gate_step_done := false
 ## set once the raised street slab has been dropped
 var _ground_fixed := false
+var _ground_tries := 0
+var _ground_try_at := 0.0
 
 ## The court's built floor stops at x 87.1; the woodland's terrain does not begin until about
 ## x 100, and between them there is nothing. Walking east out of the court put her over that
@@ -4615,9 +4617,14 @@ func _tick_once(delta: float) -> void:
 			if _spawn_wait > 3.0:
 				_spawn_snap = false
 		# The raised street slab has to go before she can even reach the gate, so this cannot wait
-		# for _ensure_garden(): retry every tick until one is found and dropped.
-		if not _ground_fixed and _t > 0.4 and _fix_raised_ground() > 0:
-			_ground_fixed = true
+		# for _ensure_garden(). It must not run every tick either: the scan walks the whole baked
+		# world, and on the CI runner that alone pushed the full-run test past its 900 s ceiling
+		# twice. A handful of attempts, spaced out, is plenty - the world is loaded within a second.
+		if not _ground_fixed and _t > 0.4 and _t - _ground_try_at > 0.3:
+			_ground_try_at = _t
+			_ground_tries += 1
+			if _fix_raised_ground() > 0 or _ground_tries >= 8:
+				_ground_fixed = true
 		_tick_character(delta)
 		_hold_debug_camera()
 		_tick_minimap()

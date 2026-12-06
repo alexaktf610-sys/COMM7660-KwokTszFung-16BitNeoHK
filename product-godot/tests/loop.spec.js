@@ -1,7 +1,7 @@
 import { BUDGET } from './budget.js'
 import {
   test, expect, boot, state, tap, walkTo, waitField, waitLine, logEvents, waitGame, driveUntil,
-  WALL_Z, RELIC_Z, walkUntil, strafeTo, takeLocket, crossWall
+  WALL_Z, RELIC_Z, walkUntil, strafeTo, takeLocket, crossWall, center
 } from './helpers.js'
 
 // This file plays the whole level in one test, and it is the only one that does. Boot alone
@@ -44,7 +44,7 @@ test.describe('the core loop', () => {
 
     // the gate, and the far side. Back to the centre line first: the opening is 2.6 m
     // wide, and the locket leaves the player against the east wall.
-    await strafeTo(page, 0)
+    await center(page, 0)
     await walkTo(page, -30.8)
     await waitField(page, 'doorOpen', true, 10_000)
     // `ended` marks leaving the block into the town (x > 62), not the alley door — this test
@@ -54,7 +54,7 @@ test.describe('the core loop', () => {
     // doorway is narrow, and a straight line sometimes stops on the threshold. Centre first,
     // then straight, then a funnel that leans away from the near jamb — the same shape as
     // passTheDoor, but keyed on z, because z is what "through" means here.
-    await strafeTo(page, 0)
+    await center(page, 0)
     let through = await driveUntil(page, 'w', () => window.__neo.z < -31.2, null, BUDGET.leg)
     if (!through) through = await driveUntil(page, 'wa', () => window.__neo.z < -31.2, null, BUDGET.leg)
     if (!through) through = await driveUntil(page, 'wd', () => window.__neo.z < -31.2, null, BUDGET.leg)

@@ -600,3 +600,23 @@ export async function waitForBoot(page) {
     page.off('console', onConsole)
   }
 }
+
+/**
+ * Bring her to an x by pressing keys, with no hook involved.
+ *
+ * `strafeTo` leans on `window.__neoStopXAt`, and when that stops taking effect it returns
+ * without complaint: the full-run test then pushed north at x -4.00, four metres outside a
+ * 2.6 m doorway, for the whole leg budget and failed on "she should get through the doorway".
+ * This measures and retries instead, so a broken hook cannot masquerade as a broken door.
+ */
+export async function center(page, target = 0, tol = 0.6, tries = 14) {
+  for (let i = 0; i < tries; i++) {
+    const s = await state(page)
+    if (Math.abs(Number(s.x) - target) < tol) return true
+    const key = Number(s.x) < target ? 'd' : 'a'
+    await page.keyboard.down(key)
+    await page.waitForTimeout(220)
+    await page.keyboard.up(key)
+  }
+  return Math.abs(Number((await state(page)).x) - target) < tol
+}
