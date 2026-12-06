@@ -37,7 +37,11 @@ defaults:
 jobs:
   analysis:
     name: analytical correctness
-    runs-on: ubuntu-latest
+    # Self-hosted: GitHub-hosted minutes are billed, self-hosted ones are not, and this
+    # job is a pip install plus one script — a laptop that is already awake costs nothing.
+    # The labels are the x64 runner set; the runner binary under Rosetta reports X64.
+    runs-on: [self-hosted, macOS, X64]
+
     # Table 6, page 24: "A checked estimate or calculation is reproduced from frozen
     # permitted inputs within a justified tolerance." This refits the Phase 1 primary
     # model from the frozen clean dataset and compares it to the recorded coefficient.
@@ -59,7 +63,11 @@ jobs:
 
   test:
     name: build and test
-    runs-on: ubuntu-latest
+    # Self-hosted, and this is the job that was costing the allowance. The suite was
+    # shaped around a 2-core Linux runner with no GPU; a real Mac finishes the same
+    # assertions in a fraction of the wall time, and none of that time is billed.
+    runs-on: [self-hosted, macOS, X64]
+
     steps:
       - uses: actions/checkout@v4
 
@@ -75,17 +83,11 @@ jobs:
       - name: build
         run: npm run build
 
+      # No --with-deps here: that flag exists to apt-install Chromium's shared libraries
+      # on a bare Linux image, and on macOS it is not supported. The Mac already has them.
+      # The browser is cached in ~/Library/Caches/ms-playwright, so only the first run pays.
       - name: install a browser
-        run: |
-          npx playwright install --with-deps chromium || {
-            # --with-deps shells out to apt for the font packages. When a runner cannot resolve
-            # security.ubuntu.com the whole job dies here, before a single test runs — twice in a row
-            # on 11 Nov (#24 attempts 1 and 2, 10.1 minutes each). The ubuntu-latest image already
-            # carries the shared libraries Chromium needs, so fall back to the plain install: a job
-            # that runs the suite without the CJK fonts is worth more than a job that never starts.
-            echo "::warning::--with-deps failed (apt/mirror unreachable); falling back to a plain browser install"
-            npx playwright install chromium
-          }
+        run: npx playwright install chromium
 
       - name: test
         run: npm test
