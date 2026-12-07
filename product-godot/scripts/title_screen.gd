@@ -13,14 +13,18 @@ const TITLE := "NEO-HK Stories:2100"
 const AMBER := Color("f0c987")
 const AMBER_HOT := Color("ffdca6")
 const AMBER_DIM := Color("8f7248")
+# Every attribution below is a licence condition, not a courtesy: the music is CC BY and the
+# title font is CC BY-SA, so both must be named wherever the game is handed out.
 const CREDIT_LINES := [
-	"A student prototype for COMM7660",
+	"NEO-HK Stories:2100  -  a student prototype",
 	"",
-	"Design, code and art  Kwok Tsz Fung",
-	"Engine  Godot 4.7.2",
-	"Film and poster  original work",
+	"Design, code, level, film   Kwok Tsz Fung",
+	"Course   HKBU COMM7660",
+	"Engine   Godot 4.7.2",
 	"",
-	"Placeholder credit list - replace before release",
+	"Art   Kenney  (kenney.nl)  CC0 1.0",
+	"Music   \"Retro Dreamscape\"  Twin Musicom  CC BY 4.0",
+	"Title font   KenPixel  Kenney  CC BY-SA 3.0",
 ]
 
 var _root: Control
@@ -47,6 +51,8 @@ func _ready() -> void:
 	var _args: PackedStringArray = OS.get_cmdline_args() + OS.get_cmdline_user_args()
 	# `--shot` saves what the menu actually draws, without a screen capture or a window in front
 	if "--shot" in _args:
+		if "--credit" in _args:
+			_show_credit()
 		await get_tree().create_timer(0.6).timeout
 		await RenderingServer.frame_post_draw
 		var img := get_viewport().get_texture().get_image()

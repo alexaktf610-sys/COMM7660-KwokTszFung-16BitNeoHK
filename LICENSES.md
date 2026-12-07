@@ -68,9 +68,20 @@ grime, stains, the character sheet). Not third-party.
 
 ## Fonts
 
-No web fonts are loaded. The game uses system stacks only (`ui-monospace`, `Georgia`, `Helvetica`) to
-avoid a font licence and an extra network request.
+The title menu uses **KenPixel** (`assets/fonts/kenpixel.ttf`), which is embedded in both the web
+shell and the native build.
+
+| | |
+|---|---|
+| **Font** | KenPixel, by Kenney |
+| **Copyright** | Kenney, 2011 (from the font's own name table) |
+| **Licence** | Creative Commons Attribution Share Alike 3.0 — <https://creativecommons.org/licenses/by-sa/3.0/> |
+| **Condition** | The font must be credited wherever it is redistributed, and the font file itself stays under CC BY-SA. The game's own art and code are unaffected by the share-alike clause. |
+
+Credit as it appears in the game: `Title font KenPixel — Kenney · CC BY-SA 3.0`.
+
+The rest of the UI uses the engine's built-in font; no system stacks are relied on any more.
 
 ---
 
-*Last reviewed: 4 November 2026.*
+*Last reviewed: 7 December 2026.*
