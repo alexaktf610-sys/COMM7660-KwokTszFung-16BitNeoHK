@@ -247,7 +247,6 @@ jobs:
           path: product-godot/playwright-report/
           # the default 90 days is what put 2.5 GB of artifacts on a 500 MB allowance
           retention-days: 3
-          retention-days: 14
 
       # The exported build is the thing that ships, so it is kept: the smoke test and
       # the v0.2 release asset both come from this artifact rather than a rebuild.
@@ -261,7 +260,6 @@ jobs:
           name: godot-web-build
           path: product-godot/build/web/
           retention-days: 3
-          retention-days: 14
 
   # Smoke the artifact the previous job produced, on a clean runner, from a directory
   # that is not the one it was exported into.
