@@ -5207,9 +5207,9 @@ var _keys_cb: JavaScriptObject
 
 func _install_key_bridge() -> void:
 	if not OS.has_feature("web"):
-		# no shell, no film: a desktop run starts the music straight away
-		if audio:
-			audio.start()
+		# A desktop build has no HTML shell, and the shell is where the title menu and the film
+		# live. It draws both itself, in the same order: menu, film, then the music and the run.
+		_show_title_screen()
 		return
 	_keys_cb = JavaScriptBridge.create_callback(_on_keys_pushed)
 	JavaScriptBridge.get_interface("window").__neoKeysSet = _keys_cb
@@ -5233,6 +5233,33 @@ func _install_key_bridge() -> void:
 		_intro_timer.autostart = true
 		_intro_timer.timeout.connect(_poll_intro)
 		add_child(_intro_timer)
+
+
+## The native title screen. It owns the menu and the film, then hands over through
+## `_on_intro_done` exactly as the web shell does, so the rest of the boot is unchanged.
+var _title_screen: CanvasLayer = null
+
+
+func _show_title_screen() -> void:
+	if _title_screen != null or _web_query().contains("nointro"):
+		_on_intro_done([])
+		return
+	var t = load("res://scripts/title_screen.gd")
+	if t == null:
+		_on_intro_done([])
+		return
+	_title_screen = t.new()
+	add_child(_title_screen)
+	_title_screen.started.connect(_on_title_started)
+	frozen = true
+
+
+func _on_title_started() -> void:
+	frozen = false
+	if _title_screen != null:
+		_title_screen.queue_free()
+		_title_screen = null
+	_on_intro_done([])
 
 
 var _tp_cb: JavaScriptObject

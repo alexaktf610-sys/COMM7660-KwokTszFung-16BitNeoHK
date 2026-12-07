@@ -26,6 +26,11 @@ common/max_physics_steps_per_frame=20
 
 [rendering]
 
+; the macOS template in 4.7.2 is universal-only, and Godot refuses a universal export
+; unless ETC2/ASTC import is on. It costs nothing on desktop and gives the web build a
+; compressed fallback, so it is switched on for good rather than flipped for one export.
+textures/vram_compression/import_etc2_astc=true
+
 textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
