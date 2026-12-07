@@ -110,65 +110,17 @@ jobs:
           path: product/playwright-report/
           retention-days: 14
 
+      # The frozen build is kept as evidence, not as a Pages artifact. The deploy moved to
+      # `godot.yml`, which publishes this dist at the root **and** the Godot build at `/v02/` in one
+      # artifact: two workflows deploying one site means whichever finishes last deletes the other's
+      # pages, and that is how `/v02/` disappears a day before submission.
       - name: keep the build
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
+          name: threejs-build
           path: product/dist
+          retention-days: 14
 
-  deploy:
-    name: deploy to pages
-    needs: [analysis, test]
-    # Pages needs a public repo or a paid plan. The variable is switched on when
-    # the deployment target is available; until then CI still runs and passes.
-    # Deployment depends on every required check, not just the browser tests —
-    # Table 6, "Build and release".
-    if: >-
-      vars.PAGES_ENABLED == 'true'
-      && github.ref == 'refs/heads/main'
-      && github.event_name != 'pull_request'
-    # Self-hosted like the jobs feeding it: deploy-pages is a plain node action calling the
-    # Pages API, so it does not care which machine runs it, only that `needs:` produced the
-    # artifact. Keeps the last billed job off the meter.
-    runs-on: [self-hosted, macOS, X64]
-    permissions:
-      pages: write
-      id-token: write
-    outputs:
-      page_url: ${{ steps.deploy.outputs.page_url }}
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - id: deploy
-        uses: actions/deploy-pages@v4
-
-  smoke:
-    name: smoke test the deployment
-    needs: deploy
-    if: vars.PAGES_ENABLED == 'true'
-    # Self-hosted: this job fetches the deployed URL, so nothing about it is Linux specific.
-    runs-on: [self-hosted, macOS, X64]
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: product/package-lock.json
-
-      - name: install
-        run: npm ci
-        working-directory: product
-
-      # Same reasoning as the test job: --with-deps is apt-only, and macOS rejects it.
-      - name: install a browser
-        run: npx playwright install chromium
-        working-directory: product
-
-      # the deployed URL is what the marker will open, so test that and not dist/
-      - name: smoke
-        run: npx playwright test tests/smoke.spec.js
-        working-directory: product
-        env:
-          SMOKE_URL: ${{ needs.deploy.outputs.page_url }}
+  # `deploy` and `smoke` used to live here. They are in godot.yml now — same checks, applied to the
+  # composed site rather than to half of it. The requirement they satisfy ("automated deployment with
+  # a smoke test against the deployed URL") is unchanged; what changed is that there is one publisher.

@@ -14,10 +14,11 @@ name: godot
 # the suite inside the cap; five jobs on one laptop would still queue against one runner
 # and pay the export five times over. The matrix is kept so re-sharding is one line.
 #
-# There is deliberately no deploy job here. Pages keeps serving product/dist until v0.2
-# is tagged: six participants are playing that build, and swapping a 38 MB wasm page
-# unter someone mid-session is not a deployment, it is an incident. When v0.2 is cut,
-# the deploy job is added here and the pages workflow in ci.yml is retired.
+# The deploy lives here now, and it publishes **both** builds. The root of the Pages site is the
+# frozen Three.js `v0.1` — that URL is what the Phase 1 submission points at, and a marked link is
+# not something to move four days before the Phase 2 deadline. The Godot build is served at
+# `/v02/`, composed into the same artifact, and both URLs are smoke-tested after the deployment.
+# `ci.yml` no longer deploys: two workflows publishing one site is one workflow undoing the other.
 
 on:
   # Manual runs only cost minutes when someone asks for them: with billing out, a push could
@@ -334,3 +335,133 @@ jobs:
           done
 
           npx playwright test tests/smoke.spec.js
+
+  # One site, two builds, composed here.
+  #
+  # The root is `product/dist` — the frozen v0.1 — because that is the URL the Phase 1 submission
+  # names. The Godot build is copied to /v02/. Publishing v0.2 at the root instead would be simpler
+  # and would break a marked link, so it is not done.
+  #
+  # Nothing is rebuilt from source for v0.1 beyond `npm run build`: its source has been frozen since
+  # `v0.1` was tagged, so the dist here is the same bytes the pilot played.
+  deploy-pages:
+    name: deploy both builds to pages
+    needs: [export-and-test, smoke-the-artifact]
+    # Same switch as the old ci.yml deploy: Pages needs it to be on. Kept as a variable so a fork or
+    # an unpublished repo does not fail the pipeline at the deploy step.
+    if: >-
+      vars.PAGES_ENABLED == 'true'
+      && github.ref == 'refs/heads/main'
+      && github.event_name != 'pull_request'
+    runs-on: [self-hosted, macOS, X64]
+    permissions:
+      pages: write
+      id-token: write
+    outputs:
+      page_url: ${{ steps.deploy.outputs.page_url }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: product/package-lock.json
+
+      - name: build the frozen v0.1
+        working-directory: product
+        run: |
+          set -euo pipefail
+          npm ci --prefer-offline --no-audit --no-fund
+          npm run build
+          test -f dist/index.html
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: godot-web-build
+          path: site/v02
+
+      - name: compose the site
+        run: |
+          set -euo pipefail
+          # dist/* into the root, leaving site/v02 alone. `cp -R a/. b/` copies contents, not the
+          # folder, which is the difference between a root and a root with a `dist` inside it.
+          cp -R product/dist/. site/
+          test -f site/index.html
+          test -f site/v02/index.html
+          test -s site/v02/index.pck
+          du -sh site site/v02
+          find site -maxdepth 1 | sort | head -20
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  # The deployed URL is what a marker opens, so both of them are opened.
+  smoke-the-deployment:
+    name: smoke the deployment
+    needs: deploy-pages
+    runs-on: [self-hosted, macOS, X64]
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The frozen build first: if the root is broken, that is a Phase 1 problem and it should not
+      # be reported as a Godot problem.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: product/package-lock.json
+
+      - name: install the runner (v0.1)
+        working-directory: product
+        run: npm ci --prefer-offline --no-audit --no-fund
+
+      - name: install a browser (v0.1)
+        working-directory: product
+        run: npx playwright install chromium
+
+      - name: smoke the frozen build at /
+        working-directory: product
+        env:
+          SMOKE_URL: ${{ needs.deploy-pages.outputs.page_url }}
+        run: npx playwright test tests/smoke.spec.js
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: product-godot/package-lock.json
+
+      - name: install the runner (v0.2)
+        working-directory: product-godot
+        run: |
+          set -uo pipefail
+          for attempt in 1 2 3; do
+            if npm ci --prefer-offline --no-audit --no-fund; then exit 0; fi
+            echo "npm ci failed on attempt $attempt; waiting $((attempt * 15))s"
+            sleep $((attempt * 15))
+          done
+          exit 1
+
+      - name: install a browser (v0.2)
+        working-directory: product-godot
+        run: npx playwright install chromium
+
+      # index.html, not the bare /v02/: the Godot shell resolves index.js, index.wasm and index.pck
+      # relative to itself, so the smoke test has to be pointed at the file it serves.
+      - name: smoke the Godot build at /v02/
+        working-directory: product-godot
+        env:
+          SMOKE_URL: ${{ needs.deploy-pages.outputs.page_url }}v02/index.html
+        run: npx playwright test tests/smoke.spec.js
