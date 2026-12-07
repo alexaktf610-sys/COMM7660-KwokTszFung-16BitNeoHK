@@ -9,7 +9,7 @@ extends CanvasLayer
 
 signal started
 
-const TITLE := "NEO HK STORIES : 2055"
+const TITLE := "NEO-HK Stories:2100"
 const AMBER := Color("f0c987")
 const AMBER_HOT := Color("ffdca6")
 const AMBER_DIM := Color("8f7248")
@@ -45,6 +45,15 @@ func _ready() -> void:
 	# `--autoplay` walks the screen without a hand on the keyboard: used to verify the film leg
 	# of a desktop export, where a screenshot needs the menu out of the way.
 	var _args: PackedStringArray = OS.get_cmdline_args() + OS.get_cmdline_user_args()
+	# `--shot` saves what the menu actually draws, without a screen capture or a window in front
+	if "--shot" in _args:
+		await get_tree().create_timer(0.6).timeout
+		await RenderingServer.frame_post_draw
+		var img := get_viewport().get_texture().get_image()
+		img.save_png("/tmp/menu_shot.png")
+		print("TITLE shot saved ", img.get_width(), "x", img.get_height())
+		get_tree().quit()
+		return
 	if "--autoplay" in _args:
 		# a fixed position and a file on disk: an exported build buffers stdout, and a screenshot
 		# needs to know the rect while the film is still on screen
@@ -53,7 +62,8 @@ func _ready() -> void:
 		if fh != null:
 			fh.store_string("120 120 %d %d" % [DisplayServer.window_get_size().x, DisplayServer.window_get_size().y])
 			fh.close()
-		await get_tree().create_timer(0.8).timeout
+		# long enough that the menu itself can be photographed before the film takes over
+		await get_tree().create_timer(3.0).timeout
 		_play_film()
 
 
