@@ -10,6 +10,8 @@ extends CanvasLayer
 signal started
 
 const TITLE := "NEO-HK Stories:2100"
+# the download has to be able to say which release it is; the web footer carries the same string
+const VERSION := "v0.2 - PROTOTYPE"
 const AMBER := Color("f0c987")
 const AMBER_HOT := Color("ffdca6")
 const AMBER_DIM := Color("8f7248")
@@ -33,6 +35,7 @@ var _items: Array[Button] = []
 var _film: VideoStreamPlayer
 var _credit: Control
 var _hint: Label
+var _ver: Label
 var _font: Font
 var _sel := 0
 var _playing := false
@@ -127,6 +130,12 @@ func _build() -> void:
 	_hint.add_theme_color_override("font_color", AMBER_DIM)
 	_root.add_child(_hint)
 
+	_ver = Label.new()
+	_ver.text = VERSION
+	_ver.add_theme_font_override("font", _font)
+	_ver.add_theme_color_override("font_color", AMBER_DIM)
+	_root.add_child(_ver)
+
 
 func _layout() -> void:
 	var vp := get_viewport().get_visible_rect().size
@@ -151,6 +160,10 @@ func _layout() -> void:
 	_hint.add_theme_font_size_override("font_size", hint_size)
 	_hint.size = Vector2(w, hint_size * 2.0)
 	_hint.position = Vector2(0, h - hint_size * 3.0)
+
+	_ver.add_theme_font_size_override("font_size", maxi(int(hint_size * 0.9), 9))
+	_ver.size = Vector2(w * 0.45, hint_size * 2.0)
+	_ver.position = Vector2(w * 0.03, h - hint_size * 3.0)
 
 	if _credit != null:
 		_credit.queue_free()
