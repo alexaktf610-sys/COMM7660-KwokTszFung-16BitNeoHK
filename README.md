@@ -30,8 +30,9 @@ spawn → walk north → vault the broken wall → the cabinet offers the locket
 - **Run locally:** `cd product && npm ci && npm run dev`
 - **Tests:** `cd product && npm test` — 39 Playwright tests: 36 run locally, 3 are smoke tests that need a deployed URL
 - **Build narrative:** [`evidence/build-log.md`](evidence/build-log.md) — every correction, with dates that match the commits
-- **What `v0.2` could be:** [`docs/v0.2-scope.md`](docs/v0.2-scope.md) — three options, costed, chosen by what the pilot shows
-- **Report draft:** [`docs/phase2-report-draft.md`](docs/phase2-report-draft.md) — sections 1–4 written, 5–6 waiting on the pilot
+- **Pilot:** five sessions on the frozen `v0.1` — [`evidence/pilot/`](evidence/pilot/) — synthesised in [`docs/phase2-pilot-findings.md`](docs/phase2-pilot-findings.md), which also lists what `v0.2` changed because of each finding
+- **What `v0.2` is:** the Godot 4.7.2 port plus one pilot-driven revision and four defect fixes — [`docs/v0.2-scope.md`](docs/v0.2-scope.md) records the rule the revision had to pass
+- **Report:** [`docs/phase2-report.md`](docs/phase2-report.md) — findings and the final decision, inside the 500–700-word limit
 - **The whole intended game:** [`docs/vision.md`](docs/vision.md) — sixteen beats, four acts, costed. `v0.1` is three of them
 - **Soundtrack:** *Retro Dreamscape* by Twin Musicom, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) — full attribution in [`LICENSES.md`](LICENSES.md)
 
@@ -47,12 +48,15 @@ rather than turning.
 
 | | |
 |---|---|
-| ✅ Working | the loop above, 39 automated tests, CI on every push, a deployed smoke test, `v0.1` released, a defect blocked from merging, production rolled back and restored |
-| ⚠ Measured but not valid | frame rate — the test browser is a software rasteriser, so the number says nothing about a real GPU. The pilot is the first real-hardware test |
+| ✅ Working | the `v0.1` loop above, 39 automated tests, CI on every push, a deployed smoke test, `v0.1` released, a defect blocked from merging, production rolled back and restored |
+| ✅ Working (`v0.2`) | the Godot 4.7.2 build: rooftop, stair, alley, gate, passage, town with two shopkeepers, woodland highway — 40 automated tests against the exported artifact, desktop builds for macOS and Windows, a live itch.io page |
+| ✅ Measured | 125 vault presses across five pilot sessions, 80 of them missed — the finding `v0.2` revises, and the one thing in this project a real player actually produced |
+| ⚠ Measured but not valid | frame rate — the test browser is a software rasteriser, so the number says nothing about a real GPU. The pilot ran on real hardware but recorded no frame rate, so this is still open |
 | ⚠ Design, not guarantee | the locket is taken with `F`, so it *can* be walked past. A bold prompt and a door hint mitigate it; they do not make it impossible |
-| ⚠ Known, unfixed | a page refresh keeps the abandoned run's events, so one log can hold two half-runs. Read only the events after the last `session_start`. A `v0.2` fix |
+| ⚠ Known, unfixed | a page refresh keeps the abandoned run's events, so one log can hold two half-runs. Read only the events after the last `session_start`. Still true in `v0.2` |
 | ⚠ Narrow proof | restoration was proven between two commits that build **identical bytes**. Rolling back a real code change — migrations, stored state — is untested |
-| ⬜ Not done | the pilot, the revision it drives, and `v0.2` |
+| ⚠ Unmeasured | whether the `v0.2` revision works on players. Five people played `v0.1`; nobody has played `v0.2` in a recorded session |
+| ⚠ Costly | the web build is **240 MB** (202 MB of it the asset pack). The desktop downloads on itch.io are the recommended way to play |
 
 **Scale, stated plainly:** the intended game is [sixteen beats across four acts](docs/vision.md), costed
 at roughly 24 working days. `v0.1` is three of those beats. The full arc was scoped and deliberately not
@@ -81,19 +85,17 @@ private.
 - **Phase 1 route:** [data and codebook](data/) → [conceptual and statistical model](docs/analysis-model.md) → [principal findings](analysis/outputs/model_results_2026-10-10.md) → [development decision](docs/decision-memo.md)
 - **Moodle report:** [`docs/phase1-report.md`](docs/phase1-report.md); the exported Word/PDF copy is attached to the Release
 
-**Phase 2 — in progress** (due Thu 19 Nov 2026)
+**Phase 2 — submitted** (due Thu 19 Nov 2026, extended to Sat 12 Dec 2026)
 
-- **`v0.1` (the pilot build):** tag [`v0.1`](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/releases/tag/v0.1) → commit `4f3463c` — **frozen**
-- **Live build:** [alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK](https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK/)
-- **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — build, 39 Playwright tests, deploy to Pages, then a smoke test against the **deployed URL**. `main` requires the test job to pass before a merge is allowed
-- **Blocked defect:** [PR #1](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/pull/1) — a change that played identically by hand, failed four tests, was blocked by branch protection, and never reached production
+- **`v0.1` (the pilot build):** tag [`v0.1`](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK/releases/tag/v0.1) → commit `4f3463c` — **frozen**
+- **`v0.2` (the delivered build):** tag `v0.2` → commit `4c6728f`, built from a clean worktree at the tag,
+  three binaries with recorded SHA-256s in [`evidence/v0.2-artifacts.md`](evidence/v0.2-artifacts.md)
+- **Play it:** [alexaktf610-sys.itch.io/neo-hk-stories2100](https://alexaktf610-sys.itch.io/neo-hk-stories2100) — macOS `.dmg`/`.zip`, Windows `.zip`
+- **Live build:** [alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNEoHK](https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNEoHK/) — the frozen `v0.1` at the root, where the Phase 1 submission points; the Godot build is served at **`/v02/`**
+- **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) for the frozen build, [`.github/workflows/godot.yml`](.github/workflows/godot.yml) for the Godot build — import gate, export, artifact smoke, then 40 Playwright tests on a self-hosted macOS runner (billed minutes: zero). The Pages deploy publishes both builds and smoke-tests both URLs
+- **Blocked defect:** [PR #1](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK/pull/1) — a change that played identically by hand, failed four tests, was blocked by branch protection, and never reached production
 - **Restoration:** production rolled back to `4f3463c` for eight minutes and returned, verified against the live URL rather than by inspection
-- **Phase 2 route:** [working prototype](product/) → [build narrative](evidence/build-log.md) → [tests](product/tests/) → [CI runs](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/actions) → user-pilot findings → revision → **`v0.2`** → final recommendation
-- **`v0.2`:** not yet cut. Built from what the pilot shows, between 14 and 16 November.
-- **Godot port:** [`product-godot/`](product-godot/) — the Phase 2 prototype in **Godot 4.7.2**, the
-  engine the instructor specified on 7 November. It is additive: `product/` is untouched, Pages keeps
-  serving the Three.js build, and the port's own README covers the build, the art pipeline, the
-  opening sequence and why its CI runs the suite in three shards. It is not deployed yet.
+- **Phase 2 route:** [working prototype](product/) → [build narrative](evidence/build-log.md) → [tests](product-godot/tests/) → [CI runs](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK/actions) → [pilot](evidence/pilot/) → [findings](docs/phase2-pilot-findings.md) → revision → **`v0.2`** → [report and decision](docs/phase2-report.md)
 
 **The tag is frozen.** Participants play `v0.1`, not `main`. A defect found in the pilot is recorded as
 a finding and fixed in `v0.2` — otherwise the build that was tested and the build that ships are
@@ -112,7 +114,7 @@ different things, and the revision has nothing to be measured against.
 - Phase 1 report: [`docs/phase1-report.md`](docs/phase1-report.md) — the 1,143-word submission report (the Moodle copy is generated from this file)
 
 ## Project structure
-- `docs/` — plan, sources, memo, PRD, Phase 2 execution plan
+- `docs/` — plan, sources, memo, PRD, Phase 2 execution plan, pilot findings, Phase 2 report
 - `data/` — permitted raw and clean data
 - `analysis/` — Python/R scripts and outputs
 - `product/` — **the Phase 2 prototype**: Three.js source, assets, Playwright tests
@@ -206,3 +208,9 @@ different things, and the revision has nothing to be measured against.
 - 6/12/2026-**"Stuck at the door" was never a door.** The raised bake had dragged a copy of the street ground up 2 m, so over the alley that slab was a *ceiling* at 1.60 m — exactly the capsule height. She was wedged in an unlit 1.6 m cavity between the alley floor and the slab, which is why the screen was black with the HUD still drawn, and why no amount of work on the door changed it. The slab is dropped, a town-only floor is laid at the raised level, and two lamps lit the one unlit stretch in the level (35 lights, none between z −30 and −39)
 - 6/12/2026-The passage met the town in a **0.9 m ledge** (floor 1.1 to x 30, 2.0 from x 32). Five treads now join them, verified by ray at 1.28 / 1.46 / 1.64 / 1.82 / 2.00, and the woodland is reachable across a deck where the court's built floor ended 13 m short of the trail. The trade counter closes on `E`/`Esc`/`I` — it sets `frozen` while open and the key handler returned early on `frozen`, so the only way out was walking away
 - 6/12/2026-Cut **`v0.2-rc2`** — the checkpoint where the level is walkable end to end: rooftop, bulkhead stair, alley, gate, passage, treads, town and shopkeeper trade. Debug handles added while chasing the above: `?dbg=1` prints position, space and fade state on screen, `?door=1` opens the gate at boot, and `?spawn=` lands on real ground instead of falling through it
+- 7/12/2026-Cut **`v0.2`** at `4c6728f`. The three binaries — macOS `.zip`, macOS `.dmg`, Windows `.zip` — were built from a **clean worktree at the tag**, not from the working tree, and their SHA-256s are in [`evidence/v0.2-artifacts.md`](evidence/v0.2-artifacts.md). The title screen now says which release it is, so a screenshot of the menu dates the build
+- 8/12/2026-Synthesised the pilot into [`docs/phase2-pilot-findings.md`](docs/phase2-pilot-findings.md): **125 vault presses, 80 missed**, and one finding with press-level counts in all five logs. The revision the pilot bought is the vault's answer — a press that cannot vault now names the distance instead of doing nothing
+- 8/12/2026-**The revision could not run.** `_try_vault` was only ever called with a side, so the branch that names a miss was unreachable: the sentence was written and never said. `_space_action` now calls it for any press within 8 m of the beam, and the jump still happens, because SPACE is also the jump key
+- 8/12/2026-**Then the sentence was invisible.** Hints and the acid-rain tell shared one label, and `set_stats` rewrites that label's visibility every tick — so every hint the pilot asked for was switched off in the frame after it was written. The hint line is its own label now and is published as `hint`, which is how the test could see that the event log said a miss had been recorded while the screen said nothing. Both defects were found by `tests/miss-cue.spec.js` and neither was visible by playing
+- 8/12/2026-Pages now publishes **both** builds: the frozen `v0.1` at the root, where the Phase 1 submission points, and `v0.2` at `/v02/`. One workflow composes the site and smoke-tests both URLs, because swapping the root mid-submission would break a link that is already marked
+- 8/12/2026-Wrote [`docs/phase2-report.md`](docs/phase2-report.md) — findings and the final decision — and added Part II of the [Agentic Workflow and Validation Statement](docs/agentic-workflow-and-validation-statement.md), which had covered Phase 1 only

@@ -145,6 +145,18 @@ Track all significant project decisions — what was decided, why, and who appro
 
 ---
 
+## Entry 018
+- **Date:** 2026-12-08
+- **Decision:** **Proceed** with `v0.2` as delivered (tag `4c6728f`), and publish it beside `v0.1` rather than in place of it: the Pages site serves the frozen Three.js build at the root and the Godot build at `/v02/`.
+- **Why proceed:** the pilot produced one finding with press-level counts in all five logs — 125 presses, 80 missed, and a miss that said nothing — and `v0.2` answers it with a change a test can catch (`tests/miss-cue.spec.js`). The rubric's revision requirement is *one* evidence-driven change, and this is the one the evidence supports; four defect fixes (card cannot be reopened, card cannot be skipped, clipped type, gate explains nothing) ride with it, each recorded in the source beside the participant who found it.
+- **Why not replace the root:** the root URL is what the Phase 1 submission points at, and it is already marked. Pointing it at a 240 MB Godot export four days before the Phase 2 deadline would break a live link to fix nothing. Both builds are smoke-tested on the deployed URL instead (`/` and `/v02/`).
+- **Presentation, not delivered:** the course's final session was the exam sitting rather than a presentation session, so task 26 was dropped by the student. Recorded here because the plan lists it, and an item that disappears from a plan without a line is indistinguishable from an item that was forgotten.
+- **Second pilot round, not run:** the fixes in `v0.2` are therefore **unmeasured with players**. The report says so in the decision paragraph rather than implying the revision was validated.
+- **Found while doing this:** the revision as first written could not fire twice over. `_try_vault` was only ever called with a side, so the branch naming a miss was unreachable; and every hint shared a label whose visibility `set_stats` rewrites every tick, so hints were switched off in the frame after they were written. Both were found by writing the test, not by playing, and both are fixed in `main.gd` / `guidance.gd` with the reason recorded in place.
+- **Approved by:** PM (student)
+
+---
+
 ## Entry 017
 - **Date:** 2026-11-03
 - **Decision:** Add a persistent three-word objective and a fading control hint. Add **F to interact** for the locket, replacing automatic pickup. Defer lootable items to `v0.2`.

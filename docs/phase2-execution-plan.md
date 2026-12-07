@@ -33,12 +33,12 @@ pilot of 5–8 consenting adults that drives one meaningful revision.
 | 21 | Blocked-defect run | ✅ | [PR #1](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/pull/1) — 4 tests failed, `mergeable_state: blocked`, deploy skipped, fixed and re-verified green |
 | 22 | Restoration of an earlier release | ✅ | production → `4f3463c` for 8 min, smoke 3/3, back to `7d6d4e8`; deployment record is the evidence — the artifact is byte-identical either way |
 | 23a | Recruit 5–8 adults — invitations sent | ✅ | PM, 3 Nov |
-| 23b | Run the sessions, 9–13 Nov | ⬜ | needs the PM |
-| 23c | Write up the findings | ⬜ | |
-| 24 | One evidence-driven revision → `v0.2` | ⬜ | [`v0.2-scope.md`](v0.2-scope.md) — three costed options, chosen by the dominant finding, threshold 3 of 6 |
-| 25 | Report, 500–700 words | ⬜ | |
-| 26 | Presentation, 8 minutes | ⬜ | |
-| 27 | Final decision: proceed / revise / pivot / stop | ⬜ | written, in the report |
+| 23b | Run the sessions, 8 Nov – 5 Dec | ✅ | five sessions on the frozen `v0.1`; write-ups in [`evidence/pilot/`](../evidence/pilot/) |
+| 23c | Write up the findings | ✅ | [`phase2-pilot-findings.md`](phase2-pilot-findings.md) — 125 presses, 80 missed, five findings, one carried forward |
+| 24 | One evidence-driven revision → `v0.2` | ✅ | tag `v0.2` → `4c6728f`. The revision is the vault's miss cue; four defect fixes ride with it. [`phase2-pilot-findings.md`](phase2-pilot-findings.md) § *What `v0.2` changed* |
+| 25 | Report, 500–700 words | ✅ | [`phase2-report.md`](phase2-report.md) — sections 1–6 inside the limit |
+| 26 | Presentation, 8 minutes | ➖ | not delivered. The course's final session was the exam sitting, so the student dropped it; the decision is recorded in the decision log rather than quietly omitted |
+| 27 | Final decision: proceed / revise / pivot / stop | ✅ | **proceed**, with the unverified list attached — [`phase2-report.md`](phase2-report.md) §6; decision log Entry 018 |
 
 ---
 
@@ -56,7 +56,7 @@ what was asked for, so the delivered artifact moves to Godot.
 
 | Rule | Why |
 |---|---|
-| `v0.1` (`4f3463c`, Three.js) stays frozen and stays the pilot build | six participants are playing it; a build that moves under them invalidates every recording |
+| `v0.1` (`4f3463c`, Three.js) stays frozen and stays the pilot build | five sessions played it; a build that moves under them invalidates every recording |
 | `product/` is not modified | the port is additive — every commit so far touches only `product-godot/` |
 | Pages keeps serving `product/dist` until `v0.2` is tagged | swapping a 38 MB wasm page mid-session is an incident, not a deployment |
 | the level, loop, pacing and event names are unchanged | pilot data stays comparable, and the event dictionary needs no new version |
@@ -80,7 +80,7 @@ Twelve tasks, costed at 53 hours. Full detail in [`godot-port-plan.md`](godot-po
 | 34 | Audio | 2 h | ✅ | `audio.gd` (77) — off until `M`, looped, preloaded by request |
 | 35 | Restart | 2 h | ✅ | `R` keeps the locket, resets the run |
 | 36 | State bridge | 3 h | ✅ | 23 fields at 15 Hz, `__neoReady`, documented |
-| 37 | Test suite ported | 6 h | ✅ | `product-godot/tests/` — 21 Playwright tests, ~4.5 min |
+| 37 | Test suite ported | 6 h | ✅ | `product-godot/tests/` — 40 Playwright tests in 12 files, one shard on the Mac runner |
 | 38 | CI for the Godot build | 4 h | ✅ | `.github/workflows/godot.yml` — cached engine and templates |
 | 39 | Deploy and smoke | 2 h | ◑ | artifact smoke job; the Pages switch waits for `v0.2` |
 
@@ -183,30 +183,29 @@ revised build.
 |---|---|
 | A playable level and core loop | ✅ |
 | Source, assets and rights records | ✅ `media/asset-inventory.md` |
-| Two numbered releases, `v0.1` and `v0.2` | ◑ `v0.1` released 4 Nov; `v0.2` after the pilot |
-| Saved automated tests | ✅ 39 in `product/tests/`, 21 in `product-godot/tests/` |
+| Two numbered releases, `v0.1` and `v0.2` | ✅ `v0.1` released 4 Nov; `v0.2` tagged 7 Dec at `4c6728f`, three binaries in `evidence/v0.2-artifacts.md` |
+| Saved automated tests | ✅ 39 in `product/tests/`, 40 in `product-godot/tests/` (12 files) |
 | Executed CI | ✅ every push that can change the build — build, test, deploy, smoke; plus `godot.yml` for the port. Docs-only pushes are excluded by path filter, because they cannot change the artifact |
-| Automated deployment to a review environment | ✅ [live build](https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK/) |
-| A deployed smoke test | ✅ 3 tests against the live URL, in CI; plus an artifact smoke job for the Godot build |
+| Automated deployment to a review environment | ✅ [live build](https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNEoHK/) — `v0.1` at the root, `v0.2` at `/v02/`, both from one Pages artifact |
+| A deployed smoke test | ✅ `product/tests/smoke.spec.js` against `/` and `product-godot/tests/smoke.spec.js` against `/v02/`, both after the deployment; plus the artifact smoke job |
 | Built in a game engine — **the instructor's requirement** | ✅ Godot 4.7.2, `product-godot/`, tasks 28–39 |
 | One blocked-defect run | ✅ [PR #1](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/pull/1) — blocked by branch protection, never deployed |
 | Tested restoration of an earlier release | ✅ production rolled to `4f3463c` for 8 min and back |
 | A pilot of 5–8 consenting adults — recruited | ✅ invitations sent 3 Nov |
-| A pilot — sessions run and written up | ⬜ 9–13 Nov |
+| A pilot — sessions run and written up | ✅ five sessions, 8 Nov – 5 Dec; [`evidence/pilot/`](../evidence/pilot/), synthesised in [`phase2-pilot-findings.md`](phase2-pilot-findings.md) |
 | An event dictionary (PostHog or local export) | ✅ `evaluation/event-dictionary.md` |
-| One meaningful, evidence-driven revision | ⬜ |
-| A final decision: proceed / revise / pivot / stop | ⬜ |
+| One meaningful, evidence-driven revision | ✅ the vault's miss cue — `main.gd`, `tests/miss-cue.spec.js` |
+| A final decision: proceed / revise / pivot / stop | ✅ **proceed** — [`phase2-report.md`](phase2-report.md) §6, decision log Entry 018 |
 | Skills `build-media-mvp` and `test-and-release` | ✅ `skills/`, mirrored to `.agents/skills/` |
-| 500–700-word report | ⬜ |
-| 8-minute presentation | ⬜ |
+| 500–700-word report | ✅ [`phase2-report.md`](phase2-report.md) |
+| 8-minute presentation | ➖ not delivered — the final session was the exam sitting (decision log Entry 018) |
 
-**Twelve of eighteen complete, one half-done, five outstanding.** Done: playable loop, rights
-records, tests, CI, deployment, smoke test, the engine requirement, blocked defect, restoration,
-recruitment, event dictionary, skills. Half-done: two numbered releases — `v0.1` is out, `v0.2` is
-the Godot build. Outstanding: the sessions and their write-up, the revision, the final decision, the
-report and the talk — every one of which needs the PM, and four of which need the pilot first.
+**Seventeen of eighteen complete, one not delivered.** Done: playable loop, rights records, tests,
+CI, deployment of both builds, both smoke tests, the engine requirement, blocked defect, restoration,
+recruitment, the five sessions and their write-up, the revision, the final decision, the event
+dictionary, the skills and the report. Not delivered: the eight-minute talk, because the course's
+final session was the exam sitting — recorded in the decision log rather than dropped silently.
 
-The engine requirement is complete in source and in CI, but **not yet deployed**: Pages serves the
-Three.js build until `v0.2` is tagged, so the deployed artifact and the delivered artifact are the
-same thing only from that tag onward. That gap is deliberate and is closed by the release, not by a
-deploy.
+The engine requirement is deployed: `v0.2` is served at `/v02/` and the frozen `v0.1` stays at the
+root, which is the URL the Phase 1 submission names. Serving `v0.2` at the root instead would have
+pointed a marked link at a 240 MB build four days before the deadline to gain nothing.

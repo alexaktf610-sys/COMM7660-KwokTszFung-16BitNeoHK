@@ -4,8 +4,8 @@ The prototype moved from Three.js to **Godot 4.7.2** on 8 November 2026, after t
 instructor specified that the project had to be built in a game engine. Godot was
 confirmed acceptable on the same day the spike proved the core loop ran on a web export.
 
-`product/` (Three.js) is **not** deleted and **not** modified. It is `v0.1`, the build
-six participants played, frozen at `4f3463c`. The Godot tree becomes `v0.2`.
+`product/` (Three.js) is **not** deleted and **not** modified. It is `v0.1`, the build the
+five pilot sessions played, frozen at `4f3463c`. The Godot tree becomes `v0.2`.
 
 ## The rule that shapes the plan
 

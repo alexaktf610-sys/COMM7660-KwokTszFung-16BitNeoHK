@@ -1,8 +1,10 @@
 # Agentic Workflow and Validation Statement
 
-**Project:** 16-Bit Neo HK — Concept A vs Concept B media analytics (COMM7660 Phase 1)
+**Project:** 16-Bit Neo HK — Concept A vs Concept B media analytics (COMM7660 Phase 1) and the
+`v0.2` prototype built from it (Phase 2)
 **Student PM:** Kwok Tsz Fung (25496743)
-**Status of this document:** living — sections marked 🟡 are completed after the model run.
+**Status of this document:** living — Part I covers the Phase 1 analysis; Part II covers the Phase 2
+prototype, its pipeline and its pilot, and was added for the Phase 2 submission.
 **Required by:** course syllabus (p4, p9) and Week 1 deck slide 97.
 
 > *"All major assignments must include an Agentic Workflow and Validation Statement documenting how AI was used, what was checked, what was corrected, and what remains uncertain."*
@@ -119,3 +121,125 @@ Stated plainly, in the order they are most likely to affect the conclusion.
 The analysis pipeline in this repository was executed by an AI agent under the specifications in §2. I directed the work, reviewed every artifact listed in §3, and applied the corrections in §5. I understand the statistical logic, the assumptions and the limitations stated in §6, and I can explain them. The remaining items marked 🟡 are outstanding and will be completed and re-reviewed before submission.
 
 **Kwok Tsz Fung** — student PM, 2026-10-10
+
+---
+---
+
+# Part II — Phase 2 (the prototype)
+
+**Added:** 8 December 2026, covering everything from the first Phase 2 commit to the `v0.2` tag.
+
+## 7 · Tools used in Phase 2
+
+| Role | Tool | What it did |
+|---|---|---|
+| Agent / execution environment | Hermes Agent (Nous Research), `deepseek-flash` | Wrote the Godot scenes and scripts, ran the exports, drove the test suite, wrote the documentation |
+| Engine | **Godot 4.7.2**, headless CLI (`/Applications/Godot.app`) | Import, export to Web/macOS/Windows, the game itself |
+| Art | Blender 5.3 via a local bridge; Photoshop-free pixel work in Python/PIL | Models, sprite sheets, textures |
+| Tests | Playwright (Chromium) | 40 assertions against the exported build, not the source |
+| CI | GitHub Actions on a **self-hosted macOS runner** | `ci.yml` (the frozen Three.js build), `godot.yml` (the Godot build) |
+| Release | `butler` (itch.io) | Uploads the macOS `.dmg`/`.zip` and the Windows `.zip` from the tag |
+
+**What the agent did:** everything in `product-godot/` — the port, the level, the guidance, the state
+bridge, the suite, the workflow, and the drafts of the Phase 2 documents.
+**What the student did:** decided to port at all, chose what the level contains, played every build
+before the pilot and after it, ran all five pilot sessions himself, and reviewed each artifact before
+commit. No commit or push happened without his explicit instruction, and the record of that is the
+commit list.
+
+## 8 · Instructions given
+
+| Specification | What it fixes |
+|---|---|
+| `AGENTS.md` | read-only raw data, no credentials, stop and ask before collection or model changes |
+| `docs/product-requirements.md` | three must-haves and AC1–AC7; the gate is AC7, not a feeling |
+| `docs/phase2-execution-plan.md` | the task chain, the cut list, and what "never cut" means |
+| `docs/v0.2-scope.md` | the four rules any revision had to pass — one beat, reuses something, has a test that fails without it, fits the build |
+| `docs/phase2-pilot-protocol.md` | what the five sessions were, what they could and could not measure |
+| `evaluation/event-dictionary.md` | the nine event names and their fields, so a log from any build is comparable |
+
+The fourth rule is the one that did the work: a change with no test that fails without it was not a
+revision, it was a preference. It is why the revision in this phase is one sentence of feedback
+rather than a new level.
+
+## 9 · Outputs checked in Phase 2
+
+| Artifact | Check applied | Result |
+|---|---|---|
+| Web export | exit code **and** a grep of the export log for `Parse Error` / `SCRIPT ERROR` | 0 errors, pck 202 MB |
+| Desktop builds | the same, plus `--shot` rendering the menu from inside the game | menu identical to the pre-tag export |
+| `v0.2` binaries | SHA-256 recorded in `evidence/v0.2-artifacts.md`, built from a clean `git worktree` at the tag | three hashes, reproducible |
+| The suite | `npx playwright test` against the **exported** build | 40 tests, 12 files |
+| The artifact | `godot.yml` smoke job serves the uploaded artifact from a different directory and boots it | green |
+| The deployment | Pages smoke test against the **live URL**, both `/` and `/v02/` | green |
+| The pilot | five session write-ups, each with its own counts and its own limits section | `evidence/pilot/` |
+| The synthesis | every finding counted per session before it was written down | `docs/phase2-pilot-findings.md` |
+
+## 10 · Independent checks in Phase 2
+
+1. **The test runs against the artifact, not the source.** `godot.yml` uploads the export, downloads it
+   on a clean job, serves it from a directory it was never exported into, and boots it. A build that
+   only passes from the folder it was made in is not a build that ships.
+2. **State, not pixels.** Every assertion reads the published bridge (`window.__neo`), so a test cannot
+   pass because a screenshot looked plausible. When the bridge was missing a field, the test that
+   needed it failed — which is how the hint defect below was found.
+3. **The same claim tested twice.** The vault is asserted by `vault.spec.js` (the arc) and by
+   `miss-cue.spec.js` (what a failed press says), so a change that satisfies one by breaking the other
+   cannot pass.
+4. **A deliberately broken change.** `openDoor()` moved into the `E` handler played identically by hand
+   and failed four tests; branch protection stopped it before `deploy` ran. A pipeline that only
+   publishes good code has not been tested.
+5. **A restoration, on the live URL.** Production was pointed at `v0.1` for eight minutes and back,
+   with a smoke test at each end.
+
+## 11 · Corrections made in Phase 2
+
+| # | What was wrong | How it was caught | Correction |
+|---|---|---|---|
+| 1 | Every texture was 404 in `v0.1`: the loader used `/assets/...` while the site is served from `/<repo>/` | The sprite disappeared; only the character was visibly wrong | Root-relative → relative path, plus a test that fails on any 404 image |
+| 2 | The vault and the pickup were **polled** each frame instead of evented, so a short press could fall between frames | Software-rendered test runs only | Event-driven input; `_space_action` and `_try_take` run in the physics frame |
+| 3 | The vault's *miss cue* was **unreachable code**: `_try_vault` was only ever called with a side, so the branch that names a miss could never run | Writing the test for it — the event never appeared | `_space_action` now calls it when a press lands within 8 m of the beam; `MISS_CUE_RANGE` |
+| 4 | The hints the pilot asked for were **switched off in the next frame**: hints and the acid-rain tell shared one label, and `set_stats` rewrites that label's visibility every tick | The new test read `hint: ""` while the event log said a miss had been recorded | The hint line is its own label with its own tween; published as `hint` |
+| 5 | The memory card clipped its first line's letter tops (H read as N) | P2 reported it unprompted; P4 independently | A plain `Control` scaled by `_fit()` replaces the `MarginContainer` |
+| 6 | A duplicate `retention-days` key made `godot.yml` invalid | The workflow failed with a YAML error, not a test failure | Key removed; the artifact is kept 3 days |
+| 7 | CI was billing GitHub minutes for a suite it could run locally | The student's allowance ran out mid-project | Every job moved to the self-hosted Mac runner; billed minutes are now zero |
+
+Items 3 and 4 were found on **8 December, four days before submission**, by writing a test for the
+revision the pilot asked for. Neither would have been visible by playing: item 3 looked like silence,
+and item 4 looked like a hint that faded too fast.
+
+## 12 · Remaining limits and uncertainties (Phase 2)
+
+1. **The revision is unmeasured with players.** Five people played `v0.1`; nobody has played `v0.2` in
+   a recorded session. The claim this report makes is that the change answers a measured finding and is
+   caught by a test — not that it works.
+2. **The pilot is n = 5, and every session is a compromised instrument.** P1 had finished the level
+   twice, P2's video misses 32 minutes, P3 was silent and had seven prior runs, P4 had a researcher in
+   the room, P5's presses span a run and its replay. The findings carried forward are the ones that
+   appear in more than one participant's data; that is the strongest statement a sample of five
+   supports, and it is weaker than it looks.
+3. **CI runs on one laptop.** The self-hosted runner is the student's Mac. Green means green on that
+   machine; a runner that is asleep, or that is upgraded, is a pipeline that stops.
+4. **Frame rate is still unmeasured on ordinary hardware.** The suite renders under software WebGL by
+   design. The pilot ran on real machines but recorded no frame rate, so AC7 remains an input test
+   with a frame budget that is unverified.
+5. **The web download is 240 MB** (202 MB of it the `.pck`). It is the honest cost of the engine and
+   it is unmeasured on a home connection; the desktop builds on itch.io are the recommended way to
+   play.
+6. **The vault window is narrower than `v0.1`'s** — 1.30 m against 1.70 m — because the Godot arc is a
+   timed flight. Recorded here rather than presented as a fix: the cue is the change, the number is a
+   consequence of the port.
+7. **A page refresh still keeps the abandoned run's events** in `v0.1`. `v0.2` logs the same nine
+   events; the reload behaviour was not re-tested against the new build, so the pilot instruction —
+   read only the events after the last `session_start` — still stands.
+8. **No participant data is in this repository.** Consent forms, recordings and raw exports stay
+   outside it; the session write-ups carry pseudonymous ids only.
+
+## Declaration (Phase 2)
+
+The Phase 2 prototype, its pipeline and its tests were built by an AI agent under the specifications in
+§8. I chose the engine port, directed what the level contains, ran every pilot session myself, and
+reviewed each artifact before commit. I can explain every finding in the report, including the two
+defects the tests found that playing did not.
+
+**Kwok Tsz Fung** — student PM, 2026-12-08

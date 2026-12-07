@@ -10,10 +10,11 @@ product-godot/  Godot     — the delivered build, from v0.2
 
 ## Why two builds
 
-`v0.1` is frozen because six participants played it. The port is additive: it changes
-nothing under `product/`, and **Pages keeps serving the Three.js build until `v0.2` is
-tagged**. Switching the deployment earlier would hand a 38 MB wasm page to someone
-mid-session.
+`v0.1` is frozen because the five pilot sessions played it. The port is additive: it changes
+nothing under `product/`. **Pages serves the Three.js build at the root** — that is the URL the
+Phase 1 submission names — **and this build at `/v02/`**, from `v0.2` onward. Swapping the root
+mid-pilot would have handed a 240 MB wasm page to someone mid-session; moving a marked link four
+days before the deadline would have been the same mistake with more paperwork.
 
 ## Opening sequence
 
@@ -161,10 +162,10 @@ The engine and the export templates are cached under `.godot-ci` and keyed on th
 version. On a cache miss the job downloads ~1.4 GB and takes a few minutes longer; on a
 hit it restores and moves straight to importing.
 
-**There is no deploy job, deliberately.** Pages keeps serving `product/dist` until `v0.2`
-is tagged. Six participants are playing that build, and swapping a 38 MB wasm page under
-someone mid-session is not a deployment. When `v0.2` is cut, the deploy job is added here
-and the pages job in `ci.yml` is retired.
+**The deploy job is here, and it publishes both builds.** Pages gets `product/dist` at the root and
+this build at `/v02/` in one artifact, then smoke-tests both URLs. It lived in `ci.yml` while only
+one build was deployed; two workflows publishing one site is one workflow deleting the other's
+pages.
 
 ## State bridge
 
