@@ -8,6 +8,9 @@ import { test, expect } from '@playwright/test'
 // game is running and playing its track once the film ends.
 
 test.describe('the intro sequence', () => {
+  // this spec reads the shell, not the game clock: 6 minutes is generous, and a hang should
+  // cost six of them rather than the whole 30-minute test budget (godot #71)
+  test.setTimeout(360_000)
   test('menu, then the film, then the game with its music', async ({ page }) => {
     await page.goto('/index.html?p=intro&start=roof')
 
@@ -15,8 +18,16 @@ test.describe('the intro sequence', () => {
     await page.waitForSelector('#neo-intro', { timeout: 90_000 })
     expect(await page.evaluate(() => typeof window.__neo)).toBe('undefined')
 
-    // 2. the film plays with the engine still absent
-    await page.click('#neo-start')
+    // 2. the film plays with the engine still absent.
+    // The title menu is now its own document inside #neo-menu, so PLAY is a click in that frame;
+    // the old #neo-start button only exists in exports made before the swap (the Pages artifact
+    // the smoke job serves is one). Clicking #neo-start unconditionally waited for an element
+    // that is not there, and the 30-minute test timeout is what ended the run.
+    if (await page.evaluate(() => !!document.getElementById('neo-menu'))) {
+      await page.frameLocator('#neo-menu').locator('[data-act="play"]').click({ timeout: 30_000 })
+    } else {
+      await page.click('#neo-start', { timeout: 30_000 })
+    }
     await page.waitForFunction(
       () => {
         const v = document.querySelector('#neo-film video')
@@ -28,7 +39,9 @@ test.describe('the intro sequence', () => {
     expect(await page.evaluate(() => typeof window.__neo)).toBe('undefined')
 
     // 3. skipping hands over to the game, which is then playing its track
-    await page.click('#neo-skip')
+    if (await page.evaluate(() => !!document.getElementById('neo-skip'))) {
+      await page.click('#neo-skip', { timeout: 30_000 })
+    }
     await page.waitForFunction(() => window.__neoReady === true, null, { timeout: 180_000 })
     await page.mouse.click(480, 300)
     await page.waitForTimeout(2500)

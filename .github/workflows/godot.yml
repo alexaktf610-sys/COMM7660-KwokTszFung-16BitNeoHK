@@ -245,17 +245,22 @@ jobs:
         with:
           name: godot-playwright-report-${{ matrix.shard }}
           path: product-godot/playwright-report/
+          # the default 90 days is what put 2.5 GB of artifacts on a 500 MB allowance
+          retention-days: 3
           retention-days: 14
 
       # The exported build is the thing that ships, so it is kept: the smoke test and
       # the v0.2 release asset both come from this artifact rather than a rebuild.
       # Only one shard uploads it, or three jobs race to write the same artifact name.
-      - name: keep the build
-        if: matrix.shard == 1
+      - name: keep the build (only when the tests failed)
+        # 167 MB per run, and a passing build is already deployed. Kept only as the evidence of
+        # a failure, for three days.
+        if: matrix.shard == 1 && failure()
         uses: actions/upload-artifact@v4
         with:
           name: godot-web-build
           path: product-godot/build/web/
+          retention-days: 3
           retention-days: 14
 
   # Smoke the artifact the previous job produced, on a clean runner, from a directory
