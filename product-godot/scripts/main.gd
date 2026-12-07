@@ -40,6 +40,11 @@ const VAULT_REACH := 1.30    # how close the wall has to be to take it
 const VAULT_TIME := 0.5      # the arc, mouth to landing
 const VAULT_LIFT := 0.55     # how high the body rises at the top
 const VAULT_TRAVEL := 1.9    # how far past the wall the landing sits
+## How far from the beam a SPACE press still counts as an attempt at it, and therefore gets
+## its distance named. The alley runs from z = 2 to the door at −33, and the beam sits at
+## −14, so 8 m covers every press a participant made in the pilot without turning the cue
+## into noise everywhere in the level.
+const MISS_CUE_RANGE := 8.0
 # 0.55 m. High enough to read as a jump, deliberately lower than the 0.85 m beam: a
 # jump that clears the barrier would make the vault optional and let a player leave the
 # route anywhere along the wall, which is the thing the vault exists to prevent.
@@ -7774,6 +7779,16 @@ func _space_action() -> void:
 		return
 	if player.is_on_floor():
 		player.velocity.y = JUMP_SPEED
+		# P1 and P5: 22 of 35 presses failed at a boundary the player cannot see, and a miss
+		# taught nothing — it did nothing and said nothing. SPACE near the beam without being
+		# in reach is a person trying to get over it, so it is logged as an attempt and the
+		# distance is named; the jump still happens, because SPACE is the jump key as well.
+		#
+		# Before this, the cue in `_try_vault` was unreachable: `_try_vault` was only ever
+		# called with a side, so the branch that names a miss could not run. The fix is the
+		# call, not the sentence.
+		if absf(player.position.z - BARRIER_Z) <= MISS_CUE_RANGE:
+			_try_vault(0)
 		if stats:
 			stats.jump_cost()
 		events.log_event("jump", {"x": snappedf(player.position.x, 0.01),
@@ -7981,6 +7996,9 @@ func _publish_state(force := false) -> void:
 		# guidance
 		"objective": guidance.objective if guidance else "",
 		"controls": controls_hint.visible if controls_hint else false,
+		# the words on screen, so a test can assert what the build told the player — the
+		# pilot's vault finding is about a miss that said nothing, and "" is that nothing
+		"hint": guidance.hint_text() if guidance else "",
 		"frozen": frozen, "phase": _fade_phase, "fp": snappedf(_fade_p, 0.01),
 		"blocker": _probe_ahead(),
 

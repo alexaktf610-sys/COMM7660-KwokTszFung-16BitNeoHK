@@ -55,7 +55,12 @@ const BAR_NAMES := {
 	"energy": "ENERGY",
 }
 var _bars: Dictionary = {}
+## The acid-rain tell. Not a hint: `set_stats` owns its visibility and rewrites it every tick.
 var _warning: Label
+## The one-line hint line, separate from the rain tell so a hint cannot be switched off by a
+## stat update. Its text is what the player was told, and it is published as `hint`.
+var _hint: Label
+var _hint_tween: Tween
 var _death: Control
 var _death_label: Label
 
@@ -210,6 +215,21 @@ func _build_stats() -> void:
 	_warning.size_flags_horizontal = Control.SIZE_FILL
 	col.add_child(_warning)
 
+	# The hint line is its own label, and that is a bug fix rather than tidiness: hints used to
+	# share the rain warning, and `set_stats` sets that label's visibility on every tick — so
+	# every hint the pilot asked for ("the gate is chained shut", "the way out is east", the
+	# vault's distance) was switched off in the frame after it was written. A test found it
+	# because the sentence was published to the state bridge: `hint` was "" while the event log
+	# said a miss had been recorded. One label per thing that speaks.
+	_hint = Label.new()
+	_hint.text = ""
+	_hint.add_theme_font_size_override("font_size", 11)
+	_hint.add_theme_color_override("font_color", Color("d8cbb0"))
+	_hint.visible = false
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.size_flags_horizontal = Control.SIZE_FILL
+	col.add_child(_hint)
+
 
 ## Called every published tick by main. Values are percent, 0..100.
 func set_stats(d: Dictionary) -> void:
@@ -263,19 +283,35 @@ func _build_death() -> void:
 	hint.add_theme_color_override("font_color", W_TEXT)
 	box.add_child(hint)
 
+## The hint currently on screen, or "" when none is.
+##
+## Published to the state bridge so a test can assert what the build said to a player rather
+## than inferring it from a screenshot. The pilot's central complaint about the vault was that
+## a miss "did nothing and said nothing", which is a claim about words on screen — the only
+## honest way to test it is to read the words.
+func hint_text() -> String:
+	if _hint == null or not _hint.visible:
+		return ""
+	return _hint.text
+
 ## A one-line hint under the bars, for "it went into the bag" and similar.
 func flash_hint(text: String) -> void:
-	if _warning == null:
+	if _hint == null:
 		return
-	_warning.visible = true
-	_warning.text = text
-	_warning.add_theme_color_override("font_color", Color("d8cbb0"))
-	var tw := create_tween()
-	tw.tween_interval(3.0)
-	tw.tween_property(_warning, "modulate:a", 0.0, 0.8)
-	tw.tween_callback(func():
-		_warning.visible = false
-		_warning.modulate.a = 1.0)
+	# a new hint cancels the old one's fade, or the old tween turns this one off three
+	# seconds later while it is still meant to be readable
+	if _hint_tween != null and _hint_tween.is_valid():
+		_hint_tween.kill()
+	_hint.visible = true
+	_hint.modulate.a = 1.0
+	_hint.text = text
+	_hint.add_theme_color_override("font_color", Color("d8cbb0"))
+	_hint_tween = create_tween()
+	_hint_tween.tween_interval(3.0)
+	_hint_tween.tween_property(_hint, "modulate:a", 0.0, 0.8)
+	_hint_tween.tween_callback(func():
+		_hint.visible = false
+		_hint.modulate.a = 1.0)
 
 func show_death(cause := "") -> void:
 	_death_label.text = "YOU DID NOT MAKE IT" if cause == "" else cause.to_upper()
