@@ -251,10 +251,11 @@ jobs:
       # The exported build is the thing that ships, so it is kept: the smoke test and
       # the v0.2 release asset both come from this artifact rather than a rebuild.
       # Only one shard uploads it, or three jobs race to write the same artifact name.
-      - name: keep the build (only when the tests failed)
-        # 167 MB per run, and a passing build is already deployed. Kept only as the evidence of
-        # a failure, for three days.
-        if: matrix.shard == 1 && failure()
+      - name: keep the build
+        # Uploaded on every run, not only on failure: the smoke job consumes this artifact, and
+        # `failure()` left it nothing to download - godot #73 passed its tests and then failed at
+        # "Artifact not found for name: godot-web-build". Three days is enough for the release.
+        if: matrix.shard == 1
         uses: actions/upload-artifact@v4
         with:
           name: godot-web-build
