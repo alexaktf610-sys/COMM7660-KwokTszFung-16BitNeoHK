@@ -23,9 +23,12 @@ tag `b47e561`, 8 December — macOS `.dmg` and `.zip`, Windows `.zip`, exported 
 the tag, hashes recorded in `evidence/v0.2-artifacts.md`.
 
 **Executed CI/CD checks.** `godot.yml` imports behind a gate (assets present, no script that failed to
-compile), exports, smokes the artifact from a directory it was not exported into, runs the suite on a
-self-hosted Mac, publishes both builds to Pages and smoke-tests both URLs — green on
-[run #79](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK/actions/runs/47885253750).
+compile), exports, smokes the artifact from a directory it was not exported into, and runs the suite
+on a self-hosted Mac — green on
+[run #79](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK/actions/runs/47885253750),
+which also published both builds to Pages and smoke-tested both URLs at deploy time. That publish
+step is gated off now that this repository's Pages site has stopped serving (Entry 020); the two
+review environments are the itch release and [`/v01/`](https://alexaktf610-sys.github.io/v01/).
 The blocked-defect run moved `openDoor()` from `closeMemory()` into the `E` handler: it played
 identically by hand, failed four tests, and branch protection stopped the merge at
 [PR #1](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK/pull/1) before `deploy` ran.
