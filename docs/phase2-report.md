@@ -5,8 +5,10 @@
 
 ## 1. Product and delivery
 
-Phase 1 chose, from 100 Steam titles, a post-apocalyptic scavenger game set in a reimagined Hong
-Kong. It was built twice. `v0.1` is the Three.js loop five participants played: walk the alley, vault
+The deliverable was fixed by the brief — a bounded prototype, two numbered releases, saved tests,
+executed CI/CD, a small pilot and one evidence-driven revision (Feng, 2026). Phase 1 chose, from 100
+Steam titles, a post-apocalyptic scavenger game set in a reimagined Hong Kong (Kwok, 2026a). It was
+built twice. `v0.1` is the Three.js loop five participants played: walk the alley, vault
 a broken beam, take a locket, sit through the memory it carries, walk out the door it unlocks. On 7
 November the instructor required a game engine and Godot 4.7.2 was confirmed acceptable — a forced
 change, recorded rather than hidden: same level, pacing, eight lines and event vocabulary, a different
@@ -31,7 +33,8 @@ Restoration pointed production at `v0.1` for eight minutes and back, verified ag
 
 **Rights.** Every third-party asset is recorded in `LICENSES.md` with the licence its page states:
 four are CC0, seven carry a free-use licence, one was bought, and **five state none at all** — listed
-there unresolved rather than assumed free, because they ship inside the build.
+there unresolved rather than assumed free, because they ship inside the build. One of the seven makes
+credit a condition rather than a courtesy (pixelando_art, n.d.).
 
 ## 2. User evidence, revision and final decision
 
@@ -73,3 +76,17 @@ release — the full record is
 | resources, scope | `docs/vision.md`, `docs/phase2-execution-plan.md` |
 | agent contributions, verification | `docs/agentic-workflow-and-validation-statement.md` Part II |
 | events | `evaluation/event-dictionary.md` |
+
+## References
+
+Feng, C. (2026). *COMM7660 individual project: From media evidence to a working media product
+prototype* [Assignment brief]. Hong Kong Baptist University.
+
+Kwok, T. F. (2026a). *COMM7660 Phase 1 report: Concept A vs. Concept B media analytics* [Report].
+GitHub. https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK/blob/main/docs/phase1-report.md
+
+Kwok, T. F. (2026b). *Asset licences* [Rights record]. GitHub.
+https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK/blob/main/LICENSES.md
+
+pixelando_art. (n.d.). *City background* [Digital asset pack]. itch.io.
+https://pixelando-art.itch.io/city-background
