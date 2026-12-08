@@ -88,8 +88,9 @@ private.
 **Phase 2 — submitted** (due Thu 19 Nov 2026, extended to Sat 12 Dec 2026)
 
 - **`v0.1` (the pilot build):** tag [`v0.1`](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK/releases/tag/v0.1) → commit `4f3463c` — **frozen**
-- **`v0.2` (the delivered build):** tag `v0.2` → commit `4c6728f`, built from a clean worktree at the tag,
-  three binaries with recorded SHA-256s in [`evidence/v0.2-artifacts.md`](evidence/v0.2-artifacts.md)
+- **`v0.2` (the delivered build):** tag `v0.2` → commit `b47e561`, cut 7 December and **re-cut 8 December**
+  once the pilot-driven revision and the icon had landed; the three binaries were exported from a clean
+  worktree at that tag and their SHA-256s are in [`evidence/v0.2-artifacts.md`](evidence/v0.2-artifacts.md)
 - **Play it:** [alexaktf610-sys.itch.io/neo-hk-stories2100](https://alexaktf610-sys.itch.io/neo-hk-stories2100) — macOS `.dmg`/`.zip`, Windows `.zip`
 - **Web build:** deployed by CI to GitHub Pages and smoke-tested against the deployed URL at deploy time (`godot #78`, 7 Dec). That host binding has since stopped serving — the URL answers 404 from outside while `pages.status` stays `null` — so play the downloadable release instead. Both builds stay in the repository: the frozen `v0.1` in `product/dist`, the Godot build in `product-godot/`. Recorded in [`docs/decision-log.md`](docs/decision-log.md) Entry 019.
 - **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) for the frozen build, [`.github/workflows/godot.yml`](.github/workflows/godot.yml) for the Godot build — import gate, export, artifact smoke, then 40 Playwright tests on a self-hosted macOS runner (billed minutes: zero). The Pages deploy publishes both builds and smoke-tests both URLs
