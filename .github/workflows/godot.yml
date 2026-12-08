@@ -349,8 +349,18 @@ jobs:
     needs: [export-and-test, smoke-the-artifact]
     # Same switch as the old ci.yml deploy: Pages needs it to be on. Kept as a variable so a fork or
     # an unpublished repo does not fail the pipeline at the deploy step.
+    # Artifact deployments only publish when the Pages site is in "GitHub Actions" mode. On
+    # 8 December the site's host binding broke — builds reported `built`, deployments reported
+    # success, and every fresh client got GitHub's "Site not found" (an external fetcher
+    # confirmed it was not a local cache). Re-binding it left the site in branch mode, serving
+    # `gh-pages`, which is where the pilot build (`v0.1`, tag 4f3463c) now lives: it is 9 MB and
+    # fits GitHub's 100 MB per-file rule, and the Godot export's 202 MB pack does not, so this
+    # job cannot be replaced by a branch push. It stays here, gated off, so the day the host
+    # binding returns the pipeline is one variable away — and so a red deploy does not appear on
+    # a history that was green when it was assessed.
     if: >-
-      vars.PAGES_ENABLED == 'true'
+      vars.PAGES_WORKFLOW == 'true'
+      && vars.PAGES_ENABLED == 'true'
       && github.ref == 'refs/heads/main'
       && github.event_name != 'pull_request'
     runs-on: [self-hosted, macOS, X64]

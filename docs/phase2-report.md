@@ -1,73 +1,55 @@
 # Phase 2 report — 16-Bit Neo HK
 
 **Kwok Tsz Fung · 25496743 · COMM7660 · Phase 2 · 12 December 2026**
-**Play:** [alexaktf610-sys.itch.io/neo-hk-stories2100](https://alexaktf610-sys.itch.io/neo-hk-stories2100) (macOS, Windows; `v0.2`) · **Source:** [repository](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK) · **Web:** the pilot build is committed in `product/dist` and deployed to GitHub Pages by CI; that host binding has since degraded, so no web link is offered here (decision log Entry 019).
+**`v0.1`:** [the pilot build](https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNEoHK/) — built from tag `4f3463c` and pushed to `gh-pages`; GitHub's host answered 404 to fresh clients on 8 December (Entry 020) · **`v0.2`:** [the release](https://alexaktf610-sys.itch.io/neo-hk-stories2100) (macOS, Windows) · **Source:** [repository](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK)
 
-## 1. Context and brief
+## 1. Product and delivery
 
-The brief asked for a functioning prototype, not a plan: a playable loop, two numbered releases,
-saved tests, executed CI, an automated deployment with a smoke test against the deployed URL, a
-blocked defect, a tested restoration, a pilot, and one revision driven by it. Phase 1 chose the
-concept — a post-apocalyptic scavenger game in a reimagined Hong Kong — from 100 Steam titles.
-Phase 2 built it twice and ships the second.
+Phase 1 chose, from 100 Steam titles, a post-apocalyptic scavenger game set in a reimagined Hong
+Kong. It was built twice. `v0.1` is the Three.js loop five participants played: walk the alley, vault
+a broken beam, take a locket, sit through the memory it carries, walk out the door it unlocks. On 7
+November the instructor required a game engine and Godot 4.7.2 was confirmed acceptable — a forced
+change, recorded rather than hidden: same level, pacing, eight lines and event vocabulary, a different
+engine underneath. `v0.2` is that port plus a rooftop cold open, a bulkhead stair, the gate, a
+passage, a town with two shopkeepers and a woodland highway — 8,128 lines of GDScript in `main.gd`
+and 40 automated tests in 12 files.
 
-## 2. What was built
+**Releases.** [`v0.1`](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK/releases/tag/v0.1),
+tag `4f3463c`, 4 November — the build the pilot played.
+[`v0.2`](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK/releases/tag/v0.2),
+tag `b47e561`, 8 December — macOS `.dmg` and `.zip`, Windows `.zip`, exported from a clean worktree at
+the tag, hashes recorded in `evidence/v0.2-artifacts.md`.
 
-`v0.1` is a 29-second Three.js loop: walk the alley, vault a broken beam, take a locket, sit through
-its memory, walk out the door it unlocks. Five participants played it. On 7 November the instructor
-required a game engine; Godot 4.7.2 was confirmed acceptable, so the product moved rather than
-restarted — same level, pacing, eight lines and event vocabulary, a different engine underneath.
-`v0.2` adds a rooftop cold open, a bulkhead stair, a gate, a passage, a town with two shopkeepers and
-a woodland highway: 8,128 lines of GDScript in `main.gd`, 40 automated tests, desktop builds for
-macOS and Windows cut from the tag.
+**Executed CI/CD checks.** `godot.yml` imports behind a gate (assets present, no script that failed to
+compile), exports, smokes the artifact from a directory it was not exported into, runs the suite on a
+self-hosted Mac, publishes both builds to Pages and smoke-tests both URLs — green on
+[run #79](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK/actions/runs/47885253750).
+The blocked-defect run moved `openDoor()` from `closeMemory()` into the `E` handler: it played
+identically by hand, failed four tests, and branch protection stopped the merge at
+[PR #1](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK/pull/1) before `deploy` ran.
+Restoration pointed production at `v0.1` for eight minutes and back, verified against the live URL.
 
-## 3. Method
+## 2. User evidence, revision and final decision
 
-Five consenting adults played the frozen `v0.1` alone, self-recording screen and voice, each labelled
-`?p=P1` … `P5` so a log matches a recording. Nine event types go to `localStorage` and export with
-`Ctrl+E`, timestamped in milliseconds. The tests drive a published state bridge, not the clock, so a
-36-second memory runs in milliseconds. Every write-up states its own instrument's weakness: P1 had
-finished the level twice, P2's video misses 32 minutes, P3 was silent by design, P4 had a researcher
-in the room.
+Five consenting adults played `v0.1` alone, self-recording screen and voice, each session labelled
+`?p=P1`–`P5`; nine event types go to `localStorage` and export with `Ctrl+E`. **125 vault presses, 80
+of them missed**: the window is invisible, and a miss said nothing. The memory card gave no exit and
+no way back — P1 sat 74 seconds inside a finished card, P3 dismissed it twice with nothing revealed and
+could not reopen it — and P2 and P4 independently reported the same clipped letter, H reading as N.
 
-## 4. Pipeline
+The revision is the vault's answer: a press that cannot vault names the distance and is logged as an
+attempt, verified by `tests/miss-cue.spec.js`, which failed on the build before the change and passes
+after it. Four defect fixes ride with it, each recorded beside the participant who found it.
 
-`godot.yml` imports behind a gate (textures present, no script that failed to compile), exports Web,
-smokes the artifact from a directory it was not exported into, and runs the suite on a self-hosted
-Mac — zero billed minutes. Pages publishes the frozen `v0.1` at the root, where the Phase 1
-submission points, and `v0.2` at `/v02/`, then smoke-tests both URLs: a deployed build that boots is
-a different claim from a green local suite.
-
-The blocked-defect run tested the opposite direction. `openDoor()` moved from `closeMemory()` into
-the `E` handler opened the door by hand, failed four tests, and branch protection stopped the merge
-before `deploy` ran. Restoration was proven by pointing production at `v0.1` for eight minutes and
-returning it, checked against the live URL.
-
-## 5. Findings
-
-**125 vault presses across five exports, 80 of them missed.** Twenty-two of P5's presses never got
-within nine metres of a beam he could see; P1 hit in two narrow bands with a miss 0.85 units either
-side; P2 and P4 pressed nine metres out. The window is invisible, and a miss said nothing — the game
-taught nothing at the one moment it was needed.
-
-The memory card gave no exit and no way back: P1 sat 74 seconds inside a finished card, P3 dismissed
-it twice with nothing revealed and could not reopen it, P4 asked for one button that shows all the
-text at once. P2 and P4 independently reported the same clipped type, H reading as N. Three sessions
-found the level still answering after the goal.
-
-## 6. Revision and decision
-
-The revision is the vault's answer: a press that cannot vault names the distance — *nothing to vault
-here, the beam is 6.0 m away* — and is logged as an attempt, where before it was silence. It is the
-one finding with press-level counts in all five logs, and the only fix that changes what the game
-teaches rather than how hard it is. The window was not widened (1.70 m in `v0.1`, 1.30 m in `v0.2`)
-because the Godot arc is a timed flight. Four defect fixes ride with it, each recorded in the source
-beside the participant who found it.
-
-**Decision: proceed.** Not verified: whether the fixes work on players — there was no second round;
-claiming otherwise would be inventing a result; and the 240 MB web download, unmeasured on a home
-connection. Frame rate is measured: ≥ 35 fps in every second of a 227 s walk at 1280×720, two sub-30 s
-load moments recorded (`evidence/ac7-frame-budget.md`); older hardware untested.
+**Decision: proceed.** Not verified: whether the fixes work on players — there was no second round, and
+claiming otherwise would invent a result; frame rate outside one M4; the 240 MB download on a home
+connection. **Resources:** the next step is a second pilot of six sessions and one revision cycle, and
+the full sixteen-beat arc is costed at about 24 working days. **Reconsider** if fewer than four of six
+participants reach the gate without a miss cue, if median frame rate on older hardware falls below 30
+fps, or if the download is not retrieved. Agents wrote the port, the tests and the pipeline under
+written specifications; I ran all five sessions myself, approved every artifact and verified the
+release — the full record is
+[the validation statement](agentic-workflow-and-validation-statement.md).
 
 ---
 
@@ -79,6 +61,11 @@ load moments recorded (`evidence/ac7-frame-budget.md`); older hardware untested.
 | the revision | `docs/phase2-pilot-findings.md` § *What v0.2 changed*, `product-godot/tests/miss-cue.spec.js` |
 | blocked defect | [PR #1](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK/pull/1), `evidence/build-log.md` § *The blocked-defect run* |
 | restoration | `evidence/build-log.md` § *The restoration test*, Pages deployment record |
+| executed CI/CD | `godot.yml`, [run #79](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK/actions/runs/47885253750) |
 | 40 tests | `product-godot/tests/`, `godot.yml` run on the tagged commit |
 | releases | tags `v0.1` and `v0.2`, `evidence/v0.2-artifacts.md` |
+| frame rate | `evidence/ac7-frame-budget.md` |
+| `v0.1` deployment | `gh-pages` built from tag `4f3463c`; Pages host failure in `docs/decision-log.md` Entry 020 |
+| resources, scope | `docs/vision.md`, `docs/phase2-execution-plan.md` |
+| agent contributions, verification | `docs/agentic-workflow-and-validation-statement.md` Part II |
 | events | `evaluation/event-dictionary.md` |

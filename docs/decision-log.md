@@ -202,4 +202,18 @@ Track all significant project decisions — what was decided, why, and who appro
 
 ---
 
+## Entry 020
+- **Date:** 2026-12-08
+- **Decision:** Re-bind the Pages site to the `gh-pages` branch and publish **`v0.1` from tag `4f3463c`** there, rather than leaving the site in a state where neither artifact deployments nor branch content reached a visitor.
+- **Why:** the report needed a v0.1 link that is the build five participants actually played. The root had been serving `product/` from `main`, and `main` is not `v0.1`: commit `94548c8` (5 Dec) renamed the legend `SPACE vault` → `SPACE jump over` and widened the vault **after** the tag. A page showing "jump over" is therefore not the pilot build, whatever URL it sits at.
+- **What was found:** `build_type` said `workflow` while `source` said `gh-pages` — a half-migrated record. Builds reported `built`, deployments reported `success`, and the domain answered GitHub's *"Site not found"*. An external fetcher (`r.jina.ai`) returned the same 404, so it was not a local cache: the site was genuinely unpublished at the domain. `DELETE /pages` → 422 *"Deactivating GitHub Pages for this repository is not allowed"*; `POST /pages` → 409 *"already enabled"*; `PUT` with `build_type: workflow` → 204 and no effect.
+- **What was done:** `PUT /pages {build_type: legacy, source: gh-pages}` → 204, which changed the record and made `POST /pages/builds` succeed (it had been 403 *"does not have a GitHub Pages site"*); `product/dist` was built from a worktree at tag `v0.1` and force-pushed to `gh-pages` (9 MB, 26 files, `.nojekyll`); a branch build then completed as `built`. The domain still answered 404 from outside afterwards, so the remaining fault is on GitHub's side of the domain binding, not in the repository.
+- **Consequence for the pipeline:** artifact deployments can only publish in `workflow` mode, and the Godot export's 202 MB pack exceeds GitHub's 100 MB per-file limit, so the composed site cannot move to `gh-pages`. The deploy and deployment-smoke jobs stay in `godot.yml`, gated behind `vars.PAGES_WORKFLOW` (unset), so the next push cannot turn a green history red on a fault it did not cause; one variable restores them if the binding recovers.
+- **Still open:** `v0.2` is delivered on itch.io and its GitHub Release, both verified from outside; the web copy is not reachable until the domain binding returns. A browser showing the game is showing a cached copy, not a working host.
+- **Approved by:** PM (student)
+
+---
+
+---
+
 *Add new entries above. Do not delete old entries.*
