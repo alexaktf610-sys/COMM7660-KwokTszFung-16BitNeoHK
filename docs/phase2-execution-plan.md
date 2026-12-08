@@ -186,8 +186,8 @@ revised build.
 | Two numbered releases, `v0.1` and `v0.2` | ✅ `v0.1` released 4 Nov; `v0.2` tagged 7 Dec at `4c6728f`, three binaries in `evidence/v0.2-artifacts.md` |
 | Saved automated tests | ✅ 39 in `product/tests/`, 40 in `product-godot/tests/` (12 files) |
 | Executed CI | ✅ every push that can change the build — build, test, deploy, smoke; plus `godot.yml` for the port. Docs-only pushes are excluded by path filter, because they cannot change the artifact |
-| Automated deployment to a review environment | ✅ [live build](https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNEoHK/) — `v0.1` at the root, `v0.2` at `/v02/`, both from one Pages artifact |
-| A deployed smoke test | ✅ `product/tests/smoke.spec.js` against `/` and `product-godot/tests/smoke.spec.js` against `/v02/`, both after the deployment; plus the artifact smoke job |
+| Automated deployment to a review environment | ⚠ deployed by CI from one Pages artifact — `v0.1` at the root, `v0.2` at `/v02/` — and smoke-tested against the deployed URL (`godot #78`, 7 Dec). The Pages host then stopped serving: 404 from outside, `pages.status: null`, no build records, and the API refuses both delete and create. Distribution moved to itch.io; decision log Entry 019 |
+| A deployed smoke test | ✅ `product/tests/smoke.spec.js` against `/` and `product-godot/tests/smoke.spec.js` against `/v02/`, both after the deployment and both passing on 7 Dec 18:44Z — the last moment the host served; plus the artifact smoke job, which the host binding cannot affect |
 | Built in a game engine — **the instructor's requirement** | ✅ Godot 4.7.2, `product-godot/`, tasks 28–39 |
 | One blocked-defect run | ✅ [PR #1](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/pull/1) — blocked by branch protection, never deployed |
 | Tested restoration of an earlier release | ✅ production rolled to `4f3463c` for 8 min and back |
@@ -206,6 +206,13 @@ recruitment, the five sessions and their write-up, the revision, the final decis
 dictionary, the skills and the report. Not delivered: the eight-minute talk, because the course's
 final session was the exam sitting — recorded in the decision log rather than dropped silently.
 
-The engine requirement is deployed: `v0.2` is served at `/v02/` and the frozen `v0.1` stays at the
-root, which is the URL the Phase 1 submission names. Serving `v0.2` at the root instead would have
-pointed a marked link at a 240 MB build four days before the deadline to gain nothing.
+One qualification added after the freeze: the review deployment is evidenced **at deploy time** — the
+deployed smoke passed against both URLs at 18:44Z on 7 December — but the Pages host has since stopped
+serving them (Entry 019). The distribution link the report carries is the itch.io release, which was
+verified from outside after publication.
+
+The engine requirement is deployed **to itch.io** — the macOS and Windows builds of `v0.2` — and the
+Pages artifact that carries it (`v0.1` at the root, `v0.2` at `/v02/`) is still produced and uploaded
+by CI. Serving `v0.2` at the root instead would have pointed a marked link at a 240 MB build four days
+before the deadline to gain nothing, which is why the split was chosen while the host was still
+answering.

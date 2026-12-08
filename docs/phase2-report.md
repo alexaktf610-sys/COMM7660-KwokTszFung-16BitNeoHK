@@ -1,7 +1,7 @@
 # Phase 2 report — 16-Bit Neo HK
 
 **Kwok Tsz Fung · 25496743 · COMM7660 · Phase 2 · 12 December 2026**
-**Play:** [alexaktf610-sys.itch.io/neo-hk-stories2100](https://alexaktf610-sys.itch.io/neo-hk-stories2100) (macOS, Windows) · **Web:** [the pilot build](https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNEoHK/) · **Source:** [repository](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK)
+**Play:** [alexaktf610-sys.itch.io/neo-hk-stories2100](https://alexaktf610-sys.itch.io/neo-hk-stories2100) (macOS, Windows; `v0.2`) · **Source:** [repository](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK) · **Web:** the pilot build is committed in `product/dist` and deployed to GitHub Pages by CI; that host binding has since degraded, so no web link is offered here (decision log Entry 019).
 
 ## 1. Context and brief
 

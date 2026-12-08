@@ -24,7 +24,7 @@ spawn → walk north → vault the broken wall → the cabinet offers the locket
       → F takes it → the memory plays → the door swings open → walk out
 ```
 
-- **Play it:** [alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK](https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNeoHK/)
+- **Play it:** [alexaktf610-sys.itch.io/neo-hk-stories2100](https://alexaktf610-sys.itch.io/neo-hk-stories2100) — `v0.2`, macOS and Windows
 - **Controls:** `WASD` / arrows to move · `SPACE` to vault · `F` to take · `E` to put the memory away · `I` to open the bag · `M` to mute · `R` to restart
 - **Source:** [`product/`](product/) — the 2D Phaser version it replaced is kept at [`archive/phaser-2d/`](archive/phaser-2d/) as comparison evidence
 - **Run locally:** `cd product && npm ci && npm run dev`
@@ -91,7 +91,7 @@ private.
 - **`v0.2` (the delivered build):** tag `v0.2` → commit `4c6728f`, built from a clean worktree at the tag,
   three binaries with recorded SHA-256s in [`evidence/v0.2-artifacts.md`](evidence/v0.2-artifacts.md)
 - **Play it:** [alexaktf610-sys.itch.io/neo-hk-stories2100](https://alexaktf610-sys.itch.io/neo-hk-stories2100) — macOS `.dmg`/`.zip`, Windows `.zip`
-- **Live build:** [alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNEoHK](https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNEoHK/) — the frozen `v0.1` at the root, where the Phase 1 submission points; the Godot build is served at **`/v02/`**
+- **Web build:** deployed by CI to GitHub Pages and smoke-tested against the deployed URL at deploy time (`godot #78`, 7 Dec). That host binding has since stopped serving — the URL answers 404 from outside while `pages.status` stays `null` — so play the downloadable release instead. Both builds stay in the repository: the frozen `v0.1` in `product/dist`, the Godot build in `product-godot/`. Recorded in [`docs/decision-log.md`](docs/decision-log.md) Entry 019.
 - **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) for the frozen build, [`.github/workflows/godot.yml`](.github/workflows/godot.yml) for the Godot build — import gate, export, artifact smoke, then 40 Playwright tests on a self-hosted macOS runner (billed minutes: zero). The Pages deploy publishes both builds and smoke-tests both URLs
 - **Blocked defect:** [PR #1](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK/pull/1) — a change that played identically by hand, failed four tests, was blocked by branch protection, and never reached production
 - **Restoration:** production rolled back to `4f3463c` for eight minutes and returned, verified against the live URL rather than by inspection

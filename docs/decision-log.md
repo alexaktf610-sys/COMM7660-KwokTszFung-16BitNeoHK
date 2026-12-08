@@ -190,4 +190,15 @@ Track all significant project decisions — what was decided, why, and who appro
 
 ---
 
+## Entry 019
+- **Date:** 2026-12-08
+- **Decision:** Distribute `v0.2` as a **downloadable release on itch.io**, and stop offering the GitHub Pages URL as a play link. The Pages deployment stays in CI and is still smoke-tested at deploy time, but the documents no longer link it as the way in.
+- **Why:** the Pages deployment is green end to end and its deployed smoke passed against the real URL at 18:44Z on 7 December — and from outside that same URL answers **404** on all four Pages IPs, with `pages.status: null`, zero build records in `/pages/builds`, and an API that refuses both `DELETE /pages` (422) and `POST /pages` (409, "already enabled"). The repo was made public on the assumption that private-repo entitlements were the cause; it was not, the behaviour is identical on a public repo. Publishing to a `gh-pages` branch by hand is not available either: `index.pck` is 193 MB and GitHub rejects files over 100 MB.
+- **What changed:** `docs/phase2-report.md` header — the itch link is the play link, the web claim is a sentence pointing at this entry rather than a dead hyperlink. `docs/phase2-execution-plan.md` — the review-deployment row moves from ✅ to ⚠ with the deploy-time evidence and the host failure recorded, the smoke row states the timestamp it last passed, and the closing paragraph names itch as the deployment target. `README.md` — same substitution in both places it appeared.
+- **What did not change:** the workflow, the artifact, the deployment job or the smoke tests. CI still publishes both builds from one Pages artifact; if the host binding returns, the URL starts working with no code change, and the documents would be corrected again rather than quietly reverted.
+- **Evidence:** `godot #78` jobs `deploy both builds to pages` (success) and `smoke the deployment` (success, `SMOKE_URL` printed as the github.io URL); `godot #79` attempt 2 for the icon build; `butler status alexaktf610-sys/neo-hk-stories2100` showing `windows` and `osx` channels at `v0.2`.
+- **Approved by:** PM (student)
+
+---
+
 *Add new entries above. Do not delete old entries.*
