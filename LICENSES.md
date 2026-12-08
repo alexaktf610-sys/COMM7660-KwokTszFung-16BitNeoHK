@@ -82,6 +82,46 @@ Credit as it appears in the game: `Title font KenPixel — Kenney · CC BY-SA 3.
 
 The rest of the UI uses the engine's built-in font; no system stacks are relied on any more.
 
+## Phase 2 packs — the Godot build
+
+The Three.js build (`v0.1`) is Kenney CC0 throughout. The Godot build (`v0.2`) is not: it imports
+seventeen itch.io packs. Each is listed below with its licence **as stated on its own page**, read on
+8 December 2026. Five of them state no licence at all — that is recorded rather than smoothed over,
+because "no licence" is not the same as "free", and a marker checking the rights record should see the
+gap where it is.
+
+| # | Pack | Author | Licence as stated | Conditions that matter | Note |
+|---|---|---|---|---|---|
+| P1 | [City Background](https://pixelando-art.itch.io/city-background) | pixelando_art | Commercial use allowed | Credit **required**; no resale or redistribution of the pack even modified | 5 parallax sprites, 512×128 |
+| P2 | [Textures](https://piiixl.itch.io/textures) | piiixl | Free for commercial use | No resale/redistribution as-is; attribution not required | 16×16 seamless tiles |
+| P3 | [Rocks — natural low-poly props](https://almighty-assets.itch.io/rocks-natural-3d-low-poly-props) | Almighty Assets | Free and commercial use, modification allowed | Credit appreciated, not required; no redistribution or resale | |
+| P4 | [Metal Trash 3D Model](https://some-name.itch.io/metal-trash-3d-model) | Ivan P. | **None stated** | — | Uses Screaming Brain Studios textures (CC0, P15) |
+| P5 | [LIMESTAIR — 500 PSX building assets](https://najjar320.itch.io/limestair-psx-buildings) | najjar320 | **Paid, US$8**, commercial use after purchase | No redistribution of the pack, including repackaged | Purchased; licence terms in the download |
+| P6 | [In memory of Rain](https://vsigos.itch.io/in-memory-of-rain) | Vsigos | **None stated** | — | picoCAD jam entry |
+| P7 | [Godot 4 Weather & Atmosphere Toolkit](https://rastalr.itch.io/godot-4-weather-atmosphere-toolkit) | RastalR | Commercial use and modification | No redistribution as a standalone toolkit or competing product | v1.0.1. Discloses AI-assisted production |
+| P8 | [Buildings and Streets Pack](https://dream-search-repeat.itch.io/buildings-and-streets-pack) | dream-search-repeat | CC0 / public domain | None | Textures also CC0, per the author |
+| P9 | [Pixel Speech Bubbles](https://aspecsgaming.itch.io/pixel-speech-bubbles) | Aspecs Gaming | **None stated** | — | 16 px tilemap, single- and multi-line |
+| P10 | [sky](https://gamer247.itch.io/sky) | gamer247 | **None stated** | — | 5 images, ~6 KB each |
+| P11 | [Low Poly Town Store](https://t-allen-studios.itch.io/low-poly-town-store-1) | T Allen Studios | Personal and commercial use | Credit not required; no redistribution | |
+| P12 | [Retro 90s Convenience Store Props](https://kisworoo.itch.io/free-retro-90s-convenience-store-minimarket-props-12-assets) | Kisworo / Dell Create | Free for personal and commercial projects | Credit appreciated, not required; no resale or redistribution as standalone assets | 12 props + floor texture. Discloses AI-assisted (procedural Blender) |
+| P13 | [Playground — low-poly assets](https://tapdig.itch.io/kids-park-low-poly-assets) | peste (tapdig) | **CC0 1.0** | None | 7 objects |
+| P14 | [Forest Vol.1](https://tempisq.itch.io/forest-vol1) | tempisq | Royalty-free, commercial use allowed | Terms in `LICENSE.txt` in the download | Discloses AI-assisted |
+| P15 | [Isometric Floor Tiles](https://screamingbrainstudios.itch.io/isotilepack) | Screaming Brain Studios | **CC0 1.0** | Credit welcome, never required | 1,008 tiles |
+| P16 | [3D Trees Pack](https://mehrasaur.itch.io/trees-pack-3d) | mehrasaur | **CC0** | None | |
+| P17 | [Pixel Waterfall 3D](https://sospeero.itch.io/pixel-waterfall-3d) | Sospeero | **None stated** | — | Godot 4.4+ shader asset, v0.1.0 |
+
+### What the five "none stated" packs mean
+
+P4, P6, P9, P10 and P17 carry no licence text on their pages. Under copyright that is the default
+position: **no permission granted**, which is stricter than a restrictive licence, not looser. They are
+inside the builds distributed on itch.io and attached to the release, so the options are to ask each
+author for written permission, replace them, or accept the risk knowingly — and say so. Contacting an
+author costs one message; guessing costs the whole submission. **Not resolved as of this list.**
+
+Attribution as it should appear in the game's credits for the packs that require it: `pixelando_art`
+(P1) is the only one where credit is a condition rather than a courtesy. The rest ask for nothing, and
+are credited anyway in the title screen's `CREDIT` list.
+
 ---
 
 *Last reviewed: 7 December 2026.*

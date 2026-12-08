@@ -5,6 +5,16 @@
 Every asset used in the prototype is listed here with its source, licence and the part of the
 product it covers. Nothing enters `product/assets/` without a row in this table.
 
+> **Scope: this file records the Three.js build (`v0.1`) only.** The Godot build (`v0.2`) imports
+> seventeen itch.io packs — buildings, the minimarket props, trees, rocks, the weather toolkit, the
+> waterfall shader — and those are recorded in [`../LICENSES.md`](../LICENSES.md) § *Phase 2 packs*,
+> not here. Keeping two lists with different rules is worse than one list with a scope note, so the
+> licences live in one place and this file says where they are. Five of those packs state no licence;
+> that is flagged there rather than assumed away.
+>
+> Read the sentence above literally: **the Kenney position below describes `v0.1`.** `v0.2` is not
+> Kenney-only, and a reader who took this page as the whole rights record would be misled.
+
 ---
 
 ## Licence position
@@ -95,8 +105,10 @@ shapes standing in for text.
 
 ## Rules for adding an asset
 
-1. Confirm the source page states **CC0** (or a licence that permits academic, non-commercial
-   redistribution).
+1. Confirm the source page states a licence that permits academic, non-commercial redistribution. For
+   `v0.1` that was CC0 throughout; for the Godot build read the terms recorded in
+   [`../LICENSES.md`](../LICENSES.md) — several of those packs are *not* CC0, and five state no licence
+   at all.
 2. Add the row above **before** the file lands in `product/assets/`.
 3. Keep the original archive name and download date.
 4. Never add an asset whose licence is unclear — a placeholder is better than an unclear right.

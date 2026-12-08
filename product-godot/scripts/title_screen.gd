@@ -16,7 +16,10 @@ const AMBER := Color("f0c987")
 const AMBER_HOT := Color("ffdca6")
 const AMBER_DIM := Color("8f7248")
 # Every attribution below is a licence condition, not a courtesy: the music is CC BY and the
-# title font is CC BY-SA, so both must be named wherever the game is handed out.
+# title font is CC BY-SA, so both must be named wherever the game is handed out. The art is not
+# Kenney in this build — the Godot port imports seventeen itch.io packs, one of which
+# (pixelando_art) makes credit a condition rather than a courtesy. The full record with each
+# licence is LICENSES.md in the repository; this is the short form a player sees.
 const CREDIT_LINES := [
 	"NEO-HK Stories:2100  -  a student prototype",
 	"",
@@ -24,7 +27,13 @@ const CREDIT_LINES := [
 	"Course   HKBU COMM7660",
 	"Engine   Godot 4.7.2",
 	"",
-	"Art   Kenney  (kenney.nl)  CC0 1.0",
+	"Art   pixelando_art · piiixl · Almighty",
+	"      Screaming Brain Studios · Kisworo",
+	"      peste · tempisq · mehrasaur · T Allen",
+	"      Aspecs Gaming · gamer247 · Ivan P.",
+	"      Vsigos · Sospeero · najjar320",
+	"      dream-search-repeat",
+	"Licences   LICENSES.md (repository)",
 	"Music   \"Retro Dreamscape\"  Twin Musicom  CC BY 4.0",
 	"Title font   KenPixel  Kenney  CC BY-SA 3.0",
 ]
