@@ -29,6 +29,10 @@ identically by hand, failed four tests, and branch protection stopped the merge 
 [PR #1](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK/pull/1) before `deploy` ran.
 Restoration pointed production at `v0.1` for eight minutes and back, verified against the live URL.
 
+**Rights.** Every third-party asset is recorded in `LICENSES.md` with the licence its page states:
+four are CC0, seven carry a free-use licence, one was bought, and **five state none at all** — listed
+there unresolved rather than assumed free, because they ship inside the build.
+
 ## 2. User evidence, revision and final decision
 
 Five consenting adults played `v0.1` alone, self-recording screen and voice, each session labelled
