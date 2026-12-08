@@ -49,7 +49,7 @@ Three files and one link:
 | Consent form | `COMM7660 Pilot Consent Form (remote) 25496743` — signed, photographed or scanned, returned |
 | Briefing | `COMM7660 Pilot Briefing` — one page, read once before starting |
 | Session sheet | `COMM7660 Pilot Observation Sheet` — filled in afterwards |
-| Link | `…github.io/COMM7660-KwokTszFung-16BitNeoHK/?p=P1` … `P6` |
+| Link | `…github.io/COMM7660-KwokTszFung-16BitNEoHK/?p=P1` … `P5` |
 
 The participant number on the link, the consent form and the sheet must match, or the recording
 cannot be joined to its event log.
@@ -57,7 +57,7 @@ cannot be joined to its event log.
 **Where that build is now.** The `…/COMM7660-KwokTszFung-16BitNEoHK/` path answered 404 from
 8 December onward — this repository's Pages site, not the query string (decision log Entry 020).
 The same tagged build, `v0.1` at `4f3463c`, is served at
-<https://alexaktf610-sys.github.io/v01/>, where `?p=P1` … `P6` still label the session exactly as
+<https://alexaktf610-sys.github.io/v01/>, where `?p=P1` … `P5` still label the session exactly as
 above. The addresses in this table are left as participants received them: they are a record of what
 was sent, and rewriting them would describe a session that never happened.
 
@@ -87,14 +87,14 @@ all of which are recorded rather than worked around:
   replaced by *"Where I would have prompted"* — filled in afterwards from the recording. Every moment
   I want to interrupt is a moment the interface failed to explain itself, and because nobody
   interrupted, the participant's actual behaviour stays visible.
-- **The researcher's judgement happens after the session, not during it.** Watching six recordings
+- **The researcher's judgement happens after the session, not during it.** Watching five recordings
   later is weaker than watching live and stronger than relying on the participant's memory.
 
 ## 6 · Observation sheet — one row per session
 
 | Field | Type | Notes |
 |---|---|---|
-| participant | P1–P6 | no names |
+| participant | P1–P5 | no names |
 | date | YYYY-MM-DD | |
 | recording | HH:MM–HH:MM | clock time, not duration |
 | release | v0.1 / v0.2 | which build they played |
@@ -136,8 +136,8 @@ Measures fixed here, before the sessions, and matching PRD §7. **Unchanged by t
 
 | Measure | Definition | Threshold |
 |---|---|---|
-| **Primary — completion** | sessions reaching the end ÷ sessions started, on one release | ≥ 60 % (with 6 sessions, 4 of 6) |
-| **Guardrail — unwanted effects** | sessions stuck > 3 min without progress, crashed, or soft-locked | ≤ 1 in 10 (with 6 sessions, 0) |
+| **Primary — completion** | sessions reaching the end ÷ sessions started, on one release | ≥ 60 % (planned for 6 sessions: 4 of 6; realised at 5: 3 of 5) |
+| **Guardrail — unwanted effects** | sessions stuck > 3 min without progress, crashed, or soft-locked | ≤ 1 in 10 (planned for 6 sessions: 0; realised at 5: 0) |
 
 **Rate limit:** if the completion rate falls short, the assumption in PRD §6 fails and the revision
 must address it — either the loop, or the legibility of the goal. A shortfall is not grounds for
@@ -156,7 +156,7 @@ lowering the threshold after the fact.
 
 ## 10 · Known limitations — to be stated in the report
 
-**Proxy audience.** Adult peers are not the intended audience; this is a convenience sample of six,
+**Proxy audience.** Adult peers are not the intended audience; this is a convenience sample of five,
 not a market.
 
 **Remote and self-recorded.** The original design had a facilitator present. Remote sessions remove
@@ -168,8 +168,11 @@ comparison is uncontrolled — it supports a decision, not a causal claim.
 
 **Novelty.** A first-time player of a new build behaves differently from a returning player.
 
-**N = 6.** With six sessions, "4 of 6" is the threshold reading of 60 %; the interval around it is
-wide, and no claim about population demand follows from it.
+**N = 5.** Six were recruited and five sat a recorded session, so the threshold set here — 60 %,
+which for six sessions read "4 of 6" — is realised at "3 of 5". The measure is applied **unchanged**:
+a sample that shrank is not grounds for moving the bar, and the one who did not sit is a fact about
+recruitment, not about the product. The interval around five sessions is wider than around six, and
+no claim about population demand follows from either.
 
 ## 11 · What the amendment changed
 
