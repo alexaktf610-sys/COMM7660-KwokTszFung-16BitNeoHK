@@ -141,7 +141,7 @@ all seven are reachable in play:
 | AC4 | A memory overlay | ✅ |
 | AC5 | Progression gated on the memory | ✅ audited |
 | AC6 | No soft-lock on the critical path | ✅ closed by construction — the locket cannot be walked past |
-| AC7 | Frame budget and input | ⚠ input tested; frame budget unverified on real hardware |
+| AC7 | Frame budget and input | ✅ both measured — input exercised by the Playwright suite; **≥ 35 fps in every traversal second** of a 227 s walk on an Apple M4 at 1280×720 (median 101 fps uncapped, 39–41 in the vsync'd download), with two sub-30 s moments at load: 1 fps on the first presented frame and 9 fps on the first block-to-town transition. Recorded in [`evidence/ac7-frame-budget.md`](../evidence/ac7-frame-budget.md); older hardware untested |
 
 ---
 

@@ -520,6 +520,12 @@ func _ready() -> void:
 	# sitting across the top of the view at every boot. Removed: run it by hand if needed.
 	if "--bake-level" in OS.get_cmdline_args():
 		_bake_level_scene.call_deferred()
+	# `--fpswalk`: a dev-only autopilot for the frame-budget check (AC7). It presses forward
+	# for real — through Input.parse_input_event, the path the web harness already uses — and
+	# prints position beside the frame rate, so a transcript cannot be mistaken for a game
+	# standing still. Never active unless the flag is passed.
+	if "--fpswalk" in OS.get_cmdline_user_args():
+		_fps_walk_start.call_deferred()
 	# open from black: the first breath of the game is a fade in, the way the old ones did it
 	_fade_p = 1.0
 	_fade_phase = "in"
@@ -5208,6 +5214,7 @@ func _try_loot() -> bool:
 ## 1.6-minute one and pushed the whole suite past its timeouts. The page now pushes the
 ## key string once per change and the tick reads a String member.
 var _keys := ""
+var _fps_walk_steps := 0
 var _keys_cb: JavaScriptObject
 
 func _install_key_bridge() -> void:
@@ -5338,6 +5345,44 @@ func _key_drop(k: String) -> void:
 		if part != k:
 			kept.append(part)
 	_keys = ",".join(kept)
+
+## Frame-budget autopilot for AC7 (`--fpswalk`). Presses forward through the real input queue
+## and prints the player's position beside the frame rate, so the log proves both that frames
+## were counted and that the level was being traversed while they were counted.
+func _fps_walk_start() -> void:
+	var t := Timer.new()
+	t.wait_time = 1.0
+	add_child(t)
+	t.timeout.connect(_fps_walk_tick)
+	_fps_walk_press(true)
+	t.start()
+
+func _fps_walk_press(down: bool) -> void:
+	# a fresh press each tick keeps `is_physical_key_pressed(KEY_W)` true, which is what the
+	# movement code reads — the same route into the engine that the web harness uses
+	var e := InputEventKey.new()
+	e.keycode = KEY_W
+	e.physical_keycode = KEY_W
+	e.pressed = down
+	Input.parse_input_event(e)
+
+func _fps_walk_tick() -> void:
+	_fps_walk_steps += 1
+	_fps_walk_press(true)
+	if _fps_walk_steps % 2 == 0:
+		_fps_walk_tap(KEY_SPACE)     # the vault, once the beam is in reach
+	if _fps_walk_steps % 6 == 0:
+		_fps_walk_tap(KEY_F)         # take the locket when the cabinet is in front of her
+	var p: Vector3 = player.global_position if player != null else Vector3.ZERO
+	print("FPSWALK t=%d fps=%d x=%.2f z=%.2f" % [_fps_walk_steps, Engine.get_frames_per_second(), p.x, p.z])
+
+func _fps_walk_tap(code: int) -> void:
+	for pressed in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = code
+		e.physical_keycode = code
+		e.pressed = pressed
+		Input.parse_input_event(e)
 
 func _on_keys_pushed(args: Array) -> void:
 	_keys = str(args[0]) if args.size() > 0 else ""

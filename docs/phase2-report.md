@@ -64,9 +64,10 @@ teaches rather than how hard it is. The window was not widened (1.70 m in `v0.1`
 because the Godot arc is a timed flight. Four defect fixes ride with it, each recorded in the source
 beside the participant who found it.
 
-**Decision: proceed.** Not verified: whether the fixes work on players — there was no second round,
-and claiming otherwise would be inventing a result; frame rate on ordinary hardware; and the 240 MB
-web download, the honest price of the engine, unmeasured on a home connection.
+**Decision: proceed.** Not verified: whether the fixes work on players — there was no second round;
+claiming otherwise would be inventing a result; and the 240 MB web download, unmeasured on a home
+connection. Frame rate is measured: ≥ 35 fps in every second of a 227 s walk at 1280×720, two sub-30 s
+load moments recorded (`evidence/ac7-frame-budget.md`); older hardware untested.
 
 ---
 
