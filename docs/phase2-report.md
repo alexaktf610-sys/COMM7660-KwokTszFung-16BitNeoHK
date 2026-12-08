@@ -1,7 +1,7 @@
 # Phase 2 report — 16-Bit Neo HK
 
 **Kwok Tsz Fung · 25496743 · COMM7660 · Phase 2 · 12 December 2026**
-**`v0.1`:** [the pilot build](https://alexaktf610-sys.github.io/COMM7660-KwokTszFung-16BitNEoHK/) — built from tag `4f3463c` and pushed to `gh-pages`; GitHub's host answered 404 to fresh clients on 8 December (Entry 020) · **`v0.2`:** [the release](https://alexaktf610-sys.itch.io/neo-hk-stories2100) (macOS, Windows) · **Source:** [repository](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK)
+**`v0.1`:** [the pilot build](https://alexaktf610-sys.github.io/v01/) · **`v0.2`:** [the release](https://alexaktf610-sys.itch.io/neo-hk-stories2100) (macOS, Windows) · **Source:** [repository](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK)
 
 ## 1. Product and delivery
 
