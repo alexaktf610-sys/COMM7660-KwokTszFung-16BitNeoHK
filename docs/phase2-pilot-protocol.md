@@ -113,8 +113,7 @@ The event log is exported by the participant with `Ctrl+E` and sent back as JSON
 than one `session_start`, only the events after the last one belong to the recorded run — a refresh
 keeps the abandoned fragment.
 
-**Target: 6 sessions on `v0.1`.** Two or three sessions on `v0.2` after the revision, to check the
-change did what it was supposed to.
+**Target: 5 sessions on `v0.1`.**
 
 ## 7 · Questions after play — fixed wording
 
