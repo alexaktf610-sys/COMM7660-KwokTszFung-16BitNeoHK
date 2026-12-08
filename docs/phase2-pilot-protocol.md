@@ -54,6 +54,13 @@ Three files and one link:
 The participant number on the link, the consent form and the sheet must match, or the recording
 cannot be joined to its event log.
 
+**Where that build is now.** The `…/COMM7660-KwokTszFung-16BitNEoHK/` path answered 404 from
+8 December onward — this repository's Pages site, not the query string (decision log Entry 020).
+The same tagged build, `v0.1` at `4f3463c`, is served at
+<https://alexaktf610-sys.github.io/v01/>, where `?p=P1` … `P6` still label the session exactly as
+above. The addresses in this table are left as participants received them: they are a record of what
+was sent, and rewriting them would describe a session that never happened.
+
 ## 4 · The brief
 
 The briefing page replaces the spoken brief. It is the **same words for every participant**, which is
