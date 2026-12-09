@@ -60,7 +60,7 @@ if fewer than three of five participants reach the gate without a miss cue, if m
 older hardware falls below 30 fps, or if the download is not retrieved. Agents wrote the port, the
 tests and the pipeline under written specifications; I ran all five sessions myself, approved every
 artifact and verified the release — the full record is [the validation
-statement](agentic-workflow-and-validation-statement.md).
+statement](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNEoHK/blob/main/docs/agentic-workflow-and-validation-statement.md).
 
 ---
 
