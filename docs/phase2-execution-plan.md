@@ -36,7 +36,7 @@ pilot of 5–8 consenting adults that drives one meaningful revision.
 | 23b | Run the sessions, 8 Nov – 5 Dec | ✅ | five sessions on the frozen `v0.1`; write-ups in [`evidence/pilot/`](../evidence/pilot/) |
 | 23c | Write up the findings | ✅ | [`phase2-pilot-findings.md`](phase2-pilot-findings.md) — 125 presses, 80 missed, five findings, one carried forward |
 | 24 | One evidence-driven revision → `v0.2` | ✅ | tag `v0.2` → `b47e561` (cut 7 Dec at `4c6728f`, re-cut 8 Dec once the revision and the icon had landed). The revision is the vault's miss cue; four defect fixes ride with it. [`phase2-pilot-findings.md`](phase2-pilot-findings.md) § *What `v0.2` changed* |
-| 25 | Report, 500–700 words | ✅ | [`phase2-report.md`](phase2-report.md) — two sections, 684 words; References counted separately |
+| 25 | Report, 500–700 words | ✅ | [`phase2-report.md`](phase2-report.md) — two sections, 676 words; References and the table counted separately |
 | 26 | Presentation, 8 minutes | ➖ | not delivered. The course's final session was the exam sitting, so the student dropped it; the decision is recorded in the decision log rather than quietly omitted |
 | 27 | Final decision: proceed / revise / pivot / stop | ✅ | **proceed, revised once**, with the unverified list attached — [`phase2-report.md`](phase2-report.md) §2; decision log Entry 018 |
 
