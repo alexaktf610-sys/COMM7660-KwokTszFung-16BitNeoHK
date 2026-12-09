@@ -51,15 +51,16 @@ The revision is the vault's answer: a press that cannot vault names the distance
 attempt, verified by `tests/miss-cue.spec.js`, which failed on the build before the change and passes
 after it. Four defect fixes ride with it, each recorded beside the participant who found it.
 
-**Decision: proceed.** Not verified: whether the fixes work on players — there was no second round, and
-claiming otherwise would invent a result; frame rate outside one M4; the 240 MB download on a home
-connection. **Resources:** the next step is a second pilot of six sessions and one revision cycle, and
-the full sixteen-beat arc is costed at about 24 working days. **Reconsider** if fewer than four of six
-participants reach the gate without a miss cue, if median frame rate on older hardware falls below 30
-fps, or if the download is not retrieved. Agents wrote the port, the tests and the pipeline under
-written specifications; I ran all five sessions myself, approved every artifact and verified the
-release — the full record is
-[the validation statement](agentic-workflow-and-validation-statement.md).
+**Decision: continue, revised once.** The revision addresses what the sessions showed and holds in
+test; nothing argues for pivoting or stopping. **Not verified:** whether the fixes work on players —
+there was no second round — frame rate outside one M4, the 195–226 MB desktop downloads on a home
+connection. **Resources:** the sixteen-beat arc was costed at roughly 24 working days and
+deliberately not attempted here; what shipped is the four beats that carry the story. **Reconsider**
+if fewer than three of five participants reach the gate without a miss cue, if median frame rate on
+older hardware falls below 30 fps, or if the download is not retrieved. Agents wrote the port, the
+tests and the pipeline under written specifications; I ran all five sessions myself, approved every
+artifact and verified the release — the full record is [the validation
+statement](agentic-workflow-and-validation-statement.md).
 
 ---
 
