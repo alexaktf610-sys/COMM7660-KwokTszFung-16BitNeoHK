@@ -26,7 +26,7 @@ pilot of 5–8 consenting adults that drives one meaningful revision.
 | 14 | The end of the prototype | ✅ | `main.js` `ended` |
 | 15 | Soft-lock audit | ✅ | `window.__neo.reachable()` |
 | 16 | Restart without a reload | ✅ | `main.js` `restart()` |
-| 17 | Frame budget and input | ⚠ | `__neo.perf()` — fps measured on a software renderer, not valid |
+| 17 | Frame budget and input | ✅ | measured on a GPU: ≥ 35 fps in every traversal second of a 227 s walk, Apple M4, 1280×720; two sub-30 s loading moments named — [`evidence/ac7-frame-budget.md`](../evidence/ac7-frame-budget.md) |
 | 18 | Playwright suite | ✅ | `product/tests/` — 39 tests (36 run locally, 3 need a deployed URL) |
 | 19 | CI, Pages deployment, smoke test | ✅ | `.github/workflows/ci.yml` — 3/3 jobs green |
 | 20 | `v0.1` release | ✅ | tag `v0.1` → `4f3463c`, [Release](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/releases/tag/v0.1) |
@@ -36,9 +36,9 @@ pilot of 5–8 consenting adults that drives one meaningful revision.
 | 23b | Run the sessions, 8 Nov – 5 Dec | ✅ | five sessions on the frozen `v0.1`; write-ups in [`evidence/pilot/`](../evidence/pilot/) |
 | 23c | Write up the findings | ✅ | [`phase2-pilot-findings.md`](phase2-pilot-findings.md) — 125 presses, 80 missed, five findings, one carried forward |
 | 24 | One evidence-driven revision → `v0.2` | ✅ | tag `v0.2` → `b47e561` (cut 7 Dec at `4c6728f`, re-cut 8 Dec once the revision and the icon had landed). The revision is the vault's miss cue; four defect fixes ride with it. [`phase2-pilot-findings.md`](phase2-pilot-findings.md) § *What `v0.2` changed* |
-| 25 | Report, 500–700 words | ✅ | [`phase2-report.md`](phase2-report.md) — sections 1–6 inside the limit |
+| 25 | Report, 500–700 words | ✅ | [`phase2-report.md`](phase2-report.md) — two sections, 684 words; References counted separately |
 | 26 | Presentation, 8 minutes | ➖ | not delivered. The course's final session was the exam sitting, so the student dropped it; the decision is recorded in the decision log rather than quietly omitted |
-| 27 | Final decision: proceed / revise / pivot / stop | ✅ | **proceed**, with the unverified list attached — [`phase2-report.md`](phase2-report.md) §6; decision log Entry 018 |
+| 27 | Final decision: proceed / revise / pivot / stop | ✅ | **proceed, revised once**, with the unverified list attached — [`phase2-report.md`](phase2-report.md) §2; decision log Entry 018 |
 
 ---
 
@@ -195,7 +195,7 @@ revised build.
 | A pilot — sessions run and written up | ✅ five sessions, 8 Nov – 5 Dec; [`evidence/pilot/`](../evidence/pilot/), synthesised in [`phase2-pilot-findings.md`](phase2-pilot-findings.md) |
 | An event dictionary (PostHog or local export) | ✅ `evaluation/event-dictionary.md` |
 | One meaningful, evidence-driven revision | ✅ the vault's miss cue — `main.gd`, `tests/miss-cue.spec.js` |
-| A final decision: proceed / revise / pivot / stop | ✅ **proceed** — [`phase2-report.md`](phase2-report.md) §6, decision log Entry 018 |
+| A final decision: proceed / revise / pivot / stop | ✅ **proceed** — [`phase2-report.md`](phase2-report.md) §2, decision log Entry 018 |
 | Skills `build-media-mvp` and `test-and-release` | ✅ `skills/`, mirrored to `.agents/skills/` |
 | 500–700-word report | ✅ [`phase2-report.md`](phase2-report.md) |
 | 8-minute presentation | ➖ not delivered — the final session was the exam sitting (decision log Entry 018) |
