@@ -28,7 +28,7 @@ pilot of 5–8 consenting adults that drives one meaningful revision.
 | 16 | Restart without a reload | ✅ | `main.js` `restart()` |
 | 17 | Frame budget and input | ✅ | measured on a GPU: ≥ 35 fps in every traversal second of a 227 s walk, Apple M4, 1280×720; two sub-30 s loading moments named — [`evidence/ac7-frame-budget.md`](../evidence/ac7-frame-budget.md) |
 | 18 | Playwright suite | ✅ | `product/tests/` — 39 tests (36 run locally, 3 need a deployed URL) |
-| 19 | CI, Pages deployment, smoke test | ✅ | `.github/workflows/ci.yml` — 3/3 jobs green |
+| 19 | CI, Pages deployment, smoke test | ✅ | `.github/workflows/ci.yml` — two jobs (`analysis`, `test`) green; the Pages deploy and the deployed smoke test live in `.github/workflows/godot.yml` and are gated off since the host stopped serving (Entry 020). Latest full run: `godot #83` on `26c8432` |
 | 20 | `v0.1` release | ✅ | tag `v0.1` → `4f3463c`, [Release](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/releases/tag/v0.1) |
 | 21 | Blocked-defect run | ✅ | [PR #1](https://github.com/alexaktf610-sys/COMM7660-KwokTszFung-16BitNeoHK/pull/1) — 4 tests failed, `mergeable_state: blocked`, deploy skipped, fixed and re-verified green |
 | 22 | Restoration of an earlier release | ✅ | production → `4f3463c` for 8 min, smoke 3/3, back to `7d6d4e8`; deployment record is the evidence — the artifact is byte-identical either way |

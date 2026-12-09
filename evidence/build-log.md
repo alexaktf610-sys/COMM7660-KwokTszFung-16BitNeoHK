@@ -1360,3 +1360,47 @@ light; the 小心地滑 notice still stands instead of lying;
 `docs/phase2-execution-plan.md` still ends its date table at 19 Nov against a 12 Dec
 deadline; pilot sessions 23b at 1 of 5-8. The `?lod=1` idea for tests is now unnecessary —
 the hook fixed the cause.
+
+## 2026-12-09 — closing the log: what happened after the last entry
+
+The log stops at the CI-hang fix, which was not the end of the work. Recorded here so the file
+does not read as if delivery never happened.
+
+**The release.** `v0.2` is an annotated tag on `b47e561` — cut 7 December, re-cut on the 8th once the
+revision and the icon had both landed. Three binaries on itch.io (`alexaktf610-sys/neo-hk-stories2100`),
+sizes and SHA-256s in `evidence/v0.2-artifacts.md`: `NeoHK-macos.zip` 215,567,433,
+`NeoHK-macos.dmg` 225,746,908, `NeoHK-windows.zip` 194,794,697. Channels `osx` **#2634837** and
+`windows` **#2634835**, pushed with `butler`. The local `product-godot/build/itch` folder still holds
+the earlier icon export, so the numbers in that folder do not match the table — the table describes
+what itch serves, which is the thing a reader downloads.
+
+**The icon, and the two rebuilds it forced.** A 32-grid skyline (`scripts/make_icon.py`) emitted
+`icon.png`, `icon.ico`, `icon.icns`; `project.godot` binds all three. That commit (`b9ebf8c`) came
+after the tag, so every download was re-exported — and the macOS bundle broke in the zip round-trip:
+`codesign --verify` reported *"code has no resources but signature indicates they must be present"*,
+which macOS shows as **"damaged"** with no right-click bypass. Fixed by ad-hoc re-signing the built
+app and repacking with `ditto` instead of `zip`. The hash table was then stale for a day, which is
+worse than a wrong number — it made the release look like it disagreed with its own binaries.
+
+**Pages.** The project site answers *"Page not found"* for the same bytes pushed three ways, all of
+which report success. The pilot build was re-published to the account's user site instead and verified
+from outside: `https://alexaktf610-sys.github.io/v01/` → **200**. Entries 019–020 in the decision log.
+
+**The frame budget.** Measured rather than assumed, because the CI runner's software renderer proves
+nothing: 227 s of continuous traversal on an Apple M4 at 1280×720, **≥ 35 fps in every traversal
+second** (median 101 uncapped; the download sits at 39–41 under vsync), with two sub-30 s moments at
+load — 1 fps on the first presented frame, 9 fps on the first block-to-town transition.
+`evidence/ac7-frame-budget.md`.
+
+**CI, honestly.** `godot #83` green on `26c8432`. Before it, `#81` failed one test —
+`survival.spec.js:144`, the fire-restable case — which passes locally in 46.6 s; the same run had just
+retried `npm ci` and pulled a 1.9 GB engine bundle, so the 56 s timing test was measuring the download.
+`#82` never reached a test: the runner lost the connection inside *install the engine and the
+templates*. Both are recorded rather than re-run and forgotten.
+
+**Still open, and now only these** — all product polish, none of it contradicting a delivered item:
+wall palette spread still reads as camouflage at 12.5 cm; loot still wants a rim light to separate it
+from debris; the 小心地滑 notice still stands instead of lying. The three items the previous entry
+listed as open are closed: `maxFailures` is now `3` in `playwright.config.js`, the date table in
+`docs/phase2-execution-plan.md` runs to 12 December, and pilot sessions 23b finished at five of five
+with write-ups in `evidence/pilot/`.
